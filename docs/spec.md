@@ -28,6 +28,8 @@ diagram (Mermaid or an image in `docs/images/`) is welcome.
 |---|---|---|
 | `courses` | `course_id` (PK), `title`, `credits_min`, `credits_max`, `description`, `requisites_text`, `typically_offered`, `breadths`, `level`, `gen_ed`, `ls_credit`, `repeatable`, `last_taught_term`, `source_term`, `active`, `source`, `imported_at`. Types are in [Course data import → Tables](#tables). | One course has many `course_codes`. Other tables refer to a course by `course_id`. |
 | `course_codes` | `course_id` + `code` (composite PK), `subject_short`, `catalog_number`, `is_primary` | Many codes → one course. A cross-listed course (COMP SCI/MATH 240) has one row per code. |
+| `programs` | `id` (PK), `slug`, `name`, `type`, `catalog_year`, `source_url`, `published_version_id`. Details in [Program rules → Lifecycle and storage](#lifecycle-and-storage). | One program has many `rule_versions`; at most one is published. |
+| `rule_versions` | `id` (PK), `kind`, `program_slug` or `course_id`, `version`, `status`, `document` (JSON), `source_text`, `resolved_codes`, `content_hash`, `created_from_import_id`, `created_by`, `approved_by`, `created_at`, `approved_at`, `published_key`. Types in [Program rules → Lifecycle and storage](#lifecycle-and-storage). | Belongs to a program (program rules) or a course (prerequisites); at most one published per program or course. |
 | ... | ... | ... |
 
 ## API
@@ -196,9 +198,34 @@ the proposal's "CS plus 3–5 others."
 `aliases` are the short forms people type. They are used only to normalize lookups (see
 [Code lookup](#code-lookup)) and never become stored codes.
 
-When the rule importer finds a course code that is not in `course_codes`, it reports *"course not in
-catalog — add its subject to subjects.json and re-run fetch."* The importer **never** discovers or
-adds subjects by itself, so the number of requests stays predictable.
+#### Extra courses outside our subjects
+
+Our six programs name courses from about 34 other subjects. Many are only **cross-listings** of
+courses we already import (E C E 252 is COMP SCI 252), and those are already in `course_codes`. The
+rest are **stand-alone** courses in other departments, mostly Data Science certificate and Stats BS
+electives, such as F&W ECOL 395 or SOC 361. Importing those whole subjects would take about 170
+requests and thousands of unneeded courses, so instead:
+
+- **`backend/data/courses/extra_courses.json`** lists individual codes:
+  `{"codes": ["ECON 310", "SOC 361", ...]}`. Every code must match `CODE_PATTERN`, and its subject
+  must **not** be in `subjects.json`.
+- **`fetch` asks for each extra code once:** `POST /` with `selectedTerm "0000"`, `queryString` = the
+  code, `filters: []`, `pageSize 50`, `sortOrder "SCORE"`. That is **one request per code**.
+  - It keeps the hits that have that code among their codes (step 3 of
+    [Turning hits into courses](#turning-hits-into-courses)), and processes them like any other hits.
+  - If no hit has the code, it is reported as *"not found"*. That does not stop the run.
+- **Deactivation:** an extra course is deactivated only by a run that fetched extras and did not find
+  it. Subject fetches never touch it.
+
+**When a rule names a missing code,** the rule validator reports one of two messages:
+
+| The code's subject | Message |
+|---|---|
+| In `subjects.json` | *"course not in catalog — re-run fetch"* |
+| Not in `subjects.json` | *"course not in catalog — add it to extra_courses.json and re-run fetch"* |
+
+The importer **never** adds subjects or extra codes by itself, so the number of requests stays
+predictable.
 
 ### Commands
 
@@ -206,7 +233,7 @@ The importer is its own package, `backend/course_import/`, with two subcommands 
 on purpose:
 
 ```
-python -m course_import fetch [--subjects "COMP SCI,MATH"] [--max-requests 40]
+python -m course_import fetch [--subjects "COMP SCI,MATH"] [--no-extras] [--max-requests N]
                               [--refresh] [--dry-run] [--allow-shrink]
 python -m course_import load
 ```
@@ -217,7 +244,9 @@ python -m course_import load
    request is sent. With no `--subjects`, every listed subject is fetched.
 2. It calls `/aggregate`. If any requested `enroll_code` is missing, or its `formalDescription`
    differs from `formal`, the run stops.
-3. It pages through each requested subject (see [Paging](#paging)).
+3. It pages through each requested subject (see [Paging](#paging)). Then, unless `--no-extras` or
+   `--subjects` is given, it fetches each code in `extra_courses.json` (see
+   [Extra courses](#extra-courses-outside-our-subjects)).
 4. It turns the hits into courses (see [Turning hits into courses](#turning-hits-into-courses)).
 5. It **merges** the result into the existing `snapshot.json`:
    - A course's **tracked subjects** are the subjects of its codes **that are listed in
@@ -258,10 +287,11 @@ sends nothing. `--refresh` ignores the cache.
 command is:
 
 ```
-<migrations> && python -m course_import load && <seeds> && uvicorn ...
+<migrations> && python -m course_import load && python -m app.rules_store seed && <seeds> && uvicorn ...
 ```
 
-Seeds run after `load`, because they resolve course codes to IDs.
+Rule seeding and the user seeds run after `load`, because they resolve course codes to IDs (see
+[Seeded rule files](#seeded-rule-files-approved-documents-in-the-repo)).
 
 `<migrations>` is `alembic upgrade head` (see [Stack](#stack)). `load` therefore
 runs **once per container start**, however many workers uvicorn has.
@@ -325,7 +355,7 @@ may take up to 3 attempts.
 
 | Limit | Value | What happens when it is hit |
 |---|---|---|
-| Budget | `max_requests` **attempts** per run, 40 by default (a full run needs 18) | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
+| Budget | `max_requests` **attempts** per run. Default: **1 + 8 × (subjects requested) + (extra codes requested)**: about 2× the pages a subject really needs, plus exactly one per extra code. With 3 subjects and 50 extras that is 75 | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
 | Concurrency | 1 attempt at a time | — |
 | Gap | ≥ 1.0 s from the end of one attempt to the start of the next, including retries | — |
 | Timeout | `httpx.Timeout(20.0)` (20 s per phase: connect, read, write, pool) | The attempt fails |
@@ -572,10 +602,10 @@ for how lookups choose between them.
    `active = false`. Course rows are never deleted, so records and plans that refer to them still work.
 5. **Summary.** It logs one line with the counts: added, updated, deactivated, reactivated.
    "Updated" counts only rows whose values actually changed.
-6. **Rule check, once rules exist.** When the `program_rules` table exists (see the rule-schema
-   section, not written yet), `load` also logs each approved rule that names an inactive course, so an
-   admin can review it. Until then, this step is skipped. **Audit results do not change because of
-   `active`.**
+6. **Rule check.** `load` also logs each published `rule_versions` document (see
+   [Program rules](#program-rules)) whose `resolved_codes` include a course that is now inactive, so
+   an admin can review it. If the table does not exist yet, this step is skipped. **Audit results do
+   not change because of `active`.**
 
 **If `load` fails at start-up**, the container exits with a non-zero code and the API server never
 starts. This is intended: the app should not run with a half-checked catalog. The CI deploy job must
@@ -584,10 +614,14 @@ check `GET /api/health` after starting the containers and fail the deploy if it 
 
 ### How the rest of the app uses course data
 
-**Identity.** Everything is stored by `course_id`, so MATH 240 on a record satisfies a rule that
-names COMP SCI 240. Seed files (synthetic students) and rule JSON name courses **by code**, and codes
-are resolved to `course_id` when the seed is loaded or the rule is published. The rule-schema section
-must keep this property.
+**Identity.**
+- Records and plans store `course_id`.
+- Seed files (synthetic students) name courses **by code**, resolved to `course_id` when the seed is
+  loaded.
+- Rule documents also name courses by code, and the engine matches them against **every code** of a
+  record course. MATH 240 on a record therefore satisfies a rule that names COMP SCI 240, and an old
+  inactive course still matches the code it had. See [Program rules → How courses
+  match](#how-courses-match).
 
 **Audit engine:** compares `course_id`s. It never reads `requisites_text`, `typically_offered`,
 `active` or the attribute columns.
@@ -718,7 +752,9 @@ and locally against the `docker compose` MySQL.
 | `found` = 10,000 but pages are empty | 1 attempt for that subject, normal stop |
 | The same page returned forever | The run stops with an error after the 2nd page |
 | `found` = 0 | 1 attempt, no error, 0 courses |
-| Budget | With `max_requests=5`, attempt 6 raises `BudgetExceeded` and is never sent; no snapshot written |
+| Budget | With `max_requests=5`, attempt 6 raises `BudgetExceeded` and is never sent; no snapshot written. The default for 3 subjects and 2 extras is 27 |
+| Extra courses | A fixture extra code found in the hits → imported with all its codes; a missing one → reported "not found", the run continues; a later run that fetched extras and did not find it → `active: false`; a `--subjects` run leaves extras unchanged |
+| Extra-code validation | An `extra_courses.json` code whose subject is in `subjects.json` is rejected before any request |
 | Gap | With the fake clock, every gap between attempts is ≥ 1.0 s, retries included |
 | 429 forever, no `Retry-After` | 3 attempts, waits of 2 s then 4 s, then the run stops |
 | 429 with `Retry-After: 7` | The wait is 7 s |
@@ -792,8 +828,8 @@ This section assumes the following, and each other section must confirm it or th
 - **Stack:** settled — SQLAlchemy 2.0 (sync), PyMySQL, Alembic and MySQL 8.4 (see [Stack](#stack)).
   The API package name (`app`) is still assumed. The Alembic migration for `courses` and
   `course_codes` is written in the importer's MR.
-- **Deploy:** the container start command runs migrations → `load` → seeds → uvicorn, in that order.
-  Seeds run after `load` because they resolve course codes. The CI deploy job checks
+- **Deploy:** the container start command runs migrations → `course_import load` → `app.rules_store
+  seed` → user seeds → uvicorn, in that order. Everything after `load` resolves course codes. The CI deploy job checks
   `GET /api/health` after start-up.
 - **API:** the record-picker endpoint and `GET /api/health`.
 - **Rule schema:** rules name courses by code, and prerequisites are encoded there (this is where
@@ -806,13 +842,977 @@ The proposal said the app has no data on when courses are offered and would not 
 the enroll API's `typicallyOffered` value as a labeled hint (see [Planner](#planner)). The engine
 does not use it. Runyu, as owner of the planner screen, approves this in the MR for this section.
 
+## Program rules
+
+**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+
+### What it is
+
+The audit engine reads every program's requirements from a **rule document**: JSON in one fixed
+format. The AI rule import produces a draft in this format from pasted Guide text, code validates it,
+and an admin approves it. Only approved documents reach the engine. Prerequisites use the same format
+in a smaller document per course (see [Prerequisites](#prerequisites)).
+
+**The engine alone decides every status.** The model only drafts documents. Nothing the model writes
+is used until an admin approves it.
+
+### Scope
+
+| Program | Slug | Type | Guide page (catalog year 2026–27) | Build order |
+|---|---|---|---|---|
+| Computer Sciences, BS | `cs-bs` | major | `https://guide.wisc.edu/undergraduate/letters-science/computer-sciences/computer-sciences-bs/` | 1 |
+| Statistics certificate | `stat-cert` | certificate | `…/letters-science/statistics/statistics-certificate/` | 2 |
+| Data Science certificate | `ds-cert` | certificate | `…/letters-science/statistics/data-science-certificate/` | 3 |
+| Mathematics certificate | `math-cert` | certificate | `…/letters-science/mathematics/mathematics-certificate/` | 4 |
+| Mathematics, BS | `math-bs` | major | `…/letters-science/mathematics/mathematics-bs/` | 5 |
+| Statistics, BS | `stat-bs` | major | `…/letters-science/statistics/statistics-bs/` | 6 |
+
+Each document covers the program's **"Requirements"** or **"Requirements for the Major"** part of the
+Guide, including its residence and quality-of-work rules. The following are **not** modeled:
+
+- **University and L&S degree requirements** (Core GenEd, Comm A/B, QR, breadth, language, 120
+  credits and so on). The audit shows one line: *"University and L&S degree requirements are not
+  checked by Course Compass; see DARS."*
+- **Honors in the Major**, and Math's six **named options**. A document describes the standard
+  program only, and its `scope_note` says so.
+- **"Must be completed concurrently with the degree,"** and the post-graduation special-student
+  route. These become `notes` (see below), shown as *Needs review*.
+
+**Math BS is built last.** It is the only program that needs the open `pool` node, program-wide
+`totals` and `share_with` (see below). Until the engine supports them, the validator rejects those
+three features with *"not supported yet"*, and the admin turns the affected requirements into
+`manual` nodes, which show *Needs review*. Nothing is guessed.
+
+### Program document format
+
+```json
+{
+  "schema_version": 1,
+  "kind": "program",
+  "program": {
+    "slug": "cs-bs",
+    "name": "Computer Sciences, BS",
+    "declared_name": "Computer Sciences major",
+    "type": "major",
+    "catalog_year": "2026-27",
+    "source_url": "https://guide.wisc.edu/undergraduate/letters-science/computer-sciences/computer-sciences-bs/",
+    "scope_note": "Standard major. Honors in the Major is not included."
+  },
+  "eligibility": {"not_with": []},
+  "letter_grades_only": false,
+  "max_shared_credits": null,
+  "count_repeats_once": [],
+  "course_sets": [ ... ],
+  "requirements": [ ... ],
+  "to_declare": [ ... ],
+  "constraints": [ ... ],
+  "notes": [ ... ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `program.slug` | `^[a-z0-9-]{2,40}$`, unique. Used in URLs only |
+| `program.declared_name` | The name in [`program_names.json`](#eligibility) that a student picks when declared in this program |
+| `program.type` | `major` or `certificate` |
+| `program.catalog_year` | `^\d{4}-\d{2}$`, shown on every audit and discovery card |
+| `eligibility.not_with` | Names from `program_names.json`. A student declared in any of them cannot declare this program |
+| `letter_grades_only` | If true, S, CR and P grades never count toward this program (CS certificate: "Courses taken Pass/Fail do not meet requirements") |
+| `max_shared_credits` | Reserved for a page that limits overlap with another program. **Must be `null` in `schema_version` 1**; any other value fails validation with *"not supported yet"* (none of our six pages states a limit) |
+| `count_repeats_once` | Codes of repeatable courses that still count only once in this program (Math: "MATH 390 will only count once") |
+| `course_sets` | Named sets of courses, used by nodes and constraints |
+| `requirements` | The requirement nodes: what completing the program needs |
+| `to_declare` | Nodes for what **declaring** needs (CS certificate). See [to_declare](#to_declare) |
+| `constraints` | GPA, residence and program-wide totals |
+| `notes` | Rules the engine does not check: `{"id", "text", "source_quote"}`. Each one shows as a *Needs review* line |
+
+**One id namespace.** Every `id` in a document must be unique: course sets, both node lists,
+constraints and notes. All ids use `^[a-z0-9_]{1,40}$`.
+
+**Bounds:**
+- **Lengths:** `program.name` ≤ 120; `program.scope_note` ≤ 300; every `source_quote` ≤ 500; note
+  `text` ≤ 500.
+- **`program.source_url`:** ≤ 300 characters, starting with `https://guide.wisc.edu/`.
+- **Not empty:** a program document has at least one top-level requirement.
+- **Fixed slug:** `program.slug` cannot change after the first draft for that program; a different
+  slug is a different program.
+
+**Courses named in a document.** One definition is used everywhere: test audit, prerequisite coverage
+and acceptance. It is the codes in:
+
+- `course` nodes, in `requirements` and `to_declare`
+- set `courses` lists
+- `share_with.courses`
+
+Filters, `filter.exclude` and `count_repeats_once` are **not** included.
+
+### Course sets
+
+```json
+{"id": "upper_cs", "label": "COMP SCI courses numbered 400–699",
+ "filter": {"subjects": ["COMP SCI"], "number_min": 400, "number_max": 699, "exclude": []},
+ "source_quote": "COMP SCI courses numbered 400 through 699 count as Upper Level."}
+```
+
+A set has `id`, `label` (≤ 120), `source_quote`, and **exactly one** of:
+
+| Kind | Meaning |
+|---|---|
+| `courses` | A list of codes. For the Stats BS, "upper level" is an explicit list of about 50 |
+| `filter` | `subjects`, a non-empty list of `short` names from `subjects.json`. Optional `number_min` and `number_max` (integers 1–999, `min ≤ max`). Optional `exclude` (codes). Math certificate: "MATH 307–699, excluding MATH/CURRIC 471" |
+| `union` | A list of set ids, plus the special id `"assigned"`, meaning the courses the engine assigned to this program's `requirements`. "All COMP SCI and major courses" is `{"union": ["all_cs", "assigned"]}` |
+
+- **Filters match any of a course's codes.** COMP SCI/MATH 240 is in both a MATH filter and a COMP SCI
+  filter.
+- A code's `catalog_number` is compared as an **integer** (`"096"` = 96).
+
+### Requirement nodes
+
+`requirements` and `to_declare` are **flat lists**. Each node names its `parent`, and nodes with
+`parent: null` are the **top-level requirements**. The program needs **all** of them.
+
+Every node has these fields:
+
+| Field | Rule |
+|---|---|
+| `id` | See the namespace rule above |
+| `parent` | An `id` in the **same list**, or `null` |
+| `order` | Integer ≥ 1, **unique among siblings**. Sets the screen order and the tie-break |
+| `type` | One of the types below |
+| `label` | ≤ 120 characters, shown to the student |
+| `source_quote` | ≤ 500 characters, **copied word for word** from the source text (see [Validation](#validation)) |
+| `unsure` | Boolean. The model sets it when the source is ambiguous. **A published node with `unsure: true` is never better than *Needs review*** (see [Statuses](#statuses)) |
+| `unsure_reason` | ≤ 300 characters, required when `unsure` is true, otherwise `null` |
+| `min_grade` | Optional. Lowest grade that counts for courses in this node's **whole subtree** (Stats BS: `"C"`). If an ancestor also sets one, the **stricter** (higher) grade applies |
+| `caps` | Optional. `[{"set": <id>, "max_courses": n ≥ 1}]`: at most n courses from that set count under this node (Math: "at most one course in Introductory Probability") |
+| `share_with` | Optional, `requirements` only. `[{"node": <id in requirements>, "courses": [codes]}]`: those courses may count toward this node **and** the named node (Math BS: MATH 341 or 375 for both Linear Algebra and Transition). **Built last** |
+| `totals_once` | Optional, default false. The courses under this node count **once** toward the program's `totals` constraint, even when `share_with` also uses them. **Built last** |
+
+The node types:
+
+| `type` | Extra fields | Satisfied when |
+|---|---|---|
+| `course` | `code`; for prerequisites only, `allow_concurrent` | That course is assigned here and counts (see [Grades](#grades)) |
+| `all_of` | — | Every child is satisfied |
+| `n_of` | `n` (1 ≤ n ≤ number of children) | At least `n` children are satisfied. A choice of "MATH 321 **&** 322" is an `all_of` child |
+| `credits` | `min_credits` (> 0); optional `min_courses` (≥ 1); optional `child_limits: [{"child", "min_credits", "max_credits"}]` | See [Credits nodes](#credits-nodes) |
+| `from_set` | `set`; under a `credits` node, nothing else; elsewhere, at least one of `min_courses` (≥ 1) and `min_credits` (> 0) | Its assigned courses from the set meet its minimums. Math certificate: "3 credits MATH 400–699" |
+| `pool` | `set` | The program's `totals` constraint is met. Unused counted courses from `set` are added to help reach it (Math BS electives). **Built last** |
+| `manual` | `text` (≤ 500); for prerequisites only, `assume_unmet` | Never decided by the engine; see [Statuses](#statuses) |
+
+- `course`, `from_set`, `pool` and `manual` nodes have **no children**.
+- `all_of`, `n_of` and `credits` nodes have **at least one** child.
+
+#### Credits nodes
+
+A `credits` node is for rules like "15 credits of electives, at most 6 from Domain":
+
+1. **Allowed children:** only `course` nodes and `from_set` nodes **without** their own minimums.
+2. **What a child contributes:**
+   - a `course` child contributes its course if that course is assigned to it and counts
+   - a `from_set` child contributes every course assigned to it
+
+   A child does **not** need to be "satisfied" to contribute.
+3. **`child_limits`:**
+   - `max_credits` caps what that child may contribute. A course that would put the child **wholly**
+     over its cap is never assigned to it and stays free. A course that crosses the cap is assigned:
+     only the credits up to the cap count, but the course **does** count toward `min_courses`.
+   - `min_credits` is a floor that child must reach.
+4. **Satisfied** when the counted contributions total ≥ `min_credits`, there are ≥ `min_courses`
+   courses (if set), and every `child_limits.min_credits` is met.
+
+Examples:
+- **Stats BS electives:** `credits(15)` with a `from_set(core)` child and a `from_set(domain)` child,
+  plus `child_limits: [{"child": "domain", "max_credits": 6}]`.
+- **Data Science certificate electives:** `credits(6)` with `from_set(fundamental)` and
+  `from_set(domain)`, plus `child_limits: [{"child": "fundamental", "min_credits": 3}]`.
+
+### Constraints
+
+```json
+{"id": "major_gpa", "type": "gpa", "label": "2.000 GPA in COMP SCI and major courses",
+ "set": "cs_and_major", "min_gpa": 2.0, "residence_only": false, "min_credits": null,
+ "source_quote": "2.000 GPA in all COMP SCI courses and courses counting toward the major",
+ "unsure": false, "unsure_reason": null}
+```
+
+| `type` | Fields | Met when |
+|---|---|---|
+| `gpa` | `set`, `min_gpa` (0–4), `residence_only`, optional `min_credits` (> 0) | See [GPA](#gpa) |
+| `credits` | `set`, `min_credits` (> 0), `residence_only` | The student's counted credits in the set (only those taken at UW–Madison, if `residence_only`) are ≥ `min_credits`. CS BS: "15 credits in COMP SCI, taken on campus" |
+| `totals` | `min_courses` and/or `min_credits`, optional `set` | The courses assigned to this program's requirements (each counted once), limited to the set if given, meet both minimums. Math BS: "seven MATH courses for at least 21 credits." **Built last** |
+
+- **Constraints count all of the student's courses in the set,** not only assigned ones, unless the
+  set is or includes `"assigned"`. A `credits` or `totals` constraint whose result depends on a
+  course with grade I or NR is an unknown, like a node.
+- They do not consume courses.
+- They have the same `id`, `label`, `source_quote`, `unsure` and `unsure_reason` fields as nodes.
+- They are shown under the requirements as their own lines with their own statuses.
+
+**Residence** means the record entry is marked "taken at UW–Madison." We do not separate "on campus"
+from online UW–Madison courses. Both count, and `scope_note` says so wherever a page says "on campus."
+
+#### GPA
+
+- **Formula:** GPA = Σ(grade points × credits) ÷ Σ(credits), over **graded attempts** (A–F) in the
+  set, and only those at UW–Madison if `residence_only`.
+- **Every graded attempt counts,** including repeats.
+- **Met** when there is at least one graded attempt, the GPA is ≥ `min_gpa`, **and**, if
+  `min_credits` is given, the qualifying credits are ≥ `min_credits`.
+- **Rounding:** the GPA is compared **unrounded** (1.996 < 2.0 fails). It is **displayed** with 3
+  decimals, as UW–Madison shows GPAs ("2.000").
+- **Scenario P:** **in-progress** courses in the set count toward `min_credits` but not toward the
+  GPA. A student with 12 graded upper-level credits (GPA 3.1) and 3 in progress is therefore *In
+  progress* on "2.000 GPA on 15 upper-level credits."
+- **No graded attempts in the set:** not met, and the line says *"no graded courses yet."*
+
+### Grades and credits
+
+#### Grades
+
+UW–Madison has no plus or minus grades: AB sits between A and B, and BC between B and C.
+
+| Grade | Counts toward requirements? | GPA points |
+|---|---|---|
+| A, AB, B, BC, C, D | Yes (subject to `min_grade`) | 4.0, 3.5, 3.0, 2.5, 2.0, 1.0 |
+| F | No | 0.0 |
+| S, CR, P | Yes, unless `letter_grades_only` is true or `min_grade` is set | Not in GPA |
+| T (transfer, AP or exam credit) | Yes, unless `letter_grades_only` is true or `min_grade` is set. The entry's `at_uw` must be false | Not in GPA |
+| U, N, W | No | Not in GPA |
+| I, NR | Unknown → see [Statuses](#statuses) | Not in GPA |
+| *(none: in progress)* | Only in scenarios P and R | Not in GPA |
+
+Grade order for `min_grade`: A > AB > B > BC > C > D > F.
+
+**Allowed grades.** A record entry may hold **any grade in this table**, and nothing else: A, AB, B,
+BC, C, D, F, S, CR, P, T, U, N, W, I, NR. The record screen offers exactly this list.
+
+| Entry status | Grade |
+|---|---|
+| `completed` | **Must** have a grade |
+| `in_progress`, `planned` | Grade must be `null` |
+
+Example: MATH 221 by AP is a completed entry with grade `T` and `at_uw` false.
+
+#### Credits
+
+- **A record entry stores `credits`,** the credits the student took the course for.
+- For a fixed-credit course it defaults to the catalog value. For a variable-credit course (such as
+  1–3) the student enters it, and it must be within `credits_min`–`credits_max`.
+- **Every credit calculation uses the entry's `credits`.**
+
+#### Repeated courses
+
+- A course taken more than once counts **once**, unless its catalog `repeatable` is true. In that case
+  **each** completion counts, unless its code is in `count_repeats_once`.
+- **Which attempt counts** when only one does: the best by this ranking, among the attempts counted in
+  the current scenario:
+  1. A, AB, B, BC, C, D
+  2. T, S, CR, P
+  3. an in-progress or planned attempt (scenarios P and R only)
+  4. anything else
+
+  Ties go to the **latest** term. So an F followed by an in-progress retake counts the retake in P.
+- For GPA, every graded attempt counts.
+
+### Statuses
+
+The engine evaluates every node, constraint and note **three times**:
+
+| Scenario | Courses used | Unknowns: I/NR grades, `manual` nodes, `notes` |
+|---|---|---|
+| **C** (completed) | Completed entries only | Treated as **not met** |
+| **P** (planned) | Completed + in-progress + **planned** entries | Treated as **not met** |
+| **R** (review) | Same as P | Treated as **met** |
+
+**Planned entries.**
+- The audit and discovery pages pass only completed and in-progress entries.
+- The planner also passes the plan's `planned` entries. That gives its **projected audit**: planned
+  courses count like in-progress ones, and the screen labels the result "projected."
+
+| Status | Rule | Output value |
+|---|---|---|
+| **Satisfied** | Met in C | `"satisfied"` |
+| **In progress** | Not met in C, met in P | `"in_progress"` |
+| **Needs review** | Not met in P, met in R | `"needs_review"` |
+| **Not yet** | Not met in R | `"not_yet"` |
+
+This makes "never guess satisfied" mechanical:
+
+- An unknown can only move a result toward *Needs review*, never toward *Satisfied*.
+- A `manual` node that is not needed still lets its parent be satisfied. If `n_of` with n = 1 has a
+  satisfied course child and a manual child, the parent is Satisfied.
+- A `manual` node that is needed makes its parent *Needs review*.
+- **An `unsure` node** (or constraint) is **capped** at *Needs review*. It counts as **not met** in C
+  and P. In R it counts as whatever its own subtree gives in R.
+  - If its subtree would be Satisfied or In progress, it shows *Needs review*.
+  - If its subtree is *Not yet*, it stays *Not yet*, and "courses remaining" is computed from the
+    subtree as usual.
+  - This follows `CLAUDE.md`: "when a rule is unclear, return Needs review." When the admin resolves
+    the ambiguity, they set `unsure: false` and publish again.
+
+**The program's status** is computed the same way over all top-level requirements, constraints and
+notes.
+
+**Consequence for the CS BS:** its "39 total credits" requirement is `manual` (see the
+[worked example](#worked-example-cs-bs-abridged)). Until an admin rewrites it, **the CS BS can never
+be fully Satisfied**: the best a student sees is *Needs review* on that line, and the discovery count
+stops one short of Y. This is intended, and the demo script should mention it.
+
+### How courses match
+
+The engine matches rules to the record **by code**, never by a stored `course_id`:
+
+- **A `course` node, set `courses` list, `share_with.courses` or `count_repeats_once` entry** matches
+  a record entry if its code is one of that entry's `CourseFacts.codes`.
+- **A filter** matches if any of the entry's codes fits it.
+- **Cross-listings match automatically,** because every code of a course is in its `codes`.
+- **Renumbered or re-issued courses keep matching:** an old inactive course still has its old codes.
+- **Two record entries are attempts of the same course** if they have the same `course_id` **or**
+  share any code. That covers an old and a new `course_id` for the same course.
+
+### Assigning courses to requirements
+
+**Double counting within a program is off by default.** One counted course is assigned to at most one
+node in a program's `requirements` (CS BS footnote 1: "COMP SCI courses may only fulfill one COMP SCI
+major requirement area"). Exceptions:
+
+- `share_with` lets listed courses count toward two named nodes.
+- Constraints and `union` sets that include `"assigned"` look at courses without consuming them.
+
+**Set nodes take only what they need.**
+- A `from_set` node, and a `credits` node through its children, takes the **fewest** courses that meet
+  its minimums.
+- If it cannot be met, it takes every eligible course, so the student sees their progress.
+- Leftover eligible courses stay free for other nodes and for `pool`.
+
+**Goal.** Separately in each scenario, the engine chooses the assignment that maximizes, in this
+order:
+
+1. the number of satisfied top-level requirements
+2. the number of met constraints
+3. the number of satisfied nodes overall
+4. *(tie-break)* earlier nodes, in depth-first `order`, get earlier courses (by primary code)
+
+The tie-break makes the result **deterministic**: the same record always gives the same assignment.
+
+**What is shown.** The screens show the **P scenario's** assignment. Each assigned course is marked
+`completed` or `in_progress`. The C and R assignments are used only to compute statuses.
+
+**Method.**
+1. Every counted course has a set of options: each node it is eligible for, **plus "left free"**.
+   Leaving a course free can be best: a set node needs only a few, or a D grade would hurt a GPA
+   constraint through `"assigned"`.
+2. Branch-and-bound search runs over these options. Courses with only one eligible node have just two
+   options, so the search space is mostly the **contested** courses, those eligible for more than one
+   node.
+3. For the CS BS, about 15 courses are contested (the Electives list overlaps every Advanced list).
+
+The engine's tests decide whether this is fast enough (see Performance in [Engine tests](#engine-tests)).
+
+### Double counting and sharing
+
+- **Across programs** (for example the CS BS and the Statistics certificate), a course may count
+  toward both. This is the default because none of our four certificate pages limits overlap with a
+  major.
+- Every certificate audit and discovery card shows: *"Assumes courses can also count toward your
+  major; this certificate's Guide page sets no limit. Confirm with an advisor."*
+- `max_shared_credits` is reserved for a page that states a limit. It must be `null` for now (see the
+  field table).
+
+### Eligibility
+
+`backend/data/program_names.json` is the fixed list of program names. A student picks their declared
+programs from it on the record screen. `not_with` and `declared_name` may only use these names.
+Eligibility does not distinguish BA from BS, because the Guide's exclusions don't.
+
+```json
+{"names": [
+  "Computer Sciences major", "Mathematics major", "Statistics major", "Data Science major",
+  "Computer Engineering major", "Applied Mathematics, Engineering, and Physics (AMEP)",
+  "Computer Sciences certificate", "Mathematics certificate", "Statistics certificate",
+  "Data Science certificate", "Engineering Data Analytics certificate",
+  "Other major", "Other certificate"
+]}
+```
+
+| Program | `declared_name` | `not_with` (from its Guide page) |
+|---|---|---|
+| CS BS | Computer Sciences major | — |
+| Statistics certificate | Statistics certificate | Statistics major, Data Science major |
+| Data Science certificate | Data Science certificate | Data Science major, Engineering Data Analytics certificate |
+| Mathematics certificate | Mathematics certificate | Mathematics major, Applied Mathematics, Engineering, and Physics (AMEP) |
+| Mathematics BS | Mathematics major | — |
+| Statistics BS | Statistics major | — |
+
+The Computer Sciences certificate (not one of our six) would exclude "Computer Sciences major" and
+"Computer Engineering major"; recorded here for later.
+
+### Discovery
+
+**Which programs are considered:** every program with a published document, **except** the ones the
+student has declared, which appear on the audit page instead.
+- Programs the student is **not eligible** for are hidden. A line says *"N programs hidden because you
+  are not eligible to declare them"*, and it expands to show the names and reasons.
+
+**What each card shows:**
+
+- **"X of Y requirements"**: X is the number of top-level requirements that are Satisfied **or In
+  progress**, and Y is the number of top-level requirements.
+  - The card is shown when X / Y ≥ 0.60 (the proposal's threshold).
+  - Constraints and notes are listed on the card but are not part of X or Y.
+- **"About N courses remaining"**: the sum, over top-level requirements that are **Not yet** or
+  **Needs review**, of each one's minimum additional courses:
+
+  | Node type | Minimum additional courses |
+  |---|---|
+  | `course` | 1 |
+  | `all_of` | Sum over its children that are not Satisfied or In progress |
+  | `n_of` | The cheapest such children, enough to reach `n`, choosing **non-`manual`** children first. A `manual` child is used only if there are not enough others, and then the card gets the *Needs review* flag. So `n_of(1)[course, manual]` with nothing done shows 1, not 0 |
+  | `from_set` | max(missing courses, ⌈missing credits ÷ 3⌉) |
+  | `credits` | max(missing courses, ⌈missing credits ÷ 3⌉, Σ over `child_limits` of ⌈missing child-floor credits ÷ 3⌉) |
+  | `pool` | max(missing courses, ⌈missing credits ÷ 3⌉) from the `totals` constraint |
+  | `manual` | 0, plus a *Needs review* flag on the card |
+
+  In-progress courses are already counted as done, and the word "About" stays because 3 credits per
+  course is an estimate.
+- **The courses** (✓) counted for each requirement, and what is still missing. For a `course` node the
+  missing item is the code. For set and credits nodes it is a sentence such as *"3 more credits from
+  COMP SCI 400–699"*, because the engine is not given the whole catalog.
+- **`to_declare`**: its own status line on the card (see [to_declare](#to_declare)).
+- **The sharing disclaimer**, for certificates.
+
+### to_declare
+
+- `to_declare` nodes get the same four statuses and the same three-scenario evaluation.
+- **Its overall status line** is computed like the program status, but over the `to_declare`
+  top-level nodes only. If `to_declare` is empty, no line is shown and the output's `to_declare` is
+  `[]`.
+- They get their **own, separate assignment**. Courses used by `requirements` may also be used here,
+  because declaring and completing are different questions. Within `to_declare`, no double counting
+  applies.
+- They are shown on the discovery card and the audit page under *"To declare this program"*.
+- They **never** affect the program's completion status, X/Y, "courses remaining" or eligibility.
+  Eligibility comes only from `not_with`.
+
+### Prerequisites
+
+A **prerequisite document** has the same node format, in a smaller form:
+
+```json
+{"schema_version": 1, "kind": "prereq", "course": "COMP SCI 577", "nodes": [ ... ]}
+```
+
+- **Source text:** always the course's `requisites_text` from the catalog import, copied in
+  automatically when the draft is created. The `course` code must pass `lookup_code`.
+- **Courses with no prerequisites.** If a course's `requisites_text` is null or empty, it needs **no
+  document**. `check_prereqs` returns `"none_listed"` (*"No prerequisites listed"*), which counts as
+  covered. No draft can be created for such a course.
+- **Several root nodes** (`parent: null`) mean **all** of them are required. A prerequisite document
+  has at least one node.
+- **Allowed node types:** `course`, `all_of`, `n_of` and `manual`, with the node options `min_grade`
+  and `unsure` (no `caps`, `share_with` or `totals_once`).
+- **`allow_concurrent`:** a `course` node may set it, for text like "or concurrent enrollment."
+- **`manual` nodes** cover anything that is not about courses: "graduate/professional standing,"
+  "declared in …," "consent of instructor."
+- **`assume_unmet`:** a `manual` node may set it to true. The admin decides it for each node when
+  approving. It is meant for alternatives that a typical undergraduate does not have, like graduate
+  standing. Such a node counts as **not met** in scenario R too, so the result is *Not met* instead of
+  *Needs review*, with the note *"(alternatives such as graduate standing are not checked)."* It can
+  only make a result *less* favorable, so it never guesses "met."
+
+**The planner's check.** For course X planned in term T:
+
+| Scenario | Courses that count |
+|---|---|
+| C | Courses **completed** in terms before T |
+| P | Courses completed, **in progress** or **planned** in terms before T; plus, for nodes with `allow_concurrent`, courses in T itself |
+| R | As P, with unknowns treated as met (except `assume_unmet` nodes) |
+
+- **Grades:** grades and `min_grade` follow [Grades](#grades). A planned or in-progress course has no
+  grade yet, so it is assumed to meet `min_grade` in P and R.
+- **Same-term completed courses:** `allow_concurrent` also applies in C to courses already completed
+  in T. That only matters for terms entered after the fact.
+
+| Result | Rule | Output value |
+|---|---|---|
+| **Met** | Met in C | `"met"` |
+| **Met if your plan holds** | Not met in C, met in P | `"met_if_planned"` |
+| **Needs review** | Not met in P, met in R | `"needs_review"` |
+| **Not met** | Not met in R | `"not_met"` |
+| **No prerequisites listed** | X's `requisites_text` is null or empty | `"none_listed"` |
+| **Not checked** | X has requisites text but no published document | `"not_checked"` |
+
+The wording **"Not met"** (not "Not yet") is **on purpose**. A prerequisite is a check at a point in
+time, not a requirement still to be completed.
+
+**Coverage.** A prerequisite document is drafted for every course **named** in a published program
+document (see the definition under [Program document format](#program-document-format)) that has
+requisites text: about 100 courses. It goes through the same AI import and admin approval as programs.
+
+**Order, owners and dates:**
+- The **CS BS** courses come first, by **Nov 29**, approved by Bilal and Runyu together.
+- The rest follow each program's publication, by **Dec 4**.
+
+### Validation
+
+Code checks every draft, including a hand-written one, **before an admin can approve it**. A draft
+that fails any check is shown with its errors and cannot be approved.
+
+**Where validation lives.** It is pure code in `audit_engine/validate.py`:
+
+```python
+validate(document, source_text, resolve, subjects, program_names) -> list[ValidationError]
+```
+
+- **`resolve`** is passed in by the caller. It has the signature
+  `Callable[[str], str | Literal["inactive"] | None]` and returns a `course_id`, `"inactive"` or
+  `None`.
+- **`app/rules_store.py`** supplies a `resolve` built on `lookup_code` and `lookup_codes`.
+- **Tests** pass a dictionary-based one.
+
+So `audit_engine` never touches the database.
+
+1. **Shape.**
+   - The document matches the format above (Pydantic models in `audit_engine/rules.py`, used by
+     `audit_engine/validate.py`).
+   - Every field is within its pattern, length and numeric bounds:
+     - `min_credits` > 0, `0 ≤ min_gpa ≤ 4`, `max_courses` ≥ 1, `n` ≥ 1
+     - `number_min` ≤ `number_max`
+     - `order` ≥ 1 and unique among siblings
+   - One id namespace for the whole document.
+2. **Tree.**
+   - Every `parent` exists in the same list, and there are no cycles.
+   - The child rules are followed: which types have children; `credits` children are only `course` or
+     `from_set` without minimums.
+   - `n` is ≤ the number of children.
+   - Every `child_limits.child` is a real child.
+   - Every `share_with.node` is in `requirements`.
+3. **References.**
+   - Every set id used exists, and `union` sets have no cycles.
+   - Every `filter.subjects` entry is a `short` name in `subjects.json`.
+   - Every name in `not_with` and `declared_name` is in `program_names.json`.
+4. **Courses.** Every code in these fields passes `lookup_code`:
+   - `course.code`
+   - set `courses`
+   - `filter.exclude`
+   - `share_with.courses`
+   - `count_repeats_once`
+   - a prerequisite document's `course`
+
+   The error lists the unknown codes, with the message from
+   [Extra courses](#extra-courses-outside-our-subjects). If only an inactive course has the code, it
+   says *"inactive course"* instead. That is an error for a new draft, but **only a logged warning
+   during seeding** (see [Seeded rule files](#seeded-rule-files-approved-documents-in-the-repo)), so a
+   catalog change can never stop start-up.
+5. **Quotes.** Every `source_quote` must appear in the source text after both are normalized:
+   - whitespace collapsed
+   - Unicode NFKC
+   - curly quotes (‘ ’ “ ”) folded to straight quotes
+   - en and em dashes (– —) folded to `-`
+   - non-breaking spaces folded to spaces
+   - case kept
+
+   This catches invented rules: **a requirement with no real sentence behind it cannot pass.** Source
+   text is required for every draft; a hand-written document needs its Guide text pasted too.
+6. **Unsure.** `unsure: true` needs an `unsure_reason`. Unsure items are highlighted for the admin.
+   They do **not** block approval, but a published unsure item shows *Needs review* (see
+   [Statuses](#statuses)).
+7. **Supported features.** `pool`, `totals`, `share_with`, `totals_once` and a non-null
+   `max_shared_credits` fail with *"not supported yet"* until the engine supports them (see
+   [Scope](#scope)).
+8. **Test audit.**
+   - **Program document:** the engine runs the draft against an **empty** record, which must produce
+     no *Satisfied* top-level requirement, and against a record containing **every course the document
+     names** (definition above), each with grade A, at UW–Madison, completed in term `1272`, which must
+     not crash. Both results are shown to the admin.
+   - **Prerequisite document:** an empty record must not give `"met"`.
+
+### Lifecycle and storage
+
+A document has one of these statuses:
+
+- **`draft`**: being edited.
+- **`published`**: in use.
+- **`superseded`**: replaced by a newer published version.
+- **`discarded`**: rejected without publishing.
+
+All of this lives in **`backend/app/rules_store.py`**, not in the pure engine. It is tested against
+MySQL in `backend/tests/rules_store/`.
+
+1. **Creating a draft.**
+   - An AI import or a hand-written start creates a `draft` row with `version` = 1 + the highest
+     version for that program or course.
+   - Versions are unique per program or course (two unique indexes, below). If two drafts race for
+     the same number, the loser retries once with a new number.
+   - Several drafts may exist at once.
+   - A draft's `program.slug` (or prerequisite `course`) must match its row and never changes.
+2. **Editing a draft** updates that row in place and re-runs validation. Published rows are never
+   edited.
+3. **Discarding** sets `discarded`.
+   - **Approving an older draft is refused** if its `version` is lower than the published version's:
+     *"a newer version is published — start a new draft from it."*
+4. **Approving publishes,** in one transaction:
+   1. Validation runs again.
+   2. Every code is resolved with `lookup_codes` to **all** `course_id`s that carry it (active
+      first), and the map `{code: [course_id, …]}` is stored in `resolved_codes`. This is a **record
+      for admins and logs only**; the engine does not use it (see
+      [How courses match](#how-courses-match)).
+   3. The old published version, if any, becomes `superseded`, and this one becomes `published`.
+   4. For a program document, the `programs` row is created if missing, then updated from
+      `document.program` (slug, name, type, catalog year, URL) and its `published_version_id` set.
+      **The document is the source of truth;** `programs` is a lookup copy.
+5. **Only one published version** per program or course: a generated column
+   `published_key = IF(status = 'published', COALESCE(CONCAT('p:', program_slug), CONCAT('c:', course_id)), NULL)`
+   has a **unique index**. MySQL allows any number of NULLs in a unique index, so drafts are not
+   affected.
+
+**Tables:**
+
+`programs`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `slug` | `VARCHAR(40)` NOT NULL UNIQUE | |
+| `name` | `VARCHAR(120)` NOT NULL | |
+| `type` | `ENUM('major','certificate')` NOT NULL | |
+| `catalog_year` | `CHAR(7)` NOT NULL | `"2026-27"` |
+| `source_url` | `VARCHAR(300)` NOT NULL | |
+| `published_version_id` | `INT` NULL FK → `rule_versions` | |
+
+`rule_versions`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `kind` | `ENUM('program','prereq')` NOT NULL | |
+| `program_slug` | `VARCHAR(40)` NULL | Set when `kind = 'program'` (the row may exist before `programs` does) |
+| `course_id` | `VARCHAR(40)` NULL FK → `courses` **ON DELETE RESTRICT ON UPDATE RESTRICT** | Set when `kind = 'prereq'`. RESTRICT is required: MySQL refuses CHECK constraints and generated columns over columns whose foreign key uses CASCADE or SET NULL. Courses are never deleted anyway |
+| `version` | `INT` NOT NULL | Unique indexes `(program_slug, version)` and `(course_id, version)` (NULLs don't collide) |
+| `status` | `ENUM('draft','published','superseded','discarded')` NOT NULL | |
+| `document` | `JSON` NOT NULL | |
+| `source_text` | `MEDIUMTEXT` NOT NULL | |
+| `resolved_codes` | `JSON` NULL | Set at publish: `{code: [course_id, …]}`, for admins and logs only |
+| `content_hash` | `CHAR(64)` NOT NULL | SHA-256 of the canonical JSON of `{"document", "source_text"}` (keys sorted, no spaces). Used by seeding |
+| `created_from_import_id` | `INT` NULL FK → the AI pipeline's import table | Null for hand-written and seeded documents |
+| `created_by`, `approved_by` | `INT` NULL FK → `users` | |
+| `created_at`, `approved_at` | `DATETIME` | |
+| `published_key` | generated, `VARCHAR(60)` NULL UNIQUE | See step 5 |
+
+A check constraint makes **exactly one** of `program_slug` and `course_id` set, matching `kind`.
+
+#### Seeded rule files (approved documents in the repo)
+
+The database is not the only home for approved documents, so a fresh database, CI and `docker
+compose up` all start with them.
+
+- **Export.** Every published document can be exported, using the admin screen's **Export** button or
+  `python -m app.rules_store export`. It is saved to:
+  - `backend/data/rules/programs/<slug>.json`
+  - `backend/data/rules/prereqs/<primary code with spaces as _>.json`
+
+  These files are committed through a normal MR, so rule changes get a reviewed diff.
+- **File format** (`format` 1):
+
+  ```json
+  {"format": 1, "content_hash": "<64 hex>", "document": { ... }, "source_text": "..."}
+  ```
+
+  `content_hash` is computed as for the column.
+- **Seeding.** At start-up, `python -m app.rules_store seed` runs after `course_import load` and
+  before the synthetic-user seeds. For each file:
+  1. **Validate** it, in **seed mode**: a code that only an **inactive** course carries is a logged
+     warning, not an error. A course going inactive must never take the app down, and audits still
+     match old courses by code. Any **other** failure, including a code no course carries at all,
+     stops start-up, like a bad course snapshot.
+  2. **Compare** the file's `content_hash` with the published version's.
+     - No published version, or a **different** hash: publish the file as a new version, with
+       `approved_by` null and `created_from_import_id` null, and log it.
+     - The **same** hash: do nothing.
+- **The repo wins.** A rule change merged through an MR therefore reaches the VM on the next deploy.
+  - **Superseded versions are never deleted.** An approval made on the VM that was not exported is
+    superseded by the repo file on the next deploy, but stays in the database. Seeding logs that it
+    replaced a version with a different hash.
+  - **Workflow:** approve on any instance → Export → commit through an MR.
+- **Re-checking codes.** Seeding also re-resolves every published document's codes and logs, for the
+  admin, any code that no **active** course carries any more. Nothing else changes: audits match by
+  code (see [How courses match](#how-courses-match)), so they are not affected.
+
+### Engine interface
+
+The engine is the pure package `backend/audit_engine/`. It has no web, database or model code, so it
+can be tested on its own. Course lookups reach it only through the `resolve` function, and rules only
+as `PublishedRules` objects; storage is in `app/rules_store.py`. All inputs and outputs are Pydantic
+models in `audit_engine/models.py`.
+
+```python
+def audit_program(rules: PublishedRules, record: list[RecordEntry],
+                  catalog: dict[str, CourseFacts], declared: list[str]) -> ProgramAudit: ...
+
+def discover(all_rules: list[PublishedRules], record: list[RecordEntry],
+             catalog: dict[str, CourseFacts], declared: list[str]) -> Discovery: ...
+
+def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
+                  record: list[RecordEntry], catalog: dict[str, CourseFacts]) -> PrereqResult: ...
+```
+
+| Input | Fields |
+|---|---|
+| `PublishedRules` | `document`, `version` |
+| `RecordEntry` | `course_id`, `term` (term code), `status` (`completed` \| `in_progress` \| `planned`), `grade` (from the Grades table; required for `completed`, `null` otherwise), `credits`, `at_uw` |
+| `CourseFacts` | `course_id`, `codes` (**all** its `course_codes` rows, primary first, including for inactive courses), `repeatable`, `credits_min`, `credits_max`. The API passes facts for every course on the record |
+
+`ProgramAudit` output fields:
+
+- `slug`, `name`, `catalog_year`, `status`, `eligible`
+- `ineligible_because`: a list of names
+- `requirements`: a list of `NodeResult`, each with:
+  - `id`, `parent`, `label`, `status`, `unsure`
+  - `assigned`: a list of `{course_id, code, term, state}`, where `code` is the code that matched and
+    `state` is `completed`, `in_progress` or `planned`. It is ordered by term, then code, so two
+    counted completions of a repeatable course are told apart by `term`
+  - `missing`: a list of strings (see [Output text](#output-text))
+- `constraints`: a list of `{id, label, status, detail}`. `detail` is text like *"GPA 3.12 on 18
+  credits"* or *"no graded courses yet"*
+- `notes`: a list of `{id, text, status}`
+- `to_declare`: a list of `NodeResult`
+- `x_of_y`: `{x, y}`
+- `courses_remaining`: an integer
+- `flags`, sorted alphabetically:
+
+  | Flag | Set when |
+  |---|---|
+  | `"needs_review"` | Any top-level requirement, constraint or note has status `needs_review`, or "courses remaining" used a `manual` child |
+  | `"sharing_disclaimer"` | The program is a **certificate** |
+  | `"degree_requirements_not_checked"` | The program is a **major** |
+
+`Discovery`:
+
+- `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60, sorted by X/Y descending, then `slug`
+- `hidden`: a list of `{name, because}`
+
+`PrereqResult`: `course_id`, `term`, `result` (output values above), `nodes` (a list of
+`NodeResult`), `note`.
+
+#### Output text
+
+Every sentence the engine writes comes from these templates, so outputs are byte-stable and eval
+scoring can match them:
+
+| Where | When | Exact text |
+|---|---|---|
+| `missing` on **any** node | Status Satisfied or In progress | `[]` |
+| `missing` on `course` | Otherwise | `["<code>"]` (the code the node names) |
+| `missing` on `all_of`, `n_of` | Always | `[]`; the children carry their own `missing` |
+| `missing` on `from_set` | Credits short | `["<k> more credit(s) from <the set's label>"]` |
+| `missing` on `from_set` | Courses short, credits met | `["<k> more course(s) from <the set's label>"]` |
+| `missing` on `credits` | Same two cases | Same two sentences with **the node's own label** |
+| `missing` on `pool` | Totals short | `["<k> more course(s) toward the program total"]` and/or `["<c> more credit(s) toward the program total"]`, courses first |
+| `missing` on `manual` | Not Satisfied | `["<text>"]` |
+
+"`(s)`" means: singular when the number is exactly 1 (`"1 more credit"`), plural otherwise
+(`"2 more credits"`, `"1.5 more credits"`). `missing` is **always a list of strings**.
+| constraint `detail` | `gpa`, graded courses exist | `"GPA <x.xxx> on <c> credits"` |
+| constraint `detail` | `gpa`, none | `"no graded courses yet"` |
+| constraint `detail` | `credits`, `totals` | `"<have> of <need> credits"` (and `"; <have> of <need> courses"` for totals with `min_courses`) |
+| `PrereqResult.note` | `assume_unmet` used | `"(alternatives such as graduate standing are not checked)"` |
+| `PrereqResult.note` | `none_listed` | `"No prerequisites listed"` |
+| `PrereqResult.note` | otherwise | `""` |
+
+Credits in text are written like the snapshot: `3`, or `1.5`.
+
+**Serialization.** Output is serialized with `model_dump_json()`:
+
+- lists in tree order (depth-first by `order`)
+- floats rounded to 2 decimals
+- no timestamps
+
+The same input therefore always gives **byte-identical** JSON. The API returns this JSON as is, and
+the screens show nothing that is not in it.
+
+### Worked example: CS BS (abridged)
+
+These are real requirements from the CS BS Guide page, catalog year 2026–27.
+
+**Abridged:**
+- The Basic CS courses after 240, and the course nodes under Software & Hardware, are shortened.
+- **Linear Algebra** (one of 5) and **Probability or Statistics** (one of 9) are left out; they would
+  be `order` 3 and 4.
+- **Applications** (one) and **Electives** (two) are left out; they would be `order` 7 and 8.
+
+The full document will be `backend/data/rules/programs/cs-bs.json`. Bilal writes it by **Nov 22**,
+and it doubles as the eval gold file.
+
+```json
+{
+  "schema_version": 1, "kind": "program",
+  "program": {"slug": "cs-bs", "name": "Computer Sciences, BS", "declared_name": "Computer Sciences major",
+              "type": "major", "catalog_year": "2026-27",
+              "source_url": "https://guide.wisc.edu/undergraduate/letters-science/computer-sciences/computer-sciences-bs/",
+              "scope_note": "Standard major. Honors in the Major is not included. \"On campus\" is treated as \"taken at UW–Madison.\""},
+  "eligibility": {"not_with": []}, "letter_grades_only": false, "max_shared_credits": null,
+  "count_repeats_once": [],
+  "course_sets": [
+    {"id": "all_cs", "label": "All COMP SCI courses", "filter": {"subjects": ["COMP SCI"]},
+     "source_quote": "2.000 GPA in all COMP SCI courses and courses counting toward the major"},
+    {"id": "cs_and_major", "label": "COMP SCI and major courses", "union": ["all_cs", "assigned"],
+     "source_quote": "2.000 GPA in all COMP SCI courses and courses counting toward the major"},
+    {"id": "upper_cs", "label": "COMP SCI 400–699",
+     "filter": {"subjects": ["COMP SCI"], "number_min": 400, "number_max": 699},
+     "source_quote": "COMP SCI courses numbered 400 through 699 count as Upper Level."}
+  ],
+  "requirements": [
+    {"id": "found_math", "parent": null, "order": 1, "type": "all_of", "label": "Foundational Math",
+     "source_quote": "Foundational Math Courses", "unsure": false, "unsure_reason": null},
+    {"id": "m221", "parent": "found_math", "order": 1, "type": "course", "code": "MATH 221", "label": "MATH 221",
+     "source_quote": "MATH 221", "unsure": false, "unsure_reason": null},
+    {"id": "m222", "parent": "found_math", "order": 2, "type": "course", "code": "MATH 222", "label": "MATH 222",
+     "source_quote": "MATH 222", "unsure": false, "unsure_reason": null},
+
+    {"id": "basic_cs", "parent": null, "order": 2, "type": "all_of", "label": "Basic Computer Sciences",
+     "source_quote": "Basic Computer Sciences", "unsure": false, "unsure_reason": null},
+    {"id": "cs240", "parent": "basic_cs", "order": 1, "type": "course", "code": "COMP SCI 240", "label": "COMP SCI/MATH 240",
+     "source_quote": "Introduction to Discrete Mathematics", "unsure": false, "unsure_reason": null},
+    "… COMP SCI 252, 300, 354, 400 the same way (order 2–5) …",
+
+    {"id": "theory", "parent": null, "order": 5, "type": "n_of", "n": 1, "label": "Theory of Computer Science (one)",
+     "source_quote": "Theory of Computer Science", "unsure": false, "unsure_reason": null},
+    {"id": "t577", "parent": "theory", "order": 1, "type": "course", "code": "COMP SCI 577", "label": "COMP SCI 577",
+     "source_quote": "Introduction to Algorithms", "unsure": false, "unsure_reason": null},
+    {"id": "t520", "parent": "theory", "order": 2, "type": "course", "code": "COMP SCI 520", "label": "COMP SCI 520",
+     "source_quote": "Introduction to Theory of Computing", "unsure": false, "unsure_reason": null},
+
+    {"id": "sw_hw", "parent": null, "order": 6, "type": "n_of", "n": 2, "label": "Software & Hardware (two)",
+     "source_quote": "Software & Hardware", "unsure": false, "unsure_reason": null},
+    {"id": "pl_pair", "parent": "sw_hw", "order": 3, "type": "n_of", "n": 1, "label": "COMP SCI 536 or 538",
+     "source_quote": "or COMP SCI 538", "unsure": false, "unsure_reason": null},
+    "… one course node per listed course (order 1, 2, 4–13), with 536 and 538 under pl_pair …",
+
+    {"id": "total39", "parent": null, "order": 9, "type": "manual",
+     "text": "A minimum of 39 total credits as detailed in the major requirements.",
+     "label": "39 total credits in the major",
+     "source_quote": "Students must complete a minimum of 39 total credits as detailed below.",
+     "unsure": true,
+     "unsure_reason": "The sentence comes after Foundational Math, so it is unclear whether MATH 221 and 222 count toward the 39."}
+  ],
+  "to_declare": [],
+  "constraints": [
+    {"id": "major_gpa", "type": "gpa", "label": "2.000 GPA in COMP SCI and major courses", "set": "cs_and_major",
+     "min_gpa": 2.0, "residence_only": false, "min_credits": null,
+     "source_quote": "2.000 GPA in all COMP SCI courses and courses counting toward the major", "unsure": false, "unsure_reason": null},
+    {"id": "upper_gpa", "type": "gpa", "label": "2.000 GPA on 15 upper-level credits at UW–Madison", "set": "upper_cs",
+     "min_gpa": 2.0, "residence_only": true, "min_credits": 15,
+     "source_quote": "2.000 GPA on 15 upper-level credits, taken in residence", "unsure": false, "unsure_reason": null},
+    {"id": "cs_campus", "type": "credits", "label": "15 COMP SCI credits at UW–Madison", "set": "all_cs",
+     "min_credits": 15, "residence_only": true,
+     "source_quote": "15 credits in COMP SCI, taken on campus", "unsure": false, "unsure_reason": null}
+  ],
+  "notes": []
+}
+```
+
+The strings beginning with "…" mark where the example is shortened. They are not valid in a real
+document.
+
+**The "39 credits" node shows the design working.**
+- **The model:** the sentence is ambiguous, so the import marks it `unsure` and the admin sees it
+  highlighted.
+- **The admin:** decides between a `credits` node over the major's requirements and a `manual` node.
+- **The engine:** until then, the line is *Needs review*, so it is never guessed.
+
+### Engine tests
+
+There are two test folders:
+
+- **`backend/tests/audit_engine/`:** pure tests, no database.
+- **`backend/tests/rules_store/`:** the **Lifecycle** and **Seeding** rows below, run against MySQL.
+
+Engine tests use **synthetic** records and **small made-up documents** labeled as illustrative, except
+where a test says it uses the CS BS file.
+
+**CS BS fixtures:** the three synthetic students and their expected outputs live in
+`backend/tests/audit_engine/fixtures/cs_bs_students.json`. Bilal writes them with the CS BS file, by
+Nov 22.
+
+| Test | Passes when |
+|---|---|
+| Statuses | For one `course` node: completed with B → Satisfied; in progress → In progress; grade I → Needs review; F → Not yet |
+| `manual` needed vs. not needed | `n_of(1)[course ✓, manual]` → Satisfied; `all_of[course ✓, manual]` → Needs review |
+| `unsure` | A satisfied node with `unsure: true` → Needs review; the same node with nothing on the record → Not yet |
+| Grades on entries | A `completed` entry without a grade is rejected; `T` counts like S and is not in GPA; a `planned` entry with a grade is rejected |
+| Planned entries | A planned course fills its node in P → In progress (projected) |
+| `min_grade` inheritance | Parent `C`, child `B` → B applies; parent `B`, child `C` → B applies |
+| GPA rounding | A GPA of 1.996 against `min_gpa: 2.0` → not met; displayed "1.996" |
+| `to_declare` assignment | A course used by a requirement also satisfies a `to_declare` node |
+| Never guesses satisfied | No combination of unknowns gives Satisfied unless scenario C is met (property test over random small trees) |
+| No double counting | A course listed under Theory and Electives fills only one. With 577, 520 and one other elective, Theory and Electives (n = 2) are both filled, using the best assignment rather than first match |
+| Set nodes take only what they need | `from_set(min_credits: 3)` with three eligible 3-credit courses takes one; the other two stay free |
+| Constraints in the goal | The D must be in a **non-COMP SCI** course, because `all_cs` includes every COMP SCI course. Fixture: Linear Algebra (one of MATH 340, MATH 341) with MATH 340 = D and MATH 341 = B, and other courses giving a major GPA just above 2.0 only without the D. MATH 341 is assigned, MATH 340 is left free, and the GPA constraint is met |
+| `credits` with `child_limits` | 15 credits with 9 Domain credits → only 6 Domain counted; DS-style "≥ 3 from Fundamental" enforced |
+| `caps` | Two Introductory Probability courses → only one counts |
+| `min_grade`, `letter_grades_only` | With `min_grade: "C"`, a D does not count; S does not count when `letter_grades_only` |
+| Repeats | A non-repeatable course taken twice counts once with the best grade; a repeatable one counts twice; `count_repeats_once` overrides |
+| Variable credits | A 1–3 credit course entered as 2 credits contributes 2 to credits nodes and GPA |
+| GPA constraint | Credit-weighted; `residence_only` and `min_credits` applied; 12 graded + 3 in-progress credits → In progress; no graded courses → Not yet with "no graded courses yet" |
+| Cross-listing | MATH 240 on the record satisfies the `COMP SCI 240` node through `CourseFacts.codes` |
+| Renumbered course | A record entry for an **inactive** course with code `COMP SCI 577` satisfies the `COMP SCI 577` node even though the active course with that code has a different `course_id` |
+| Seed with inactive code (`rules_store`) | Seeding a file that names a code only an inactive course carries logs a warning and does not stop start-up |
+| Repeat ranking | F in 1272, then in progress in 1274 → the in-progress attempt is assigned in P; two equal grades → the later term |
+| `credits` cap and `min_courses` | A course that crosses a child's `max_credits` counts partly in credits and fully in `min_courses`; one wholly over the cap stays free |
+| Flags and plurals | A certificate gets `sharing_disclaimer`; a major gets `degree_requirements_not_checked`; "1 more credit" and "2 more credits" are produced exactly |
+| Approving an older draft | Approving v3 while v5 is published is refused |
+| Eligibility | A student declared in "Statistics major" does not see the Statistics certificate, and `hidden` names it with the reason |
+| Discovery | Fixed fixture → exact X/Y (In progress counts toward X) and courses remaining; declared programs are not cards |
+| `to_declare` | Has its own status and does not change X/Y or eligibility |
+| Prerequisites | Prerequisite completed in T−1 → Met; planned in T−1 → Met if your plan holds; same term without `allow_concurrent` → Not met; with it → Met if your plan holds; `assume_unmet` manual → Not met; requisites text but no document → Not checked; no requisites text → No prerequisites listed |
+| `credits` remaining with floors | DS-style node: 6 credits met but only 0 Fundamental → courses remaining = 1 |
+| Output text | Each template in [Output text](#output-text) is produced exactly by one fixture |
+| Determinism | The same input audited twice gives byte-identical JSON |
+| Validation | One failing fixture per rule in [Validation](#validation); a `source_quote` not in the source text is rejected; curly-quote and en-dash differences are accepted |
+| Lifecycle | A second publish supersedes the first; two published rows for one program violate the unique index; discarding works; editing a published row is refused |
+| Seeding | A fresh database gets every file in `backend/data/rules/` published; a file with the same hash changes nothing; a file with a different hash supersedes the published version and keeps the old row; an invalid file stops start-up |
+| CS BS file | `cs-bs.json` validates, and the three fixture students give exactly the expected output |
+| Performance | 60-course record on the CI runner: one CS BS audit ≤ 400 ms, discovery over 6 programs ≤ 3 s (the VM target is half of each) |
+| Engine shows no model output | `audit_engine` imports nothing from the AI pipeline package or any model SDK (checked in `sys.modules`); the API's audit, discovery and prereq endpoints return exactly the engine's JSON (compared byte for byte in API tests) |
+
+### Change from the proposal
+
+- **Minors are not covered.** The proposal's discovery must-have says "majors, minors and
+  certificates." The six programs we chose are three majors and three certificates. `program.type`
+  only allows `major` and `certificate`, and adding `minor` later is a one-word change.
+- **Discovery is stricter about eligibility** than the proposal described: ineligible programs are
+  hidden, with a line explaining why.
+
+Runyu approves both in the MR for this section.
+
+### Depends on other sections
+
+- **Data model:**
+  - Record entries need `term`, `status` (`completed` \| `in_progress` \| `planned`), `grade` (the
+    Grades list only), `credits` and `at_uw` (a checkbox, default checked).
+  - The user profile needs declared program names from `program_names.json`.
+- **AI pipeline:** the rule-import flow (prompt, Gemini structured output in this format, and the
+  import table referenced by `created_from_import_id`) and the admin review screen are specified there.
+- **API:** the endpoints for audit, discovery, prerequisite check, rule drafts, validation, approval
+  and export.
+- **Deploy:** the start-up order becomes migrations → `course_import load` → `app.rules_store seed`
+  → user seeds → uvicorn.
+- **Migrations:** `rule_versions` has foreign keys to `users` and the AI import table. Its migration
+  comes **after** theirs, which are defined in the Data model and AI pipeline sections. Until those
+  exist, the engine and its pure tests can be built, but `rules_store` cannot.
+- **Course data import:** codes, `lookup_code`, `subjects.json`, catalog credits and `repeatable` come
+  from there.
+
 ## Acceptance criteria
 
 For each must-have feature, a testable statement of "done".
 
 | Feature | Done when |
 |---|---|
-| Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run uses 18 attempts. The first real full `fetch` uses ≤ 25 attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
+| Program rules and audit engine | Every test in [Engine tests](#engine-tests) passes in CI, including "Engine shows no model output." `backend/data/rules/programs/` holds documents for the first four programs in the build order, and the "Seeding" test publishes them into a fresh database without errors. The CS BS file gives exactly the expected output for the three fixture students. |
+| Prerequisite checks | The test `test_cs_bs_prereq_coverage` in `backend/tests/rules_store/` passes. It loads the committed `snapshot.json`, seeds `backend/data/rules/`, and asserts that for every course **named** in the CS BS document, `check_prereqs` returns something other than `not_checked`: either a published document or `none_listed`. |
+| Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
 | ... | ... |
 
 ## Scope summary
