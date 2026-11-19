@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore programs — Course Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">◈</span> Course Compass</div>
+    <div class="nav">
+      <a href="01-record.html"><span class="step">1</span> My record</a>
+      <a href="02-audit.html"><span class="step">2</span> Degree audit</a>
+      <a href="03-discover.html" class="active"><span class="step">3</span> Explore programs</a>
+      <a href="04-advisor.html"><span class="step">4</span> Advisor</a>
+      <a href="05-planner.html"><span class="step">5</span> Planner</a>
+    </div>
+    <div class="user"><b>Alex Rivera</b>CS BS · Catalog 2024–25</div>
+  </nav>
+
+  <main class="main">
+    <div class="mockbar">Mock-up · fake data · program names and requirements are illustrative</div>
+
+    <div class="page-head">
+      <div>
+        <h1>Programs you're close to</h1>
+        <p class="muted">We ran your record against <b>6 modeled programs</b>. These are the ones where you've satisfied at least 60% of the requirements.</p>
+      </div>
+      <div class="row">
+        <label class="small muted">Show at least</label>
+        <select><option>60% (default)</option><option>50%</option><option>75%</option></select>
+        <select><option>All types</option><option>Majors</option><option>Minors</option><option>Certificates</option></select>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="row"><span class="tag">Certificate</span><span class="chip ok">Nearly complete</span><span class="spacer"></span><span class="small muted">Catalog 2024–25</span></div>
+        <h2 style="margin: 10px 0 2px;">Mathematics</h2>
+        <p style="font-size: 18px; margin: 0 0 8px;"><b>4 of 5 requirements</b> satisfied — <b>1 course remaining</b></p>
+        <div class="bar" style="margin-bottom: 12px;"><span class="done" style="width: 80%"></span></div>
+        <p class="small"><b>Already counts</b></p>
+        <div class="course-list"><span class="course done">✓ MATH 221</span><span class="course done">✓ MATH 222</span><span class="course done">✓ MATH 234</span><span class="course done">✓ MATH 340</span></div>
+        <p class="small"><b>Still missing</b> · one upper-level MATH course</p>
+        <div class="course-list"><span class="course miss">MATH 431 or 475 or 521…</span></div>
+        <div class="row" style="margin-top: 12px;"><a class="btn sm" href="#">Why this match?</a><a class="btn sm primary" href="04-advisor.html">Ask the advisor</a><a class="btn sm ghost" href="05-planner.html">Add to what-if</a></div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="row"><span class="tag">Certificate</span><span class="chip info">Strong match</span><span class="spacer"></span><span class="small muted">Catalog 2024–25</span></div>
+        <h2 style="margin: 10px 0 2px;">Statistics</h2>
+        <p style="font-size: 18px; margin: 0 0 8px;"><b>3 of 4 requirements</b> satisfied — <b>2 courses remaining</b></p>
+        <div class="bar" style="margin-bottom: 12px;"><span class="done" style="width: 62%"></span><span class="ip" style="width: 13%"></span></div>
+        <p class="small"><b>Already counts</b></p>
+        <div class="course-list"><span class="course done">✓ STAT 240</span><span class="course done">✓ MATH 221</span><span class="course done">✓ COMP SCI 300</span><span class="course ip">◔ STAT 340 (in progress)</span></div>
+        <p class="small"><b>Still missing</b> · 2 courses from the advanced list</p>
+        <div class="course-list"><span class="course miss">STAT 333</span><span class="course miss">STAT 309</span><span class="course miss">+4 options</span></div>
+        <div class="callout info" style="margin-top: 10px; font-size: 13px;"><span>ⓘ</span><span>The last requirement needs 2 courses, so "75%" understates the work left.</span></div>
+        <div class="row" style="margin-top: 12px;"><a class="btn sm" href="#">Why this match?</a><a class="btn sm primary" href="04-advisor.html">Ask the advisor</a><a class="btn sm ghost" href="05-planner.html">Add to what-if</a></div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="row"><span class="tag">Major</span><span class="chip prog">Worth exploring</span><span class="spacer"></span><span class="small muted">Catalog 2024–25</span></div>
+        <h2 style="margin: 10px 0 2px;">Data Science, BS</h2>
+        <p style="font-size: 18px; margin: 0 0 8px;"><b>6 of 9 requirements</b> satisfied — <b>≈ 5 courses remaining</b></p>
+        <div class="bar" style="margin-bottom: 12px;"><span class="done" style="width: 67%"></span></div>
+        <p class="small"><b>Already counts</b></p>
+        <div class="course-list"><span class="course done">✓ COMP SCI 300</span><span class="course done">✓ STAT 240</span><span class="course done">✓ MATH 340</span><span class="course done">+3 more</span></div>
+        <p class="small"><b>Still missing</b></p>
+        <div class="course-list"><span class="course miss">Data ethics course</span><span class="course miss">2 DS electives</span><span class="course miss">Capstone</span></div>
+        <p class="small muted" style="margin-top: 8px;">Double-counting with your CS major is limited. See the details.</p>
+        <div class="row" style="margin-top: 12px;"><a class="btn sm" href="#">Why this match?</a><a class="btn sm primary" href="04-advisor.html">Ask the advisor</a><a class="btn sm ghost" href="05-planner.html">Add to what-if</a></div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <div class="row"><span class="tag">Minor</span><span class="chip prog">Worth exploring</span><span class="spacer"></span><span class="small muted">Catalog 2024–25</span></div>
+        <h2 style="margin: 10px 0 2px;">Example minor</h2>
+        <p style="font-size: 18px; margin: 0 0 8px;"><b>2 of 3 requirements</b> satisfied — <b>2 courses remaining</b></p>
+        <div class="bar" style="margin-bottom: 12px;"><span class="done" style="width: 67%"></span></div>
+        <p class="small muted">Placeholder: we'll add the minors UW–Madison actually offers after checking the Guide.</p>
+        <div class="row" style="margin-top: 12px;"><a class="btn sm" href="#">Why this match?</a></div>
+      </div>
+    </div>
+
+    <p class="small muted" style="margin-top: 16px;">Hidden: 2 programs below 60% (Economics certificate 40%, Computer Engineering 25%). <a href="#">Show them</a></p>
+
+    <p class="disclaimer">"Satisfied" means all requirements <i>modeled in Course Compass</i> appear met. It does not guarantee you can declare the program or that it will appear on your transcript. Confirm with the program's advisor.</p>
+  </main>
+</div>
+</body>
+</html>

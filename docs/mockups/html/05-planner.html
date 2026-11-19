@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner — Course Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">◈</span> Course Compass</div>
+    <div class="nav">
+      <a href="01-record.html"><span class="step">1</span> My record</a>
+      <a href="02-audit.html"><span class="step">2</span> Degree audit</a>
+      <a href="03-discover.html"><span class="step">3</span> Explore programs</a>
+      <a href="04-advisor.html"><span class="step">4</span> Advisor</a>
+      <a href="05-planner.html" class="active"><span class="step">5</span> Planner</a>
+    </div>
+    <div class="user"><b>Alex Rivera</b>CS BS · Catalog 2024–25</div>
+  </nav>
+
+  <main class="main wide">
+    <div class="mockbar">Mock-up · fake data</div>
+
+    <div class="page-head">
+      <div>
+        <div class="row"><h1>CS + Statistics certificate</h1><span class="chip info">What-if scenario</span></div>
+        <p class="muted">Draft from the advisor · your real record is unchanged</p>
+      </div>
+      <div class="row">
+        <select><option>Compare with: Current path (CS only)</option><option>Plan B</option></select>
+        <button class="btn">Discard</button>
+        <button class="btn primary">Save scenario</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="stack">
+        <!-- Projected impact -->
+        <div class="card">
+          <h2>Projected impact</h2>
+          <div class="grid grid-2">
+            <div>
+              <div class="small muted">Current path (CS BS)</div>
+              <p><b>6</b> requirements left · <b>≈ 7</b> courses · <b>32</b> cr</p>
+            </div>
+            <div>
+              <div class="small muted">This scenario (CS BS + Statistics cert.)</div>
+              <p><b>0</b> requirements left after Spring 2028 · <b>+2</b> courses · <b>+6</b> cr vs. current</p>
+            </div>
+          </div>
+          <div class="row small" style="margin-top: 4px;"><span class="chip ok">✓ CS BS: all modeled requirements planned</span><span class="chip ok">✓ Statistics cert: all planned</span><span class="chip review">? 1 requirement needs review</span></div>
+        </div>
+
+        <!-- Terms -->
+        <div class="grid grid-3">
+          <div class="term">
+            <div class="term-head"><b>Spring 2027</b><span class="small muted">14 cr · typical</span></div>
+            <div class="pc"><div class="top"><b>COMP SCI 540</b><span>3</span></div><div class="muted">→ Software & applications</div></div>
+            <div class="pc"><div class="top"><b>COMP SCI 506</b><span>3</span></div><div class="muted">→ Software & applications</div></div>
+            <div class="pc"><div class="top"><b>STAT 333</b><span>4</span></div><div class="muted">→ Stat cert · advanced (1/2)</div></div>
+            <div class="pc"><div class="top"><b>COM ARTS 262</b><span>3</span></div><div class="muted">→ Communication B</div></div>
+            <a class="small" href="#">+ Add course</a>
+          </div>
+          <div class="term">
+            <div class="term-head"><b>Fall 2027</b><span class="small muted">15 cr · typical</span></div>
+            <div class="pc warn"><div class="top"><b>COMP SCI 559</b><span>3</span></div><div class="muted">→ CS electives</div><div class="small" style="color: var(--amber); margin-top: 4px;">⚠ Prerequisite MATH 234 not on your record yet</div></div>
+            <div class="pc"><div class="top"><b>STAT 309</b><span>3</span></div><div class="muted">→ Stat cert · advanced (2/2)</div></div>
+            <div class="pc"><div class="top"><b>Humanities course</b><span>3</span></div><div class="muted">→ Humanities breadth</div></div>
+            <div class="pc"><div class="top"><b>Free elective</b><span>3</span></div><div class="muted">→ credits only</div></div>
+            <a class="small" href="#">+ Add course</a>
+          </div>
+          <div class="term">
+            <div class="term-head"><b>Spring 2028</b><span class="small muted">15 cr · typical</span></div>
+            <div class="pc"><div class="top"><b>COMP SCI 570</b><span>3</span></div><div class="muted">→ CS electives</div></div>
+            <div class="pc"><div class="top"><b>COMP SCI 532</b><span>3</span></div><div class="muted">→ CS electives</div></div>
+            <div class="pc"><div class="top"><b>Humanities course</b><span>3</span></div><div class="muted">→ Humanities breadth</div></div>
+            <div class="pc"><div class="top"><b>Free elective</b><span>3</span></div><div class="muted">→ credits only</div></div>
+            <a class="small" href="#">+ Add course</a>
+          </div>
+        </div>
+        <div class="callout info"><span>ⓘ</span><span>We don't have reliable data on which semesters courses are offered, so the planner doesn't check that. Confirm in the course search before you enroll.</span></div>
+      </div>
+
+      <!-- Course search: shows what it counts for BEFORE adding (interview feedback) -->
+      <div class="card">
+        <h2>Add a course</h2>
+        <input style="width: 100%; margin-bottom: 10px;" value="machine learning">
+        <div class="result">
+          <div class="row"><b>COMP SCI 532</b><span class="muted">3 cr</span><span class="spacer"></span><button class="btn sm">Add</button></div>
+          <div>Would count toward: <span class="chip info">CS electives</span></div>
+          <div class="small" style="color: var(--green);">✓ Prerequisites met</div>
+        </div>
+        <div class="result">
+          <div class="row"><b>STAT 451</b><span class="muted">3 cr</span><span class="spacer"></span><button class="btn sm">Add</button></div>
+          <div>Would count toward: <span class="chip info">Stat cert · advanced</span> <span class="small muted">(not also a CS elective)</span></div>
+          <div class="small" style="color: var(--green);">✓ Prerequisites met</div>
+        </div>
+        <div class="result">
+          <div class="row"><b>COMP SCI 760</b><span class="muted">3 cr</span><span class="spacer"></span><button class="btn sm">Add</button></div>
+          <div>Would count toward: <span class="chip review">nothing outstanding</span></div>
+          <div class="small" style="color: var(--red);">✕ Prerequisites not met: COMP SCI 540</div>
+        </div>
+        <p class="small muted">Chips show the outstanding requirement each course would fill, before you add it.</p>
+      </div>
+    </div>
+
+    <p class="disclaimer">Planned courses never count as completed. Projections use the rules modeled for catalog year 2024–25.</p>
+  </main>
+</div>
+</body>
+</html>
