@@ -60,6 +60,10 @@ merely remember is `[?]`.
    describing work.
 2. **Spec status.** In `docs/spec.md`, list each `##` section and whether it is still template
    (`...` rows/bullets), has a `**Status:**` line, or is filled. Read it from the file — don't recall.
+   **Spec work usually sits on unmerged branches**, so also check every branch from step 1 that
+   changes the spec (`git diff --stat origin/main...<branch> -- docs/spec.md`), read its version with
+   `git show <branch>:docs/spec.md`, and say per section **where** it exists: "on main" or "only on
+   branch X". Never report a section as missing just because the current branch lacks it.
 3. **Deadlines.** Read the Schedule table in `docs/proposal.md` and the dates in `rubric.md`; list the
    next ones from today's date.
 4. **Re-read, don't recall.** Re-open every file the handoff will mention. Any path or line number
@@ -89,6 +93,10 @@ If not, add the file, the section, the reason — or delete the entry.
 Show the user a 5-line summary of the handoff. Commit `docs/handoff.md` on the **current branch**
 (never `main`) only after the user agrees; never push without being asked. If the current branch is
 `main`, ask which branch to use.
+
+**Merge conflicts on `docs/handoff.md`** are expected when two branches each carry a handoff. The file
+is regenerated each time, so resolve by keeping the version with the **newer `Generated:`
+timestamp** — never hand-merge the two.
 
 ## RESUME mode
 
