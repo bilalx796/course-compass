@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisor — Course Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">◈</span> Course Compass</div>
+    <div class="nav">
+      <a href="01-record.html"><span class="step">1</span> My record</a>
+      <a href="02-audit.html"><span class="step">2</span> Degree audit</a>
+      <a href="03-discover.html"><span class="step">3</span> Explore programs</a>
+      <a href="04-advisor.html" class="active"><span class="step">4</span> Advisor</a>
+      <a href="05-planner.html"><span class="step">5</span> Planner</a>
+    </div>
+    <div class="user"><b>Alex Rivera</b>CS BS · Catalog 2024–25</div>
+  </nav>
+
+  <main class="main" style="max-width: none;">
+    <div class="mockbar">Mock-up · fake data · the AI answer is hand-written to show the design</div>
+
+    <div style="max-width: 760px; margin: 0 auto;">
+      <div class="page-head" style="margin-bottom: 24px;">
+        <div>
+          <h1>Advisor</h1>
+          <p class="muted">Ask about your plan. Answers use only your record, and every number comes from the audit engine. <a href="#" title="The audit engine decides whether each requirement is met. The AI plans and explains. Every course in a draft plan is checked before you see it.">How it works ⓘ</a></p>
+        </div>
+      </div>
+
+      <div class="chat">
+        <div class="msg user">Could I add the Statistics certificate and still graduate in Spring 2028 taking about 15 credits a semester?</div>
+
+        <div class="msg ai">
+          <p class="headline">Yes. It takes about 2 extra courses and fits in 3 terms.</p>
+          <ul style="margin: 0 0 12px; padding-left: 20px;">
+            <li>You already meet 3 of 4 certificate requirements.<span class="cite">1</span></li>
+            <li>Missing: 2 advanced STAT courses. STAT 333 fits now, since you've taken STAT 240.<span class="cite">2</span></li>
+            <li>STAT 340 can't also count as a CS elective, so the plan accounts for that.<span class="cite">3</span></li>
+          </ul>
+
+          <div class="row" style="padding: 10px 12px; background: var(--gray-soft); border-radius: 8px; font-size: 14px;">
+            <b>Draft plan</b>
+            <span class="muted">Spring 2027 → Spring 2028 · 3 terms · 14–15 cr each</span>
+            <span class="spacer"></span>
+            <span class="chip ok">✓ Checked</span>
+          </div>
+
+          <div class="row" style="margin-top: 12px;">
+            <a class="btn primary" href="05-planner.html">Open in planner →</a>
+            <button class="btn ghost">Discard</button>
+          </div>
+
+          <details class="how">
+            <summary>How I got this · 5 checks · Catalog 2024–25</summary>
+            <ol style="margin: 8px 0 0; padding-left: 20px;">
+              <li>Audited your CS BS record</li>
+              <li>Audited the Statistics certificate</li>
+              <li>Searched courses for the advanced STAT requirement</li>
+              <li>Checked prerequisites for STAT 333, STAT 309 and COMP SCI 540</li>
+              <li>Simulated 3 terms at about 15 credits</li>
+            </ol>
+            <p style="margin-top: 8px;">Sources: <span class="cite" style="vertical-align: baseline;">1</span> Stat cert R1–R3 · <span class="cite" style="vertical-align: baseline;">2</span> Stat cert R4 · <span class="cite" style="vertical-align: baseline;">3</span> no-double-count rule. We don't know which terms courses are offered.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input placeholder="Ask about your plan…">
+        <button class="btn primary">Ask</button>
+      </div>
+      <div class="suggest">
+        <a href="#">Which certificate needs the fewest extra courses?</a>
+        <a href="#">What should I take next semester?</a>
+        <a href="#">What if I drop COMP SCI 564?</a>
+      </div>
+
+      <p class="disclaimer">AI-assisted and unofficial. Confirm big decisions with your academic advisor. If the advisor is unavailable, your audit and planner still work.</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

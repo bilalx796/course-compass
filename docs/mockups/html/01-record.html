@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic record — Course Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">◈</span> Course Compass</div>
+    <div class="nav">
+      <a href="01-record.html" class="active"><span class="step">1</span> My record</a>
+      <a href="02-audit.html"><span class="step">2</span> Degree audit</a>
+      <a href="03-discover.html"><span class="step">3</span> Explore programs</a>
+      <a href="04-advisor.html"><span class="step">4</span> Advisor</a>
+      <a href="05-planner.html"><span class="step">5</span> Planner</a>
+    </div>
+    <div class="user"><b>Alex Rivera</b>CS BS · Catalog 2024–25</div>
+  </nav>
+
+  <main class="main">
+    <div class="mockbar">Mock-up · fake data · not connected to any server</div>
+
+    <div class="page-head">
+      <div>
+        <h1>My academic record</h1>
+        <p class="muted">Add the courses you've completed or are taking now. Only you can see this.</p>
+      </div>
+      <a class="btn primary" href="02-audit.html">Run my audit →</a>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom: 16px;">
+      <div class="card stat"><div class="num">74</div><div class="label">Credits completed</div></div>
+      <div class="card stat"><div class="num">14</div><div class="label">Credits in progress (Fall 2026)</div></div>
+      <div class="card stat"><div class="num">19</div><div class="label">Courses on record</div></div>
+      <div class="card stat"><div class="num">2024–25</div><div class="label">Catalog year <a class="small" href="#">change</a></div></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="row" style="margin-bottom: 12px;">
+          <h2 style="margin: 0;">Courses</h2>
+          <span class="spacer"></span>
+          <select><option>All terms</option><option>Fall 2026</option><option>Spring 2026</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Course</th><th>Title</th><th>Cr</th><th>Term</th><th>Grade</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="code">COMP SCI 577</td><td>Introduction to Algorithms</td><td>4</td><td>Fall 2026</td><td>—</td><td><span class="chip prog">◔ In progress</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">COMP SCI 564</td><td>Database Management Systems</td><td>4</td><td>Fall 2026</td><td>—</td><td><span class="chip prog">◔ In progress</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">STAT 340</td><td>Data Science Modeling II</td><td>3</td><td>Fall 2026</td><td>—</td><td><span class="chip prog">◔ In progress</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">ECON 101</td><td>Principles of Microeconomics</td><td>3</td><td>Fall 2026</td><td>—</td><td><span class="chip prog">◔ In progress</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">COMP SCI 537</td><td>Introduction to Operating Systems</td><td>4</td><td>Spring 2026</td><td>AB</td><td><span class="chip ok">✓ Completed</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">COMP SCI 400</td><td>Programming III</td><td>3</td><td>Spring 2026</td><td>A</td><td><span class="chip ok">✓ Completed</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">MATH 340</td><td>Elementary Matrix and Linear Algebra</td><td>3</td><td>Spring 2026</td><td>B</td><td><span class="chip ok">✓ Completed</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">STAT 240</td><td>Data Science Modeling I</td><td>4</td><td>Fall 2025</td><td>A</td><td><span class="chip ok">✓ Completed</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td class="code">COMP SCI 354</td><td>Machine Organization and Programming</td><td>3</td><td>Fall 2025</td><td>BC</td><td><span class="chip ok">✓ Completed</span></td><td><a href="#">Edit</a></td></tr>
+            <tr><td colspan="7" class="muted small">+ 10 more completed courses · <a href="#">show all</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>Add a course</h2>
+          <div class="stack" style="gap: 10px;">
+            <input placeholder="Search: e.g. COMP SCI 540 or 'machine learning'" value="COMP SCI 540">
+            <div class="result" style="margin: 0;">
+              <div class="row"><b>COMP SCI 540</b><span class="muted">Intro to Artificial Intelligence · 3 cr</span></div>
+            </div>
+            <div class="grid grid-2" style="gap: 8px;">
+              <select><option>Completed</option><option>In progress</option></select>
+              <select><option>Spring 2026</option><option>Fall 2026</option></select>
+            </div>
+            <select><option>Grade: A</option><option>AB</option><option>B</option><option>BC</option><option>C</option><option>D</option><option>F</option></select>
+            <button class="btn primary">Add to record</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Paste a course list <span class="tag">should have</span></h3>
+          <p class="small muted">Paste your unofficial course list. The AI pulls out the courses, and you confirm each row before anything is saved.</p>
+          <textarea rows="3" placeholder="e.g. copied from your unofficial transcript…"></textarea>
+          <button class="btn sm" style="margin-top: 8px;">Extract courses</button>
+        </div>
+        <div class="callout info"><span>ⓘ</span><span>Use synthetic or your own self-typed data only. Course Compass never connects to DARS or university systems.</span></div>
+      </div>
+    </div>
+
+    <p class="disclaimer">Course Compass is an unofficial planning tool. Always confirm your progress with DARS and your academic advisor.</p>
+  </main>
+</div>
+</body>
+</html>

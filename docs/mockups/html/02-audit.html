@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Degree audit — Course Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">◈</span> Course Compass</div>
+    <div class="nav">
+      <a href="01-record.html"><span class="step">1</span> My record</a>
+      <a href="02-audit.html" class="active"><span class="step">2</span> Degree audit</a>
+      <a href="03-discover.html"><span class="step">3</span> Explore programs</a>
+      <a href="04-advisor.html"><span class="step">4</span> Advisor</a>
+      <a href="05-planner.html"><span class="step">5</span> Planner</a>
+    </div>
+    <div class="user"><b>Alex Rivera</b>CS BS · Catalog 2024–25</div>
+  </nav>
+
+  <main class="main">
+    <div class="mockbar">Mock-up · fake data · requirements are illustrative, not verified</div>
+
+    <div class="page-head">
+      <div>
+        <h1>Computer Sciences, BS</h1>
+        <p class="muted">Catalog year <b>2024–25</b> · audited just now from your record · <a href="#">source: guide.wisc.edu ↗</a></p>
+      </div>
+      <div class="row">
+        <a class="btn" href="05-planner.html">Open planner</a>
+        <a class="btn primary" href="03-discover.html">See nearby programs →</a>
+      </div>
+    </div>
+
+    <!-- What's left: first thing the student sees (interview feedback) -->
+    <div class="card" style="margin-bottom: 16px; border-left: 4px solid var(--navy);">
+      <h2>What's left for your major</h2>
+      <div class="grid grid-4">
+        <div class="stat"><div class="num accent-num">6</div><div class="label">requirements not yet satisfied</div></div>
+        <div class="stat"><div class="num">≈ 7</div><div class="label">courses remaining</div></div>
+        <div class="stat"><div class="num">32</div><div class="label">credits remaining to 120</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">in progress this term</div></div>
+      </div>
+      <div style="margin-top: 14px;">
+        <div class="row small muted" style="margin-bottom: 4px;"><span>Requirements: 14 of 20 satisfied · 3 in progress</span><span class="spacer"></span><span>Credits: 74 done · 14 in progress / 120</span></div>
+        <div class="bar"><span class="done" style="width: 70%"></span><span class="ip" style="width: 15%"></span></div>
+      </div>
+      <p class="small muted" style="margin-top: 8px;">Requirement progress and credit progress are counted separately: having 120 credits does not mean every requirement is met.</p>
+    </div>
+
+    <div class="row" style="margin-bottom: 10px;">
+      <h2 style="margin: 0;">Requirements</h2>
+      <span class="spacer"></span>
+      <span class="chip ok">✓ Satisfied</span><span class="chip prog">◔ In progress</span><span class="chip no">○ Not yet</span><span class="chip review">? Needs review</span>
+    </div>
+
+    <h3 class="muted small" style="text-transform: uppercase; letter-spacing: .05em; margin-top: 14px;">Major: Basic CS</h3>
+    <details class="req">
+      <summary><b>Programming core</b><span class="spacer"></span><span class="small muted">3 of 3 courses</span><span class="chip ok">✓ Satisfied</span></summary>
+      <div class="body">
+        <div class="course-list"><span class="course done">✓ COMP SCI 200</span><span class="course done">✓ COMP SCI 300</span><span class="course done">✓ COMP SCI 400</span></div>
+      </div>
+    </details>
+    <details class="req">
+      <summary><b>Machine organization</b><span class="spacer"></span><span class="small muted">1 of 1</span><span class="chip ok">✓ Satisfied</span></summary>
+      <div class="body"><div class="course-list"><span class="course done">✓ COMP SCI 354 (BC)</span></div></div>
+    </details>
+
+    <h3 class="muted small" style="text-transform: uppercase; letter-spacing: .05em; margin-top: 18px;">Major: Advanced CS</h3>
+    <details class="req" open>
+      <summary><b>Theory of computing</b><span class="spacer"></span><span class="small muted">0 of 1 · 1 in progress</span><span class="chip prog">◔ In progress</span></summary>
+      <div class="body">
+        <p>Complete one of the listed courses with a grade of C or better.</p>
+        <div class="course-list"><span class="course ip">◔ COMP SCI 577 · Fall 2026</span><span class="course miss">COMP SCI 520</span></div>
+        <p class="small muted">Counts once COMP SCI 577 is completed with C or better.</p>
+      </div>
+    </details>
+    <details class="req" open>
+      <summary><b>Software & applications</b><span class="spacer"></span><span class="small muted">1 of 2 courses</span><span class="chip no">○ Not yet</span></summary>
+      <div class="body">
+        <p>Complete <b>2</b> courses from the list. A course used here cannot also count for "Systems."</p>
+        <div class="course-list">
+          <span class="course ip">◔ COMP SCI 564 · Fall 2026</span>
+          <span class="course miss">COMP SCI 506</span><span class="course miss">COMP SCI 540</span><span class="course miss">COMP SCI 559</span><span class="course miss">COMP SCI 570</span><span class="course miss">+6 more</span>
+        </div>
+        <div class="row"><a class="btn sm" href="05-planner.html">Plan a course for this</a><a class="btn sm ghost" href="04-advisor.html">Ask the advisor</a></div>
+      </div>
+    </details>
+    <details class="req">
+      <summary><b>Systems</b><span class="spacer"></span><span class="small muted">1 of 1</span><span class="chip ok">✓ Satisfied</span></summary>
+      <div class="body"><div class="course-list"><span class="course done">✓ COMP SCI 537 (AB)</span></div></div>
+    </details>
+    <details class="req">
+      <summary><b>CS electives</b><span class="spacer"></span><span class="small muted">3 of 9 credits</span><span class="chip no">○ Not yet</span></summary>
+      <div class="body"><p>9 credits of COMP SCI 400-level or above not used elsewhere.</p></div>
+    </details>
+
+    <h3 class="muted small" style="text-transform: uppercase; letter-spacing: .05em; margin-top: 18px;">Math</h3>
+    <details class="req">
+      <summary><b>Calculus</b><span class="spacer"></span><span class="small muted">2 of 2</span><span class="chip ok">✓ Satisfied</span></summary>
+      <div class="body"><div class="course-list"><span class="course done">✓ MATH 221</span><span class="course done">✓ MATH 222</span></div></div>
+    </details>
+    <details class="req">
+      <summary><b>Linear algebra</b><span class="spacer"></span><span class="small muted">1 of 1</span><span class="chip ok">✓ Satisfied</span></summary>
+      <div class="body"><div class="course-list"><span class="course done">✓ MATH 340</span></div></div>
+    </details>
+    <details class="req" open>
+      <summary><b>Probability / statistics</b><span class="spacer"></span><span class="small muted">rule unclear</span><span class="chip review">? Needs review</span></summary>
+      <div class="body">
+        <div class="callout warn"><span>⚠</span><span>STAT 240 may count here, but the Guide footnote about substitutions isn't modeled yet. Course Compass will not mark this as satisfied. Check with your advisor.</span></div>
+      </div>
+    </details>
+
+    <h3 class="muted small" style="text-transform: uppercase; letter-spacing: .05em; margin-top: 18px;">University & breadth</h3>
+    <details class="req">
+      <summary><b>Communication B</b><span class="spacer"></span><span class="small muted">0 of 1</span><span class="chip no">○ Not yet</span></summary>
+      <div class="body"><p>One Comm B course.</p></div>
+    </details>
+    <details class="req">
+      <summary><b>Humanities breadth</b><span class="spacer"></span><span class="small muted">3 of 6 credits</span><span class="chip no">○ Not yet</span></summary>
+      <div class="body"></div>
+    </details>
+
+    <p class="disclaimer">Unofficial. Based on the rules modeled in Course Compass for catalog year 2024–25. "Needs review" means we couldn't decide with confidence, so we didn't guess. Confirm with DARS and your advisor.</p>
+  </main>
+</div>
+</body>
+</html>
