@@ -62,4 +62,4 @@ course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, f
 `mr-description` (MR text), `design-discussion` (design before code), `goldfish-test` (is the
 spec buildable from zero context?), `mean-review` (adversarial review against the spec),
 `explain-with-diagram` (how a flow works, file → function), `handoff` (end a session with `/handoff`,
-start the next one with `/handoff` or "resume" — reads and writes `docs/handoff.md`, which is gitignored and personal).
+start the next one with "resume" — reads and writes `docs/handoff.md`, which is gitignored and personal).

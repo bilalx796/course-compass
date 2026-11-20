@@ -1,7 +1,7 @@
 # HANDOFF — read this fully before any work
 
 Generated: <ISO timestamp> · Branch: <current branch> · Git HEAD: <short SHA> · Written by: <who ran it>
-To resume: run /handoff — it re-verifies this file against the repo before proceeding.
+To resume: say "resume" — it re-verifies this file against the repo before proceeding.
 Trust rule: `[V]` = verified against the repo during the handoff run. `[?]` = unverified memory — treat as a lead.
 
 <!-- Adapted from ostikwhy-blip/claude-code-handoff-skill (MIT). Delete all HTML comments in the output.

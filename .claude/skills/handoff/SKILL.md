@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Use when ending or pausing a Course Compass session whose work must continue in a fresh session — user says "handoff", "/handoff", "write a handoff", "I'm ending this session", "wrap up" — or when starting a session and the user says "resume", "/handoff", "where did we leave off", "pick up where we left off". Writes or resumes docs/handoff.md. Also relevant when a session shows degradation symptoms (contradicted an earlier decision, re-explored something settled, misremembered a file).
+description: Use when ending or pausing a Course Compass session whose work must continue in a fresh session — user says "handoff", "/handoff", "write a handoff", "I'm ending this session", "wrap up" — or when starting a session and the user says "resume", "where did we leave off", "pick up where we left off". Writes or resumes docs/handoff.md. Also relevant when a session shows degradation symptoms (contradicted an earlier decision, re-explored something settled, misremembered a file).
 ---
 
 # Handoff
@@ -26,8 +26,11 @@ restates a design that is already in the spec — it links the section instead.
 
 ## Mode selection
 
-- `docs/handoff.md` exists AND this session did NOT just write it → **RESUME mode**
-- Otherwise → **CREATE mode**
+The user's word decides, not whether the file exists:
+
+- "handoff", "/handoff", "write a handoff", "wrap up" → **CREATE mode** (write a new file)
+- "resume", "where did we leave off", "pick up where we left off" → **RESUME mode** (read the old file)
+- "resume" but no `docs/handoff.md` → say so and stop; don't create one.
 
 ## Proactive suggestion rule
 
