@@ -193,19 +193,247 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
-Every endpoint your backend provides.
+**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+
+### Conventions
+
+- JSON over HTTPS, all paths under `/api`. Request and response bodies are Pydantic models in
+  `backend/app/schemas/`; FastAPI's OpenAPI schema (`/api/openapi.json`, dev only) is generated from
+  them. Where a body is defined in another section, the table links there instead of repeating it.
+- Roles and the `X-Compass-Client` header on writes: [Roles and access control](#roles-and-access-control).
+- **Errors:** `{"error": {"code": "<snake_case>", "message": "<shown to the user>", "fields": {...}}}`
+  (`fields` only for 422).
+
+  | Status | When |
+  |---|---|
+  | 400 | Malformed JSON or query |
+  | 401 / 403 | Not signed in / wrong role or missing `X-Compass-Client` |
+  | 404 | Not found, or another user's row |
+  | 409 | Conflicts with current state (duplicate, name taken, plan limit, not a draft, older version) |
+  | 422 | Fails a validation rule; `fields` names each bad field |
+  | 429 | A rate limit or the import-job limit |
+  | 503 | `GET /api/health` before start-up finished, or the database is down |
+
+- **Engine output is passed through.** The audit, discovery and prerequisite endpoints return the
+  engine's `model_dump_json()` byte for byte, and the plan endpoints embed it unchanged
+  ([Engine tests](#engine-tests) checks this).
+- Lists are small and bounded (5 plans, one student's record, one batch), so there is no paging.
+
+### Endpoints
+
+37 endpoints. "Body" is the request body (or query), "Returns" the success response.
+
+**Auth and profile**
 
 | Method | Path | What it does | Who can call it (role) |
 |---|---|---|---|
-| ... | ... | ... | ... |
+| POST | `/api/auth/signup` | Body `{username, password}`. Creates a student, signs in, sets the cookie. 201 `Me`; 409 taken | Anonymous |
+| POST | `/api/auth/signin` | Body `{username, password}`. 200 `Me` and a new cookie; 401 *"Wrong username or password"* | Anonymous |
+| POST | `/api/auth/signout` | Deletes the session, clears the cookie. 204 | Any signed-in |
+| GET | `/api/me` | `Me`: `{id, username, role, declared_programs, is_demo}` | Any signed-in |
+| GET | `/api/health` | `{"status": "ok"}` once start-up is done and the database answers; else 503 | Anonymous |
+| GET | `/api/program-names` | `program_names.json`, each name with the slug of its published document or `null`. Admins use it for the import form's `declared_name` | Student, admin |
+| PUT | `/api/me/declared-programs` | Body `{names}` (0–3 names). Returns `Me` | Student |
+
+**Courses**
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| GET | `/api/courses/search` | Query `q`, `subject?`, `limit?` (1–20), `mode` = `catalog` (the advisor's `search_courses` rules) or `picker` (no recency cutoff, inactive included; [record picker](#advisor-tools)). Returns `[{course_id, code, title, credits, typically_offered, active, last_taught}]` | Student, admin |
+| GET | `/api/courses/{course_id}` | The `get_course` fields ([Advisor tools](#advisor-tools)) for that course | Student, admin |
+
+**Record**
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| GET | `/api/record` | `{entries: [{id, course_id, code, title, term, term_name, status, grade, credits, at_uw}], credits_entered: {completed, in_progress}}`, ordered by term. `credits_entered` sums the entries' `credits` by status; it is labeled as entered credits, not an audit figure | Student |
+| POST | `/api/record` | Body `{course_id, term, status, grade, credits, at_uw}`. Write rules in [Record entries](#record-entries). 201 entry; 409 same course and term | Student |
+| PATCH | `/api/record/{id}` | Any subset of the POST fields; the merged row must pass the same rules | Student |
+| DELETE | `/api/record/{id}` | 204 | Student |
+
+**Engine**
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name}]` | Student |
+| GET | `/api/audit/{slug}` | `ProgramAudit` ([Engine interface](#engine-interface)) for the student's record. 404 if not published | Student |
+| GET | `/api/discovery` | `Discovery` for the student | Student |
+| GET | `/api/prereqs` | Query `course_id`, `term`. `PrereqResult` against the real record | Student |
+
+**Plans** ([Plans](#plans) has the save rules)
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| GET | `/api/plans` | `[{id, name, programs, from_advisor_run_id, updated_at, term_count, course_count}]` | Student |
+| POST | `/api/plans` | Body `PlanIn`: `{name, programs, entries: [{course_id, term, credits}], from_advisor_run_id?}`. 201 plan; 409 name taken or 5 plans already; 422 a save rule. `from_advisor_run_id` must be the student's own `answered` run | Student |
+| GET | `/api/plans/{id}` | The plan with its entries | Student |
+| PUT | `/api/plans/{id}` | Body `PlanIn`; replaces name, programs and all entries | Student |
+| DELETE | `/api/plans/{id}` | 204 | Student |
+| POST | `/api/plans/project` | Body `{programs, entries}`: a plan as it stands, saved or not. Returns [Projection](#projection-and-would-count-toward) | Student |
+| POST | `/api/plans/would-count` | Body `{programs, entries, candidates}` (1–10 `{course_id, term}`). Returns [would-count results](#projection-and-would-count-toward) | Student |
+
+**Advisor**
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| POST | `/api/advisor/ask` | Body `{question}`. The [advisor response](#checking-the-answer), 200 for `answered`, `incomplete` and `unavailable` alike (the status is in the body); 422 too long; 429 over a limit | Student |
+
+**Admin: rules** (all under `/api/admin`)
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| GET | `/api/admin/programs` | The six [Scope](#scope) programs plus any other with a version: `[{slug, name, type, published_version, drafts: [{id, version, created_at, error_count}]}]` | Admin |
+| GET | `/api/admin/rule-versions` | Query `kind?`, `program_slug?`, `course_id?`, `status?`. Version summaries | Admin |
+| GET | `/api/admin/rule-versions/{id}` | `{row, document, source_text, validation: {errors, unsure, warnings}, test_audit, demo_audits, import}`: everything the [Review screen](#review-screen) shows. `import` is the `rule_imports` row or `null` | Admin |
+| POST | `/api/admin/rule-versions` | A hand-written draft. Body `{kind, program_form` or `course_id, source_text, from_version_id?}`. With `from_version_id`, the document is copied from that version, else it starts empty. 201 | Admin |
+| PUT | `/api/admin/rule-versions/{id}` | Body `{document, source_text}`. Saves and re-validates; 409 unless `draft` | Admin |
+| POST | `/api/admin/rule-versions/{id}/approve` | Body `{acknowledged_warnings}`. Publishes ([Lifecycle](#lifecycle-and-storage)). 409 not a draft or older than published; 422 validation errors or the warnings don't match | Admin |
+| POST | `/api/admin/rule-versions/{id}/discard` | 409 unless `draft` | Admin |
+| GET | `/api/admin/rule-versions/{id}/export` | The [seed file](#seeded-rule-files-approved-documents-in-the-repo) as a download, named as in that section. 409 unless `published` | Admin |
+
+**Admin: imports**
+
+| Method | Path | What it does | Who can call it (role) |
+|---|---|---|---|
+| POST | `/api/admin/imports` | Body `{kind, program_form` or `course_id, source_text}` (`source_text` only for programs). 202 `{id}`; 429 job limit ([Import flow](#import-flow)) | Admin |
+| GET | `/api/admin/imports/{id}` | The `rule_imports` row, including raw outputs and flags. Polled every 2 s | Admin |
+| POST | `/api/admin/imports/prereq-batch` | Body `{program_slug}`. 202 `{batch_id, count}`; 409 if `count` would be 0 | Admin |
+| GET | `/api/admin/imports` | Query `batch_id`. Every import in that batch | Admin |
+
+### Projection and would-count-toward
+
+**`POST /api/plans/project`** checks the body with the [plan save rules](#plans), except that terms
+that have started are allowed (and listed). Then it builds the record plus the entries as `planned`
+and returns:
+
+```json
+{
+  "audits": [ProgramAudit, ...],
+  "prereqs": [{"course_id": "...", "term": "1274", "result": PrereqResult}],
+  "credits_by_term": {"1274": "15.0"},
+  "started_terms": []
+}
+```
+
+- `audits`: one per program in `programs` plus the student's published declared programs, by slug.
+- `prereqs`: one per entry, checked in its own term.
+- The planner calls it after each edit, debounced to 300 ms. Nothing is saved.
+
+**`POST /api/plans/would-count`** projects the plan once without the candidates, then once per
+candidate with it added. A candidate **counts toward** a requirement when its `course_id` is in that
+requirement's `assigned` with the candidate but was not before. Returns:
+
+```json
+{"results": [{"course_id": "...", "counts_toward": [{"slug": "...", "requirement_id": "...", "label": "..."}],
+              "prereq": PrereqResult}]}
+```
+
+An empty `counts_toward` is shown as *"Would count toward: nothing outstanding."*
+
+### API tests
+
+In `backend/tests/api/`, against MySQL, model mocked:
+
+| Test | Checks |
+|---|---|
+| Every endpoint | One success case and its main refusal (the status codes above) |
+| Error shape | Every non-2xx body matches the error format |
+| Pass-through | Already in [Engine tests](#engine-tests) |
+| Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
+| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing |
+| Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
+
+Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-Every screen, in the order of the main workflow, linked to its mock-up.
+**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
 
-| # | Screen | Role(s) | Mock-up | What the user does there |
-|---|---|---|---|---|
-| 1 | ... | ... | `docs/mockups/...` | ... |
+React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
+`docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
+
+| # | Screen | Route | Role(s) | Mock-up | What the user does there |
+|---|---|---|---|---|---|
+| 1 | Sign in / sign up | `/signin` | Anonymous | none | Signs in, or creates a student account. Shows the demo accounts and their public password |
+| 2 | My record | `/record` | Student | `01-record.html` | Adds, edits and removes completed and in-progress courses with the picker; sets declared programs |
+| 3 | Degree audit | `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
+| 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, and hidden programs with the reason |
+| 5 | Advisor | `/advisor` | Student | `04-advisor.html` | Asks a question; reads the answer, its sources and steps; opens a draft plan in the planner |
+| 6 | Planner | `/planner`, `/planner/:id` | Student | `05-planner.html` | Builds or edits a plan term by term with a live projected audit; saves it |
+| 7 | Admin: programs | `/admin` | Admin | none | Sees each program's versions and drafts; starts an import, a hand-written draft or a prerequisite batch |
+| 8 | Admin: rule review | `/admin/versions/:id`, `/admin/imports/:id` | Admin | `06-admin-import.html` | Reviews a draft beside its source, edits, approves, discards or exports |
+
+The **main workflow** is screens 2–6 (student) and 8 (admin). Screens 1 and 7 are navigation.
+
+### What each screen shows
+
+All data comes from the [API](#api); every status, count and requirement label is engine output
+shown as-is.
+
+- **Every student screen:** the nav (2–6), and the footer *"Unofficial. Confirm with DARS and your
+  academic advisor."* Signed-out visitors are sent to `/signin`; a student on `/admin…` or an admin
+  on a student route sees *"Not available for your account."*
+- **2 My record:**
+  - Course picker: `GET /api/courses/search?mode=picker`; inactive courses labeled *"no longer in
+    the catalog."* The form enforces the [record entry rules](#record-entries) before sending; the
+    API enforces them again.
+  - Entries table, filterable by term; *Edit* and *Delete* per row.
+  - "Credits entered: N completed · M in progress" from `credits_entered`.
+  - Declared programs: up to 3 names from `GET /api/program-names`.
+- **3 Degree audit:** `GET /api/audit/:slug`. Defaults to the first declared program that is
+  published, else a program picker.
+  - Summary: `x_of_y`, `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
+    `degree_requirements_not_checked` → the *"University and L&S degree requirements are not
+    checked…"* line from [Scope](#scope)).
+  - Requirements tree from `requirements`, by `parent` and `order`: label, status badge, `assigned`
+    courses (✓ completed, ◔ in progress), `missing` text. `unsure` lines show *Needs review*.
+  - Then `constraints`, `notes` and, for programs that have it, `to_declare`.
+  - Header: program name, `catalog_year`, source link. Buttons: *Open planner*, *Ask the advisor*
+    (pre-fills a question naming the requirement).
+- **4 Explore programs:** `GET /api/discovery`. One card per `cards` entry: type, name,
+  `catalog_year`, *"X of Y requirements satisfied — N courses remaining,"* courses that count and
+  `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
+  *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
+- **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
+  - Shows `sentences` (unverified ones with a dotted underline and the note), `citations` with
+    engine labels and statuses, `steps` under *"How I got this,"* and `plan_dropped_reason` if set.
+  - Plan card from `plan`: terms, courses, credits per term, projected X/Y per program, prerequisite
+    warnings. *Open in planner* passes the plan and `run_id` in router state; nothing is saved.
+  - `unavailable` and `incomplete` show their messages from [Failure behavior](#failure-behavior).
+  - Three fixed example questions as buttons.
+- **6 Planner:**
+  - Plan switcher (saved plans, up to 5) and *New plan*. An unsaved plan (new, or from the
+    advisor) is held in React state until *Save* (`POST`/`PUT /api/plans`); leaving with unsaved
+    changes asks for confirmation.
+  - Term columns with course cards: credits, prerequisite result from `POST /api/plans/project`
+    (re-called 300 ms after each edit), and the
+    [typically-offered hint](#planner) (never blocking).
+  - **Projected impact:** two side-by-side summaries per program, **current path** (`GET
+    /api/audit/:slug`) and **this plan** (the projection), each `x_of_y`, `courses_remaining` and
+    status.
+  - *Add a course* search: `GET /api/courses/search?mode=catalog`, then
+    `POST /api/plans/would-count` for the shown results; each shows *"Would count toward: …"* and its
+    prerequisite result.
+  - Started terms carry the notice from [Plans](#plans).
+- **7 Admin: programs:** `GET /api/admin/programs`. Per program: published version, drafts with error
+  counts, *Import from Guide text*, *Write by hand*, *New draft from published*, and *Draft
+  prerequisites* (shows the batch's per-course statuses from `GET /api/admin/imports?batch_id=`).
+- **8 Admin: rule review:** everything listed in [Review screen](#review-screen). While an import is
+  `queued` or `running`, `/admin/imports/:id` polls every 2 s, then redirects to its draft or shows
+  the error with *Retry* (same inputs, new import) and *Write rules by hand*.
+
+### Changes from the mock-ups
+
+| Mock-up | Shows | Built instead | Why |
+|---|---|---|---|
+| `01-record` | Per-student catalog year | Dropped | [Data model → Change from the mock-up](#change-from-the-mock-up) |
+| `01-record` | "Paste a course list" | Dropped | Cut ([AI changes from the proposal](#ai-changes-from-the-proposal)) |
+| `02-audit` | Credits toward 120; University & breadth requirements | The one *"not checked; see DARS"* line | Not modeled ([Scope](#scope)) |
+| `03-discover` | Threshold selector; a minor card | Fixed 60%; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
+| `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
+| `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
+| `06-admin-import` | Its own JSON format; test audit on 4 samples | [Program document format](#program-document-format); the spec's test audit plus the demo students' X/Y | The mock-up's JSON was illustrative |
+| `06-admin-import` | *Re-run extraction*, *Reject* | *Retry* (a new import) and *Discard* | Same actions, lifecycle names |
 
 ## Roles and access control
 
@@ -515,7 +743,9 @@ The admin review screen (row in [Screens](#screens)) shows:
   **flagged instruction line** highlighted in red with *"Instruction-like text: treated as data."*
 - The **draft JSON**, editable. Every save re-runs validation.
 - **Validation errors**, which block approval, and **unsure items**, which don't.
-- The **test audit** results from [Validation](#validation) step 8.
+- The **test audit** results from [Validation](#validation) step 8, plus (program drafts only) each
+  demo student's X/Y and status under the draft, from the seeded `is_demo` records. This is display
+  only; it never blocks approval.
 - **Instruction-overlap warnings** (below).
 - The model's **raw output** for each call, collapsed, plus model id, prompt version, tokens and
   time.
