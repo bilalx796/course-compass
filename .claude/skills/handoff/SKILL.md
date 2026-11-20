@@ -7,14 +7,16 @@ description: Use when ending or pausing a Course Compass session whose work must
 
 <!-- Adapted from "handoff" by ostikwhy-blip (https://github.com/ostikwhy-blip/claude-code-handoff-skill),
 MIT License — see LICENSE in this folder. Changes for this repo: the file lives at docs/handoff.md and
-is committed (git history is the archive, so there is no .handoffs/ folder); a "Project status"
+is gitignored, so each teammate keeps a personal copy (no .handoffs/ folder); a "Project status"
 section checks spec sections, branches and deadlines; decisions point to docs/spec.md instead of
 duplicating it; verification uses the commands in CLAUDE.md; this repo's rules are listed. -->
 
 ## Overview
 
-Write (or resume from) `docs/handoff.md` so a fresh session — yours or a teammate's — can continue
+Write (or resume from) `docs/handoff.md` so your next fresh session can continue
 **without repeating dead ends**. The file is written for the next Claude session, not for a grader.
+It is **local only**: `docs/handoff.md` is gitignored, so each teammate keeps their own and it is
+never committed or pushed.
 
 **Core principle: this skill runs when memory is least reliable. Nothing goes in the file from memory
 alone — every claim is verified against the repo NOW, or explicitly marked unverified.**
@@ -47,7 +49,7 @@ confirmation.
 
 If `docs/handoff.md` exists: read its **Failed approaches**, **Known traps** and **Open questions**.
 Carry forward entries still relevant and unresolved, re-tagged `[?]` unless re-verified in Step 2.
-The old version stays in git history; don't create an archive folder.
+The old version is overwritten; don't create an archive folder.
 
 ### Step 2 — Verify BEFORE writing (anti-hallucination protocol)
 
@@ -88,15 +90,11 @@ Decisions to one line each → NEVER cut Project status, Failed approaches, Know
 **Quality gate for every entry:** *"Would a stranger with only this line avoid the mistake we made?"*
 If not, add the file, the section, the reason — or delete the entry.
 
-### Step 4 — Offer to commit
+### Step 4 — Summarize
 
-Show the user a 5-line summary of the handoff. Commit `docs/handoff.md` on the **current branch**
-(never `main`) only after the user agrees; never push without being asked. If the current branch is
-`main`, ask which branch to use.
-
-**Merge conflicts on `docs/handoff.md`** are expected when two branches each carry a handoff. The file
-is regenerated each time, so resolve by keeping the version with the **newer `Generated:`
-timestamp** — never hand-merge the two.
+Show the user a 5-line summary of the handoff. Do **not** commit or push `docs/handoff.md` — it is
+gitignored and personal. If `git status` ever shows it as tracked, tell the user instead of
+committing it.
 
 ## RESUME mode
 
@@ -119,7 +117,8 @@ timestamp** — never hand-merge the two.
 | "A summary is enough — 'worked on the spec'" | Which section, which decision, which dead end, which file. |
 | "Context is nearly full, skip verification" | An unverified handoff poisons the next session. Cut prose, not verification. |
 | "I'll pad thin sections so the file looks complete" | Write "not started, no design chosen" honestly. |
-| "The user is in a hurry — auto-run the handoff / auto-commit" | Suggest, never auto-execute. Commit only with a yes. |
+| "The user is in a hurry — auto-run the handoff" | Suggest, never auto-execute. |
+| "I'll commit the handoff so a teammate can see it" | It's personal and gitignored. Status for teammates goes in MR descriptions. |
 
 ## Red flags — catch yourself
 
