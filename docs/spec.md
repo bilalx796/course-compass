@@ -21,18 +21,175 @@ actually built.
 
 ## Data model
 
-Each table (or collection), its fields, and how the tables relate. A
-diagram (Mermaid or an image in `docs/images/`) is welcome.
+**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+
+MySQL 8.4, one database. 11 tables. The first six are specified in their own sections; the last five
+are specified here.
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : "signs in"
+  users ||--o{ record_entries : has
+  users ||--o{ plans : has
+  users ||--o{ advisor_runs : asks
+  plans ||--o{ plan_entries : contains
+  courses ||--o{ course_codes : "known by"
+  courses ||--o{ record_entries : ""
+  courses ||--o{ plan_entries : ""
+  programs ||--o{ rule_versions : ""
+  rule_imports |o--o| rule_versions : drafts
+  advisor_runs |o--o{ plans : "drafted"
+```
 
 | Table / collection | Fields | Relations |
 |---|---|---|
 | `courses` | `course_id` (PK), `title`, `credits_min`, `credits_max`, `description`, `requisites_text`, `typically_offered`, `breadths`, `level`, `gen_ed`, `ls_credit`, `repeatable`, `last_taught_term`, `source_term`, `active`, `source`, `imported_at`. Types are in [Course data import → Tables](#tables). | One course has many `course_codes`. Other tables refer to a course by `course_id`. |
 | `course_codes` | `course_id` + `code` (composite PK), `subject_short`, `catalog_number`, `is_primary` | Many codes → one course. A cross-listed course (COMP SCI/MATH 240) has one row per code. |
 | `programs` | `id` (PK), `slug`, `name`, `type`, `catalog_year`, `source_url`, `published_version_id`. Details in [Program rules → Lifecycle and storage](#lifecycle-and-storage). | One program has many `rule_versions`; at most one is published. |
-| `rule_versions` | `id` (PK), `kind`, `program_slug` or `course_id`, `version`, `status`, `document` (JSON), `source_text`, `resolved_codes`, `content_hash`, `created_from_import_id`, `created_by`, `approved_by`, `created_at`, `approved_at`, `published_key`. Types in [Program rules → Lifecycle and storage](#lifecycle-and-storage). | Belongs to a program (program rules) or a course (prerequisites); at most one published per program or course. |
+| `rule_versions` | `id` (PK), `kind`, `program_slug` or `course_id`, `version`, `status`, `document` (JSON), `source_text`, `resolved_codes`, `content_hash`, `created_from_import_id`, `created_by`, `approved_by`, `created_at`, `approved_at`, `published_key`, `acknowledged_warnings`. Types in [Program rules → Lifecycle and storage](#lifecycle-and-storage); `acknowledged_warnings` (`JSON` NULL) in [AI pipeline → Review screen](#review-screen). | Belongs to a program (program rules) or a course (prerequisites); at most one published per program or course. |
 | `rule_imports` | `id` (PK), `kind`, `program_slug` or `course_id`, `program_form`, `batch_id`, `source_text`, `status`, `model_id`, `prompt_version`, `raw_outputs`, `instruction_flags`, `error`, `draft_version_id`, tokens, `latency_ms`, `created_by`, `created_at`, `finished_at`. Types in [AI pipeline → AI tables](#ai-tables). | One import creates at most one `rule_versions` draft (`rule_versions.created_from_import_id`). |
 | `advisor_runs` | `id` (PK), `user_id`, `question`, `status`, `model_id`, `prompt_version`, `tool_calls`, `final_output`, `response`, `question_flags`, tokens, `latency_ms`, `error`, `created_at`. Types in [AI pipeline → AI tables](#ai-tables). | Many runs → one user. |
-| ... | ... | ... |
+| `users` | `id` (PK), `username`, `password_hash`, `role`, `declared_programs`, `is_demo`, `created_at` | One user has many sessions, record entries, plans and advisor runs. |
+| `sessions` | `token_hash` (PK), `user_id`, `created_at`, `expires_at` | Many → one user. |
+| `record_entries` | `id` (PK), `user_id`, `course_id`, `term`, `status`, `grade`, `credits`, `at_uw`, `created_at`, `updated_at` | Many → one user; many → one course. |
+| `plans` | `id` (PK), `user_id`, `name`, `programs`, `from_advisor_run_id`, `created_at`, `updated_at` | Many → one user; one plan has many `plan_entries`. |
+| `plan_entries` | `id` (PK), `plan_id`, `course_id`, `term`, `credits` | Many → one plan; many → one course. |
+
+### Users and sessions
+
+`users`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `username` | `VARCHAR(30)` NOT NULL UNIQUE | `^[a-z0-9_]{3,30}$`, lower-cased on sign-up and sign-in. No email or real name is collected |
+| `password_hash` | `VARCHAR(255)` NOT NULL | argon2id (`argon2-cffi` defaults) |
+| `role` | `ENUM('student','admin')` NOT NULL | Sign-up always creates `student` |
+| `declared_programs` | `JSON` NOT NULL, default `[]` | 0–3 distinct names from [`program_names.json`](#eligibility), checked in code on every write |
+| `is_demo` | `BOOL` NOT NULL, default false | Seeded demo students (see [Seed data](#seed-data)) |
+| `created_at` | `DATETIME` NOT NULL | |
+
+- **Admins** are never created through the API. `python -m app.users create-admin <username>`, run on
+  the server, prompts for a password (at least 12 characters) and creates or promotes the account. No
+  admin password is stored in the repo or in CI.
+- Password rules for sign-up, and sign-in limits, are in [Roles and access control](#roles-and-access-control).
+
+`sessions`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `token_hash` | `CHAR(64)` PK | SHA-256 (hex) of the cookie value: 32 random bytes from `secrets.token_urlsafe`. The raw token is never stored |
+| `user_id` | `INT` NOT NULL FK → `users` ON DELETE CASCADE | |
+| `created_at` | `DATETIME` NOT NULL | |
+| `expires_at` | `DATETIME` NOT NULL | `created_at` + 7 days; not extended by use |
+
+- Sign-out deletes the row. A request with an expired or unknown token is treated as signed out.
+- Expired rows are deleted at start-up and on each sign-in.
+- Cookie settings are in [Roles and access control](#roles-and-access-control).
+
+### Record entries
+
+The student's **real** record: courses completed or in progress. Planned courses never go here; they
+live only in plans.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `user_id` | `INT` NOT NULL FK → `users` ON DELETE CASCADE | |
+| `course_id` | `VARCHAR(40)` NOT NULL FK → `courses` (RESTRICT) | Inactive courses are allowed (the record picker includes them) |
+| `term` | `CHAR(4)` NOT NULL | A [term code](#term-codes) |
+| `status` | `ENUM('completed','in_progress')` NOT NULL | |
+| `grade` | `ENUM('A','AB','B','BC','C','D','F','S','CR','P','T','U','N','W','I','NR')` NULL | |
+| `credits` | `DECIMAL(3,1)` NOT NULL | |
+| `at_uw` | `BOOL` NOT NULL, default true | |
+| `created_at`, `updated_at` | `DATETIME` NOT NULL | |
+
+Unique `(user_id, course_id, term)`. The API refuses a write unless:
+
+- `term` passes `parse_term` and is **not after the current term** (as defined in
+  [Advisor flow](#advisor-flow)). Future courses belong in a plan.
+- `grade` follows [Grades](#grades): required for `completed`, null for `in_progress`; `T` needs
+  `at_uw` false.
+- `credits` is within the course's `credits_min`–`credits_max` ([Credits](#credits)). The form
+  pre-fills `credits_min`.
+
+The engine receives these rows as `RecordEntry` objects ([Engine interface](#engine-interface)).
+
+### Plans
+
+A plan is a named what-if: courses in future terms, projected against the real record. A student has
+**at most 5 plans**. The must-have ("one editable plan") uses one; the should-have saved scenarios
+and comparison use the rest without a schema change.
+
+`plans`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `user_id` | `INT` NOT NULL FK → `users` ON DELETE CASCADE | |
+| `name` | `VARCHAR(60)` NOT NULL | 1–60 characters; unique per user |
+| `programs` | `JSON` NOT NULL | 0–3 published program slugs to project, besides the student's declared programs (always projected when published) |
+| `from_advisor_run_id` | `INT` NULL FK → `advisor_runs` ON DELETE SET NULL | Set when the plan was saved from an advisor draft |
+| `created_at`, `updated_at` | `DATETIME` NOT NULL | |
+
+`plan_entries`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK auto | |
+| `plan_id` | `INT` NOT NULL FK → `plans` ON DELETE CASCADE | |
+| `course_id` | `VARCHAR(40)` NOT NULL FK → `courses` (RESTRICT) | |
+| `term` | `CHAR(4)` NOT NULL | |
+| `credits` | `DECIMAL(3,1)` NOT NULL | Within the course's credit range |
+
+Unique `(plan_id, course_id, term)`. A plan holds at most 10 terms and 10 courses per term. Saving
+refuses:
+
+- a course that fails `lookup_code` (unknown or inactive)
+- a term that is not after the current term
+- a course already completed or in progress on the record, unless the course is `repeatable` (the
+  same rule as the advisor's [plan check](#checking-the-answer))
+
+As time passes, a saved plan can hold terms that have started. They are kept and shown with *"This
+term has started — move these courses to your record."* The engine still treats them as `planned`.
+
+**Projection.** The planner's audit gives the engine the record entries plus the plan entries as
+`status: planned` (grade null, `at_uw` true). An advisor draft is not stored until the student saves
+it; it then becomes a plan with `from_advisor_run_id` set.
+
+### Seed data
+
+All seeded people are **synthetic**.
+
+- **`backend/data/seeds/demo_students.json`:** about 4 students (the 3 CS BS fixture students from
+  [Engine tests](#engine-tests) plus one for discovery), each `{username, declared_programs,
+  record: [{code, term, status, grade, credits, at_uw}]}`.
+- **User seeds** run at start-up after rule seeding (order in
+  [Course data import → Depends on other sections](#depends-on-other-sections)). For each demo student,
+  the seed creates the account if missing (`is_demo` true) and **replaces** its record entries,
+  declared programs and plans. Visitors' changes to demo accounts therefore last until the next
+  deploy.
+- **Demo password:** one shared password for all demo students, deliberately public: it is in the
+  seed file and the README. Demo accounts are students, so they can only see their own synthetic
+  data. It is not a secret, so `create-admin` never accepts it.
+- A code in a seed record that fails `lookup_codes` stops start-up, like a bad rule file.
+
+### Deletes and migrations
+
+- Deleting a user deletes their sessions, record entries and plans (CASCADE). `advisor_runs`,
+  `rule_imports` and `rule_versions` keep RESTRICT on `users`, so a user with any of those can't be
+  deleted. The app has no account-deletion feature, so this only matters for manual clean-up.
+- Courses are never deleted; every foreign key to `courses` is RESTRICT.
+- **Alembic order:** `users`, `sessions` → `courses`, `course_codes` (importer MR) → `programs`
+  (without `published_version_id`'s FK), `rule_imports` (without `draft_version_id`'s FK),
+  `rule_versions`, then both FKs → `advisor_runs` → `record_entries`, `plans`, `plan_entries`.
+  Every foreign key between these three tables points at a table created earlier or is added at the end.
+
+### Change from the mock-up
+
+`01-record.html` shows a per-student catalog year with a *change* link. It is **dropped**: each
+program is modeled for one catalog year (2026–27), so a student-chosen year would mislabel the rules.
+Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
@@ -52,8 +209,80 @@ Every screen, in the order of the main workflow, linked to its mock-up.
 
 ## Roles and access control
 
-- Which roles exist, and what each one can see and do: ...
-- How the backend enforces this on each request: ...
+**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+
+### Roles
+
+| Role | Can see and do | Cannot |
+|---|---|---|
+| Anonymous | Sign up, sign in, `GET /api/health` | Anything else, including course search |
+| `student` | Their **own** record, declared programs, audit, discovery, prerequisite checks, plans and advisor; course search | Any other user's data; anything on the admin side |
+| `admin` | Rule imports, drafts, validation, approval, discard and export; program and version lists; course search | **Any student's record, plans or advisor runs**; the student screens. An admin who wants to plan uses a separate student account |
+
+Sign-up always creates a `student`. Admins come only from `create-admin` ([Users and sessions](#users-and-sessions)).
+
+### Enforcement
+
+All of it lives in `backend/app/auth.py`.
+
+- **`current_user`** (FastAPI dependency) reads the `cc_session` cookie, hashes it, and loads the
+  session and its user in one query. It returns 401 if there's no valid, unexpired session. The role is
+  read from `users` on every request, so a promotion takes effect at once.
+- **`require_role("student")` / `require_role("admin")`** build on it and return 403 for the wrong
+  role. Every router declares one at router level.
+- **Route coverage test:** walking `app.routes`, every route must depend on `require_role`, except an
+  explicit allow-list: sign-up, sign-in and health. Sign-out needs only `current_user`. A new route
+  without a role fails CI.
+- **Own data only.** Every function that reads or writes user-owned rows (`record_entries`, `plans`,
+  `plan_entries`, `advisor_runs`, `users.declared_programs`) takes `user_id` as a required argument,
+  and the route passes `current_user.id`. A plan or entry id that belongs to someone else returns
+  **404, not 403**, so its existence isn't revealed. The advisor's tools follow the same rule
+  ([Advisor tool list](#advisor-tool-list)).
+
+### Cookies and CSRF
+
+- **Cookie** `cc_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` 7 days, and `Secure`
+  unless `APP_ENV=dev`. Each sign-in issues a new token; sign-out deletes the session row and clears
+  the cookie.
+- **CSRF:** every `POST`, `PUT`, `PATCH` and `DELETE` must carry the header `X-Compass-Client: web`,
+  or it gets a 403. The API sends no CORS headers, so a cross-site page can't add that header (it
+  would need a preflight the API never approves). The frontend's fetch wrapper adds it to every
+  request.
+
+### Sign-up and sign-in
+
+- **Username:** as in [`users`](#users-and-sessions). **Password:** 10–128 characters, not equal to
+  the username, and not the demo password.
+- **Errors:** sign-in always answers *"Wrong username or password."* When the username doesn't exist,
+  the app still verifies against a fixed dummy argon2 hash, so the response time doesn't reveal which
+  usernames exist. Sign-up with a taken username says *"That username is taken."*
+- **No password reset or change.** There is no email to send a reset to; a student who forgets their
+  password signs up again (the data is synthetic). `create-admin` resets an admin's password.
+- **Limits** (429 with *"Too many attempts; try again later"*):
+
+  | Action | Limit |
+  |---|---|
+  | Failed sign-ins per username | 10 per 15 minutes |
+  | Sign-in attempts per IP | 30 per 15 minutes |
+  | Sign-ups per IP | 5 per hour |
+
+  The counters are in memory, in the one uvicorn worker ([AI dependencies](#ai-dependencies-on-other-sections)),
+  and reset on restart. The client IP is Nginx's `X-Real-IP` header; the API only listens behind
+  Nginx, so clients can't set it directly.
+
+### Access tests
+
+In `backend/tests/auth/`:
+
+| Test | Checks |
+|---|---|
+| Route coverage | As above |
+| Role matrix | For each route, anonymous → 401, wrong role → 403, right role → not 401/403 |
+| Cross-user | Student A asking for student B's plan or record entry by id → 404; B's data unchanged |
+| Admin sees no student data | No admin route returns a `record_entries`, `plans` or `advisor_runs` row |
+| CSRF header | A `POST` without `X-Compass-Client` → 403 |
+| Sessions | Expired token → 401; sign-out then reuse → 401; sign-in issues a different token each time |
+| Limits | The 11th failed sign-in for one username in 15 minutes → 429, even with the right password |
 
 ## AI pipeline
 
