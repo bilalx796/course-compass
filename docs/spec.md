@@ -1236,7 +1236,7 @@ copies the snapshot into MySQL. **The deployed app never contacts UW.** The only
 from the VM is to Vertex AI. Every deploy and every eval run sees the same data, and a data refresh
 is an ordinary MR whose diff the reviewer can read.
 
-Course staff confirmed we may read this data. Written confirmation: *(link — TODO)*.
+The instructor confirmed verbally that we may read this data.
 
 ### Sources
 

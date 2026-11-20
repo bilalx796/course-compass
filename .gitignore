@@ -45,3 +45,6 @@ mysql_data/
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Personal session handoff (written by the handoff skill; each person keeps their own)
+docs/handoff.md
