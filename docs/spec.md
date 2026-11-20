@@ -13,11 +13,77 @@ actually built.
 
 | Part | Technology and version | Notes |
 |---|---|---|
-| Frontend | ... | ... |
+| Frontend | React 18, TypeScript 5, Vite 5, React Router 6, TanStack Query 5; Node 22 LTS to build | Exact versions pinned by `package-lock.json`. TanStack Query handles the import polling, the debounced plan projection and caching. One `api.ts` fetch wrapper adds `X-Compass-Client: web` and `credentials: "same-origin"` and turns the [error format](#conventions) into thrown errors. Plain CSS, written to match the mock-ups' look; nothing is imported from `docs/mockups/`. Built to static files served by Nginx |
 | Backend | Python 3.12, FastAPI; SQLAlchemy 2.0 (sync); PyMySQL driver; Alembic for migrations | ORM for the app's tables. SQLAlchemy Core for bulk upserts (`INSERT … ON DUPLICATE KEY UPDATE`) in `course_import load`. Sync, not async: the app has little traffic and sync is simpler to write and test. PyMySQL is pure Python, so nothing needs compiling in Docker or CI. |
 | Database | MySQL 8.4 LTS | Default charset `utf8mb4`, collation `utf8mb4_0900_ai_ci` (needs 8.0+). Runs in `docker compose`; not exposed to the internet. |
 | Model provider and model | Gemini on Vertex AI: `gemini-3.8-flash` (GA, released 2026-09-02, retirement "September 2, 2027 or later" per the Vertex model-versions page, read 2026-11-20). Python SDK `google-genai` with `vertexai=True`. Location `global` | Pinned by `GEMINI_MODEL`, never an auto-updating alias, so eval results stay tied to one model. Auth is the VM's attached service account (Application Default Credentials); no key files. Tests use `MODEL_PROVIDER=mock`. Details in [AI pipeline → Model and client](#model-and-client) |
-| Hosting | ... | ... |
+| Hosting | GCP Compute Engine `e2-medium` VM in `us-central1-a`, Debian 12, Docker Compose; HTTPS at `<static-ip>.sslip.io` with a Let's Encrypt certificate | Deployed from `main` by a GitLab CI job using Workload Identity Federation, with no stored secret. Details in [Hosting and deploy](#hosting-and-deploy) |
+
+### Hosting and deploy
+
+**Containers** (`docker-compose.yml`, one file for the VM and local runs). The file starts with
+**`name: compass`**, so the project name, container names and volumes stay the same whatever
+directory a release is unpacked into.
+
+| Service | Image | Does |
+|---|---|---|
+| `nginx` | Multi-stage: `node:22` builds `frontend/`, then `nginx:1.27` | Serves the built frontend; proxies `/api` to `api:8000` with a 75 s read timeout; serves `/.well-known/acme-challenge/` for certbot. Ports 80 and 443 (8080 locally) |
+| `api` | `python:3.12-slim` with `backend/` | Start command: `alembic upgrade head` → `course_import load` → `app.rules_store seed` → user seeds → `uvicorn app.main:app --workers 1`. Any step failing stops the container |
+| `mysql` | `mysql:8.4` | Named volume `mysql-data`; no published port |
+| `certbot` | `certbot/certbot` | `certbot renew` every 12 h (VM only, via the `prod` compose profile); `nginx` reloads every 12 h to pick up a renewed certificate |
+
+**Named volumes** (they outlive every release, because the project name is fixed):
+
+| Volume | Mounted in | Holds |
+|---|---|---|
+| `mysql-data` | `mysql` | The database |
+| `letsencrypt` | `certbot` (read-write), `nginx` (read-only) at `/etc/letsencrypt` | Certificates and renewal state |
+| `acme-webroot` | `certbot` (read-write), `nginx` (read-only) at `/var/www/acme` | ACME challenge files |
+
+- **TLS bootstrap:** the `nginx` entrypoint uses an HTTPS config when the certificate files exist,
+  otherwise an HTTP-only config that serves the ACME challenge. On first set-up, run `docker compose
+  run certbot certonly --webroot -d <static-ip>.sslip.io` once, then restart `nginx`. Port 80
+  redirects to HTTPS once the certificate exists.
+- **Settings** come from `/opt/compass/.env` on the VM, created by hand once and never in git:
+  `APP_ENV=prod`, `PUBLIC_HOST`, MySQL user and passwords, `MODEL_PROVIDER=vertex`,
+  `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`, `GEMINI_LOCATION`. The repo has `.env.example` with
+  local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
+- **Locally**, `docker compose up` serves the app at `http://localhost:8080` with the mock model.
+
+**VM set-up (once, by hand; written up in `docs/deploy.md`):**
+
+- Static external IP; firewall allows 80 and 443 from anywhere, and 22 only from IAP
+  (`35.235.240.0/20`).
+- Attached service account `compass-vm`, with only `roles/aiplatform.user` (for Vertex AI).
+- OS Login on. Docker Engine and the Compose plugin installed. `/opt/compass/` holds `.env` and
+  `releases/`.
+- After the first deploy: get the certificate (above), then `docker compose exec api python -m
+  app.users create-admin <username>`.
+
+**Deploy job** (`deploy` stage, `main` only):
+
+1. Gets a GitLab ID token (`id_tokens`, audience = the WIF provider) and exchanges it, through
+   Workload Identity Federation, for the `compass-deploy` service account, as in the P3 deployment
+   guide. The attribute condition allows only this repository's path and branch `main`. Project ID,
+   provider, service account, VM name and zone are plain `variables:` in `.gitlab-ci.yml`.
+2. Streams the commit to the VM with no repo credentials there: `git archive $CI_COMMIT_SHA |
+   gcloud compute ssh compass-vm --zone us-central1-a --tunnel-through-iap --command "…"`. The
+   command unpacks it into `/opt/compass/releases/$CI_COMMIT_SHA`, links `/opt/compass/.env` into
+   it, points the `current` symlink at it, then runs `cd /opt/compass/current && docker compose
+   --profile prod up -d --build --remove-orphans`. Because the project is always `compass`, this
+   replaces the running containers in place (freeing ports 80 and 443) and reuses the volumes.
+3. Calls `https://$PUBLIC_HOST/api/health` every 10 s for up to 5 minutes (the first deploy runs
+   `course_import load`), and fails the job if it never returns 200.
+4. Keeps the 3 newest release directories and deletes older ones (volumes are never touched). To
+   roll back, point `current` at an older release and run step 2's compose command by hand. A
+   rollback doesn't undo migrations, so a release with a migration can only roll forward.
+
+`compass-deploy` holds `roles/compute.osAdminLogin`, `roles/iap.tunnelResourceAccessor`,
+`roles/compute.viewer`, and `roles/iam.serviceAccountUser` on `compass-vm` only.
+
+**CI changes** to the template's `.gitlab-ci.yml`: the type-check job uses `node:22`, and
+`backend-tests` gets a `mysql:8.4` service (the store and API tests run against MySQL), with
+`MYSQL_HOST=mysql` and `MODEL_PROVIDER=mock`. SAST and secret detection stay as they are.
 
 ## Data model
 
@@ -2899,7 +2965,11 @@ For each must-have feature, a testable statement of "done".
 | Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
 | AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. The eval's rule-import cases run against `gemini-3.8-flash` and their results file is committed in `eval/`. |
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
-| ... | ... |
+| Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
+| Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
+| Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
+| Planner | The Projection and Would-count tests in [API tests](#api-tests) pass. On the deployed app, a plan opened from an advisor draft shows a projected audit and prerequisite warnings, is saved only on *Save*, and leaves `GET /api/record` unchanged. |
+| Deployment and CI | Every MR runs `lint` and `test` with the model mocked, plus SAST and secret detection. A merge to `main` deploys through Workload Identity Federation, and the job's health check passes. The app answers at `https://<static-ip>.sslip.io` with a valid certificate, and that URL is in `README.md`. |
 
 ## Scope summary
 
@@ -2908,11 +2978,11 @@ T4). Count only parts that do real work.
 
 | Measure | Floor for your team size | Your count | Where to see them |
 |---|---|---|---|
-| Team size | — | ... | — |
-| Screens in the main workflow | ... | ... | Screens table |
-| User roles | ... | ... | Roles section |
-| Tables or collections | ... | ... | Data model table |
-| Working API endpoints | ... | ... | API table |
+| Team size | — | 2 | — |
+| Screens in the main workflow | 4 | 6 (My record, Degree audit, Explore programs, Advisor, Planner, Admin rule review) | [Screens](#screens) |
+| User roles | 2 (or 1 + a review or admin view) | 2 (student, admin), plus anonymous sign-up | [Roles](#roles) |
+| Tables or collections | 5 | 11 | [Data model](#data-model) |
+| Working API endpoints | 12 | 37 | [Endpoints](#endpoints) |
 
 ## Changes since the first version
 
