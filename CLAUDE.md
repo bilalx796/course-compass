@@ -59,7 +59,10 @@ course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, f
 
 ## Skills in this repo
 
-`mr-description` (MR text), `design-discussion` (design before code), `goldfish-test` (is the
+`mr-description` (MR text), `design-discussion` (design before code), `write-spec` (write an
+agreed design into its section of `docs/spec.md`), `goldfish-test` (is the
 spec buildable from zero context?), `mean-review` (adversarial review against the spec),
+`context-hierarchy` (nested `CLAUDE.md` files for directory context), `readme-audit` (check the
+root `README.md` against T9 and the code),
 `explain-with-diagram` (how a flow works, file → function), `handoff` (end a session with `/handoff`,
 start the next one with "resume" — reads and writes `docs/handoff.md`, which is gitignored and personal).
