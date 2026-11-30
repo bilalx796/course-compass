@@ -14,6 +14,9 @@ from app.config import Settings, get_settings
 from app.errors import install_error_handlers
 from app.routers import admin as admin_routes
 from app.routers import auth as auth_routes
+from app.routers import engine as engine_routes
+from app.routers import plans as plan_routes
+from app.routers import record as record_routes
 
 log = logging.getLogger(__name__)
 
@@ -64,6 +67,9 @@ def create_app(settings: Settings | None = None,
     app.include_router(health.router)
     app.include_router(auth_routes.router)
     app.include_router(auth_routes.profile)
+    app.include_router(record_routes.router)
+    app.include_router(engine_routes.router)
+    app.include_router(plan_routes.router)
     app.include_router(admin_routes.router)
     return app
 
