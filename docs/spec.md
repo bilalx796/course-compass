@@ -262,10 +262,14 @@ All seeded people are **synthetic**.
   `rule_imports` and `rule_versions` keep RESTRICT on `users`, so a user with any of those can't be
   deleted. The app has no account-deletion feature, so this only matters for manual clean-up.
 - Courses are never deleted; every foreign key to `courses` is RESTRICT.
-- **Alembic order:** `users`, `sessions` → `courses`, `course_codes` (importer MR) → `programs`
+- **Alembic order:** one migration, `backend/alembic/versions/0001_initial_schema.py`, creates all
+  11 tables in this order: `users`, `sessions` → `courses`, `course_codes` → `programs`
   (without `published_version_id`'s FK), `rule_imports` (without `draft_version_id`'s FK),
   `rule_versions`, then both FKs → `advisor_runs` → `record_entries`, `plans`, `plan_entries`.
   Every foreign key between these three tables points at a table created earlier or is added at the end.
+- **The models match the migration:** `backend/app/models.py` holds the ORM models, and
+  `backend/tests/test_migrations.py` runs the migration on MySQL and fails if Alembic finds any
+  difference from the models.
 
 ### Change from the mock-up
 
