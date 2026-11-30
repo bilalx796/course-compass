@@ -585,7 +585,7 @@ for 422, `fields`:
 
   | Control | Does |
   |---|---|
-  | `__mock.hold("GET /api/me")` | The next matching request is answered when it arrives, as the mock's session is then, but the response is held. A held response ignores abort: it is delivered on release even if the request was aborted, like a response already on its way |
+  | `__mock.hold("GET /api/me")` | The next matching request is answered when it arrives, as the mock's session is then, but the response is held. A change it makes to the mock's session (sign-in, sign-out) takes effect only on release, as a real cookie does when its response arrives. A held response ignores abort: it is delivered on release even if the request was aborted, like a response already on its way |
   | `__mock.release("GET /api/me")` | Delivers the oldest held response for that request |
   | `__mock.release()` | Delivers every held response, oldest first |
   | `__mock.expireSession()` | The mock forgets the current session; the next private request gets 401 `not_signed_in` |
@@ -593,6 +593,7 @@ for 422, `fields`:
   | `__mock.refetchMe()` | Refetches `["me"]` now, cancelling a fetch in flight |
   | `__mock.sendMe()` | Sends `GET /api/me` through `api.ts` in the current session but outside the query cache, the way a mutation does. On success it writes the result to `["me"]` (like a mutation's `onSuccess`); a 401 goes to the same expiry handling as a mutation's. TanStack Query can't drop this result for us, so it tests the generation check itself |
   | `__mock.me()` | The cached `["me"]` value |
+  | `__mock.meHistory()` | Every value `["me"]` has taken since the page loaded, oldest first (`null` or the user's `id`). A user who shows for a moment and is gone again appears here, even when the screen only flickers |
   | `__mock.cache()` | Every query key in the cache with its data |
 
 - Each placeholder page has one text field kept in local state, a stand-in for page state such as
@@ -670,20 +671,25 @@ generation.
      placeholder's text field.
   2. Twice: `__mock.hold("GET /api/me"); __mock.sendMe()`. Two 200s with A's `Me` are held.
   3. `__mock.expireSession(); __mock.hold("GET /api/me"); __mock.sendMe()`: a 401 is held.
-  4. `__mock.refetchMe()`: a 401 arrives. Expect `/signin`.
+  4. `__mock.refetchMe()`: a 401 arrives. Expect `/signin`. Note how long `__mock.meHistory()` is
+     now: steps 6–8 look only at the entries after it.
   5. `__mock.hold("POST /api/auth/signin")`, then sign in as `mock_student_b`: B's sign-in is held.
   6. `__mock.release("GET /api/me")`: A's first 200 arrives while B's sign-in is in progress.
-     Expect: still on `/signin`, `__mock.me()` is `null` (A is not back).
+     Expect: still on `/signin`, `__mock.me()` is `null`, and A's `id` is not in the new
+     `__mock.meHistory()` entries (A is not back, not even for a moment).
   7. `__mock.release("POST /api/auth/signin")`. Expect `/discover?x=1#y` (the remembered page,
      search and hash included) with B's username and an empty text field.
   8. `__mock.release()`: A's second 200 and A's 401 arrive after B signed in. Expect: still B on
      the same page (`__mock.me().id` is B's), not sent to `/signin`; `__mock.cache()` holds nothing
-     of A's.
+     of A's; the new `__mock.meHistory()` entries never contain A's `id`, and after B's first entry
+     never `null`.
   9. Type into the text field as B, then `__mock.refetchMe()` (same user). Expect the text kept and
      no *Loading…* (a background refetch never hides the page).
 
   Without the generation check, step 6 would bring A back and step 8 would switch to A, then sign
-  B out, so this check fails on a broken build.
+  B out, so this check fails on a broken build. The app can recover from such a slip within a
+  moment (A's page refetches `/api/me`, gets 401 and ends the session again), so judge steps 6 and
+  8 by `__mock.meHistory()`, not by what the screen shows afterwards.
 - **Check: account change** (same setup): sign in as `mock_student_a`, open `/discover`, type into
   the text field, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab and
   back (or run `__mock.refetchMe()`). Expect B's username on `/discover`, an empty text field, and

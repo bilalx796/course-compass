@@ -1,0 +1,29 @@
+// Auth and profile endpoints (docs/spec.md → API → Endpoints).
+
+import { api } from "./api";
+import type { DemoAccounts, Me } from "./types";
+
+export interface Credentials {
+  username: string;
+  password: string;
+}
+
+export function getMe(): Promise<Me> {
+  return api<Me>("/api/me");
+}
+
+export function signIn(credentials: Credentials): Promise<Me> {
+  return api<Me>("/api/auth/signin", { method: "POST", body: credentials, outsideSession: true });
+}
+
+export function signUp(credentials: Credentials): Promise<Me> {
+  return api<Me>("/api/auth/signup", { method: "POST", body: credentials, outsideSession: true });
+}
+
+export function signOut(): Promise<void> {
+  return api<void>("/api/auth/signout", { method: "POST", outsideSession: true });
+}
+
+export function getDemoAccounts(): Promise<DemoAccounts> {
+  return api<DemoAccounts>("/api/demo-accounts");
+}
