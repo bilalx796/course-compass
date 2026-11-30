@@ -6,8 +6,9 @@ import { Navigate, useLocation, type Location } from "react-router-dom";
 import { signIn } from "../api/auth";
 import { BAD_RESPONSE_MESSAGE, isApiError } from "../api/errors";
 import type { Me } from "../api/types";
-import { canSee, homeFor, startSession } from "../auth/session";
-import { useMe } from "../auth/useMe";
+import { canSee, homeFor } from "../auth/session";
+import { retrySignOut, signInWith } from "../auth/signOut";
+import { useMe, useSignOutState, useSigningIn } from "../auth/useMe";
 import { Loading } from "../components/PageState";
 
 /** The remembered page (search and hash included) if the role may see it, else the home page. */
@@ -20,10 +21,11 @@ function targetFor(me: Me, state: unknown): string {
 export function SignInPage() {
   const location = useLocation();
   const me = useMe();
+  const signOut = useSignOutState();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const signingIn = useSigningIn();
 
   // The one navigation after sign-in: startSession() sets ["me"] and remounts this page, which
   // then goes to the remembered page. Opening /signin while signed in (no remembered page) goes
@@ -31,16 +33,17 @@ export function SignInPage() {
   if (me.isPending) return <Loading />;
   if (me.data) return <Navigate to={targetFor(me.data, location.state)} replace />;
 
+  // Sign-in and sign-out are never in flight together; signInWith and retrySignOut enforce it,
+  // the disabled buttons only show it.
+  const signingOut = signOut.status === "pending";
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
     setError(null);
     try {
-      // Outside the session: an old session's 401 or cancellation can't cancel this.
-      startSession(await signIn({ username, password }));
+      await signInWith(() => signIn({ username, password }));
     } catch (caught) {
       setError(isApiError(caught) && caught.message ? caught.message : BAD_RESPONSE_MESSAGE);
-      setBusy(false);
     }
   }
 
@@ -48,6 +51,14 @@ export function SignInPage() {
     <main className="signin">
       <form className="card signin-card" onSubmit={onSubmit}>
         <h1>Sign in to Course Compass</h1>
+        {signOut.status === "failed" && (
+          <div className="form-error" role="alert" data-testid="signout-failed">
+            <p>Sign-out didn't finish: {signOut.message}</p>
+            <button type="button" className="btn" onClick={retrySignOut} disabled={signingIn}>
+              Retry sign-out
+            </button>
+          </div>
+        )}
         <label className="field">
           <span>Username</span>
           <input
@@ -74,8 +85,8 @@ export function SignInPage() {
             {error}
           </p>
         )}
-        <button type="submit" className="btn primary" disabled={busy}>
-          Sign in
+        <button type="submit" className="btn primary" disabled={signingIn || signingOut}>
+          {signingOut ? "Signing out…" : "Sign in"}
         </button>
       </form>
     </main>

@@ -108,6 +108,12 @@ function answer(name: string, init: RequestInit): Response {
 
 // ---- holding responses (for the session checks) ------------------------------------------------
 
+const requested: string[] = []; // every request received, by name, oldest first
+
+export function requests(): string[] {
+  return [...requested];
+}
+
 const holds: string[] = []; // names whose next request is held
 const held: { name: string; deliver: () => void }[] = [];
 
@@ -135,6 +141,7 @@ export const mockTransport: Transport = (path, init) => {
   const url = new URL(path, window.location.origin);
   const name = `${(init.method ?? "GET").toUpperCase()} ${url.pathname}`;
   const signal = init.signal ?? undefined;
+  requested.push(name);
 
   const holdIndex = holds.indexOf(name);
   if (holdIndex >= 0) {

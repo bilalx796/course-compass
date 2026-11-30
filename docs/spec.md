@@ -538,7 +538,7 @@ nothing and pass. `strict` is on. Check: put a deliberate type error in a file u
 | Folder | Holds |
 |---|---|
 | `api/` | `api.ts`, the one fetch wrapper; `types.ts`, the response types; one small function per endpoint, grouped by area (`auth.ts`, `record.ts`, …) |
-| `auth/` | `session.ts` (the session generation, below), `useMe` (the signed-in user) and `RequireRole` (the route guard) |
+| `auth/` | `session.ts` (the session generation, below), `signOut.ts` (Sign-out, below), `useMe` (the signed-in user) and `RequireRole` (the route guard) |
 | `mocks/` | The mock transport and fixture data (mock mode only) |
 | `layouts/` | `StudentLayout` and `AdminLayout` |
 | `components/` | Shared pieces: `Nav`, `Footer`, `StatusBadge`, … |
@@ -565,6 +565,7 @@ for 422, `fields`:
 | Non-2xx with the [error format](#conventions) | `ApiError` with that body's `code`, `message`, `fields` |
 | Non-2xx without it (for example an HTML 502 from Nginx) | `ApiError` with `code: "bad_response"`, message *"Something went wrong. Try again."* |
 | The request never completes (network down) | `ApiError` with `status: 0`, `code: "network"`, message *"Can't reach Course Compass. Check your connection."* |
+| No complete answer within the request's `timeoutMs` (an `api()` option; only sign-out sets one today) | `ApiError` with `status: 0`, `code: "timeout"`, message *"Course Compass took too long to answer. Try again."* The timeout covers the response and reading its body, and it fires even if the transport ignores abort (a held mock response) |
 
 **Dev server and mock mode.**
 
@@ -595,6 +596,7 @@ for 422, `fields`:
   | `__mock.me()` | The cached `["me"]` value |
   | `__mock.meHistory()` | Every value `["me"]` has taken since the page loaded, oldest first (`null` or the user's `id`). A user who shows for a moment and is gone again appears here, even when the screen only flickers |
   | `__mock.cache()` | Every query key in the cache with its data |
+  | `__mock.requests()` | Every request the mock transport received since the page loaded, by name, oldest first, held ones included |
 
 - Each placeholder page has one text field kept in local state, a stand-in for page state such as
   a half-filled form, so a check can see whether the page was reset.
@@ -610,7 +612,8 @@ for 422, `fields`:
 **Signed-in state.**
 
 - `useMe` runs `GET /api/me` (query key `["me"]`). Its query function turns a 401 into `null`
-  (*signed out*), so it is never an error and never reaches the global handler.
+  (*signed out*), so it is never an error and never reaches the global handler. While the tab is
+  *signing out* (Sign-out, below), the query is disabled and `["me"]` stays `null`.
 - `["me"]` is revalidated when the tab becomes visible again and on reconnect
   (`refetchOnWindowFocus` and `refetchOnReconnect` on, `staleTime: 0`). TanStack Query 5's focus
   manager listens to `visibilitychange`, so switching to another browser tab and back triggers it;
@@ -638,9 +641,36 @@ for 422, `fields`:
 - After sign-in or sign-up: back to the requested page (below) if the new user's role may see it,
   else the role's home page (`/record` for students, `/admin` for admins). A signed-in user who
   opens `/signin` goes to their home page.
-- Sign-out: `POST /api/auth/signout`, then end the session and go to `/signin` with no remembered
-  page. Sign-out ignores the result of its own request (a 401 from an already-expired session
-  included), so the session ends on the client either way and no page is remembered.
+- **Sign-out** (the *Sign out* button) hides the old user first and asks the server second, so a
+  slow or failed request never leaves private data on screen. It is in `auth/signOut.ts`. In this
+  order, all at once on click:
+  1. Mark the tab **signing out**: a flag in `sessionStorage` (`cc-signing-out`), so a reload keeps
+     it. While it is set, `["me"]` is not fetched (above). If the server still holds the session
+     (the request failed or hasn't arrived), `/api/me` would answer with the old user, and the
+     *`null` → a user* row above would sign them back in; the flag stops that.
+  2. End the session ([Session isolation](#frontend-structure)): the layouts, their pages and every
+     query are gone, and `["me"]` is `null`.
+  3. Go to `/signin` with `replace` and no router state: no remembered page (see Remembered page
+     for why the guard doesn't add one).
+  4. Send `POST /api/auth/signout` outside the session, with `timeoutMs` 10 000. A 2xx, or a 401
+     (the session had already expired), is success: clear the flag; `["me"]` is fetched again and
+     is `null`. Anything else (network, `timeout`, 5xx, `bad_response`) is failure: the flag stays.
+
+  On `/signin`, while the request is in flight the form's button reads *"Signing out…"* and is
+  disabled: a sign-in sent now could be undone by the sign-out response arriving after it. After a
+  failure, `/signin` shows *"Sign-out didn't finish: "* plus the `ApiError` message (after a reload
+  with the flag set, when the outcome is unknown: *"Sign-out didn't finish: Course Compass didn't
+  confirm it."*), and a *Retry sign-out* button that sends
+  the request again under the same rules. The sign-in form is enabled then: signing in replaces the
+  cookie, and a successful sign-in or sign-up clears the flag.
+
+  **Sign-in and sign-out are never in flight together**, in either direction: a sign-out response
+  that arrives after a new sign-in would clear the new user's cookie. While a sign-out request runs,
+  the sign-in button is disabled (above); while a sign-in or sign-up request runs, *Retry sign-out*
+  is disabled. `signOut.ts` holds this lock itself, not the page, and refuses a second request
+  even if a button is clicked anyway (a remount, a double click). Other tabs aren't told; while the
+  server still holds the session they stay signed in, and they learn of a successful sign-out at
+  their next `/api/me` revalidation (a 401 ends their session).
 
 **Session isolation.** One user's private data must never show for the next user in the same tab.
 `auth/session.ts` keeps a **session generation**, a number, and one `AbortController` per
@@ -660,9 +690,10 @@ generation.
   like a 401. Every handler checks `code === "stale"` first. A stale error is never written to the
   cache, never shown, never retried, and never ends a session. An aborted request gives the same
   `stale` error.
-- **Sign-in and sign-up are outside the session.** Their requests don't use the session's
-  controller and skip the generation check, so ending a session (an old 401, a cancellation) can't
-  cancel or drop a sign-in in progress. A failed sign-in shows its error on the form, whatever
+- **Sign-in, sign-up and sign-out are outside the session** (`api()` option `outsideSession`).
+  Their requests don't use the session's controller and skip the generation check, so ending a
+  session (an old 401, a cancellation) can't cancel or drop a sign-in in progress. Sign-out ends the
+  session before it sends its request, so inside the session its own answer would be stale. A failed sign-in shows its error on the form, whatever
   happened to the old session meanwhile. On success: end the old session (as above), then set
   `["me"]` to the returned `Me`. From then on, every response from before is from an older
   generation, so it is stale and can neither sign the new user out nor bring the old user back.
@@ -695,6 +726,31 @@ generation.
   back (or run `__mock.refetchMe()`). Expect B's username on `/discover`, an empty text field, and
   nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
   `/admin`, since an admin may not see `/discover`.
+- **Check: sign-out** (same setup):
+  1. Sign in as `mock_student_a`, open `/discover?x=1#y`, click *Sign out*. Then sign in as
+     `mock_student_a` again, without a reload. Expect `/record`, not `/discover?x=1#y`: sign-out
+     remembers no page.
+  2. Open `/discover`, type into the text field, run `__mock.hold("POST /api/auth/signout")`,
+     click *Sign out*. Expect at once, while the request is held: `/signin`, no username on the
+     page, `__mock.me()` is `null`, `__mock.cache()` holds nothing of A's, and the sign-in button
+     reads *"Signing out…"* and is disabled.
+  3. Wait 10 seconds without releasing it. Expect *"Sign-out didn't finish: Course Compass took too
+     long to answer. Try again."*, a *Retry sign-out* button and an enabled sign-in button. The
+     mock still holds A's session (the held sign-out never arrived).
+  4. `__mock.refetchMe()`, then switch to another browser tab and back. Expect still `/signin`,
+     `__mock.me()` is `null`, and A's `id` not in the `__mock.meHistory()` entries since step 2.
+     Reload: the same message and button, still signed out.
+  5. Click *Retry sign-out*. Expect the message gone, `__mock.me()` `null`, and the mock's
+     session ended.
+
+  6. Sign in as `mock_student_a`, run `__mock.hold("POST /api/auth/signout")`, click *Sign out*,
+     and reload: *Retry sign-out* shows at once (the unconfirmed message). Run
+     `__mock.hold("POST /api/auth/signin")` and sign in as `mock_student_b`. While B's sign-in is
+     held, expect *Retry sign-out* disabled; click it anyway, and expect no new
+     `"POST /api/auth/signout"` in `__mock.requests()`. Then `__mock.release("POST
+     /api/auth/signin")`: expect B on `/record`, and still no new sign-out request.
+
+  Without the flag, step 4 brings A back (`/api/me` answers with A, and `/signin` sends A home).
 
 The checks use `/api/me` only, the one private fixture in the scaffold. When My record ships, its
 MR extends them to A's record data.
@@ -706,11 +762,19 @@ with My record and Degree audit.
 **Remembered page.** Routes use `createBrowserRouter`. When the guard sends a signed-out user to
 `/signin`, it navigates with `replace` and router state `{ from: location }`. After sign-in the app
 goes to `from`'s pathname, search and hash if the new role may see it. Nothing is kept outside
-router state, and a reload of `/signin` forgets it. Only the URL is kept, never data: the page
-loads fresh for the user who signed in.
+router state. React Router keeps router state in the browser's history entry, so it survives a
+reload of `/signin`. Only the URL is kept, never data: the page loads fresh for the user who
+signed in.
+
+An explicit sign-out remembers no page. Ending the session remounts the guard with `["me"]`
+`null`, and that guard renders before Sign-out's own navigation lands, so it is the guard that
+must not remember: from an explicit sign-out until the next session starts (`session.ts` records
+the generation sign-out ended, and a reload with the *signing out* flag counts too), the guard
+sends to `/signin` with no router state.
 
 **Guard.** `RequireRole` wraps each layout: until `["me"]` first has data (`isPending`), *"Loading…"*;
-a background refetch never hides the page; signed out → `/signin`;
+a background refetch never hides the page; signed out → `/signin` (remembering the page, except
+after an explicit sign-out: Remembered page);
 the wrong role → *"Not available for your account."* (as in [What each screen shows](#what-each-screen-shows)).
 
 **Layouts and routes.**
@@ -741,7 +805,7 @@ imported from `docs/mockups/`. Changes from the mock-ups' look are in the table 
      password shows the `wrong_credentials` message on the form;
    - the guards work: signed out → `/signin`, then back to the requested page; a student on
      `/admin` and an admin on `/record` see *"Not available for your account."*;
-   - both session checks pass (Session isolation);
+   - the three session checks pass (Session isolation);
    - the marker scan finds `cc-mock-fixture-only` in the mock build and not in `dist/` (Dev server
      and mock mode).
 2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2.
@@ -3304,3 +3368,15 @@ changed from your plan and why.
   change, detected by revalidating `/api/me`; sign-in kept outside the session), mock controls
   that make those checks runnable, a fixture marker scan for the production bundle, a
   `tsconfig.json` that `tsc --noEmit` actually checks, and the scaffold's acceptance checks.
+- **Screens → Frontend structure, sign-out:** sign-out now hides the old user before it asks the
+  server: it marks the tab *signing out* (kept across a reload), ends the session, goes to
+  `/signin` and only then sends the request, with a 10-second timeout (new `api()` option
+  `timeoutMs`, new `timeout` error). Until the request succeeds, `/api/me` isn't fetched, so a
+  server session that is still alive can't sign the old user back in; a failure shows a *Retry
+  sign-out* button. Sign-out is listed with sign-in and sign-up as outside the session. A mean
+  review found the remembered-page claims wrong: the guard remembered the page after sign-out
+  (it renders before sign-out's navigation), and router state survives a reload of `/signin`. The
+  guard now remembers nothing after an explicit sign-out, and the reload guarantee is gone. Added
+  the sign-out check. Sign-in and sign-out retry are now mutually exclusive (a late sign-out
+  response could clear a new user's cookie); new mock control `__mock.requests()` lets the check
+  prove no second request is sent.

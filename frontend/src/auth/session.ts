@@ -38,6 +38,78 @@ let navigator: Navigator | null = null;
 export function setNavigator(next: Navigator): void {
   navigator = next;
 }
+
+/** Replaces the current history entry, with no router state (so no remembered page). */
+export function replaceWith(to: string): void {
+  navigator?.navigate(to, { replace: true });
+}
+
+// ---- signing out (docs/spec.md → Frontend structure → Signed-in state → Sign-out) -------------
+
+export type SignOutStatus = "idle" | "pending" | "failed";
+
+export interface SignOutState {
+  status: SignOutStatus;
+  /** The failure's message; empty unless `failed`. */
+  message: string;
+}
+
+const SIGNING_OUT_KEY = "cc-signing-out"; // sessionStorage: survives a reload, per tab
+const IDLE: SignOutState = { status: "idle", message: "" };
+export const SIGN_OUT_UNCONFIRMED = "Course Compass didn't confirm it.";
+
+function readFlag(): boolean {
+  try {
+    return sessionStorage.getItem(SIGNING_OUT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(on: boolean): void {
+  try {
+    if (on) sessionStorage.setItem(SIGNING_OUT_KEY, "1");
+    else sessionStorage.removeItem(SIGNING_OUT_KEY);
+  } catch {
+    // Storage unavailable: the flag then lasts until a reload only.
+  }
+}
+
+// A reload with the flag set: whether the old request finished is unknown.
+let signOutState: SignOutState = readFlag()
+  ? { status: "failed", message: SIGN_OUT_UNCONFIRMED }
+  : IDLE;
+const signOutListeners = new Set<() => void>();
+
+export function getSignOutState(): SignOutState {
+  return signOutState;
+}
+
+export function subscribeSignOut(listener: () => void): () => void {
+  signOutListeners.add(listener);
+  return () => signOutListeners.delete(listener);
+}
+
+export function setSignOutState(next: SignOutState): void {
+  signOutState = next;
+  writeFlag(next.status !== "idle");
+  signOutListeners.forEach((listener) => listener());
+}
+
+/** Whether ["me"] may be fetched: not while the tab is signing out. */
+export function mayFetchMe(): boolean {
+  return signOutState.status === "idle";
+}
+
+/**
+ * The generation an explicit sign-out ended in, until the next session starts. The guard
+ * remembers no page then (Remembered page). A reload with the flag set counts as one.
+ */
+let signedOutIn: number | null = signOutState.status === "idle" ? null : generation;
+
+export function shouldRememberPage(): boolean {
+  return signedOutIn !== generation;
+}
 // ---- roles and home pages ----------------------------------------------------------------------
 
 const STUDENT_PREFIXES = ["/record", "/audit", "/discover", "/advisor", "/planner"];
@@ -72,15 +144,23 @@ export const queryClient = new QueryClient({
 
 export const ME_KEY = ["me"] as const;
 
+// Signing out across a reload: ["me"] is never fetched, so give it its value now, or every
+// page would wait on it.
+if (!mayFetchMe()) queryClient.setQueryData(ME_KEY, null);
+
 export function cachedMe(): Me | null {
   return queryClient.getQueryData<Me | null>(ME_KEY) ?? null;
 }
 
 // ---- ending and starting sessions --------------------------------------------------------------
 
-/** Sign-out, an expiry or an account change. The order is fixed by the spec. */
-export function endSession(): void {
+/**
+ * Sign-out, an expiry or an account change. The order is fixed by the spec. `signOut` marks an
+ * explicit sign-out, so the guard remembers no page until the next session.
+ */
+export function endSession(options: { signOut?: boolean } = {}): void {
   generation += 1;
+  signedOutIn = options.signOut ? generation : null;
   controller.abort();
   controller = new AbortController();
   void queryClient.cancelQueries();
@@ -92,6 +172,8 @@ export function endSession(): void {
 /** After a successful sign-in or sign-up. */
 export function startSession(me: Me): void {
   endSession();
+  // Signing in replaces the cookie, so an unfinished sign-out no longer matters.
+  if (signOutState.status !== "idle") setSignOutState(IDLE);
   queryClient.setQueryData(ME_KEY, me);
 }
 

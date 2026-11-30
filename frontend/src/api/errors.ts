@@ -26,6 +26,12 @@ export function isStale(error: unknown): boolean {
 export const BAD_RESPONSE_MESSAGE = "Something went wrong. Try again.";
 export const NETWORK_MESSAGE = "Can't reach Course Compass. Check your connection.";
 
+export const TIMEOUT_MESSAGE = "Course Compass took too long to answer. Try again.";
+
+export function timeoutError(): ApiError {
+  return new ApiError(0, "timeout", TIMEOUT_MESSAGE);
+}
+
 export function staleError(): ApiError {
   // status 0 so a stale 401 never looks like a 401.
   return new ApiError(0, "stale", "");

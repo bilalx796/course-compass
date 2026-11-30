@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { Role } from "../api/types";
 import { ErrorState, Loading } from "../components/PageState";
+import { shouldRememberPage } from "./session";
 import { useMe } from "./useMe";
 
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
@@ -17,7 +18,12 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   if (me.data == null && me.isError) {
     return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
   }
-  if (me.data == null) return <Navigate to="/signin" replace state={{ from: location }} />;
+  // After an explicit sign-out this guard remounts before sign-out's own navigation lands, so it
+  // must not remember the page itself (Remembered page).
+  if (me.data == null) {
+    const state = shouldRememberPage() ? { from: location } : undefined;
+    return <Navigate to="/signin" replace state={state} />;
+  }
   if (me.data.role !== role) {
     return (
       <main className="page-state">
