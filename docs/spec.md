@@ -2008,8 +2008,8 @@ courses come from it.
 This section assumes the following, and each other section must confirm it or this one changes:
 
 - **Stack:** settled — SQLAlchemy 2.0 (sync), PyMySQL, Alembic and MySQL 8.4 (see [Stack](#stack)).
-  The API package name (`app`) is still assumed. The Alembic migration for `courses` and
-  `course_codes` is written in the importer's MR.
+  The API package name (`app`) is still assumed. `courses` and `course_codes` are created by the
+  one schema migration (see [Deletes and migrations](#deletes-and-migrations)).
 - **Deploy:** the container start command runs migrations → `course_import load` → `app.rules_store
   seed` → user seeds → uvicorn, in that order. Everything after `load` resolves course codes. The CI deploy job checks
   `GET /api/health` after start-up.
