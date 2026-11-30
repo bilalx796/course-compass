@@ -42,11 +42,16 @@ directory a release is unpacked into.
 
 - **TLS bootstrap:** the `nginx` entrypoint uses an HTTPS config when the certificate files exist,
   otherwise an HTTP-only config that serves the ACME challenge. On first set-up, run `docker compose
-  run certbot certonly --webroot -d <static-ip>.sslip.io` once, then restart `nginx`. Port 80
+  run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme -d <static-ip>.sslip.io`
+  once (`--entrypoint` because the service's own entrypoint is the renew loop), then restart
+  `nginx`. Port 80
   redirects to HTTPS once the certificate exists.
 - **Settings** come from `/opt/compass/.env` on the VM, created by hand once and never in git:
-  `APP_ENV=prod`, `PUBLIC_HOST`, MySQL user and passwords, `MODEL_PROVIDER=vertex`,
-  `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`, `GEMINI_LOCATION`. The repo has `.env.example` with
+  `APP_ENV=prod`, `PUBLIC_HOST`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`,
+  `MYSQL_ROOT_PASSWORD`, `MODEL_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`,
+  `GEMINI_LOCATION`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
+  unset). Compose refuses to start without the MySQL passwords, so locally copy `.env.example` to
+  `.env` first. The repo has `.env.example` with
   local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
 - **Locally**, `docker compose up` serves the app at `http://localhost:8080` with the mock model.
   For frontend work outside Docker, `npm run dev` uses a Vite proxy from `/api` to
@@ -87,7 +92,9 @@ directory a release is unpacked into.
 
 **CI changes** to the template's `.gitlab-ci.yml`: the type-check job uses `node:22`, and
 `backend-tests` gets a `mysql:8.4` service (the store and API tests run against MySQL), with
-`MYSQL_HOST=mysql` and `MODEL_PROVIDER=mock`. SAST and secret detection stay as they are.
+`MYSQL_HOST=mysql` and `MODEL_PROVIDER=mock`, and installs the backend with its `dev` extras
+(`pip install -e ".[dev]"`: pytest, ruff, httpx for the test client). SAST and secret detection stay
+as they are.
 
 ## Data model
 

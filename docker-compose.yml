@@ -1,0 +1,72 @@
+# docs/spec.md, Hosting and deploy. One file for the VM and local runs.
+# Settings come from .env next to this file (copy .env.example locally; /opt/compass/.env on the VM).
+name: compass
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    depends_on:
+      - api
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme-webroot:/var/www/acme:ro
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-mock}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_LOCATION: ${GEMINI_LOCATION:-}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-compass}
+      MYSQL_USER: ${MYSQL_USER:-compass}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env (copy .env.example)}
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-compass}
+      MYSQL_USER: ${MYSQL_USER:-compass}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env (copy .env.example)}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}
+    # No published port: only the api container reaches it.
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    profiles: [prod]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+    # Renew every 12 h. For the first certificate, see docs/spec.md (TLS bootstrap).
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/acme --quiet; sleep 43200 & wait $${!}; done"]
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  letsencrypt:
+  acme-webroot:

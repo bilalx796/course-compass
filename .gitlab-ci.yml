@@ -46,7 +46,7 @@ python-lint:
 
 typescript-typecheck:
   stage: lint
-  image: node:20
+  image: node:22
   rules:
     - exists:
         - frontend/package.json
@@ -63,13 +63,23 @@ backend-tests:
   rules:
     - exists:
         - backend/tests/**/*.py
+  # The store and API tests run against MySQL (docs/spec.md, Hosting and deploy → CI changes).
+  services:
+    - name: mysql:8.4
+      alias: mysql
   variables:
     # Your tests must mock the model, so they need no credentials.
     MODEL_PROVIDER: mock
+    # A throwaway database that lives only for this job; not a secret.
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    MYSQL_DATABASE: compass_test
+    MYSQL_USER: compass
+    MYSQL_PASSWORD: ci-throwaway
+    MYSQL_ROOT_PASSWORD: ci-throwaway-root
   script:
     - cd backend
-    - if [ -f requirements.txt ]; then pip install --quiet -r requirements.txt; else pip install --quiet -e .; fi
-    - pip install --quiet pytest
+    - pip install --quiet -e ".[dev]"
     - pytest -q
 
 # --- deploy (add yours) ------------------------------------------------------
