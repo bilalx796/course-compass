@@ -92,17 +92,16 @@ deploy:
   # Google's registry, not Docker Hub, which rate-limits the shared course runner (P3 guide).
   image: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
   rules:
-    # Skipped until docs/deploy.md step 6 fills in the variables below.
-    - if: $CI_COMMIT_BRANCH == "main" && $GCP_PROJECT_ID != "REPLACE_ME"
+    - if: $CI_COMMIT_BRANCH == "main"
   resource_group: production   # one deploy at a time
   variables:
     # None of these is secret.
-    GCP_PROJECT_ID: REPLACE_ME
-    WIF_PROVIDER: REPLACE_ME   # projects/<number>/locations/global/workloadIdentityPools/gitlab/providers/gitlab
+    GCP_PROJECT_ID: compass-bali5
+    WIF_PROVIDER: projects/485693692349/locations/global/workloadIdentityPools/gitlab/providers/gitlab
     DEPLOY_SA: compass-deploy@${GCP_PROJECT_ID}.iam.gserviceaccount.com
     VM_NAME: compass-vm
     VM_ZONE: us-central1-a
-    PUBLIC_HOST: REPLACE_ME    # <static-ip>.sslip.io
+    PUBLIC_HOST: 34.170.245.215.sslip.io
   id_tokens:
     GITLAB_OIDC_TOKEN:
       aud: https://git.doit.wisc.edu   # the provider's allowed audience, as in the P3 guide

@@ -163,9 +163,9 @@ command in the same `retry`.
 
 ## 6. Fill in `.gitlab-ci.yml`
 
-In the `deploy` job's `variables:` replace the `REPLACE_ME` values with `PROJECT_ID`, the
-`WIF_PROVIDER` printed above, and `PUBLIC_HOST` (`<IP>.sslip.io`). None of them is secret. Until they
-are filled in, the job is skipped.
+In the `deploy` job's `variables:` set `GCP_PROJECT_ID`, the `WIF_PROVIDER` printed above, and
+`PUBLIC_HOST` (`<IP>.sslip.io`). None of them is secret. (Done for `compass-bali5`,
+`34.170.245.215`.)
 
 ## 7. First deploy and the certificate
 
