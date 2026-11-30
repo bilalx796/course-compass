@@ -1,26 +1,47 @@
 """FastAPI application. Run with `uvicorn app.main:app` (see backend/start.sh)."""
 
-from collections.abc import AsyncIterator
+import logging
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import health
+from app.auth import delete_expired_sessions, install_auth
 from app.config import Settings, get_settings
 from app.errors import install_error_handlers
+from app.routers import auth as auth_routes
+
+log = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # In-process start-up work (expired-session clean-up, interrupted imports and runs) goes here
-    # before `ready` is set. Migrations and seeding run before uvicorn, in start.sh.
-    app.state.ready = True
-    yield
-    app.state.ready = False
+def startup_cleanup() -> None:
+    """In-process start-up work. Migrations and seeding run before uvicorn, in start.sh."""
+    from app.db import get_session
+
+    db = next(get_session())
+    try:
+        deleted = delete_expired_sessions(db)
+        log.info("start-up: deleted %d expired sessions", deleted)
+    except SQLAlchemyError:
+        log.exception("start-up clean-up failed; the health check will report the database")
+    finally:
+        db.close()
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None,
+               startup: Callable[[], None] | None = startup_cleanup) -> FastAPI:
     settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if startup is not None:
+            startup()
+        app.state.ready = True
+        yield
+        app.state.ready = False
+
     app = FastAPI(
         title="Course Compass API",
         lifespan=lifespan,
@@ -30,8 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.ready = False
+    app.state.settings = settings
     install_error_handlers(app)
+    install_auth(app)
     app.include_router(health.router)
+    app.include_router(auth_routes.router)
+    app.include_router(auth_routes.profile)
     return app
 
 
