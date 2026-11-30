@@ -15,6 +15,10 @@ class Settings:
     mysql_user: str
     mysql_password: str
     mysql_database: str
+    # Model settings (docs/spec.md, AI pipeline → Model and client).
+    gemini_model: str = "gemini-3.8-flash"  # exact ID, never an alias
+    gemini_location: str = "global"
+    google_cloud_project: str = ""
 
     @property
     def is_dev(self) -> bool:
@@ -33,6 +37,9 @@ class Settings:
             mysql_user=env.get("MYSQL_USER", "compass"),
             mysql_password=env.get("MYSQL_PASSWORD", ""),
             mysql_database=env.get("MYSQL_DATABASE", "compass"),
+            gemini_model=env.get("GEMINI_MODEL") or "gemini-3.8-flash",
+            gemini_location=env.get("GEMINI_LOCATION") or "global",
+            google_cloud_project=env.get("GOOGLE_CLOUD_PROJECT", ""),
         )
 
 

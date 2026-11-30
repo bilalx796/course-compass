@@ -13,6 +13,8 @@ dependencies = [
     "alembic>=1.14",
     # audit_engine's models; FastAPI also needs it.
     "pydantic>=2.9,<3",
+    # Gemini on Vertex AI; imported only by app/ai/vertex.py (docs/spec.md, AI pipeline).
+    "google-genai>=3.6,<4",
 ]
 
 [project.optional-dependencies]
