@@ -801,7 +801,8 @@ calls are in the API table but not yet in the backend: `GET /api/demo-accounts`,
 mocks (Mocks for step 2, below); it is checked against the real API when they land.
 
 - **Sign-in screen** (`/signin`, screen 1). Two tabs on the one route: *Sign in* (the scaffold's
-  form) and *Create account*.
+  form) and *Create account*. The tab is local state, not a navigation, so switching tabs keeps
+  the router state and with it the remembered page: either tab lands there on success.
   - **Create account** sends `POST /api/auth/signup` with the username as typed (the server
     lower-cases it) and the password. The form only checks that both are filled in; the
     [password and username rules](#sign-up-and-sign-in) are the server's. A 422 shows each
@@ -812,7 +813,8 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   - Both tabs send through `signInWith()` (Sign-out), so neither can run while a sign-out request
     is in flight; while either runs, both submit buttons are disabled.
   - **Demo accounts panel**, beside the form, from `GET /api/demo-accounts` (query key
-    `["demo-accounts"]`, anonymous). It shows the public password and, per account, a *Sign in as
+    `["demo-accounts"]`, anonymous, `retry: false` so one failure shows the message at once).
+    It shows the public password and, per account, a *Sign in as
     <username>* button that signs in with that password through `signInWith()`, disabled like
     the submit buttons. If the request fails, the panel says *"Demo accounts aren't available
     right now."* and the forms still work; with an empty `accounts` list the panel is hidden.
@@ -823,7 +825,11 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   | `["record"]` | `GET /api/record` | The table and the summary |
   | `["program-names"]` | `GET /api/program-names` | Not refetched within a session (`staleTime: Infinity`) |
   | `["courses", "picker", q]` | `GET /api/courses/search?mode=picker&q=…&limit=10` | Sent 250 ms after typing stops, and only when the trimmed `q` has at least 2 characters |
-  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for *Edit* (below) |
+  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for *Edit* (below). `retry: false`, so one failure shows the read-only fallback at once |
+
+  Every other query keeps the global retry policy (Signed-in state). A `course_id` is placed in a
+  path as one segment, encoded with `encodeURIComponent`, so any character it holds stays inside
+  that segment.
 
   - **No optimistic updates.** After a record add, edit or delete succeeds, the app invalidates
     `["record"]`, `["audit"]` and `["discovery"]` (prefixes; the last two are used from step 3),
@@ -858,8 +864,10 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   - **Grade:** shown only when *Completed*, required then, with exactly the 16 grades of
     [Grades](#grades) in that order. Choosing *In progress* hides it and sends `grade: null`.
   - **Credits:** for a fixed-credit course (`credits_min` = `credits_max`) shown as text, not
-    editable. For a variable-credit course a number field limited to `credits_min`–`credits_max`
-    in steps of 0.5. *Add* pre-fills `credits_min` from the search result. *Edit* starts from the
+    editable. For a variable-credit course a number field. A value that is empty, not a number,
+    outside `credits_min`–`credits_max`, or has more than one decimal place
+    ([Conventions](#conventions)) shows *"Enter a number from <min> to <max>."* under *Credits*
+    and blocks *Add to record* and *Save* until fixed. *Add* pre-fills `credits_min` from the search result. *Edit* starts from the
     entry's own `credits` and gets the range from `["course", course_id]`. Until that answers,
     credits are read-only: the entry's value as text, with *"Loading credit range…"* while it
     loads, or the `ApiError` message and *Retry* if it fails. Meanwhile the other fields can be
@@ -876,7 +884,10 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     entered. On success the add form clears, or the edit form closes.
 - **Declared programs** (on the record screen): a checkbox per name from `["program-names"]`, in
   the API's order. Once three are checked, the rest are disabled. *Save programs* sends
-  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. On
+  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. If
+  `["program-names"]` fails, only this panel shows the `ApiError` message and *Retry*; the table,
+  the summary and the record form still work. (Only a `["record"]` failure uses the whole-page
+  error of Loading and errors on a page.) On
   success the returned `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated.
   If the returned `id` differs from the cached user's (another tab signed in as someone else), it
   goes through the account change of Signed-in state instead.
@@ -949,7 +960,8 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
      `"network"` failure keeps the form's input;
    - *Edit* starts from the entry's credits; with `__mock.failNext("GET /api/courses/<the entry's
      course_id>", "network")` the credits stay read-only at that value while a changed grade still saves, and
-     after *Retry* a variable-credit course's credits become editable; switching to *In progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
+     after *Retry* a variable-credit course's credits become editable; a credits value outside
+     the range shows the field error and sends nothing; switching to *In progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
      deleted;
    - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
    - the earlier checks still pass, and so does Check: record data after an expiry;
@@ -3532,6 +3544,10 @@ changed from your plan and why.
   chosen for AP or transfer credit; *Edit* starts from the entry's credits, read-only until course
   detail gives the range (other fields stay editable and savable if it fails). Mocks stay small (synthetic `MOCK` courses, a new `__mock.failNext`
   control for error states), and a new check runs the session-isolation test on record data.
+  After the goldfish test: `retry: false` on the demo-accounts and course-detail queries only (so
+  one failure reaches the fallback), course ids encoded as one path segment, a program-names
+  failure kept to its panel, invalid credits blocking submission, and switching sign-in tabs
+  keeping the remembered page.
   `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
   backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
   tab's writes) are recorded as open, for the API's owner.
