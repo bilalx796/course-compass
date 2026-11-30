@@ -1,0 +1,11 @@
+# Used until the TLS certificate exists: serves the app and the ACME challenge over HTTP.
+server {
+    listen 80;
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+
+    include /etc/nginx/compass/app-locations.conf;
+}

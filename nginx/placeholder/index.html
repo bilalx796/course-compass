@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Course Compass</title>
+  </head>
+  <body>
+    <h1>Course Compass</h1>
+    <p>Placeholder page: the frontend has not been built yet.</p>
+    <p>API health: <span id="health">checking…</span></p>
+    <script>
+      fetch("/api/health")
+        .then((r) => r.json().then((body) => [r.status, body]))
+        .then(([status, body]) => {
+          document.getElementById("health").textContent =
+            status + " " + JSON.stringify(body);
+        })
+        .catch((e) => {
+          document.getElementById("health").textContent = "error: " + e;
+        });
+    </script>
+  </body>
+</html>
