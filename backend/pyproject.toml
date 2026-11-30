@@ -6,13 +6,15 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115,<1",
     "uvicorn[standard]>=0.32",
+    # Password hashing: argon2id with the library's defaults (docs/spec.md, Users and sessions).
+    "argon2-cffi>=23.1",
     "sqlalchemy>=2.0,<2.1",
     "pymysql>=1.1",
     # MySQL 8.4 authenticates with caching_sha2_password, which PyMySQL needs this for.
     "cryptography>=43",
     "alembic>=1.14",
-    # Password hashing: argon2id with the library's defaults (docs/spec.md, Users and sessions).
-    "argon2-cffi>=23.1",
+    # audit_engine's models; FastAPI also needs it.
+    "pydantic>=2.9,<3",
 ]
 
 [project.optional-dependencies]
@@ -28,7 +30,7 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app*", "audit_engine*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
