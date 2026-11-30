@@ -67,9 +67,10 @@ directory a release is unpacked into.
 
 **Deploy job** (`deploy` stage, `main` only):
 
-1. Gets a GitLab ID token (`id_tokens`, audience = the WIF provider) and exchanges it, through
-   Workload Identity Federation, for the `compass-deploy` service account, as in the P3 deployment
-   guide. The attribute condition allows only this repository's path and branch `main`. Project ID,
+1. Gets a GitLab ID token (`id_tokens`, audience `https://git.doit.wisc.edu`, the provider's
+   allowed audience) and exchanges it, through Workload Identity Federation, for the
+   `compass-deploy` service account, as in the P3 deployment guide. The attribute condition allows
+   only this repository's path, branch `main`, and `ref_protected == 'true'`. Project ID,
    provider, service account, VM name and zone are plain `variables:` in `.gitlab-ci.yml`.
 2. Streams the commit to the VM with no repo credentials there: `git archive $CI_COMMIT_SHA |
    gcloud compute ssh compass-vm --zone us-central1-a --tunnel-through-iap --command "…"`. The

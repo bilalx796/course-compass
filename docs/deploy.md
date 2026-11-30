@@ -7,7 +7,15 @@ deploy](spec.md#hosting-and-deploy); this file is only the steps.
 No key or password is stored in GitLab. CI signs in with Workload Identity Federation (WIF), and the
 VM reaches Vertex AI through its attached service account.
 
-## 0. Variables
+## 0. Project, credit and variables
+
+Use the GCP project and $50 education credit you set up for P3 (P3 guide, Part 1); the team needs
+only one VM, in one member's project. The same credit also pays for Vertex AI calls, so:
+
+- If the P3 VM (`production-web-server`) still exists, stop or delete it and release its IP (P3
+  guide, Part 10) once P3 grading is final. It costs about $3.50 a day while running.
+- `e2-medium` costs roughly $0.80 a day running; it must stay up from the due date through the
+  Dec 11 expo (requirements.md T6). Keep the budget alert from the P3 guide.
 
 Run everything in one shell (Cloud Shell works). Fill in the project ID; the rest are fixed names.
 
@@ -124,27 +132,34 @@ sudo chmod 600 /opt/compass/.env
 
 ## 5. Workload Identity Federation for GitLab
 
-Only this repository's `main` branch may sign in as `compass-deploy`.
+As in the P3 guide (Part 5, Option B), with this repository's path and the branch `main` instead of
+`production` (requirements.md T6). Only a pipeline on this repo's protected `main` may sign in as
+`compass-deploy`. If the P3 project already has a `gitlab` pool from P3, it is tied to the P3 repo:
+use a new pool name here (for example `gitlab-compass`) and in `WIF_PROVIDER`.
 
 ```sh
-gcloud iam workload-identity-pools create gitlab --location global \
-  --display-name "GitLab (git.doit.wisc.edu)"
+gcloud iam workload-identity-pools create gitlab --location=global
 
-gcloud iam workload-identity-pools providers create-oidc git-doit-wisc \
-  --location global --workload-identity-pool gitlab \
-  --issuer-uri https://git.doit.wisc.edu \
-  --attribute-mapping "google.subject=assertion.sub,attribute.project_path=assertion.project_path,attribute.ref=assertion.ref,attribute.ref_type=assertion.ref_type" \
-  --attribute-condition "assertion.project_path=='$REPO_PATH' && assertion.ref_type=='branch' && assertion.ref=='main'"
+gcloud iam workload-identity-pools providers create-oidc gitlab --location=global \
+  --workload-identity-pool=gitlab \
+  --issuer-uri=https://git.doit.wisc.edu/ --allowed-audiences=https://git.doit.wisc.edu \
+  --attribute-mapping='google.subject=assertion.project_id + ":" + assertion.ref,attribute.project_path=assertion.project_path' \
+  --attribute-condition="assertion.project_path == '$REPO_PATH' && assertion.ref == 'main' && assertion.ref_protected == 'true'"
 
-gcloud iam service-accounts add-iam-policy-binding $DEPLOY_SA \
-  --role roles/iam.workloadIdentityUser \
-  --member "principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/gitlab/attribute.project_path/$REPO_PATH"
+# A brand-new service account can take a minute to become usable, so retry (from the P3 guide).
+retry() { for i in $(seq 1 12); do "$@" && return; echo "Not ready yet, retrying in 10s..."; sleep 10; done; return 1; }
+retry gcloud iam service-accounts add-iam-policy-binding $DEPLOY_SA \
+  --role=roles/iam.workloadIdentityUser --format=none \
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/gitlab/attribute.project_path/$REPO_PATH"
 
-echo "WIF_PROVIDER: projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/gitlab/providers/git-doit-wisc"
+echo "WIF_PROVIDER: projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/gitlab/providers/gitlab"
 ```
 
-No allowed audience is set, so the provider accepts its own default audience,
-`https://iam.googleapis.com/<WIF_PROVIDER>`, which is what the CI job requests.
+`ref_protected == 'true'` means `main` must be a protected branch (Settings → Repository →
+Protected branches). Check that it is; otherwise every deploy is refused at sign-in.
+
+If a grant in step 2 fails with "does not exist", the new service account isn't ready yet: wrap that
+command in the same `retry`.
 
 ## 6. Fill in `.gitlab-ci.yml`
 
