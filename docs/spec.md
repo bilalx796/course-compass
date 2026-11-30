@@ -515,6 +515,101 @@ shown as-is.
   `queued` or `running`, `/admin/imports/:id` polls every 2 s, then redirects to its draft or shows
   the error with *Retry* (same inputs, new import) and *Write rules by hand*.
 
+### Frontend structure
+
+**Status:** agreed design, not built yet. Owner: Runyu. Reviewer: Bilal.
+
+How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
+error format and pass-through of engine output are in [API → Conventions](#conventions). This
+section adds only what those don't say.
+
+**Build contract:** the frontend keeps the one in [Hosting and deploy](#hosting-and-deploy) (build
+command, output folder, base path, SPA fallback, dev proxy). `frontend/.nvmrc` pins Node 22, the
+version the Nginx image and CI use.
+
+**Folders** (under `frontend/src/`):
+
+| Folder | Holds |
+|---|---|
+| `api/` | `api.ts`, the one fetch wrapper; `types.ts`, the response types; one small function per endpoint, grouped by area (`auth.ts`, `record.ts`, …) |
+| `auth/` | `useMe` (the signed-in user) and `RequireRole` (the route guard) |
+| `mocks/` | The mock transport and fixture data (mock mode only) |
+| `layouts/` | `StudentLayout` and `AdminLayout` |
+| `components/` | Shared pieces: `Nav`, `Footer`, `StatusBadge`, … |
+| `pages/` | One file per screen in the [Screens](#screens) table, plus `NotFound` |
+| `styles/` | `global.css`: the color, spacing and type variables and base styles |
+
+**Types.** Written by hand in `api/types.ts` from this spec's tables ([Endpoints](#endpoints),
+[Engine interface](#engine-interface)), never from the mock-ups. Once the backend serves
+`/api/openapi.json`, they are generated with `openapi-typescript` instead, so a mismatch between the
+mocks and the API is a type error. Credit fields follow [API → Conventions](#conventions): numbers,
+except the display string `credits` in course search and course detail.
+
+**`api.ts` errors.** Every failure is thrown as one `ApiError` with `status`, `code`, `message` and,
+for 422, `fields`:
+
+| Response | Thrown or returned |
+|---|---|
+| 2xx with a JSON body | The body, unchanged |
+| 204 | Nothing (`undefined`) |
+| Non-2xx with the [error format](#conventions) | `ApiError` with that body's `code`, `message`, `fields` |
+| Non-2xx without it (for example an HTML 502 from Nginx) | `ApiError` with `code: "bad_response"`, message *"Something went wrong. Try again."* |
+| The request never completes (network down) | `ApiError` with `status: 0`, `code: "network"`, message *"Can't reach Course Compass. Check your connection."* |
+
+**Dev server and mock mode.**
+
+- `npm run dev`: against the real API, through the Vite proxy in
+  [Hosting and deploy](#hosting-and-deploy).
+- `npm run dev:mock` (`vite --mode mock`): when `import.meta.env.MODE === "mock"`, `main.tsx` loads
+  `mocks/` with a dynamic import and swaps `api.ts`'s transport (the step that sends the request) for
+  a function that answers from fixtures with real `Response` objects, error bodies included. Pages,
+  `api.ts` and its error handling run exactly as against the real API.
+- A production build (`vite build`, mode `production`) contains no mock code. Check: after `npm run
+  build`, `dist/` contains no file from `mocks/`.
+- Fixtures follow this spec's response shapes, use synthetic users only, and give the mock users a
+  password labeled *mock only*. They don't copy the API's validation rules; those are tested against
+  the real API.
+
+**Signed-in state.**
+
+- `useMe` runs `GET /api/me` (query key `["me"]`). A 401 there means *signed out*, not an error.
+- Any other request that gets a 401 sets `["me"]` to signed out, through the query client's global
+  error handler, so the guard sends the user to `/signin`, remembering the page they asked for.
+- After sign-in or sign-up: back to that page if the role may see it, else the role's home page
+  (`/record` for students, `/admin` for admins). A signed-in user who opens `/signin` goes to their
+  home page.
+- Sign-out: `POST /api/auth/signout`, clear the whole query cache, go to `/signin`.
+
+**Guard.** `RequireRole` wraps each layout: while `["me"]` loads, *"Loading…"*; signed out → `/signin`;
+the wrong role → *"Not available for your account."* (as in [What each screen shows](#what-each-screen-shows)).
+
+**Layouts and routes.**
+
+| Layout | Routes | Shows |
+|---|---|---|
+| None | `/signin` | The sign-in / sign-up screen |
+| `StudentLayout` | The student routes in the [Screens](#screens) table, including the bare `/audit` | Sidebar nav (screens 2–6), username and *Sign out*, the footer *"Unofficial. Confirm with DARS and your academic advisor."* |
+| `AdminLayout` | `/admin`, `/admin/versions/:id`, `/admin/imports/:id` | Top bar with *Programs* (`/admin`), username and *Sign out* |
+| — | `/` | Redirects to the role's home page, or to `/signin` |
+| — | Anything else | `NotFound`: *"Page not found."* with a link home |
+
+**Loading and errors on a page.** While a page's first query loads, it shows *"Loading…"*. If it
+fails, it shows the `ApiError` message and a *Retry* button. The advisor's longer loading state is
+in [What each screen shows](#what-each-screen-shows).
+
+**Style.** Plain CSS. `styles/global.css` re-types the mock-ups' variables by hand; nothing is
+imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
+
+**Build order.** Each part is one MR:
+
+1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
+   form (username and password → `POST /api/auth/signin`). Mocks for the auth endpoints, `/api/me`
+   and `/api/demo-accounts`.
+2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2.
+3. **Degree audit and Explore programs.**
+4. **Advisor**, then **Planner**.
+5. **Admin: programs and rule review.**
+
 ### Changes from the mock-ups
 
 | Mock-up | Shows | Built instead | Why |
@@ -525,6 +620,7 @@ shown as-is.
 | `03-discover` | Threshold selector; a minor card | Fixed 60%; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
+| All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
 | `06-admin-import` | Its own JSON format; test audit on 4 samples | [Program document format](#program-document-format); the spec's test audit plus the demo students' X/Y | The mock-up's JSON was illustrative |
 | `06-admin-import` | *Re-run extraction*, *Reject* | *Retry* (a new import) and *Discard* | Same actions, lifecycle names |
 
@@ -3062,3 +3158,6 @@ changed from your plan and why.
 - **Program rules → Engine interface, Validation:** `CourseFacts` gained `has_requisites`, so
   `check_prereqs` can tell *No prerequisites listed* from *Not checked* (its inputs had no
   requisites text). `ValidationError` got a fixed shape, `{check, where, message}`.
+- **Screens → Frontend structure:** new section (Owner: Runyu) with the frontend's folders, `api.ts`
+  error handling, mock mode, signed-in state, layouts and routes, and build order, so the frontend
+  can be built against mocks before the API is finished.
