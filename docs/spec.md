@@ -640,10 +640,14 @@ All model calls go through **`backend/app/ai/client.py`**. Nothing else imports 
 ```python
 class ModelClient(Protocol):
     def generate_json(self, *, system: str, user: str, schema: dict,
-                      timeout_s: float, temperature: float) -> JsonResult: ...
+                      timeout_s: float, temperature: float, retry: bool = True) -> JsonResult: ...
     def chat(self, *, system: str, messages: list[Message], tools: list[ToolDecl],
-             force_tool: str | None, timeout_s: float, temperature: float) -> ChatTurn: ...
+             force_tool: str | None, timeout_s: float, temperature: float,
+             retry: bool = True) -> ChatTurn: ...
 ```
+
+- `retry=False` skips the one retry below; the advisor passes it when its
+  [deadline](#advisor-flow) leaves no room for one.
 
 - `JsonResult`: `text` (raw), `input_tokens`, `output_tokens`, `latency_ms`, `model_id`.
 - `ChatTurn`: `text` (may be empty), `tool_calls` (a list of `{name, args}`), `raw`, plus the same
