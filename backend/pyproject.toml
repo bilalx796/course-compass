@@ -11,6 +11,8 @@ dependencies = [
     # MySQL 8.4 authenticates with caching_sha2_password, which PyMySQL needs this for.
     "cryptography>=43",
     "alembic>=1.14",
+    # Password hashing: argon2id with the library's defaults (docs/spec.md, Users and sessions).
+    "argon2-cffi>=23.1",
 ]
 
 [project.optional-dependencies]

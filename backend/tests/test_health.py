@@ -22,7 +22,7 @@ def _settings(app_env: str = "prod") -> Settings:
 
 
 def _client(db_up: bool, app_env: str = "prod") -> Iterator[TestClient]:
-    app = create_app(_settings(app_env))
+    app = create_app(_settings(app_env), startup=None)
     app.dependency_overrides[get_db_ping] = lambda: (lambda: db_up)
     with TestClient(app) as client:  # runs the lifespan, so start-up is done
         yield client
@@ -62,7 +62,7 @@ def test_unknown_path_uses_error_format(client: TestClient) -> None:
 
 
 def test_wrong_method_uses_error_format(client: TestClient) -> None:
-    resp = client.post("/api/health")
+    resp = client.post("/api/health", headers={"X-Compass-Client": "web"})  # past the CSRF check
     assert resp.status_code == 405
     assert set(resp.json()["error"]) == {"code", "message"}
 
