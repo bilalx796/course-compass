@@ -12,11 +12,11 @@ course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, f
 - `requirements.md`, `rubric.md` — the course rules and grading; check them before scope changes
 - `docs/mockups/html/` — static mock-ups (fake data); never import them into the real frontend
 
-## Stack and layout (planned — update when the code exists)
+## Stack and layout (update when the code changes)
 
 | Part | Choice | Path |
 |---|---|---|
-| Frontend | React + TypeScript (Vite) | `frontend/` |
+| Frontend | React + TypeScript (Vite). Scaffold implemented (spec → Frontend structure, build order step 1); feature screens pending. Directory context in `frontend/CLAUDE.md` | `frontend/` |
 | Backend | Python 3.12 + FastAPI | `backend/` |
 | Audit engine | Pure Python module, no web or model code | `backend/` (own package) |
 | Database | MySQL | `docker-compose.yml` |
