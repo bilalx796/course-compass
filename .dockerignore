@@ -1,0 +1,11 @@
+# Build context for nginx/Dockerfile is the repo root; it needs only frontend/ and nginx/.
+.git
+.claude
+ai_log
+docs
+eval
+backend
+**/node_modules
+frontend/dist
+.env
+.env.*

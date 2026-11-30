@@ -46,7 +46,7 @@ python-lint:
 
 typescript-typecheck:
   stage: lint
-  image: node:20
+  image: node:22
   rules:
     - exists:
         - frontend/package.json
@@ -63,30 +63,85 @@ backend-tests:
   rules:
     - exists:
         - backend/tests/**/*.py
+  # The store and API tests run against MySQL (docs/spec.md, Hosting and deploy → CI changes).
+  services:
+    - name: mysql:8.4
+      alias: mysql
   variables:
     # Your tests must mock the model, so they need no credentials.
     MODEL_PROVIDER: mock
+    # A throwaway database that lives only for this job; not a secret.
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    MYSQL_DATABASE: compass_test
+    MYSQL_USER: compass
+    MYSQL_PASSWORD: ci-throwaway
+    MYSQL_ROOT_PASSWORD: ci-throwaway-root
   script:
     - cd backend
-    - if [ -f requirements.txt ]; then pip install --quiet -r requirements.txt; else pip install --quiet -e .; fi
-    - pip install --quiet pytest
+    - pip install --quiet -e ".[dev]"
     - pytest -q
 
-# --- deploy (add yours) ------------------------------------------------------
+# --- deploy ------------------------------------------------------------------
 #
-# deploy:             # sign in with no stored secret: see requirements.md, T6,
-#   stage: deploy      # and the P3 deployment guide (Workload Identity Federation)
-#   rules:
-#     - if: $CI_COMMIT_BRANCH == "main"
-#   id_tokens:
-#     GITLAB_OIDC_TOKEN:
-#       aud: https://git.doit.wisc.edu     # as in the P3 guide
-#   variables:         # not secret: project ID, WIF_PROVIDER, DEPLOY_SA
-#     ...
-#   script:
-#     - ...            # the Lecture 14 / P3 Compute Engine deploy
-#
-# smoke-test:          # required instead of deploy for an approved local-run app
-#   stage: deploy
-#   ...                # docker compose up, wait, call /health and one real
-#                      # API call with the model mocked, docker compose down
+# docs/spec.md, Hosting and deploy → Deploy job. One-time GCP set-up: docs/deploy.md.
+# Signs in through Workload Identity Federation: no key or password is stored in GitLab.
+
+deploy:
+  stage: deploy
+  # Google's registry, not Docker Hub, which rate-limits the shared course runner (P3 guide).
+  image: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  resource_group: production   # one deploy at a time
+  variables:
+    # None of these is secret.
+    GCP_PROJECT_ID: compass-bali5
+    WIF_PROVIDER: projects/485693692349/locations/global/workloadIdentityPools/gitlab/providers/gitlab
+    DEPLOY_SA: compass-deploy@${GCP_PROJECT_ID}.iam.gserviceaccount.com
+    VM_NAME: compass-vm
+    VM_ZONE: us-central1-a
+    PUBLIC_HOST: 34.170.245.215.sslip.io
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: https://git.doit.wisc.edu   # the provider's allowed audience, as in the P3 guide
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git openssh-client curl > /dev/null
+    - echo "$GITLAB_OIDC_TOKEN" > "$CI_BUILDS_DIR/.gitlab_oidc_token"
+    - >
+      gcloud iam workload-identity-pools create-cred-config "$WIF_PROVIDER"
+      --service-account="$DEPLOY_SA"
+      --credential-source-file="$CI_BUILDS_DIR/.gitlab_oidc_token"
+      --output-file="$CI_BUILDS_DIR/.gcp_cred.json"
+    - gcloud auth login --cred-file="$CI_BUILDS_DIR/.gcp_cred.json" --quiet
+    - gcloud config set project "$GCP_PROJECT_ID"
+  script:
+    # 1–2. Stream this commit to the VM (no repo credentials there), switch `current`, restart.
+    - |
+      git archive "$CI_COMMIT_SHA" | gcloud compute ssh "$VM_NAME" --zone "$VM_ZONE" \
+        --tunnel-through-iap --quiet --command "set -eu
+        R=/opt/compass/releases/$CI_COMMIT_SHA
+        sudo mkdir -p \$R
+        sudo tar -x -C \$R
+        sudo ln -sfn /opt/compass/.env \$R/.env
+        sudo ln -sfn \$R /opt/compass/current
+        cd /opt/compass/current
+        sudo docker compose --profile prod up -d --build --remove-orphans"
+    # 3. Health check every 10 s for up to 5 minutes. Before the first certificate exists,
+    #    only HTTP answers (docs/deploy.md step 7), so fall back to it. Match the body: after the
+    #    certificate exists, HTTP answers 301, which curl -f would count as success.
+    - |
+      healthy() { curl -sS --max-time 10 "$1/api/health" 2>/dev/null | grep -q '"status":"ok"'; }
+      for i in $(seq 1 30); do
+        if healthy "https://$PUBLIC_HOST" || healthy "http://$PUBLIC_HOST"; then
+          echo; echo "healthy"; ok=1; break
+        fi
+        sleep 10
+      done
+      [ "${ok:-0}" = 1 ] || { echo "health check never returned 200"; exit 1; }
+    # 4. Keep the 3 newest releases (volumes are never touched).
+    - |
+      gcloud compute ssh "$VM_NAME" --zone "$VM_ZONE" --tunnel-through-iap --quiet --command \
+        "ls -1dt /opt/compass/releases/*/ | tail -n +4 | xargs -r sudo rm -rf"
+  after_script:
+    - rm -f "$CI_BUILDS_DIR/.gitlab_oidc_token" "$CI_BUILDS_DIR/.gcp_cred.json"

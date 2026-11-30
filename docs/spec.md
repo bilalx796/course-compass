@@ -27,7 +27,7 @@ directory a release is unpacked into.
 
 | Service | Image | Does |
 |---|---|---|
-| `nginx` | Multi-stage: `node:22` builds `frontend/`, then `nginx:1.27` | Serves the built frontend; proxies `/api` to `api:8000` with a 75 s read timeout; serves `/.well-known/acme-challenge/` for certbot. Ports 80 and 443 (8080 locally) |
+| `nginx` | Multi-stage: `node:22` runs `npm ci && npm run build` in `frontend/` (output `frontend/dist/`, base path `/`), then `nginx:1.27` | Serves the built frontend, with `try_files $uri /index.html` so client routes such as `/audit/cs-bs` survive a reload; proxies `/api` to `api:8000` with a 75 s read timeout; serves `/.well-known/acme-challenge/` for certbot. Ports 80 and 443 (8080 locally) |
 | `api` | `python:3.12-slim` with `backend/` | Start command: `alembic upgrade head` → `course_import load` → `app.rules_store seed` → user seeds → `uvicorn app.main:app --workers 1`. Any step failing stops the container |
 | `mysql` | `mysql:8.4` | Named volume `mysql-data`; no published port |
 | `certbot` | `certbot/certbot` | `certbot renew` every 12 h (VM only, via the `prod` compose profile); `nginx` reloads every 12 h to pick up a renewed certificate |
@@ -42,13 +42,22 @@ directory a release is unpacked into.
 
 - **TLS bootstrap:** the `nginx` entrypoint uses an HTTPS config when the certificate files exist,
   otherwise an HTTP-only config that serves the ACME challenge. On first set-up, run `docker compose
-  run certbot certonly --webroot -d <static-ip>.sslip.io` once, then restart `nginx`. Port 80
+  run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme -d <static-ip>.sslip.io`
+  once (`--entrypoint` because the service's own entrypoint is the renew loop), then restart
+  `nginx`. Port 80
   redirects to HTTPS once the certificate exists.
 - **Settings** come from `/opt/compass/.env` on the VM, created by hand once and never in git:
-  `APP_ENV=prod`, `PUBLIC_HOST`, MySQL user and passwords, `MODEL_PROVIDER=vertex`,
-  `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`, `GEMINI_LOCATION`. The repo has `.env.example` with
+  `APP_ENV=prod`, `PUBLIC_HOST`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`,
+  `MYSQL_ROOT_PASSWORD`, `MODEL_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`,
+  `GEMINI_LOCATION`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
+  unset). Compose refuses to start without the MySQL passwords, so locally copy `.env.example` to
+  `.env` first. The repo has `.env.example` with
   local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
 - **Locally**, `docker compose up` serves the app at `http://localhost:8080` with the mock model.
+  For frontend work outside Docker, `npm run dev` uses a Vite proxy from `/api` to
+  `http://localhost:8000`, so the cookie stays same-origin.
+- **Who writes what:** Bilal writes the Dockerfiles, `docker-compose.yml` and the nginx configs;
+  the frontend only has to keep the build contract above.
 
 **VM set-up (once, by hand; written up in `docs/deploy.md`):**
 
@@ -62,9 +71,10 @@ directory a release is unpacked into.
 
 **Deploy job** (`deploy` stage, `main` only):
 
-1. Gets a GitLab ID token (`id_tokens`, audience = the WIF provider) and exchanges it, through
-   Workload Identity Federation, for the `compass-deploy` service account, as in the P3 deployment
-   guide. The attribute condition allows only this repository's path and branch `main`. Project ID,
+1. Gets a GitLab ID token (`id_tokens`, audience `https://git.doit.wisc.edu`, the provider's
+   allowed audience) and exchanges it, through Workload Identity Federation, for the
+   `compass-deploy` service account, as in the P3 deployment guide. The attribute condition allows
+   only this repository's path, branch `main`, and `ref_protected == 'true'`. Project ID,
    provider, service account, VM name and zone are plain `variables:` in `.gitlab-ci.yml`.
 2. Streams the commit to the VM with no repo credentials there: `git archive $CI_COMMIT_SHA |
    gcloud compute ssh compass-vm --zone us-central1-a --tunnel-through-iap --command "…"`. The
@@ -73,7 +83,9 @@ directory a release is unpacked into.
    --profile prod up -d --build --remove-orphans`. Because the project is always `compass`, this
    replaces the running containers in place (freeing ports 80 and 443) and reuses the volumes.
 3. Calls `https://$PUBLIC_HOST/api/health` every 10 s for up to 5 minutes (the first deploy runs
-   `course_import load`), and fails the job if it never returns 200.
+   `course_import load`), and fails the job if it never returns `{"status": "ok"}`. Before the
+   first certificate exists only HTTP answers, so it falls back to `http://`; it matches the body,
+   not the status, because HTTP answers 301 once HTTPS is on.
 4. Keeps the 3 newest release directories and deletes older ones (volumes are never touched). To
    roll back, point `current` at an older release and run step 2's compose command by hand. A
    rollback doesn't undo migrations, so a release with a migration can only roll forward.
@@ -83,7 +95,9 @@ directory a release is unpacked into.
 
 **CI changes** to the template's `.gitlab-ci.yml`: the type-check job uses `node:22`, and
 `backend-tests` gets a `mysql:8.4` service (the store and API tests run against MySQL), with
-`MYSQL_HOST=mysql` and `MODEL_PROVIDER=mock`. SAST and secret detection stay as they are.
+`MYSQL_HOST=mysql` and `MODEL_PROVIDER=mock`, and installs the backend with its `dev` extras
+(`pip install -e ".[dev]"`: pytest, ruff, httpx for the test client). SAST and secret detection stay
+as they are.
 
 ## Data model
 
@@ -228,16 +242,18 @@ it; it then becomes a plan with `from_advisor_run_id` set.
 All seeded people are **synthetic**.
 
 - **`backend/data/seeds/demo_students.json`:** about 4 students (the 3 CS BS fixture students from
-  [Engine tests](#engine-tests) plus one for discovery), each `{username, declared_programs,
-  record: [{code, term, status, grade, credits, at_uw}]}`.
+  [Engine tests](#engine-tests) plus one for discovery). The file is `{password, students: [...]}`,
+  each student `{username, declared_programs, record: [{code, term, status, grade, credits,
+  at_uw}]}`.
 - **User seeds** run at start-up after rule seeding (order in
   [Course data import → Depends on other sections](#depends-on-other-sections)). For each demo student,
   the seed creates the account if missing (`is_demo` true) and **replaces** its record entries,
   declared programs and plans. Visitors' changes to demo accounts therefore last until the next
   deploy.
 - **Demo password:** one shared password for all demo students, deliberately public: it is in the
-  seed file and the README. Demo accounts are students, so they can only see their own synthetic
-  data. It is not a secret, so `create-admin` never accepts it.
+  seed file, the README and on the sign-in page (from `GET /api/demo-accounts`). Demo accounts are
+  students, so they can only see their own synthetic data. It is not a secret, so `create-admin`
+  never accepts it.
 - A code in a seed record that fails `lookup_codes` stops start-up, like a bad rule file.
 
 ### Deletes and migrations
@@ -246,10 +262,14 @@ All seeded people are **synthetic**.
   `rule_imports` and `rule_versions` keep RESTRICT on `users`, so a user with any of those can't be
   deleted. The app has no account-deletion feature, so this only matters for manual clean-up.
 - Courses are never deleted; every foreign key to `courses` is RESTRICT.
-- **Alembic order:** `users`, `sessions` → `courses`, `course_codes` (importer MR) → `programs`
+- **Alembic order:** one migration, `backend/alembic/versions/0001_initial_schema.py`, creates all
+  11 tables in this order: `users`, `sessions` → `courses`, `course_codes` → `programs`
   (without `published_version_id`'s FK), `rule_imports` (without `draft_version_id`'s FK),
   `rule_versions`, then both FKs → `advisor_runs` → `record_entries`, `plans`, `plan_entries`.
   Every foreign key between these three tables points at a table created earlier or is added at the end.
+- **The models match the migration:** `backend/app/models.py` holds the ORM models, and
+  `backend/tests/test_migrations.py` runs the migration on MySQL and fails if Alembic finds any
+  difference from the models.
 
 ### Change from the mock-up
 
@@ -284,10 +304,15 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
   engine's `model_dump_json()` byte for byte, and the plan endpoints embed it unchanged
   ([Engine tests](#engine-tests) checks this).
 - Lists are small and bounded (5 plans, one student's record, one batch), so there is no paging.
+- **Credits are JSON numbers** everywhere in the API, in requests and responses, with at most one
+  decimal place (`3`, `1.5`, `15.0`): record `credits`, `credits_min`, `credits_max`,
+  `credits_entered` and `credits_by_term`. Sums are rounded to one decimal. The display strings
+  (`"3"`, `"1–3"`) appear only in the `credits` field of course search and course detail, and in
+  advisor tool output.
 
 ### Endpoints
 
-37 endpoints. "Body" is the request body (or query), "Returns" the success response.
+38 endpoints. "Body" is the request body (or query), "Returns" the success response.
 
 **Auth and profile**
 
@@ -298,6 +323,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | POST | `/api/auth/signout` | Deletes the session, clears the cookie. 204 | Any signed-in |
 | GET | `/api/me` | `Me`: `{id, username, role, declared_programs, is_demo}` | Any signed-in |
 | GET | `/api/health` | `{"status": "ok"}` once start-up is done and the database answers; else 503 | Anonymous |
+| GET | `/api/demo-accounts` | `{password, accounts: [{username}]}`: the users with `is_demo`, by username, and the password from `demo_students.json` (read at start-up). Deliberately public ([Seed data](#seed-data)) | Anonymous |
 | GET | `/api/program-names` | `program_names.json`, each name with the slug of its published document or `null`. Admins use it for the import form's `declared_name` | Student, admin |
 | PUT | `/api/me/declared-programs` | Body `{names}` (0–3 names). Returns `Me` | Student |
 
@@ -305,8 +331,8 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 | Method | Path | What it does | Who can call it (role) |
 |---|---|---|---|
-| GET | `/api/courses/search` | Query `q`, `subject?`, `limit?` (1–20), `mode` = `catalog` (the advisor's `search_courses` rules) or `picker` (no recency cutoff, inactive included; [record picker](#advisor-tools)). Returns `[{course_id, code, title, credits, typically_offered, active, last_taught}]` | Student, admin |
-| GET | `/api/courses/{course_id}` | The `get_course` fields ([Advisor tools](#advisor-tools)) for that course | Student, admin |
+| GET | `/api/courses/search` | Query `q`, `subject?`, `limit?` (1–20), `mode` = `catalog` (the advisor's `search_courses` rules) or `picker` (no recency cutoff, inactive included; [record picker](#advisor-tools)). Returns `[{course_id, code, title, credits, credits_min, credits_max, typically_offered, active, last_taught}]` | Student, admin |
+| GET | `/api/courses/{course_id}` | The `get_course` fields ([Advisor tools](#advisor-tools)) for that course, plus `credits_min` and `credits_max`. The advisor tool's own output stays as defined there | Student, admin |
 
 **Record**
 
@@ -376,7 +402,7 @@ and returns:
 {
   "audits": [ProgramAudit, ...],
   "prereqs": [{"course_id": "...", "term": "1274", "result": PrereqResult}],
-  "credits_by_term": {"1274": "15.0"},
+  "credits_by_term": {"1274": 15.0},
   "started_terms": []
 }
 ```
@@ -422,7 +448,7 @@ React single-page app (stack in [Stack](#stack)), routes with React Router. The 
 |---|---|---|---|---|---|
 | 1 | Sign in / sign up | `/signin` | Anonymous | none | Signs in, or creates a student account. Shows the demo accounts and their public password |
 | 2 | My record | `/record` | Student | `01-record.html` | Adds, edits and removes completed and in-progress courses with the picker; sets declared programs |
-| 3 | Degree audit | `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
+| 3 | Degree audit | `/audit`, `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
 | 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, and hidden programs with the reason |
 | 5 | Advisor | `/advisor` | Student | `04-advisor.html` | Asks a question; reads the answer, its sources and steps; opens a draft plan in the planner |
 | 6 | Planner | `/planner`, `/planner/:id` | Student | `05-planner.html` | Builds or edits a plan term by term with a live projected audit; saves it |
@@ -446,8 +472,9 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
-- **3 Degree audit:** `GET /api/audit/:slug`. Defaults to the first declared program that is
-  published, else a program picker.
+- **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
+  *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
+  there is none, it shows a program picker in place.
   - Summary: `x_of_y`, `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
     `degree_requirements_not_checked` → the *"University and L&S degree requirements are not
     checked…"* line from [Scope](#scope)).
@@ -509,7 +536,7 @@ shown as-is.
 
 | Role | Can see and do | Cannot |
 |---|---|---|
-| Anonymous | Sign up, sign in, `GET /api/health` | Anything else, including course search |
+| Anonymous | Sign up, sign in, `GET /api/health`, `GET /api/demo-accounts` | Anything else, including course search |
 | `student` | Their **own** record, declared programs, audit, discovery, prerequisite checks, plans and advisor; course search | Any other user's data; anything on the admin side |
 | `admin` | Rule imports, drafts, validation, approval, discard and export; program and version lists; course search | **Any student's record, plans or advisor runs**; the student screens. An admin who wants to plan uses a separate student account |
 
@@ -525,7 +552,8 @@ All of it lives in `backend/app/auth.py`.
 - **`require_role("student")` / `require_role("admin")`** build on it and return 403 for the wrong
   role. Every router declares one at router level.
 - **Route coverage test:** walking `app.routes`, every route must depend on `require_role`, except an
-  explicit allow-list: sign-up, sign-in and health. Sign-out needs only `current_user`. A new route
+  explicit allow-list: sign-up, sign-in, health and demo accounts. Sign-out needs only
+  `current_user`. A new route
   without a role fails CI.
 - **Own data only.** Every function that reads or writes user-owned rows (`record_entries`, `plans`,
   `plan_entries`, `advisor_runs`, `users.declared_programs`) takes `user_id` as a required argument,
@@ -612,10 +640,14 @@ All model calls go through **`backend/app/ai/client.py`**. Nothing else imports 
 ```python
 class ModelClient(Protocol):
     def generate_json(self, *, system: str, user: str, schema: dict,
-                      timeout_s: float, temperature: float) -> JsonResult: ...
+                      timeout_s: float, temperature: float, retry: bool = True) -> JsonResult: ...
     def chat(self, *, system: str, messages: list[Message], tools: list[ToolDecl],
-             force_tool: str | None, timeout_s: float, temperature: float) -> ChatTurn: ...
+             force_tool: str | None, timeout_s: float, temperature: float,
+             retry: bool = True) -> ChatTurn: ...
 ```
+
+- `retry=False` skips the one retry below; the advisor passes it when its
+  [deadline](#advisor-flow) leaves no room for one.
 
 - `JsonResult`: `text` (raw), `input_tokens`, `output_tokens`, `latency_ms`, `model_id`.
 - `ChatTurn`: `text` (may be empty), `tool_calls` (a list of `{name, args}`), `raw`, plus the same
@@ -710,8 +742,8 @@ Record entries never carry free text: they are catalog course ids, term codes, e
 #### Import flow
 
 1. **Start.** An admin starts an import (endpoint in [API](#api)):
-   - **Program:** the admin fills `slug`, `name`, `declared_name`, `type`, `catalog_year` and
-     `source_url` on the form, using the field rules in
+   - **Program:** the admin fills `slug`, `name`, `declared_name`, `type`, `catalog_year`,
+     `source_url` and `scope_note` (may be empty) on the form, using the field rules in
      [Program document format](#program-document-format). For a program that already has a
      version, the form is prefilled from it and `slug` is locked. The admin pastes the Guide text,
      1–40,000 characters after normalization.
@@ -1976,8 +2008,8 @@ courses come from it.
 This section assumes the following, and each other section must confirm it or this one changes:
 
 - **Stack:** settled — SQLAlchemy 2.0 (sync), PyMySQL, Alembic and MySQL 8.4 (see [Stack](#stack)).
-  The API package name (`app`) is still assumed. The Alembic migration for `courses` and
-  `course_codes` is written in the importer's MR.
+  The API package name (`app`) is still assumed. `courses` and `course_codes` are created by the
+  one schema migration (see [Deletes and migrations](#deletes-and-migrations)).
 - **Deploy:** the container start command runs migrations → `course_import load` → `app.rules_store
   seed` → user seeds → uvicorn, in that order. Everything after `load` resolves course codes. The CI deploy job checks
   `GET /api/health` after start-up.
@@ -2206,7 +2238,8 @@ from online UW–Madison courses. Both count, and `scope_note` says so wherever 
 
 - **Formula:** GPA = Σ(grade points × credits) ÷ Σ(credits), over **graded attempts** (A–F) in the
   set, and only those at UW–Madison if `residence_only`.
-- **Every graded attempt counts,** including repeats.
+- **Every graded attempt counts,** including repeats. For a set that includes `"assigned"`, a course is
+  in the set when **any** attempt of it is assigned, and then every graded attempt of it counts.
 - **Met** when there is at least one graded attempt, the GPA is ≥ `min_gpa`, **and**, if
   `min_credits` is given, the qualifying credits are ≥ `min_credits`.
 - **Rounding:** the GPA is compared **unrounded** (1.996 < 2.0 fails). It is **displayed** with 3
@@ -2331,9 +2364,14 @@ major requirement area"). Exceptions:
 - Constraints and `union` sets that include `"assigned"` look at courses without consuming them.
 
 **Set nodes take only what they need.**
-- A `from_set` node, and a `credits` node through its children, takes the **fewest** courses that meet
-  its minimums.
+- A `from_set` node, and a `credits` node through its children, takes **no course it does not
+  need**: an assignment is allowed only if no assigned course could be removed with the node still
+  met. The Goal and tie-break choose among the allowed ones. (This is "none removable," not "fewest":
+  needing 4 credits from courses of 4, 2 and 2 credits, both {4} and {2, 2} are allowed.)
 - If it cannot be met, it takes every eligible course, so the student sees their progress.
+- **A `from_set` child of a `credits` node** has no minimums of its own. Its status is met when it
+  reaches its `child_limits.min_credits` floor, if it has one, and otherwise when it has at least
+  one counted course.
 - Leftover eligible courses stay free for other nodes and for `pool`.
 
 **Goal.** Separately in each scenario, the engine chooses the assignment that maximizes, in this
@@ -2425,7 +2463,9 @@ student has declared, which appear on the audit page instead.
   | `manual` | 0, plus a *Needs review* flag on the card |
 
   In-progress courses are already counted as done, and the word "About" stays because 3 credits per
-  course is an estimate.
+  course is an estimate. **A node whose own subtree is met in scenario P counts 0**, whatever its
+  type: an `unsure` node shows *Needs review* even with its course done, and the student needs no
+  more courses for it.
 - **The courses** (✓) counted for each requirement, and what is still missing. For a `course` node the
   missing item is the code. For set and credits nodes it is a sentence such as *"3 more credits from
   COMP SCI 400–699"*, because the engine is not given the whole catalog.
@@ -2514,6 +2554,13 @@ that fails any check is shown with its errors and cannot be approved.
 ```python
 validate(document, source_text, resolve, subjects, program_names) -> list[ValidationError]
 ```
+
+- **`ValidationError`** is `{check, where, message}`. `check` names the step below: `shape`, `tree`,
+  `references`, `courses`, `inactive_course`, `quotes`, `supported` or `test_audit`. `where` is the
+  field path, such as `requirements[3].code` (empty for the whole document). `message` is the text
+  the review screen shows. These are the API's `validation.errors`.
+- **Seed mode** is the caller's choice: seeding logs `inactive_course` errors as warnings and treats
+  every other error as fatal.
 
 - **`resolve`** is passed in by the caller. It has the signature
   `Callable[[str], str | Literal["inactive"] | None]` and returns a `course_id`, `"inactive"` or
@@ -2711,7 +2758,7 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 |---|---|
 | `PublishedRules` | `document`, `version` |
 | `RecordEntry` | `course_id`, `term` (term code), `status` (`completed` \| `in_progress` \| `planned`), `grade` (from the Grades table; required for `completed`, `null` otherwise), `credits`, `at_uw` |
-| `CourseFacts` | `course_id`, `codes` (**all** its `course_codes` rows, primary first, including for inactive courses), `repeatable`, `credits_min`, `credits_max`. The API passes facts for every course on the record |
+| `CourseFacts` | `course_id`, `codes` (**all** its `course_codes` rows, primary first, including for inactive courses), `repeatable`, `credits_min`, `credits_max`, `has_requisites` (its `requisites_text` is not null or empty). The API passes facts for every course on the record, and for `check_prereqs` also for the course being checked, so the engine itself tells *No prerequisites listed* from *Not checked* |
 
 `ProgramAudit` output fields:
 
@@ -2721,12 +2768,15 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
   - `id`, `parent`, `label`, `status`, `unsure`
   - `assigned`: a list of `{course_id, code, term, state}`, where `code` is the code that matched and
     `state` is `completed`, `in_progress` or `planned`. It is ordered by term, then code, so two
-    counted completions of a repeatable course are told apart by `term`
+    counted completions of a repeatable course are told apart by `term`. Only the courses assigned
+    **directly** to this node: `all_of`, `n_of` and `manual` nodes have `[]`, and their children carry
+    the courses
   - `missing`: a list of strings (see [Output text](#output-text))
 - `constraints`: a list of `{id, label, status, detail}`. `detail` is text like *"GPA 3.12 on 18
   credits"* or *"no graded courses yet"*
 - `notes`: a list of `{id, text, status}`
 - `to_declare`: a list of `NodeResult`
+- `to_declare_status`: the [to_declare](#to_declare) status line, or `null` when `to_declare` is empty
 - `x_of_y`: `{x, y}`
 - `courses_remaining`: an integer
 - `flags`, sorted alphabetically:
@@ -2740,7 +2790,8 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 `Discovery`:
 
 - `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60, sorted by X/Y descending, then `slug`
-- `hidden`: a list of `{name, because}`
+- `hidden`: a list of `{name, because}`, where `name` is the program's `name` and `because` is the
+  list of the student's declared names that its `not_with` excludes (as `ineligible_because`)
 
 `PrereqResult`: `course_id`, `term`, `result` (output values above), `nodes` (a list of
 `NodeResult`), `note`.
@@ -2758,6 +2809,7 @@ scoring can match them:
 | `missing` on `from_set` | Credits short | `["<k> more credit(s) from <the set's label>"]` |
 | `missing` on `from_set` | Courses short, credits met | `["<k> more course(s) from <the set's label>"]` |
 | `missing` on `credits` | Same two cases | Same two sentences with **the node's own label** |
+| `missing` on `credits` | A `child_limits.min_credits` floor short | Also `["<k> more credit(s) from <the child's set label>"]` per short floor, after the node's own sentence |
 | `missing` on `pool` | Totals short | `["<k> more course(s) toward the program total"]` and/or `["<c> more credit(s) toward the program total"]`, courses first |
 | `missing` on `manual` | Not Satisfied | `["<text>"]` |
 
@@ -2982,11 +3034,31 @@ T4). Count only parts that do real work.
 | Screens in the main workflow | 4 | 6 (My record, Degree audit, Explore programs, Advisor, Planner, Admin rule review) | [Screens](#screens) |
 | User roles | 2 (or 1 + a review or admin view) | 2 (student, admin), plus anonymous sign-up | [Roles](#roles) |
 | Tables or collections | 5 | 11 | [Data model](#data-model) |
-| Working API endpoints | 12 | 37 | [Endpoints](#endpoints) |
+| Working API endpoints | 12 | 38 | [Endpoints](#endpoints) |
 
 ## Changes since the first version
 
 Leave this empty in the first version. In the final version, list what
 changed from your plan and why.
 
-- ...
+- **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
+  demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
+  so the record form can pre-fill and check credits. All API credits are JSON numbers; the
+  Projection example's `"15.0"` string was a mistake.
+- **Screens:** bare `/audit` route added (redirect to the first published declared program, else
+  picker), matching the default the audit screen already described.
+- **Hosting:** stated the frontend build contract, the SPA fallback and the Vite dev proxy; Bilal
+  owns the Docker and nginx files.
+- **Program rules → Engine interface:** added `ProgramAudit.to_declare_status` (the to_declare
+  status line had no output field); fixed `Discovery.hidden.because` as a list of names; `assigned`
+  lists only direct assignments. Gaps found while building the engine.
+- **Program rules → Discovery:** a node whose subtree is met in P counts 0 courses remaining, so an
+  `unsure` node with its course done no longer asks for 1 more.
+- **Program rules → Assigning courses:** set nodes take "no course they do not need" (none
+  removable) instead of "the fewest"; it fits the search and differs only in rare credit mixes. A
+  `from_set` child of a `credits` node got a status rule, and a short child floor got a `missing`
+  sentence. **GPA:** with `"assigned"`, every graded attempt of an assigned course counts.
+- **Program rules → Engine interface, Validation:** `CourseFacts` gained `has_requisites`, so
+  `check_prereqs` can tell *No prerequisites listed* from *Not checked* (its inputs had no
+  requisites text). `ValidationError` got a fixed shape, `{check, where, message}`.

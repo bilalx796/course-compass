@@ -1,0 +1,64 @@
+"""Course codes (docs/spec.md, Course data import → Code lookup)."""
+
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+
+from catalog import DATA_DIR
+
+CODE_PATTERN = re.compile(r"^[A-Z][A-Z&\- ]{0,19} [0-9]{1,3}$")
+_LETTER_DIGIT = re.compile(r"([A-Z])(\d)")
+_ALIAS_CODE = re.compile(r"^(?P<subject>.+) (?P<number>\d+)$")
+
+
+@lru_cache
+def subjects() -> tuple[dict, ...]:
+    return tuple(json.loads((DATA_DIR / "subjects.json").read_text())["subjects"])
+
+
+@lru_cache
+def aliases() -> dict[str, str]:
+    """Typed short forms → the subject's `short` name. Never stored as codes."""
+    return {a.upper(): s["short"] for s in subjects() for a in s["aliases"]}
+
+
+def subject_shorts() -> set[str]:
+    return {s["short"] for s in subjects()}
+
+
+def clean_code(text: str) -> str:
+    """Upper case, single spaces, trimmed: how stored codes are normalized."""
+    return " ".join(text.upper().split())
+
+
+def _steps_1_2(text: str) -> str:
+    return _LETTER_DIGIT.sub(r"\1 \2", clean_code(text))
+
+
+def _replace_alias(text: str) -> str:
+    m = _ALIAS_CODE.match(text)
+    if m and m["subject"] in aliases():
+        return f"{aliases()[m['subject']]} {m['number']}"
+    return text
+
+
+def normalize_code(text: str) -> str | None:
+    """`"cs577"`, `"CS 577"`, `" comp  sci 577 "` → `"COMP SCI 577"`; not a code → None."""
+    code = _replace_alias(_steps_1_2(text))
+    return code if CODE_PATTERN.match(code) else None
+
+
+def normalize_query(text: str) -> str:
+    """Steps 1–2 always; the alias only if the whole query is an alias or `<alias> <digits>`."""
+    q = _steps_1_2(text)
+    if q in aliases():
+        return aliases()[q]
+    return _replace_alias(q)
+
+
+def split_code(code: str) -> tuple[str, str]:
+    """`"COMP SCI 577"` → `("COMP SCI", "577")`."""
+    subject, _, number = code.rpartition(" ")
+    return subject, number

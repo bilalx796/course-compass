@@ -1,0 +1,52 @@
+{
+  "_note": "ILLUSTRATIVE — not a real UW–Madison program. Course codes are fictional (subject EXMPL).",
+  "eligibility": {"not_with": []},
+  "letter_grades_only": false,
+  "count_repeats_once": [],
+  "course_sets": [
+    {"id": "upper_exmpl", "label": "EXMPL 400–499",
+     "filter": {"subjects": ["EXMPL"], "number_min": 400, "number_max": 499, "exclude": []},
+     "source_quote": "6 credits from EXMPL courses numbered 400 through 499"},
+    {"id": "exmpl_41x", "label": "EXMPL 410 or 411", "courses": ["EXMPL 410", "EXMPL 411"],
+     "source_quote": "At most one of EXMPL 410 and EXMPL 411 counts."},
+    {"id": "cert_courses", "label": "Certificate courses", "union": ["assigned"],
+     "source_quote": "A minimum 2.000 GPA in all certificate courses is required."}
+  ],
+  "requirements": [
+    {"id": "core", "parent": null, "order": 1, "type": "all_of", "label": "Core courses",
+     "source_quote": "Complete EXMPL 101 and EXMPL 102.", "unsure": false, "unsure_reason": null},
+    {"id": "c101", "parent": "core", "order": 1, "type": "course", "code": "EXMPL 101",
+     "label": "EXMPL 101", "source_quote": "EXMPL 101", "unsure": false, "unsure_reason": null},
+    {"id": "c102", "parent": "core", "order": 2, "type": "course", "code": "EXMPL 102",
+     "label": "EXMPL 102", "source_quote": "EXMPL 102", "unsure": false, "unsure_reason": null},
+    {"id": "choice", "parent": null, "order": 2, "type": "n_of", "n": 1,
+     "label": "EXMPL 301 or 302",
+     "source_quote": "Choose one of the following: EXMPL 301 or EXMPL 302.",
+     "unsure": false, "unsure_reason": null},
+    {"id": "c301", "parent": "choice", "order": 1, "type": "course", "code": "EXMPL 301",
+     "label": "EXMPL 301", "source_quote": "EXMPL 301", "unsure": false, "unsure_reason": null},
+    {"id": "c302", "parent": "choice", "order": 2, "type": "course", "code": "EXMPL 302",
+     "label": "EXMPL 302", "source_quote": "EXMPL 302", "unsure": false, "unsure_reason": null},
+    {"id": "electives", "parent": null, "order": 3, "type": "from_set", "set": "upper_exmpl",
+     "min_credits": 6, "label": "6 credits of EXMPL 400–499",
+     "caps": [{"set": "exmpl_41x", "max_courses": 1}],
+     "source_quote": "Electives: 6 credits from EXMPL courses numbered 400 through 499.",
+     "unsure": false, "unsure_reason": null},
+    {"id": "consent", "parent": null, "order": 4, "type": "manual",
+     "text": "Consent of the program director before the final semester.",
+     "label": "Program director's consent",
+     "source_quote": "Consent of the program director is required before the final semester.",
+     "unsure": false, "unsure_reason": null}
+  ],
+  "to_declare": [],
+  "constraints": [
+    {"id": "cert_gpa", "type": "gpa", "label": "2.000 GPA in certificate courses",
+     "set": "cert_courses", "min_gpa": 2.0, "residence_only": false, "min_credits": null,
+     "source_quote": "A minimum 2.000 GPA in all certificate courses is required.",
+     "unsure": false, "unsure_reason": null}
+  ],
+  "notes": [
+    {"id": "advising", "text": "Meeting with an advisor each year is encouraged, not required.",
+     "source_quote": "Students are encouraged to meet with an advisor each year."}
+  ]
+}

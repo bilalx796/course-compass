@@ -1,0 +1,7 @@
+{
+  "subjects": [
+    {"short": "COMP SCI", "enroll_code": "266", "formal": "COMPUTER SCIENCES", "aliases": ["CS"]},
+    {"short": "MATH",     "enroll_code": "600", "formal": "MATHEMATICS",       "aliases": []},
+    {"short": "STAT",     "enroll_code": "932", "formal": "STATISTICS",        "aliases": ["STATS"]}
+  ]
+}
