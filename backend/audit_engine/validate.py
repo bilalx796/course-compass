@@ -400,3 +400,8 @@ def _test_audit(errors: _Errors, doc: ProgramDocument | PrereqDocument,
         audit_program(rules, record, catalog, [])
     except Exception as exc:  # the test audit must never crash the review screen
         errors.add("test_audit", "", f"the test audit crashed: {exc}")
+
+
+# Public names for app.rules_store, which reuses these walks over a document.
+node_lists = _node_lists
+codes_to_resolve = _codes_to_resolve
