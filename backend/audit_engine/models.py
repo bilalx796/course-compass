@@ -52,6 +52,7 @@ class CourseFacts(_Model):
     repeatable: bool
     credits_min: Annotated[float, Field(ge=0)]
     credits_max: Annotated[float, Field(ge=0)]
+    has_requisites: bool  # requisites_text is not null or empty
 
 
 # --- outputs --------------------------------------------------------------------------------
@@ -117,3 +118,30 @@ class HiddenProgram(_Model):
 class Discovery(_Model):
     cards: list[ProgramAudit]
     hidden: list[HiddenProgram]
+
+
+PrereqOutcome = Literal[
+    "met", "met_if_planned", "needs_review", "not_met", "none_listed", "not_checked"
+]
+
+
+class PrereqResult(_Model):
+    course_id: str
+    term: str
+    result: PrereqOutcome
+    nodes: list[NodeResult]
+    note: str
+
+
+Check = Literal[
+    "shape", "tree", "references", "courses", "inactive_course", "quotes", "supported",
+    "test_audit",
+]
+
+
+class ValidationError(_Model):
+    """One problem with a draft (docs/spec.md, Program rules → Validation)."""
+
+    check: Check
+    where: str
+    message: str

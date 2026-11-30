@@ -5,6 +5,8 @@ given and rules only as `PublishedRules`.
 """
 
 from audit_engine.audit import audit_program, discover
+from audit_engine.prereqs import check_prereqs
 from audit_engine.tree import UnsupportedFeature
+from audit_engine.validate import validate
 
-__all__ = ["UnsupportedFeature", "audit_program", "discover"]
+__all__ = ["UnsupportedFeature", "audit_program", "check_prereqs", "discover", "validate"]
