@@ -41,9 +41,23 @@ def _roles(route: APIRoute) -> set[str]:
     return roles
 
 
+def iter_api_routes(routes) -> list[APIRoute]:  # noqa: ANN001
+    """Every APIRoute, including those inside included routers. FastAPI 0.165 wraps each
+    `include_router` in an `_IncludedRouter`, so `app.routes` alone holds no APIRoutes."""
+    out: list[APIRoute] = []
+    for r in routes:
+        if isinstance(r, APIRoute):
+            out.append(r)
+        elif getattr(r, "original_router", None) is not None:
+            out += iter_api_routes(r.original_router.routes)
+    return out
+
+
 def api_routes() -> list[APIRoute]:
     app = create_app(settings(), startup=None)
-    return [r for r in app.routes if isinstance(r, APIRoute) and r.path.startswith("/api/")]
+    routes = [r for r in iter_api_routes(app.routes) if r.path.startswith("/api/")]
+    assert len(routes) > 10, "the route walk found almost nothing; check FastAPI's route types"
+    return routes
 
 
 # --- Route coverage (no database) -----------------------------------------------------------
