@@ -1,3 +1,8 @@
+# Course Compass
+
+**Live app:** https://34.170.245.215.sslip.io — deployed from `main` by the CI deploy job
+(health check: [`/api/health`](https://34.170.245.215.sslip.io/api/health)).
+
 ## Your Team
 
 - Bilal Ali (bali5@wisc.edu)
