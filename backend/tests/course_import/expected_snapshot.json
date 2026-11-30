@@ -1,0 +1,2228 @@
+{
+  "schema_version": 1,
+  "source": "enroll",
+  "fetched_at": "2026-11-20T18:04:11Z",
+  "subjects": {
+    "COMP SCI": "2026-11-20T18:04:11Z",
+    "MATH": "2026-11-20T18:04:11Z",
+    "STAT": "2026-11-20T18:04:11Z"
+  },
+  "courses": [
+    {
+      "course_id": "910001",
+      "codes": [
+        {
+          "code": "COMP SCI 101",
+          "subject_short": "COMP SCI",
+          "catalog_number": "101",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910001",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910002",
+      "codes": [
+        {
+          "code": "COMP SCI 102",
+          "subject_short": "COMP SCI",
+          "catalog_number": "102",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910002",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910003",
+      "codes": [
+        {
+          "code": "COMP SCI 103",
+          "subject_short": "COMP SCI",
+          "catalog_number": "103",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910003",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910004",
+      "codes": [
+        {
+          "code": "COMP SCI 104",
+          "subject_short": "COMP SCI",
+          "catalog_number": "104",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910004",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910005",
+      "codes": [
+        {
+          "code": "COMP SCI 105",
+          "subject_short": "COMP SCI",
+          "catalog_number": "105",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910005",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910006",
+      "codes": [
+        {
+          "code": "COMP SCI 106",
+          "subject_short": "COMP SCI",
+          "catalog_number": "106",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910006",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910007",
+      "codes": [
+        {
+          "code": "COMP SCI 107",
+          "subject_short": "COMP SCI",
+          "catalog_number": "107",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910007",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910008",
+      "codes": [
+        {
+          "code": "COMP SCI 108",
+          "subject_short": "COMP SCI",
+          "catalog_number": "108",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910008",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910009",
+      "codes": [
+        {
+          "code": "COMP SCI 109",
+          "subject_short": "COMP SCI",
+          "catalog_number": "109",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910009",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910010",
+      "codes": [
+        {
+          "code": "COMP SCI 110",
+          "subject_short": "COMP SCI",
+          "catalog_number": "110",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910010",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910011",
+      "codes": [
+        {
+          "code": "COMP SCI 111",
+          "subject_short": "COMP SCI",
+          "catalog_number": "111",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910011",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910012",
+      "codes": [
+        {
+          "code": "COMP SCI 112",
+          "subject_short": "COMP SCI",
+          "catalog_number": "112",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910012",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910013",
+      "codes": [
+        {
+          "code": "COMP SCI 113",
+          "subject_short": "COMP SCI",
+          "catalog_number": "113",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910013",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910014",
+      "codes": [
+        {
+          "code": "COMP SCI 114",
+          "subject_short": "COMP SCI",
+          "catalog_number": "114",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910014",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910015",
+      "codes": [
+        {
+          "code": "COMP SCI 115",
+          "subject_short": "COMP SCI",
+          "catalog_number": "115",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910015",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910016",
+      "codes": [
+        {
+          "code": "COMP SCI 116",
+          "subject_short": "COMP SCI",
+          "catalog_number": "116",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910016",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910017",
+      "codes": [
+        {
+          "code": "COMP SCI 117",
+          "subject_short": "COMP SCI",
+          "catalog_number": "117",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910017",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910018",
+      "codes": [
+        {
+          "code": "COMP SCI 118",
+          "subject_short": "COMP SCI",
+          "catalog_number": "118",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910018",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910019",
+      "codes": [
+        {
+          "code": "COMP SCI 119",
+          "subject_short": "COMP SCI",
+          "catalog_number": "119",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910019",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910020",
+      "codes": [
+        {
+          "code": "COMP SCI 120",
+          "subject_short": "COMP SCI",
+          "catalog_number": "120",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910020",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910021",
+      "codes": [
+        {
+          "code": "COMP SCI 121",
+          "subject_short": "COMP SCI",
+          "catalog_number": "121",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910021",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910022",
+      "codes": [
+        {
+          "code": "COMP SCI 122",
+          "subject_short": "COMP SCI",
+          "catalog_number": "122",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910022",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910023",
+      "codes": [
+        {
+          "code": "COMP SCI 123",
+          "subject_short": "COMP SCI",
+          "catalog_number": "123",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910023",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910024",
+      "codes": [
+        {
+          "code": "COMP SCI 124",
+          "subject_short": "COMP SCI",
+          "catalog_number": "124",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910024",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910025",
+      "codes": [
+        {
+          "code": "COMP SCI 125",
+          "subject_short": "COMP SCI",
+          "catalog_number": "125",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910025",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910026",
+      "codes": [
+        {
+          "code": "COMP SCI 126",
+          "subject_short": "COMP SCI",
+          "catalog_number": "126",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910026",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910027",
+      "codes": [
+        {
+          "code": "COMP SCI 127",
+          "subject_short": "COMP SCI",
+          "catalog_number": "127",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910027",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910028",
+      "codes": [
+        {
+          "code": "COMP SCI 128",
+          "subject_short": "COMP SCI",
+          "catalog_number": "128",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910028",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910029",
+      "codes": [
+        {
+          "code": "COMP SCI 129",
+          "subject_short": "COMP SCI",
+          "catalog_number": "129",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910029",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "910030",
+      "codes": [
+        {
+          "code": "COMP SCI 130",
+          "subject_short": "COMP SCI",
+          "catalog_number": "130",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 910030",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "911630",
+      "codes": [
+        {
+          "code": "COMP SCI 240",
+          "subject_short": "COMP SCI",
+          "catalog_number": "240",
+          "is_primary": true
+        },
+        {
+          "code": "MATH 240",
+          "subject_short": "MATH",
+          "catalog_number": "240",
+          "is_primary": false
+        }
+      ],
+      "title": "Illustrative course 911630",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920001",
+      "codes": [
+        {
+          "code": "MATH 101",
+          "subject_short": "MATH",
+          "catalog_number": "101",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920001",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920002",
+      "codes": [
+        {
+          "code": "MATH 102",
+          "subject_short": "MATH",
+          "catalog_number": "102",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920002",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920003",
+      "codes": [
+        {
+          "code": "MATH 103",
+          "subject_short": "MATH",
+          "catalog_number": "103",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920003",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920004",
+      "codes": [
+        {
+          "code": "MATH 104",
+          "subject_short": "MATH",
+          "catalog_number": "104",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920004",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920005",
+      "codes": [
+        {
+          "code": "MATH 105",
+          "subject_short": "MATH",
+          "catalog_number": "105",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920005",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920006",
+      "codes": [
+        {
+          "code": "MATH 106",
+          "subject_short": "MATH",
+          "catalog_number": "106",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920006",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920007",
+      "codes": [
+        {
+          "code": "MATH 107",
+          "subject_short": "MATH",
+          "catalog_number": "107",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920007",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920008",
+      "codes": [
+        {
+          "code": "MATH 108",
+          "subject_short": "MATH",
+          "catalog_number": "108",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920008",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920009",
+      "codes": [
+        {
+          "code": "MATH 109",
+          "subject_short": "MATH",
+          "catalog_number": "109",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920009",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920010",
+      "codes": [
+        {
+          "code": "MATH 110",
+          "subject_short": "MATH",
+          "catalog_number": "110",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920010",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920011",
+      "codes": [
+        {
+          "code": "MATH 111",
+          "subject_short": "MATH",
+          "catalog_number": "111",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920011",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920012",
+      "codes": [
+        {
+          "code": "MATH 112",
+          "subject_short": "MATH",
+          "catalog_number": "112",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920012",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920013",
+      "codes": [
+        {
+          "code": "MATH 113",
+          "subject_short": "MATH",
+          "catalog_number": "113",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920013",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920014",
+      "codes": [
+        {
+          "code": "MATH 114",
+          "subject_short": "MATH",
+          "catalog_number": "114",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920014",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920015",
+      "codes": [
+        {
+          "code": "MATH 115",
+          "subject_short": "MATH",
+          "catalog_number": "115",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920015",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920016",
+      "codes": [
+        {
+          "code": "MATH 116",
+          "subject_short": "MATH",
+          "catalog_number": "116",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920016",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920017",
+      "codes": [
+        {
+          "code": "MATH 117",
+          "subject_short": "MATH",
+          "catalog_number": "117",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920017",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920018",
+      "codes": [
+        {
+          "code": "MATH 118",
+          "subject_short": "MATH",
+          "catalog_number": "118",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920018",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920019",
+      "codes": [
+        {
+          "code": "MATH 119",
+          "subject_short": "MATH",
+          "catalog_number": "119",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920019",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920020",
+      "codes": [
+        {
+          "code": "MATH 120",
+          "subject_short": "MATH",
+          "catalog_number": "120",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920020",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920021",
+      "codes": [
+        {
+          "code": "MATH 121",
+          "subject_short": "MATH",
+          "catalog_number": "121",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920021",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920022",
+      "codes": [
+        {
+          "code": "MATH 122",
+          "subject_short": "MATH",
+          "catalog_number": "122",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920022",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920023",
+      "codes": [
+        {
+          "code": "MATH 123",
+          "subject_short": "MATH",
+          "catalog_number": "123",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920023",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920024",
+      "codes": [
+        {
+          "code": "MATH 124",
+          "subject_short": "MATH",
+          "catalog_number": "124",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920024",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920025",
+      "codes": [
+        {
+          "code": "MATH 125",
+          "subject_short": "MATH",
+          "catalog_number": "125",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920025",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920026",
+      "codes": [
+        {
+          "code": "MATH 126",
+          "subject_short": "MATH",
+          "catalog_number": "126",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920026",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920027",
+      "codes": [
+        {
+          "code": "MATH 127",
+          "subject_short": "MATH",
+          "catalog_number": "127",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920027",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920028",
+      "codes": [
+        {
+          "code": "MATH 128",
+          "subject_short": "MATH",
+          "catalog_number": "128",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920028",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920029",
+      "codes": [
+        {
+          "code": "MATH 129",
+          "subject_short": "MATH",
+          "catalog_number": "129",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920029",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920030",
+      "codes": [
+        {
+          "code": "MATH 130",
+          "subject_short": "MATH",
+          "catalog_number": "130",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920030",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "920200",
+      "codes": [
+        {
+          "code": "MATH 300",
+          "subject_short": "MATH",
+          "catalog_number": "300",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 920200",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1264",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930001",
+      "codes": [
+        {
+          "code": "STAT 101",
+          "subject_short": "STAT",
+          "catalog_number": "101",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930001",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930002",
+      "codes": [
+        {
+          "code": "STAT 102",
+          "subject_short": "STAT",
+          "catalog_number": "102",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930002",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930003",
+      "codes": [
+        {
+          "code": "STAT 103",
+          "subject_short": "STAT",
+          "catalog_number": "103",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930003",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930004",
+      "codes": [
+        {
+          "code": "STAT 104",
+          "subject_short": "STAT",
+          "catalog_number": "104",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930004",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930005",
+      "codes": [
+        {
+          "code": "STAT 105",
+          "subject_short": "STAT",
+          "catalog_number": "105",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930005",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930006",
+      "codes": [
+        {
+          "code": "STAT 106",
+          "subject_short": "STAT",
+          "catalog_number": "106",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930006",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930007",
+      "codes": [
+        {
+          "code": "STAT 107",
+          "subject_short": "STAT",
+          "catalog_number": "107",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930007",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930008",
+      "codes": [
+        {
+          "code": "STAT 108",
+          "subject_short": "STAT",
+          "catalog_number": "108",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930008",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930009",
+      "codes": [
+        {
+          "code": "STAT 109",
+          "subject_short": "STAT",
+          "catalog_number": "109",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930009",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930010",
+      "codes": [
+        {
+          "code": "STAT 110",
+          "subject_short": "STAT",
+          "catalog_number": "110",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930010",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930011",
+      "codes": [
+        {
+          "code": "STAT 111",
+          "subject_short": "STAT",
+          "catalog_number": "111",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930011",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930012",
+      "codes": [
+        {
+          "code": "STAT 112",
+          "subject_short": "STAT",
+          "catalog_number": "112",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930012",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930013",
+      "codes": [
+        {
+          "code": "STAT 113",
+          "subject_short": "STAT",
+          "catalog_number": "113",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930013",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930014",
+      "codes": [
+        {
+          "code": "STAT 114",
+          "subject_short": "STAT",
+          "catalog_number": "114",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930014",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930015",
+      "codes": [
+        {
+          "code": "STAT 115",
+          "subject_short": "STAT",
+          "catalog_number": "115",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930015",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930016",
+      "codes": [
+        {
+          "code": "STAT 116",
+          "subject_short": "STAT",
+          "catalog_number": "116",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930016",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930017",
+      "codes": [
+        {
+          "code": "STAT 117",
+          "subject_short": "STAT",
+          "catalog_number": "117",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930017",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930018",
+      "codes": [
+        {
+          "code": "STAT 118",
+          "subject_short": "STAT",
+          "catalog_number": "118",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930018",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930019",
+      "codes": [
+        {
+          "code": "STAT 119",
+          "subject_short": "STAT",
+          "catalog_number": "119",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930019",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930020",
+      "codes": [
+        {
+          "code": "STAT 120",
+          "subject_short": "STAT",
+          "catalog_number": "120",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930020",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930021",
+      "codes": [
+        {
+          "code": "STAT 121",
+          "subject_short": "STAT",
+          "catalog_number": "121",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930021",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930022",
+      "codes": [
+        {
+          "code": "STAT 122",
+          "subject_short": "STAT",
+          "catalog_number": "122",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930022",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1276",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    },
+    {
+      "course_id": "930200",
+      "codes": [
+        {
+          "code": "STAT 300",
+          "subject_short": "STAT",
+          "catalog_number": "300",
+          "is_primary": true
+        }
+      ],
+      "title": "Illustrative course 930200",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Illustrative text.",
+      "requisites_text": null,
+      "typically_offered": "Fall, Spring",
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": "1256",
+      "active": true,
+      "fetched_at": "2026-11-20T18:04:11Z"
+    }
+  ]
+}

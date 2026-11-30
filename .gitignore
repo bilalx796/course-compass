@@ -49,3 +49,6 @@ mysql_data/
 
 # Personal session handoff (written by the handoff skill; each person keeps their own)
 docs/handoff.md
+
+# Raw enroll API responses (docs/spec.md, Course data import → Request limits)
+backend/data/courses/.cache/
