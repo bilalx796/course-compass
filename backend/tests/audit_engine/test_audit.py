@@ -454,12 +454,14 @@ def test_engine_imports_no_web_database_or_model_code():
 @pytest.mark.parametrize(
     "extra",
     [
-        {"requirements": [node("s", "from_set", set="x", min_courses=1)],
+        {"requirements": [node("p", "pool", set="x")],
          "course_sets": [{"id": "x", "label": "x", "source_quote": "q", "courses": ["MATH 390"]}]},
-        {"constraints": [{"id": "g", "type": "gpa", "label": "g", "set": "x", "min_gpa": 2.0,
-                          "residence_only": False, "source_quote": "q", "unsure": False,
-                          "unsure_reason": None}],
-         "course_sets": [{"id": "x", "label": "x", "source_quote": "q", "courses": ["MATH 390"]}]},
+        {"constraints": [{"id": "t", "type": "totals", "label": "t", "min_courses": 7,
+                          "source_quote": "q", "unsure": False, "unsure_reason": None}]},
+        {"requirements": [course("a", "MATH 390", share_with=[{"node": "b", "courses": []}]),
+                          course("b", "MATH 390", order=2)]},
+        {"requirements": [node("s", "from_set", set="m", min_courses=1)],
+         "course_sets": [{"id": "m", "label": "m", "source_quote": "q", "union": ["assigned"]}]},
     ],
 )
 def test_unsupported_features_raise(extra):
