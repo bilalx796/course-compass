@@ -71,9 +71,10 @@ directory a release is unpacked into.
 
 **Deploy job** (`deploy` stage, `main` only):
 
-1. Gets a GitLab ID token (`id_tokens`, audience = the WIF provider) and exchanges it, through
-   Workload Identity Federation, for the `compass-deploy` service account, as in the P3 deployment
-   guide. The attribute condition allows only this repository's path and branch `main`. Project ID,
+1. Gets a GitLab ID token (`id_tokens`, audience `https://git.doit.wisc.edu`, the provider's
+   allowed audience) and exchanges it, through Workload Identity Federation, for the
+   `compass-deploy` service account, as in the P3 deployment guide. The attribute condition allows
+   only this repository's path, branch `main`, and `ref_protected == 'true'`. Project ID,
    provider, service account, VM name and zone are plain `variables:` in `.gitlab-ci.yml`.
 2. Streams the commit to the VM with no repo credentials there: `git archive $CI_COMMIT_SHA |
    gcloud compute ssh compass-vm --zone us-central1-a --tunnel-through-iap --command "…"`. The
@@ -82,7 +83,9 @@ directory a release is unpacked into.
    --profile prod up -d --build --remove-orphans`. Because the project is always `compass`, this
    replaces the running containers in place (freeing ports 80 and 443) and reuses the volumes.
 3. Calls `https://$PUBLIC_HOST/api/health` every 10 s for up to 5 minutes (the first deploy runs
-   `course_import load`), and fails the job if it never returns 200.
+   `course_import load`), and fails the job if it never returns `{"status": "ok"}`. Before the
+   first certificate exists only HTTP answers, so it falls back to `http://`; it matches the body,
+   not the status, because HTTP answers 301 once HTTPS is on.
 4. Keeps the 3 newest release directories and deletes older ones (volumes are never touched). To
    roll back, point `current` at an older release and run step 2's compose command by hand. A
    rollback doesn't undo migrations, so a release with a migration can only roll forward.
