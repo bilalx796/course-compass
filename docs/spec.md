@@ -2432,7 +2432,9 @@ student has declared, which appear on the audit page instead.
   | `manual` | 0, plus a *Needs review* flag on the card |
 
   In-progress courses are already counted as done, and the word "About" stays because 3 credits per
-  course is an estimate.
+  course is an estimate. **A node whose own subtree is met in scenario P counts 0**, whatever its
+  type: an `unsure` node shows *Needs review* even with its course done, and the student needs no
+  more courses for it.
 - **The courses** (✓) counted for each requirement, and what is still missing. For a `course` node the
   missing item is the code. For set and credits nodes it is a sentence such as *"3 more credits from
   COMP SCI 400–699"*, because the engine is not given the whole catalog.
@@ -2728,12 +2730,15 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
   - `id`, `parent`, `label`, `status`, `unsure`
   - `assigned`: a list of `{course_id, code, term, state}`, where `code` is the code that matched and
     `state` is `completed`, `in_progress` or `planned`. It is ordered by term, then code, so two
-    counted completions of a repeatable course are told apart by `term`
+    counted completions of a repeatable course are told apart by `term`. Only the courses assigned
+    **directly** to this node: `all_of`, `n_of` and `manual` nodes have `[]`, and their children carry
+    the courses
   - `missing`: a list of strings (see [Output text](#output-text))
 - `constraints`: a list of `{id, label, status, detail}`. `detail` is text like *"GPA 3.12 on 18
   credits"* or *"no graded courses yet"*
 - `notes`: a list of `{id, text, status}`
 - `to_declare`: a list of `NodeResult`
+- `to_declare_status`: the [to_declare](#to_declare) status line, or `null` when `to_declare` is empty
 - `x_of_y`: `{x, y}`
 - `courses_remaining`: an integer
 - `flags`, sorted alphabetically:
@@ -2747,7 +2752,8 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 `Discovery`:
 
 - `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60, sorted by X/Y descending, then `slug`
-- `hidden`: a list of `{name, because}`
+- `hidden`: a list of `{name, because}`, where `name` is the program's `name` and `because` is the
+  list of the student's declared names that its `not_with` excludes (as `ineligible_because`)
 
 `PrereqResult`: `course_id`, `term`, `result` (output values above), `nodes` (a list of
 `NodeResult`), `note`.
@@ -2996,4 +3002,8 @@ T4). Count only parts that do real work.
 Leave this empty in the first version. In the final version, list what
 changed from your plan and why.
 
-- ...
+- **Program rules → Engine interface:** added `ProgramAudit.to_declare_status` (the to_declare
+  status line had no output field); fixed `Discovery.hidden.because` as a list of names; `assigned`
+  lists only direct assignments. Gaps found while building the engine.
+- **Program rules → Discovery:** a node whose subtree is met in P counts 0 courses remaining, so an
+  `unsure` node with its course done no longer asks for 1 more.
