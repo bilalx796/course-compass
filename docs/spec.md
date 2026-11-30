@@ -640,10 +640,14 @@ All model calls go through **`backend/app/ai/client.py`**. Nothing else imports 
 ```python
 class ModelClient(Protocol):
     def generate_json(self, *, system: str, user: str, schema: dict,
-                      timeout_s: float, temperature: float) -> JsonResult: ...
+                      timeout_s: float, temperature: float, retry: bool = True) -> JsonResult: ...
     def chat(self, *, system: str, messages: list[Message], tools: list[ToolDecl],
-             force_tool: str | None, timeout_s: float, temperature: float) -> ChatTurn: ...
+             force_tool: str | None, timeout_s: float, temperature: float,
+             retry: bool = True) -> ChatTurn: ...
 ```
+
+- `retry=False` skips the one retry below; the advisor passes it when its
+  [deadline](#advisor-flow) leaves no room for one.
 
 - `JsonResult`: `text` (raw), `input_tokens`, `output_tokens`, `latency_ms`, `model_id`.
 - `ChatTurn`: `text` (may be empty), `tool_calls` (a list of `{name, args}`), `raw`, plus the same
@@ -2551,6 +2555,13 @@ that fails any check is shown with its errors and cannot be approved.
 validate(document, source_text, resolve, subjects, program_names) -> list[ValidationError]
 ```
 
+- **`ValidationError`** is `{check, where, message}`. `check` names the step below: `shape`, `tree`,
+  `references`, `courses`, `inactive_course`, `quotes`, `supported` or `test_audit`. `where` is the
+  field path, such as `requirements[3].code` (empty for the whole document). `message` is the text
+  the review screen shows. These are the API's `validation.errors`.
+- **Seed mode** is the caller's choice: seeding logs `inactive_course` errors as warnings and treats
+  every other error as fatal.
+
 - **`resolve`** is passed in by the caller. It has the signature
   `Callable[[str], str | Literal["inactive"] | None]` and returns a `course_id`, `"inactive"` or
   `None`.
@@ -2747,7 +2758,7 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 |---|---|
 | `PublishedRules` | `document`, `version` |
 | `RecordEntry` | `course_id`, `term` (term code), `status` (`completed` \| `in_progress` \| `planned`), `grade` (from the Grades table; required for `completed`, `null` otherwise), `credits`, `at_uw` |
-| `CourseFacts` | `course_id`, `codes` (**all** its `course_codes` rows, primary first, including for inactive courses), `repeatable`, `credits_min`, `credits_max`. The API passes facts for every course on the record |
+| `CourseFacts` | `course_id`, `codes` (**all** its `course_codes` rows, primary first, including for inactive courses), `repeatable`, `credits_min`, `credits_max`, `has_requisites` (its `requisites_text` is not null or empty). The API passes facts for every course on the record, and for `check_prereqs` also for the course being checked, so the engine itself tells *No prerequisites listed* from *Not checked* |
 
 `ProgramAudit` output fields:
 
@@ -3048,3 +3059,6 @@ changed from your plan and why.
   removable) instead of "the fewest"; it fits the search and differs only in rare credit mixes. A
   `from_set` child of a `credits` node got a status rule, and a short child floor got a `missing`
   sentence. **GPA:** with `"assigned"`, every graded attempt of an assigned course counts.
+- **Program rules → Engine interface, Validation:** `CourseFacts` gained `has_requisites`, so
+  `check_prereqs` can tell *No prerequisites listed* from *Not checked* (its inputs had no
+  requisites text). `ValidationError` got a fixed shape, `{check, where, message}`.

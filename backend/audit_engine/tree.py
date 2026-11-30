@@ -183,7 +183,8 @@ def evaluate(tree: Tree, scenario: Scenario, a: Assignment) -> Evaluation:
         elif isinstance(n, NOfNode):
             r = sum(kids) >= n.n
         elif isinstance(n, ManualNode):
-            r = scenario == "R"
+            # assume_unmet (prerequisites only): not met even in R, so never guessed "met".
+            r = scenario == "R" and not n.assume_unmet
         else:  # pragma: no cover - check_supported runs first
             raise UnsupportedFeature(n.type)
         raw[node_id] = r

@@ -97,13 +97,14 @@ def program(requirements: list[dict], **extra: Any) -> PublishedRules:
 
 
 def facts(course_id: str, *codes: str, repeatable: bool = False, credits_min: float = 3,
-          credits_max: float = 3) -> CourseFacts:
+          credits_max: float = 3, has_requisites: bool = False) -> CourseFacts:
     return CourseFacts(
         course_id=course_id,
         codes=list(codes) or [course_id],
         repeatable=repeatable,
         credits_min=credits_min,
         credits_max=credits_max,
+        has_requisites=has_requisites,
     )
 
 
