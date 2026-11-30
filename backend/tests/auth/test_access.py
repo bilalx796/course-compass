@@ -56,7 +56,8 @@ def iter_api_routes(routes) -> list[APIRoute]:  # noqa: ANN001
 def api_routes() -> list[APIRoute]:
     app = create_app(settings(), startup=None)
     routes = [r for r in iter_api_routes(app.routes) if r.path.startswith("/api/")]
-    assert any(r.path == "/api/me" for r in routes), "the route walk found nothing; check FastAPI's route types"
+    assert any(r.path == "/api/me" for r in routes), \
+        "the route walk found nothing; check FastAPI's route types"
     return routes
 
 
