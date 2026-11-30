@@ -2213,7 +2213,8 @@ from online UW–Madison courses. Both count, and `scope_note` says so wherever 
 
 - **Formula:** GPA = Σ(grade points × credits) ÷ Σ(credits), over **graded attempts** (A–F) in the
   set, and only those at UW–Madison if `residence_only`.
-- **Every graded attempt counts,** including repeats.
+- **Every graded attempt counts,** including repeats. For a set that includes `"assigned"`, a course is
+  in the set when **any** attempt of it is assigned, and then every graded attempt of it counts.
 - **Met** when there is at least one graded attempt, the GPA is ≥ `min_gpa`, **and**, if
   `min_credits` is given, the qualifying credits are ≥ `min_credits`.
 - **Rounding:** the GPA is compared **unrounded** (1.996 < 2.0 fails). It is **displayed** with 3
@@ -2338,9 +2339,14 @@ major requirement area"). Exceptions:
 - Constraints and `union` sets that include `"assigned"` look at courses without consuming them.
 
 **Set nodes take only what they need.**
-- A `from_set` node, and a `credits` node through its children, takes the **fewest** courses that meet
-  its minimums.
+- A `from_set` node, and a `credits` node through its children, takes **no course it does not
+  need**: an assignment is allowed only if no assigned course could be removed with the node still
+  met. The Goal and tie-break choose among the allowed ones. (This is "none removable," not "fewest":
+  needing 4 credits from courses of 4, 2 and 2 credits, both {4} and {2, 2} are allowed.)
 - If it cannot be met, it takes every eligible course, so the student sees their progress.
+- **A `from_set` child of a `credits` node** has no minimums of its own. Its status is met when it
+  reaches its `child_limits.min_credits` floor, if it has one, and otherwise when it has at least
+  one counted course.
 - Leftover eligible courses stay free for other nodes and for `pool`.
 
 **Goal.** Separately in each scenario, the engine chooses the assignment that maximizes, in this
@@ -2771,6 +2777,7 @@ scoring can match them:
 | `missing` on `from_set` | Credits short | `["<k> more credit(s) from <the set's label>"]` |
 | `missing` on `from_set` | Courses short, credits met | `["<k> more course(s) from <the set's label>"]` |
 | `missing` on `credits` | Same two cases | Same two sentences with **the node's own label** |
+| `missing` on `credits` | A `child_limits.min_credits` floor short | Also `["<k> more credit(s) from <the child's set label>"]` per short floor, after the node's own sentence |
 | `missing` on `pool` | Totals short | `["<k> more course(s) toward the program total"]` and/or `["<c> more credit(s) toward the program total"]`, courses first |
 | `missing` on `manual` | Not Satisfied | `["<text>"]` |
 
@@ -3007,3 +3014,7 @@ changed from your plan and why.
   lists only direct assignments. Gaps found while building the engine.
 - **Program rules → Discovery:** a node whose subtree is met in P counts 0 courses remaining, so an
   `unsure` node with its course done no longer asks for 1 more.
+- **Program rules → Assigning courses:** set nodes take "no course they do not need" (none
+  removable) instead of "the fewest"; it fits the search and differs only in rare credit mixes. A
+  `from_set` child of a `credits` node got a status rule, and a short child floor got a `missing`
+  sentence. **GPA:** with `"assigned"`, every graded attempt of an assigned course counts.

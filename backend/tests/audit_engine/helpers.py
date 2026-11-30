@@ -46,6 +46,32 @@ def manual(id: str, parent: str | None = None, order: int = 1, **extra: Any) -> 
                 **extra)
 
 
+def from_set(id: str, set: str, parent: str | None = None, order: int = 1, **extra: Any) -> dict:
+    return node(id, "from_set", parent, order, set=set, **extra)
+
+
+def credits(id: str, min_credits: float, parent: str | None = None, order: int = 1,
+            **extra: Any) -> dict:
+    return node(id, "credits", parent, order, min_credits=min_credits, **extra)
+
+
+def course_set(id: str, label: str | None = None, **kind: Any) -> dict:
+    return {"id": id, "label": label or id, "source_quote": "illustrative", **kind}
+
+
+def gpa(id: str, set: str, min_gpa: float = 2.0, residence_only: bool = False,
+        min_credits: float | None = None, **extra: Any) -> dict:
+    return {"id": id, "type": "gpa", "label": extra.pop("label", id), "set": set,
+            "min_gpa": min_gpa, "residence_only": residence_only, "min_credits": min_credits,
+            "source_quote": "illustrative", "unsure": False, "unsure_reason": None, **extra}
+
+
+def credits_rule(id: str, set: str, min_credits: float, residence_only: bool = False) -> dict:
+    return {"id": id, "type": "credits", "label": id, "set": set, "min_credits": min_credits,
+            "residence_only": residence_only, "source_quote": "illustrative", "unsure": False,
+            "unsure_reason": None}
+
+
 def program(requirements: list[dict], **extra: Any) -> PublishedRules:
     slug = extra.pop("slug", "illustrative")
     kind = extra.pop("type", "major")
@@ -70,13 +96,14 @@ def program(requirements: list[dict], **extra: Any) -> PublishedRules:
     return PublishedRules.model_validate({"document": doc, "version": 1})
 
 
-def facts(course_id: str, *codes: str, repeatable: bool = False) -> CourseFacts:
+def facts(course_id: str, *codes: str, repeatable: bool = False, credits_min: float = 3,
+          credits_max: float = 3) -> CourseFacts:
     return CourseFacts(
         course_id=course_id,
         codes=list(codes) or [course_id],
         repeatable=repeatable,
-        credits_min=3,
-        credits_max=3,
+        credits_min=credits_min,
+        credits_max=credits_max,
     )
 
 
