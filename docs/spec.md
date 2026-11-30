@@ -27,7 +27,7 @@ directory a release is unpacked into.
 
 | Service | Image | Does |
 |---|---|---|
-| `nginx` | Multi-stage: `node:22` builds `frontend/`, then `nginx:1.27` | Serves the built frontend; proxies `/api` to `api:8000` with a 75 s read timeout; serves `/.well-known/acme-challenge/` for certbot. Ports 80 and 443 (8080 locally) |
+| `nginx` | Multi-stage: `node:22` runs `npm ci && npm run build` in `frontend/` (output `frontend/dist/`, base path `/`), then `nginx:1.27` | Serves the built frontend, with `try_files $uri /index.html` so client routes such as `/audit/cs-bs` survive a reload; proxies `/api` to `api:8000` with a 75 s read timeout; serves `/.well-known/acme-challenge/` for certbot. Ports 80 and 443 (8080 locally) |
 | `api` | `python:3.12-slim` with `backend/` | Start command: `alembic upgrade head` → `course_import load` → `app.rules_store seed` → user seeds → `uvicorn app.main:app --workers 1`. Any step failing stops the container |
 | `mysql` | `mysql:8.4` | Named volume `mysql-data`; no published port |
 | `certbot` | `certbot/certbot` | `certbot renew` every 12 h (VM only, via the `prod` compose profile); `nginx` reloads every 12 h to pick up a renewed certificate |
@@ -54,6 +54,10 @@ directory a release is unpacked into.
   `.env` first. The repo has `.env.example` with
   local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
 - **Locally**, `docker compose up` serves the app at `http://localhost:8080` with the mock model.
+  For frontend work outside Docker, `npm run dev` uses a Vite proxy from `/api` to
+  `http://localhost:8000`, so the cookie stays same-origin.
+- **Who writes what:** Bilal writes the Dockerfiles, `docker-compose.yml` and the nginx configs;
+  the frontend only has to keep the build contract above.
 
 **VM set-up (once, by hand; written up in `docs/deploy.md`):**
 
@@ -235,16 +239,18 @@ it; it then becomes a plan with `from_advisor_run_id` set.
 All seeded people are **synthetic**.
 
 - **`backend/data/seeds/demo_students.json`:** about 4 students (the 3 CS BS fixture students from
-  [Engine tests](#engine-tests) plus one for discovery), each `{username, declared_programs,
-  record: [{code, term, status, grade, credits, at_uw}]}`.
+  [Engine tests](#engine-tests) plus one for discovery). The file is `{password, students: [...]}`,
+  each student `{username, declared_programs, record: [{code, term, status, grade, credits,
+  at_uw}]}`.
 - **User seeds** run at start-up after rule seeding (order in
   [Course data import → Depends on other sections](#depends-on-other-sections)). For each demo student,
   the seed creates the account if missing (`is_demo` true) and **replaces** its record entries,
   declared programs and plans. Visitors' changes to demo accounts therefore last until the next
   deploy.
 - **Demo password:** one shared password for all demo students, deliberately public: it is in the
-  seed file and the README. Demo accounts are students, so they can only see their own synthetic
-  data. It is not a secret, so `create-admin` never accepts it.
+  seed file, the README and on the sign-in page (from `GET /api/demo-accounts`). Demo accounts are
+  students, so they can only see their own synthetic data. It is not a secret, so `create-admin`
+  never accepts it.
 - A code in a seed record that fails `lookup_codes` stops start-up, like a bad rule file.
 
 ### Deletes and migrations
@@ -291,10 +297,15 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
   engine's `model_dump_json()` byte for byte, and the plan endpoints embed it unchanged
   ([Engine tests](#engine-tests) checks this).
 - Lists are small and bounded (5 plans, one student's record, one batch), so there is no paging.
+- **Credits are JSON numbers** everywhere in the API, in requests and responses, with at most one
+  decimal place (`3`, `1.5`, `15.0`): record `credits`, `credits_min`, `credits_max`,
+  `credits_entered` and `credits_by_term`. Sums are rounded to one decimal. The display strings
+  (`"3"`, `"1–3"`) appear only in the `credits` field of course search and course detail, and in
+  advisor tool output.
 
 ### Endpoints
 
-37 endpoints. "Body" is the request body (or query), "Returns" the success response.
+38 endpoints. "Body" is the request body (or query), "Returns" the success response.
 
 **Auth and profile**
 
@@ -305,6 +316,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | POST | `/api/auth/signout` | Deletes the session, clears the cookie. 204 | Any signed-in |
 | GET | `/api/me` | `Me`: `{id, username, role, declared_programs, is_demo}` | Any signed-in |
 | GET | `/api/health` | `{"status": "ok"}` once start-up is done and the database answers; else 503 | Anonymous |
+| GET | `/api/demo-accounts` | `{password, accounts: [{username}]}`: the users with `is_demo`, by username, and the password from `demo_students.json` (read at start-up). Deliberately public ([Seed data](#seed-data)) | Anonymous |
 | GET | `/api/program-names` | `program_names.json`, each name with the slug of its published document or `null`. Admins use it for the import form's `declared_name` | Student, admin |
 | PUT | `/api/me/declared-programs` | Body `{names}` (0–3 names). Returns `Me` | Student |
 
@@ -312,8 +324,8 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 | Method | Path | What it does | Who can call it (role) |
 |---|---|---|---|
-| GET | `/api/courses/search` | Query `q`, `subject?`, `limit?` (1–20), `mode` = `catalog` (the advisor's `search_courses` rules) or `picker` (no recency cutoff, inactive included; [record picker](#advisor-tools)). Returns `[{course_id, code, title, credits, typically_offered, active, last_taught}]` | Student, admin |
-| GET | `/api/courses/{course_id}` | The `get_course` fields ([Advisor tools](#advisor-tools)) for that course | Student, admin |
+| GET | `/api/courses/search` | Query `q`, `subject?`, `limit?` (1–20), `mode` = `catalog` (the advisor's `search_courses` rules) or `picker` (no recency cutoff, inactive included; [record picker](#advisor-tools)). Returns `[{course_id, code, title, credits, credits_min, credits_max, typically_offered, active, last_taught}]` | Student, admin |
+| GET | `/api/courses/{course_id}` | The `get_course` fields ([Advisor tools](#advisor-tools)) for that course, plus `credits_min` and `credits_max`. The advisor tool's own output stays as defined there | Student, admin |
 
 **Record**
 
@@ -383,7 +395,7 @@ and returns:
 {
   "audits": [ProgramAudit, ...],
   "prereqs": [{"course_id": "...", "term": "1274", "result": PrereqResult}],
-  "credits_by_term": {"1274": "15.0"},
+  "credits_by_term": {"1274": 15.0},
   "started_terms": []
 }
 ```
@@ -429,7 +441,7 @@ React single-page app (stack in [Stack](#stack)), routes with React Router. The 
 |---|---|---|---|---|---|
 | 1 | Sign in / sign up | `/signin` | Anonymous | none | Signs in, or creates a student account. Shows the demo accounts and their public password |
 | 2 | My record | `/record` | Student | `01-record.html` | Adds, edits and removes completed and in-progress courses with the picker; sets declared programs |
-| 3 | Degree audit | `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
+| 3 | Degree audit | `/audit`, `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
 | 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, and hidden programs with the reason |
 | 5 | Advisor | `/advisor` | Student | `04-advisor.html` | Asks a question; reads the answer, its sources and steps; opens a draft plan in the planner |
 | 6 | Planner | `/planner`, `/planner/:id` | Student | `05-planner.html` | Builds or edits a plan term by term with a live projected audit; saves it |
@@ -453,8 +465,9 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
-- **3 Degree audit:** `GET /api/audit/:slug`. Defaults to the first declared program that is
-  published, else a program picker.
+- **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
+  *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
+  there is none, it shows a program picker in place.
   - Summary: `x_of_y`, `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
     `degree_requirements_not_checked` → the *"University and L&S degree requirements are not
     checked…"* line from [Scope](#scope)).
@@ -516,7 +529,7 @@ shown as-is.
 
 | Role | Can see and do | Cannot |
 |---|---|---|
-| Anonymous | Sign up, sign in, `GET /api/health` | Anything else, including course search |
+| Anonymous | Sign up, sign in, `GET /api/health`, `GET /api/demo-accounts` | Anything else, including course search |
 | `student` | Their **own** record, declared programs, audit, discovery, prerequisite checks, plans and advisor; course search | Any other user's data; anything on the admin side |
 | `admin` | Rule imports, drafts, validation, approval, discard and export; program and version lists; course search | **Any student's record, plans or advisor runs**; the student screens. An admin who wants to plan uses a separate student account |
 
@@ -532,7 +545,8 @@ All of it lives in `backend/app/auth.py`.
 - **`require_role("student")` / `require_role("admin")`** build on it and return 403 for the wrong
   role. Every router declares one at router level.
 - **Route coverage test:** walking `app.routes`, every route must depend on `require_role`, except an
-  explicit allow-list: sign-up, sign-in and health. Sign-out needs only `current_user`. A new route
+  explicit allow-list: sign-up, sign-in, health and demo accounts. Sign-out needs only
+  `current_user`. A new route
   without a role fails CI.
 - **Own data only.** Every function that reads or writes user-owned rows (`record_entries`, `plans`,
   `plan_entries`, `advisor_runs`, `users.declared_programs`) takes `user_id` as a required argument,
@@ -3002,13 +3016,22 @@ T4). Count only parts that do real work.
 | Screens in the main workflow | 4 | 6 (My record, Degree audit, Explore programs, Advisor, Planner, Admin rule review) | [Screens](#screens) |
 | User roles | 2 (or 1 + a review or admin view) | 2 (student, admin), plus anonymous sign-up | [Roles](#roles) |
 | Tables or collections | 5 | 11 | [Data model](#data-model) |
-| Working API endpoints | 12 | 37 | [Endpoints](#endpoints) |
+| Working API endpoints | 12 | 38 | [Endpoints](#endpoints) |
 
 ## Changes since the first version
 
 Leave this empty in the first version. In the final version, list what
 changed from your plan and why.
 
+- **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
+  demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
+  so the record form can pre-fill and check credits. All API credits are JSON numbers; the
+  Projection example's `"15.0"` string was a mistake.
+- **Screens:** bare `/audit` route added (redirect to the first published declared program, else
+  picker), matching the default the audit screen already described.
+- **Hosting:** stated the frontend build contract, the SPA fallback and the Vite dev proxy; Bilal
+  owns the Docker and nginx files.
 - **Program rules → Engine interface:** added `ProgramAudit.to_declare_status` (the to_declare
   status line had no output field); fixed `Discovery.hidden.because` as a list of names; `assigned`
   lists only direct assignments. Gaps found while building the engine.
