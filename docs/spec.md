@@ -742,8 +742,8 @@ Record entries never carry free text: they are catalog course ids, term codes, e
 #### Import flow
 
 1. **Start.** An admin starts an import (endpoint in [API](#api)):
-   - **Program:** the admin fills `slug`, `name`, `declared_name`, `type`, `catalog_year` and
-     `source_url` on the form, using the field rules in
+   - **Program:** the admin fills `slug`, `name`, `declared_name`, `type`, `catalog_year`,
+     `source_url` and `scope_note` (may be empty) on the form, using the field rules in
      [Program document format](#program-document-format). For a program that already has a
      version, the form is prefilled from it and `slug` is locked. The admin pastes the Guide text,
      1–40,000 characters after normalization.

@@ -46,4 +46,26 @@ SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("PUT", "/api/plans/{plan_id}"): {"role": "student", "path": {"plan_id": 999999},
                                       "json": PLAN},
     ("DELETE", "/api/plans/{plan_id}"): {"role": "student", "path": {"plan_id": 999999}},
+    # Admin: unknown ids and courses, so no draft is changed and no import job starts.
+    ("GET", "/api/admin/programs"): {"role": "admin"},
+    ("GET", "/api/admin/rule-versions"): {"role": "admin"},
+    ("GET", "/api/admin/rule-versions/{version_id}"): {"role": "admin",
+                                                       "path": {"version_id": 999999}},
+    ("POST", "/api/admin/rule-versions"): {"role": "admin", "json": {
+        "kind": "prereq", "course_id": "999999", "source_text": "Illustrative smoke text."}},
+    ("PUT", "/api/admin/rule-versions/{version_id}"): {
+        "role": "admin", "path": {"version_id": 999999},
+        "json": {"document": {}, "source_text": "Illustrative smoke text."}},
+    ("POST", "/api/admin/rule-versions/{version_id}/approve"): {
+        "role": "admin", "path": {"version_id": 999999}, "json": {}},
+    ("POST", "/api/admin/rule-versions/{version_id}/discard"): {
+        "role": "admin", "path": {"version_id": 999999}},
+    ("GET", "/api/admin/rule-versions/{version_id}/export"): {
+        "role": "admin", "path": {"version_id": 999999}},
+    ("POST", "/api/admin/imports"): {"role": "admin",
+                                     "json": {"kind": "prereq", "course_id": "999999"}},
+    ("POST", "/api/admin/imports/prereq-batch"): {"role": "admin",
+                                                  "json": {"program_slug": "no-such-program"}},
+    ("GET", "/api/admin/imports/{import_id}"): {"role": "admin", "path": {"import_id": 999999}},
+    ("GET", "/api/admin/imports"): {"role": "admin", "params": {"batch_id": "no-such-batch"}},
 }
