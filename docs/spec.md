@@ -1405,7 +1405,7 @@ the tool does not run. **No tool writes anything** to the database.
 | `search_courses` | as in [Advisor tools](#advisor-tools) | As there |
 | `get_course` | as in [Advisor tools](#advisor-tools) | As there |
 | `check_prereqs` | `code`, `term` | The engine's `PrereqResult` against the student's **real** record. `term` must parse with `parse_term` |
-| `simulate_plan` | `terms`: 1–6 items of `{term, codes}` with 1–8 codes each; `programs`: 1–3 slugs | The record plus the plan's courses as `planned` entries (credits = `credits_min`), then, for each program, the engine's projected `ProgramAudit`; for each planned course, its `PrereqResult` in its term; credits per term. Unknown codes → `{"error": "unknown_codes", "codes": [...]}`. Nothing is saved |
+| `simulate_plan` | `terms`: 1–6 items of `{term, codes}` with 1–8 codes each; `programs`: 1–3 slugs | The record plus the plan's courses as `planned` entries (credits = `credits_min`, or 1 when it is 0, which the engine can't take, as in would-count), then, for each program, the engine's projected `ProgramAudit`; for each planned course, its `PrereqResult` in its term; credits per term. Unknown codes → `{"error": "unknown_codes", "codes": [...]}`. Nothing is saved |
 | `submit_answer` | see below | Ends the loop |
 
 The `RunContext` keeps engine results in three **separate** stores, so a projected status can never
@@ -1487,7 +1487,8 @@ Otherwise it comes from `plan_rerun[slug]` and is labeled *"(projected, with the
 
 - any code fails `normalize_code` or `lookup_code` (unknown or inactive course)
 - any term fails `parse_term`, is not after the current term, or terms repeat or are out of order
-- it has more than 6 terms or 8 courses in a term
+- it has no terms, more than 6 terms, a term with no courses, or more than 8 courses in a term
+- a course is listed twice in one term (the planner can't save that)
 - it plans a course already completed or in progress on the record, unless the course is
   `repeatable`
 - `programs` names an unpublished slug
@@ -1530,9 +1531,14 @@ A tool call that returned an error gets *"(failed: {error})"*.
 }
 ```
 
-`status` is `answered`, `incomplete` or `unavailable`. When `plan` is set, it holds `terms`, the
-re-run's per-program `{slug, x, y, courses_remaining, status}`, per-course prerequisite results, and
-credits per term. The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your
+`status` is `answered`, `incomplete` or `unavailable`. For `incomplete` and `unavailable`,
+`sentences` holds the one message from [Failure behavior](#failure-behavior) (verified), and
+`citations`, `plan` and `catalog_years` are empty. When `plan` is set, it is
+`{terms: [{term, term_name, courses: [{course_id, code, credits, prereq, prereq_note, warning}]}],
+programs: [{slug, name, x, y, courses_remaining, status}], draft_programs, credits_by_term}`:
+`prereq` is the `PrereqResult.result`, `warning` is true for `not_met` and `needs_review`, and
+`programs` is the engine re-run. A projected citation's `label` ends with *"(projected, with the
+draft plan)."* The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your
 academic advisor."* is part of the screen, not the model's text.
 
 ### Failure behavior
@@ -3613,6 +3619,11 @@ changed from your plan and why.
 
 - **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **AI pipeline → Checking the answer:** fixed the response for `incomplete` and `unavailable`
+  (the message is the one sentence), the plan card's exact keys, and the projected-citation label;
+  a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
+  review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
+  credit. Details the frontend needs that the first version left open.
 - **Course data import → Guide source:** guide.wisc.edu course pages are now the default source
   (`fetch --source guide`), because since 2026-11-29 the enroll API blocks all scripted requests
   and the instructor said there is no approval route. IDs are `guide:<primary code>`;

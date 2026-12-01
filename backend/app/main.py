@@ -13,6 +13,7 @@ from app.auth import delete_expired_sessions, install_auth
 from app.config import Settings, get_settings
 from app.errors import install_error_handlers
 from app.routers import admin as admin_routes
+from app.routers import advisor as advisor_routes
 from app.routers import auth as auth_routes
 from app.routers import courses as course_routes
 from app.routers import engine as engine_routes
@@ -33,6 +34,10 @@ def startup_cleanup() -> None:
         from app.ai.importer import fail_interrupted
 
         log.info("start-up: %d interrupted imports marked failed", fail_interrupted(db))
+        from app.ai.advisor import fail_interrupted as fail_interrupted_runs
+
+        log.info("start-up: %d interrupted advisor runs marked unavailable",
+                 fail_interrupted_runs(db))
     except SQLAlchemyError:
         log.exception("start-up clean-up failed; the health check will report the database")
     finally:
@@ -72,6 +77,7 @@ def create_app(settings: Settings | None = None,
     app.include_router(course_routes.router)
     app.include_router(engine_routes.router)
     app.include_router(plan_routes.router)
+    app.include_router(advisor_routes.router)
     app.include_router(admin_routes.router)
     return app
 
