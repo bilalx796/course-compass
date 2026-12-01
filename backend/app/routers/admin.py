@@ -11,13 +11,13 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import rules_store
+from app import rules_store, student
 from app.ai import importer
 from app.auth import CurrentUser, require_role
 from app.courses import codes_of
 from app.db import get_engine, get_session
 from app.errors import error_response
-from app.models import Course, RuleImport, RuleVersion
+from app.models import Course, RuleImport, RuleVersion, User
 from app.schemas.admin import ApproveIn, BatchIn, DraftEdit, DraftIn, ImportIn
 from audit_engine import audit_program
 from audit_engine.models import CourseFacts, PublishedRules, RecordEntry
@@ -89,6 +89,29 @@ def _test_audit(document: Any) -> dict | None:
     return out
 
 
+def _demo_audits(db: Session, document: Any) -> list[dict]:
+    """Each **demo** student's status and X/Y under this draft (display only). Never a real
+    student: only `is_demo` accounts."""
+    try:
+        rules = PublishedRules(document=document, version=1)
+    except Exception:
+        return []
+    if rules.document.kind != "program":
+        return []
+    out = []
+    demos = db.scalars(select(User).where(User.is_demo.is_(True)).order_by(User.username))
+    for user in demos:
+        try:
+            record = student.engine_record(db, user.id)
+            a = audit_program(rules, record, student.facts(db, [e.course_id for e in record]),
+                              list(user.declared_programs or []))
+            out.append({"username": user.username, "status": a.status,
+                        "x_of_y": a.x_of_y.model_dump()})
+        except Exception as exc:  # shown, never raised
+            out.append({"username": user.username, "error": str(exc)})
+    return out
+
+
 # --- programs and rule versions -------------------------------------------------------------
 
 
@@ -136,7 +159,7 @@ def get_version(version_id: int, db: Db) -> dict | JSONResponse:
         "validation": {"errors": [e.model_dump() for e in r.errors], "unsure": r.unsure,
                        "warnings": r.warnings},
         "test_audit": _test_audit(row.document),
-        "demo_audits": [],  # filled once the demo-student seeds exist
+        "demo_audits": _demo_audits(db, row.document),
         "import": _import_row(imp) if imp else None,
     }
 

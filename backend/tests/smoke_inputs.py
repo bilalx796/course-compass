@@ -16,6 +16,7 @@ ENTRY = {"course_id": "900400", "term": "1264", "status": "completed", "grade": 
 
 SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("GET", "/api/health"): {"role": None},
+    ("GET", "/api/demo-accounts"): {"role": None},
     ("POST", "/api/auth/signup"): {"role": None,
                                    "json": {"username": "smoke_signup",
                                             "password": "synthetic-pass-123"}},
@@ -31,6 +32,9 @@ SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/api/record/{entry_id}"): {"role": "student", "path": {"entry_id": 999999},
                                           "json": {"grade": "A"}},
     ("DELETE", "/api/record/{entry_id}"): {"role": "student", "path": {"entry_id": 999999}},
+    ("GET", "/api/courses/search"): {"role": "student",
+                                    "params": {"q": "comp sci 520", "mode": "picker"}},
+    ("GET", "/api/courses/{course_id}"): {"role": "student", "path": {"course_id": "900577"}},
     ("GET", "/api/programs"): {"role": "student"},
     ("GET", "/api/audit/{slug}"): {"role": "student", "path": {"slug": "illustrative"}},
     ("GET", "/api/discovery"): {"role": "student"},
@@ -46,6 +50,8 @@ SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("PUT", "/api/plans/{plan_id}"): {"role": "student", "path": {"plan_id": 999999},
                                       "json": PLAN},
     ("DELETE", "/api/plans/{plan_id}"): {"role": "student", "path": {"plan_id": 999999}},
+    ("POST", "/api/advisor/ask"): {"role": "student",
+                                  "json": {"question": "What should I take next?"}},
     # Admin: unknown ids and courses, so no draft is changed and no import job starts.
     ("GET", "/api/admin/programs"): {"role": "admin"},
     ("GET", "/api/admin/rule-versions"): {"role": "admin"},
@@ -68,4 +74,16 @@ SMOKE: dict[tuple[str, str], dict[str, Any]] = {
                                                   "json": {"program_slug": "no-such-program"}},
     ("GET", "/api/admin/imports/{import_id}"): {"role": "admin", "path": {"import_id": 999999}},
     ("GET", "/api/admin/imports"): {"role": "admin", "params": {"batch_id": "no-such-batch"}},
+}
+
+# A sample call for every advisor tool ("Smoke inputs are complete", "Tools never write").
+TOOL_SMOKE: dict[str, dict[str, Any]] = {
+    "get_record": {},
+    "run_audit": {"program_slug": "illustrative"},
+    "run_discovery": {},
+    "search_courses": {"query": "comp sci"},
+    "get_course": {"code": "COMP SCI 577"},
+    "check_prereqs": {"code": "COMP SCI 577", "term": "1274"},
+    "simulate_plan": {"terms": [{"term": "1274", "codes": ["COMP SCI 577"]}],
+                      "programs": ["illustrative"]},
 }
