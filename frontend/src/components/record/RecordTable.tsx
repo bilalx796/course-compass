@@ -99,22 +99,27 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
       <td>{entry.status === "completed" ? "✓ Completed" : "◔ In progress"}</td>
       <td className="row-actions">
         {confirming ? (
+          // The question may wrap; the two buttons stay together (styles/global.css).
           <span className="confirm">
-            Delete {entry.code}, {entry.term_name}?{" "}
-            <button
-              type="button"
-              className="btn"
-              disabled={remove.isPending}
-              onClick={() => {
-                setError(null);
-                remove.mutate();
-              }}
-            >
-              Yes
-            </button>{" "}
-            <button type="button" className="btn" onClick={() => setConfirming(false)}>
-              No
-            </button>
+            <span>
+              Delete {entry.code}, {entry.term_name}?
+            </span>{" "}
+            <span className="confirm-buttons">
+              <button
+                type="button"
+                className="btn"
+                disabled={remove.isPending}
+                onClick={() => {
+                  setError(null);
+                  remove.mutate();
+                }}
+              >
+                Yes
+              </button>{" "}
+              <button type="button" className="btn" onClick={() => setConfirming(false)}>
+                No
+              </button>
+            </span>
           </span>
         ) : (
           <>
