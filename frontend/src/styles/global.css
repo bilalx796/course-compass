@@ -171,12 +171,17 @@ fieldset.field legend { margin-bottom: 4px; }
 .summary { font-size: 15px; margin-bottom: 16px; }
 .record-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .record-side { display: flex; flex-direction: column; gap: 20px; }
+/* The table never runs past its card (under the side panel): if a row can't fit, it scrolls here. */
+.record-table { overflow-x: auto; }
 .record-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .record-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .record-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .inline-field { flex-direction: row; align-items: center; gap: 8px; }
 .row-actions { white-space: nowrap; }
 .row-actions .btn { padding: 3px 8px; font-size: 13px; }
+/* The delete question wraps inside the actions cell; Yes and No stay side by side. */
+.row-actions .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; white-space: normal; min-width: 9rem; }
+.row-actions .confirm-buttons { display: inline-flex; gap: 6px; white-space: nowrap; }
 .picker-results { border: 1px solid var(--border); border-radius: 8px; padding: 6px; max-height: 240px; overflow: auto; }
 .picker-results ul { list-style: none; margin: 0; padding: 0; }
 .picker-result { font: inherit; font-size: 14px; text-align: left; width: 100%; background: none; border: 0; padding: 6px; border-radius: 6px; cursor: pointer; }
