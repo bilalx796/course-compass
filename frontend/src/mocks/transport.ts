@@ -3,14 +3,46 @@
 // validation rules; those are tested against the real API.
 
 import type { Transport } from "../api/api";
-import type { ErrorBody } from "../api/types";
-import { demoAccounts, MOCK_MARKER, MOCK_USERS, toMe, type MockUser } from "./fixtures";
+import type { ErrorBody, RecordEntry, RecordEntryIn, RecordList } from "../api/types";
+import { formatTerm } from "../lib/terms";
+import {
+  courseDetail,
+  demoAccounts,
+  MOCK_COURSES,
+  MOCK_MARKER,
+  MOCK_PROGRAM_NAMES,
+  MOCK_RECORDS,
+  MOCK_USERS,
+  toMe,
+  type MockUser,
+} from "./fixtures";
 
 const LATENCY_MS = 150;
 const SESSION_KEY = "cc-mock-session"; // sessionStorage: survives a reload, per tab
 
-const users: MockUser[] = [...MOCK_USERS];
-let nextId = 1000;
+// ---- the mock's users (sessionStorage, like the session and the records) ----------------------
+// Kept across a reload with everyone signed up in mock mode, so a new sign-up never gets the id of
+// an earlier account, and with it that account's record (Step 2 → Mocks for step 2).
+
+const USERS_KEY = "cc-mock-users";
+const FIRST_SIGNUP_ID = 1000;
+
+function loadUsers(): MockUser[] {
+  const saved = sessionStorage.getItem(USERS_KEY);
+  return saved ? (JSON.parse(saved) as MockUser[]) : MOCK_USERS.map((user) => ({ ...user }));
+}
+
+const users: MockUser[] = loadUsers();
+
+function saveUsers(): void {
+  sessionStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+/** Higher than any id used in this tab: by a user, or as the owner of stored records. */
+function nextUserId(): number {
+  const recordOwners = Object.keys(loadRecords().byUser).map(Number);
+  return Math.max(FIRST_SIGNUP_ID - 1, ...users.map((user) => user.id), ...recordOwners) + 1;
+}
 
 // ---- the mock's session ------------------------------------------------------------------------
 
@@ -47,8 +79,13 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: HEADERS });
 }
 
-function error(status: number, code: string, message: string): Response {
-  return json(status, { error: { code, message } } satisfies ErrorBody);
+function error(
+  status: number,
+  code: string,
+  message: string,
+  fields?: Record<string, string>,
+): Response {
+  return json(status, { error: { code, message, ...(fields ? { fields } : {}) } } satisfies ErrorBody);
 }
 
 function noContent(): Response {
@@ -64,8 +101,158 @@ function readCredentials(init: RequestInit): { username: string; password: strin
   }
 }
 
+function readBody(init: RequestInit): Record<string, unknown> {
+  try {
+    return JSON.parse(String(init.body ?? "{}")) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+// ---- the mock's records (sessionStorage, like the session) -------------------------------------
+// Small on purpose: a duplicate (same course and term) gets 409, everything else is accepted.
+// Other error states come from failNext.
+
+const RECORD_KEY = "cc-mock-record";
+
+interface StoredEntry extends RecordEntryIn {
+  id: number;
+}
+
+interface RecordStore {
+  nextId: number;
+  byUser: Record<string, StoredEntry[]>;
+}
+
+function loadRecords(): RecordStore {
+  const saved = sessionStorage.getItem(RECORD_KEY);
+  if (saved) return JSON.parse(saved) as RecordStore;
+  let nextId = 1;
+  const byUser: Record<string, StoredEntry[]> = {};
+  for (const [userId, entries] of Object.entries(MOCK_RECORDS)) {
+    byUser[userId] = entries.map((entry) => ({ ...entry, id: nextId++ }));
+  }
+  return { nextId, byUser };
+}
+
+function saveRecords(store: RecordStore): void {
+  sessionStorage.setItem(RECORD_KEY, JSON.stringify(store));
+}
+
+function toEntry(stored: StoredEntry): RecordEntry {
+  const course = MOCK_COURSES.find((c) => c.course_id === stored.course_id);
+  return {
+    ...stored,
+    code: course?.code ?? stored.course_id,
+    title: course?.title ?? "",
+    term_name: formatTerm(stored.term),
+  };
+}
+
+function recordList(entries: StoredEntry[]): RecordList {
+  const sorted = [...entries].sort((a, b) => (a.term === b.term ? a.id - b.id : a.term < b.term ? -1 : 1));
+  const sum = (status: string) =>
+    Math.round(entries.filter((e) => e.status === status).reduce((t, e) => t + e.credits, 0) * 10) / 10;
+  return {
+    entries: sorted.map(toEntry),
+    credits_entered: { completed: sum("completed"), in_progress: sum("in_progress") },
+  };
+}
+
+function entryIn(body: Record<string, unknown>): RecordEntryIn {
+  return {
+    course_id: String(body.course_id),
+    term: String(body.term),
+    status: body.status === "in_progress" ? "in_progress" : "completed",
+    grade: (body.grade ?? null) as RecordEntryIn["grade"],
+    credits: Number(body.credits),
+    at_uw: body.at_uw !== false,
+  };
+}
+
+const DUPLICATE = "That course is already on your record for that term.";
+
+/** Record, courses and profile routes: signed-in students only. */
+function answerPrivate(user: MockUser, method: string, path: string, init: RequestInit): Response {
+  if (path === "/api/program-names" && method === "GET") return json(200, MOCK_PROGRAM_NAMES);
+  const courseMatch = /^\/api\/courses\/([^/]+)$/.exec(path);
+  if (courseMatch && method === "GET") {
+    const id = decodeURIComponent(courseMatch[1]);
+    const course = MOCK_COURSES.find((c) => c.course_id === id);
+    return course ? json(200, courseDetail(course)) : error(404, "not_found", "Not found.");
+  }
+  if (path === "/api/me/declared-programs" && method === "PUT") {
+    const names = readBody(init).names;
+    const list = Array.isArray(names) ? names.map(String) : [];
+    if (list.length > 3) {
+      return error(422, "validation_error", "Some fields are not valid.", {
+        names: "Choose at most 3 programs.",
+      });
+    }
+    user.declared_programs = list;
+    saveUsers();
+    return json(200, toMe(user));
+  }
+
+  const store = loadRecords();
+  const mine = (store.byUser[user.id] ??= []);
+  const clash = (entry: RecordEntryIn, exceptId: number | null) =>
+    mine.some((e) => e.course_id === entry.course_id && e.term === entry.term && e.id !== exceptId);
+
+  if (path === "/api/record" && method === "GET") return json(200, recordList(mine));
+  if (path === "/api/record" && method === "POST") {
+    const entry = entryIn(readBody(init));
+    if (clash(entry, null)) return error(409, "conflict", DUPLICATE);
+    const stored = { ...entry, id: store.nextId++ };
+    mine.push(stored);
+    saveRecords(store);
+    return json(201, toEntry(stored));
+  }
+  const entryMatch = /^\/api\/record\/(\d+)$/.exec(path);
+  if (entryMatch) {
+    const index = mine.findIndex((e) => e.id === Number(entryMatch[1]));
+    if (index < 0) return error(404, "not_found", "Not found.");
+    if (method === "DELETE") {
+      mine.splice(index, 1);
+      saveRecords(store);
+      return noContent();
+    }
+    if (method === "PATCH") {
+      const merged = { ...mine[index], ...entryIn({ ...mine[index], ...readBody(init) }) };
+      if (clash(merged, merged.id)) return error(409, "conflict", DUPLICATE);
+      mine[index] = merged;
+      saveRecords(store);
+      return json(200, toEntry(merged));
+    }
+  }
+  return error(404, "not_found", `Not mocked yet: ${method} ${path}`);
+}
+
+function searchCourses(url: URL): Response {
+  const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+  const limit = Number(url.searchParams.get("limit") ?? 10);
+  const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+  const hits = MOCK_COURSES.filter(
+    (c) => compact(c.code).includes(compact(q)) || c.title.toLowerCase().includes(q),
+  );
+  return json(200, hits.slice(0, limit));
+}
+
 /** Answers a request as the mock's session is now. */
-function answer(name: string, init: RequestInit): Response {
+function answer(name: string, init: RequestInit, url: URL): Response {
+  const [method, path] = name.split(" ");
+  const isPrivate =
+    path === "/api/program-names" ||
+    path.startsWith("/api/courses/") ||
+    path === "/api/me/declared-programs" ||
+    path === "/api/record" ||
+    path.startsWith("/api/record/");
+  if (isPrivate) {
+    const user = sessionUser();
+    if (!user) return error(401, "not_signed_in", "Please sign in.");
+    if (path === "/api/courses/search" && method === "GET") return searchCourses(url);
+    return answerPrivate(user, method, path, init);
+  }
   switch (name) {
     case "POST /api/auth/signin": {
       const { username, password } = readCredentials(init);
@@ -80,7 +267,7 @@ function answer(name: string, init: RequestInit): Response {
         return error(409, "username_taken", "That username is taken.");
       }
       const user: MockUser = {
-        id: nextId++,
+        id: nextUserId(),
         username,
         role: "student",
         declared_programs: [],
@@ -89,6 +276,7 @@ function answer(name: string, init: RequestInit): Response {
         note: `${MOCK_MARKER}: signed up in mock mode`,
       };
       users.push(user);
+      saveUsers();
       setSession(user);
       return json(201, toMe(user));
     }
@@ -131,6 +319,24 @@ export function release(name?: string): void {
   if (index >= 0) held.splice(index, 1)[0].deliver();
 }
 
+// ---- forced failures (for the step 2 checks) ---------------------------------------------------
+
+export type Failure =
+  | "network"
+  | { status: number; code: string; message: string; fields?: Record<string, string> };
+
+const failures: { name: string; failure: Failure }[] = [];
+
+/** The next matching request fails this way instead of being answered, and changes nothing. */
+export function failNext(name: string, failure: Failure): void {
+  failures.push({ name, failure });
+}
+
+function takeFailure(name: string): Failure | null {
+  const index = failures.findIndex((entry) => entry.name === name);
+  return index >= 0 ? failures.splice(index, 1)[0].failure : null;
+}
+
 // ---- the transport -----------------------------------------------------------------------------
 
 function abortError(): DOMException {
@@ -143,6 +349,16 @@ export const mockTransport: Transport = (path, init) => {
   const signal = init.signal ?? undefined;
   requested.push(name);
 
+  const failure = takeFailure(name);
+  if (failure !== null) {
+    return new Promise((resolve, reject) =>
+      setTimeout(() => {
+        if (failure === "network") reject(new TypeError("Failed to fetch (mock)"));
+        else resolve(error(failure.status, failure.code, failure.message, failure.fields));
+      }, LATENCY_MS),
+    );
+  }
+
   const holdIndex = holds.indexOf(name);
   if (holdIndex >= 0) {
     holds.splice(holdIndex, 1);
@@ -150,7 +366,7 @@ export const mockTransport: Transport = (path, init) => {
     // release too, as a real cookie does. A held response ignores abort, like one already on
     // its way.
     const before = sessionStorage.getItem(SESSION_KEY);
-    const response = answer(name, init);
+    const response = answer(name, init, url);
     const after = sessionStorage.getItem(SESSION_KEY);
     restoreSession(before);
     return new Promise((resolve) =>
@@ -168,7 +384,7 @@ export const mockTransport: Transport = (path, init) => {
     if (signal?.aborted) return reject(abortError());
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
-      resolve(answer(name, init));
+      resolve(answer(name, init, url));
     }, LATENCY_MS);
     function onAbort() {
       clearTimeout(timer);

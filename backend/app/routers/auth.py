@@ -22,10 +22,19 @@ from app.auth import (
     start_session,
 )
 from app.db import get_session
+from app.demo import demo_usernames
 from app.errors import error_response
 from app.models import User
-from app.schemas.auth import Credentials, DeclaredProgramsIn, Me, ProgramName
+from app.schemas.auth import (
+    Credentials,
+    DeclaredProgramsIn,
+    DemoAccount,
+    DemoAccounts,
+    Me,
+    ProgramName,
+)
 from app.users import (
+    demo_password,
     get_by_username,
     hash_password,
     normalize_username,
@@ -82,6 +91,14 @@ def signup(body: Credentials, request: Request, response: Response, db: Db):
         return error_response(409, "username_taken", "That username is taken.")
     start_session(db, user, response, request.app.state.settings)
     return me(user)
+
+
+@router.get("/api/demo-accounts", response_model=DemoAccounts)
+def demo_accounts(db: Db) -> DemoAccounts:
+    """Deliberately public (docs/spec.md, Data model → Seed data): demo students can see only
+    their own synthetic data."""
+    return DemoAccounts(password=demo_password(),
+                        accounts=[DemoAccount(username=u) for u in demo_usernames(db)])
 
 
 @router.post("/api/auth/signin", response_model=Me)

@@ -1,7 +1,7 @@
 // Auth and profile endpoints (docs/spec.md → API → Endpoints).
 
 import { api } from "./api";
-import type { DemoAccounts, Me } from "./types";
+import type { DemoAccounts, Me, ProgramName } from "./types";
 
 export interface Credentials {
   username: string;
@@ -34,4 +34,12 @@ export function signOut(): Promise<void> {
 
 export function getDemoAccounts(): Promise<DemoAccounts> {
   return api<DemoAccounts>("/api/demo-accounts");
+}
+
+export function getProgramNames(): Promise<ProgramName[]> {
+  return api<ProgramName[]>("/api/program-names");
+}
+
+export function putDeclaredPrograms(names: string[]): Promise<Me> {
+  return api<Me>("/api/me/declared-programs", { method: "PUT", body: { names } });
 }

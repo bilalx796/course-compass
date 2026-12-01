@@ -27,6 +27,15 @@ class Me(BaseModel):
     is_demo: bool
 
 
+class DemoAccount(BaseModel):
+    username: str
+
+
+class DemoAccounts(BaseModel):
+    password: str | None  # null only before the seed file exists
+    accounts: list[DemoAccount]
+
+
 class ProgramName(BaseModel):
     name: str
     slug: str | None  # the published document whose declared_name this is, if any

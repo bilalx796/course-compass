@@ -794,6 +794,154 @@ in [What each screen shows](#what-each-screen-shows).
 **Style.** Plain CSS. `styles/global.css` re-types the mock-ups' variables by hand; nothing is
 imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
 
+**Step 2: sign-in screen and My record.** One MR, built in this order: the sign-in screen first,
+then My record. It uses the API contracts in [Endpoints](#endpoints) unchanged. Three routes it
+calls are in the API table but not yet in the backend: `GET /api/demo-accounts`,
+`GET /api/courses/search` and `GET /api/courses/{course_id}`. Until they exist, step 2 runs on
+mocks (Mocks for step 2, below); it is checked against the real API when they land.
+
+- **Sign-in screen** (`/signin`, screen 1). Two tabs on the one route: *Sign in* (the scaffold's
+  form) and *Create account*. The tab is local state, not a navigation, so switching tabs keeps
+  the router state and with it the remembered page: either tab lands there on success.
+  - **Create account** sends `POST /api/auth/signup` with the username as typed (the server
+    lower-cases it) and the password. The form only checks that both are filled in; the
+    [password and username rules](#sign-up-and-sign-in) are the server's. A 422 shows each
+    `fields` message under its input (`username`, `password`); a 409 shows its message under the
+    username; anything else (429, network, 5xx) shows the `ApiError` message above the form. On
+    success, the same as sign-in: the remembered page if the role may see it, else `/record`
+    (Remembered page).
+  - Both tabs send through `signInWith()` (Sign-out), so neither can run while a sign-out request
+    is in flight; while either runs, both submit buttons are disabled.
+  - **Demo accounts panel**, beside the form, from `GET /api/demo-accounts` (query key
+    `["demo-accounts"]`, anonymous, `retry: false` so one failure shows the message at once).
+    It shows the public password and, per account, a *Sign in as
+    <username>* button that signs in with that password through `signInWith()`, disabled like
+    the submit buttons. If the request fails, the panel says *"Demo accounts aren't available
+    right now."* and the forms still work; with an empty `accounts` list the panel is hidden.
+- **My record** (`/record`, screen 2). Data and caching:
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["record"]` | `GET /api/record` | The table and the summary |
+  | `["program-names"]` | `GET /api/program-names` | Not refetched within a session (`staleTime: Infinity`) |
+  | `["courses", "picker", q]` | `GET /api/courses/search?mode=picker&q=…&limit=10` | Sent 250 ms after typing stops, and only when the trimmed `q` has at least 2 characters |
+  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for *Edit* (below). `retry: false`, so one failure shows the read-only fallback at once |
+
+  Every other query keeps the global retry policy (Signed-in state). A `course_id` is placed in a
+  path as one segment, encoded with `encodeURIComponent`, so any character it holds stays inside
+  that segment.
+
+  - **No optimistic updates.** After a record add, edit or delete succeeds, the app invalidates
+    `["record"]`, `["audit"]` and `["discovery"]` (prefixes; the last two are used from step 3),
+    so every number on screen is the server's. Until the refetch answers, the old summary stays.
+  - **Header:** *My academic record*, the line *"Add the courses you've completed or are taking
+    now. Only you can see this."*, and *Run my audit →* (a link to `/audit`).
+  - **Summary:** *"Credits entered: N completed · M in progress"* from `credits_entered`, exactly
+    as sent, and *"Courses on record: K"* where K is the number of `entries`.
+  - **Table:** one row per entry, newest term first (the API's order reversed): code, title,
+    credits, term name, grade (*—* when null), status (*✓ Completed* or *◔ In progress*), and
+    *Edit* and *Delete*. A term filter above it offers *All terms* and each term that has an entry.
+    With no entries: *"No courses yet. Add your first one below."*
+  - **Delete** asks inline (*Delete COMP SCI 400, Spring 2026? Yes / No*), then sends
+    `DELETE /api/record/{id}`. A 404 counts as already deleted (the record is refetched either
+    way); any other error shows its message in the row.
+- **Record form** (a panel beside the table, as in `01-record`). *Add a course* and *Edit* use the
+  same form; it enforces the rules below by its structure and leaves every other rule to the
+  server.
+  - **Course** (add only): a search box over the picker query. Each result shows code, title and
+    `credits`; inactive ones add *"no longer in the catalog."* Several courses sharing a code are
+    all listed as the API returns them. In *Edit* the course is fixed: to change it, delete the
+    entry and add it again.
+  - **Status:** *Completed* or *In progress*.
+  - **Term:** a list of recent terms, newest first: the current term (the rule in
+    [Advisor flow](#advisor-flow), from the browser's date) and the 12 terms before it. Its last
+    option, *Older term…*, shows a season (Fall, Spring, Summer) and a year field, and the code is
+    built with the [term code](#term-codes) rule; any valid term not after the current one may be
+    entered this way. Nothing is chosen for the student: there is no default for AP or transfer
+    credit, and an entry whose term is older than the list opens in *Older term…* mode. The
+    browser's current term can differ from the server's near a season boundary; the server's 422
+    `fields.term` message is then shown under *Term*.
+  - **Grade:** shown only when *Completed*, required then, with exactly the 16 grades of
+    [Grades](#grades) in that order. Choosing *In progress* hides it and sends `grade: null`.
+  - **Credits:** for a fixed-credit course (`credits_min` = `credits_max`) shown as text, not
+    editable. For a variable-credit course a number field. A value that is empty, not a number,
+    outside `credits_min`–`credits_max`, or has more than one decimal place
+    ([Conventions](#conventions)) shows *"Enter a number from <min> to <max>."* under *Credits*
+    and blocks *Add to record* and *Save* until fixed. *Add* pre-fills `credits_min` from the search result. *Edit* starts from the
+    entry's own `credits` and gets the range from `["course", course_id]`. Until that answers,
+    credits are read-only: the entry's value as text, with *"Loading credit range…"* while it
+    loads, or the `ApiError` message and *Retry* if it fails. Meanwhile the other fields can be
+    edited and saved, and *Save* sends the entry's credits unchanged. Once the range loads, credits
+    become editable as above where the course allows it (a variable-credit course).
+  - **Taken at UW–Madison:** a checkbox, on by default. With grade *T* while it is on, the form
+    shows *"A T credit is not taken at UW–Madison: untick this box."* and won't send; it never
+    changes the box by itself.
+  - **Sending:** *Add to record* sends `POST /api/record`; *Save* sends `PATCH /api/record/{id}`
+    with all six fields, so the merged row is exactly what the form shows. A 422 shows each
+    `fields` message under its input (`term`, `grade`, `credits`, `at_uw`, `course_id`), with the
+    top-level message above the form; a 409 shows its message above the form; network and other
+    errors show the `ApiError` message above the form. On any error the form keeps what was
+    entered. On success the add form clears, or the edit form closes.
+- **Declared programs** (on the record screen): a checkbox per name from `["program-names"]`, in
+  the API's order. Once three are checked, the rest are disabled. *Save programs* sends
+  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. If
+  `["program-names"]` fails, only this panel shows the `ApiError` message and *Retry*; the table,
+  the summary and the record form still work. (Only a `["record"]` failure uses the whole-page
+  error of Loading and errors on a page.) When *Save programs* is pressed, the app records the
+  session generation and the signed-in user's `id`. Just before the request is sent it checks
+  both again: if either changed in between, nothing is sent (the save is dropped like a late
+  answer, with no message). On success it first checks the generation again: if the
+  session has ended or changed since (an expiry, or an account change seen through `/api/me`),
+  the result is dropped before it touches `["me"]` or anything else, even when the response
+  itself arrived in time. Otherwise, if the returned `id` is the recorded user's, the returned
+  `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated; if it differs
+  (another tab signed in as someone else and the write went to that account), it goes through
+  the account change of Signed-in state instead.
+- **Open (for Bilal): reads and writes from a tab showing another account.** The session is a
+  cookie shared by every tab. If another tab signs in as a different user, this tab's requests
+  carry the new user's cookie while it still shows the old one:
+  - **Writes:** a record or declared-programs write changes the new user's data.
+  - **Reads:** a refetch (for example `["record"]` after a write, or on a later visit) returns the
+    new user's data, which this tab shows under the old user's name until `/api/me` revalidates
+    and the account change resets the page.
+
+  Revalidating `/api/me` (Signed-in state) shortens that window but can't guarantee that a
+  request goes to, or an answer comes from, the account on screen. Closing it would need an API
+  change, for example the server refusing a request whose expected user doesn't match the
+  session, so it stays open until it is agreed with the API's owner. Mock development continues
+  meanwhile.
+- **Mocks for step 2.** Small: enough for each success and error state on screen, not a copy of
+  the backend's validation.
+  - **Courses:** a handful of synthetic courses under the made-up subject `MOCK` (so no one reads
+    them as UW data), covering a fixed-credit course, a variable-credit course (1–3), an inactive
+    course, and two courses sharing one code. Search matches code or title; detail returns
+    `credits_min` and `credits_max` (404 for an unknown id).
+  - **Record:** a few entries for `mock_student_a` and a different few for `mock_student_b`, kept
+    in `sessionStorage` like the mock session, by user `id`. Mock users, including ones signed up
+    in mock mode and their declared programs, are kept there too, and a new sign-up's `id` is
+    higher than any `id` already used in the tab, so after a reload a new account never gets an
+    earlier account's `id` (and with it that account's record). `POST` and `PATCH` answer 409 for a second entry
+    with the same course and term and otherwise accept; `credits_entered` is summed from the
+    entries. No other rule is checked: 422 states come from `__mock.failNext`.
+  - **Program names:** the 13 names of [Eligibility](#eligibility), slugs `null` except
+    `Computer Sciences major` (`cs-bs`). `PUT /api/me/declared-programs` stores the names on the
+    mock user and returns `Me`; more than 3 names gets a 422 on `names`.
+  - **New mock control:**
+
+    | Control | Does |
+    |---|---|
+    | `__mock.failNext("POST /api/record", {status: 422, code: "validation_error", message: "Some fields are not valid.", fields: {term: "…"}})` | The next matching request is answered with that error body and status instead of its usual answer, and changes nothing. With `"network"` in place of the object, the request fails as if the server were unreachable |
+
+- **Check: record data after an expiry** (one tab, `npm run dev:mock`). It extends the session
+  checks to private data.
+  1. Sign in as `mock_student_a`, open `/record`, and add an entry. Note A's entry codes.
+  2. Open `/discover`. Run `__mock.hold("GET /api/record")`, then open `/record`: A's request is
+     held.
+  3. `__mock.expireSession()`, then `__mock.refetchMe()`: the app goes to `/signin`.
+  4. Sign in as `mock_student_b` and open `/record`. Expect only B's entries.
+  5. `__mock.release("GET /api/record")` (A's held response). Expect the table and the summary
+     unchanged, and no A entry anywhere in `__mock.cache()`.
+
 **Build order.** Each part is one MR:
 
 1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
@@ -808,7 +956,30 @@ imported from `docs/mockups/`. Changes from the mock-ups' look are in the table 
    - the three session checks pass (Session isolation);
    - the marker scan finds `cc-mock-fixture-only` in the mock build and not in `dist/` (Dev server
      and mock mode).
-2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2.
+2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2
+   (Step 2, above). It is done when, in mock mode:
+   - *Create account* signs a new user in and lands on `/record`; a 422 from `__mock.failNext`
+     shows its `fields` messages under *Username* and *Password*; a taken username shows the 409
+     message under *Username*;
+   - the demo panel lists the mock's demo accounts and *Sign in as* signs in; with
+     `__mock.failNext("GET /api/demo-accounts", "network")` run while signed in, then *Sign out*
+     (the cache is cleared, so `/signin` asks again), the panel shows its message and the forms
+     still work;
+   - a completed entry (with a grade) and an in-progress entry (no grade field) can be added; the
+     variable-credit course accepts only its range; the inactive course shows its label; both
+     courses that share a code are listed;
+   - with `__mock.hold("GET /api/record")` after an add, the summary keeps the old numbers until
+     the release, then shows the mock's new `credits_entered`;
+   - a duplicate shows the 409 message; a `failNext` 422 on `term` shows under *Term*; a
+     `"network"` failure keeps the form's input;
+   - *Edit* starts from the entry's credits; with `__mock.failNext("GET /api/courses/<the entry's
+     course_id>", "network")` the credits stay read-only at that value while a changed grade still saves, and
+     after *Retry* a variable-credit course's credits become editable; a credits value outside
+     the range shows the field error and sends nothing; switching to *In progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
+     deleted;
+   - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
+   - the earlier checks still pass, and so does Check: record data after an expiry;
+   - `npx tsc --noEmit`, `npm run build` and the marker scan pass.
 3. **Degree audit and Explore programs.**
 4. **Advisor**, then **Planner**.
 5. **Admin: programs and rule review.**
@@ -1579,8 +1750,8 @@ The instructor confirmed verbally that we may read this data.
 
 | Source | Use | Notes |
 |---|---|---|
-| Course Search & Enroll public JSON API (`https://public.enroll.wisc.edu/api/search/v1`) | **Primary** | No login. Not officially documented, so the format can change; the importer fails loudly when it does. |
-| guide.wisc.edu course pages (`https://guide.wisc.edu/courses/<slug>/`) | **Fallback**, built only if the enroll API stops working | Allowed by robots.txt. HTML, one page per subject, no "typically offered" field. Its design is out of scope for this version of the spec. |
+| guide.wisc.edu course pages (`https://guide.wisc.edu/courses/<slug>/`) | **Primary** (`fetch --source guide`, the default) | Allowed by robots.txt (it disallows only admin and search paths). HTML, one page per subject, no "typically offered" field. See [Guide source](#guide-source). |
+| Course Search & Enroll public JSON API (`https://public.enroll.wisc.edu/api/search/v1`) | **Not used** while blocked; code kept behind `fetch --source enroll` | Since 2026-11-29 every scripted request gets a CloudFront *403 Request blocked* (from a laptop, the VM and Cloud Shell; a browser still loads it). The instructor said there is no approval route and that scraping the Guide is allowed. We never work around the block. Not officially documented, so the format can change; the importer fails loudly when it does. |
 | `backend/data/courses/manual_courses.json` | Hand-written courses | For the Nov 21 fallback, and for courses the API does not return (see [Known limitations](#known-limitations)). |
 
 **Enroll API calls used.** All of these were observed on 2026-11-19. These are the exact URLs, with
@@ -1720,12 +1891,15 @@ The importer is its own package, `backend/course_import/`, with two subcommands 
 on purpose:
 
 ```
-python -m course_import fetch [--subjects "COMP SCI,MATH"] [--no-extras] [--max-requests N]
-                              [--refresh] [--dry-run] [--allow-shrink]
+python -m course_import fetch [--source guide|enroll] [--subjects "COMP SCI,MATH"] [--no-extras]
+                              [--max-requests N] [--refresh] [--dry-run] [--allow-shrink]
 python -m course_import load
 ```
 
-**`fetch`** runs on a laptop only and needs network access.
+**`fetch`** runs on a laptop only and needs network access. `--source` defaults to `guide`; steps 2–4
+below are the enroll steps, and [Guide source](#guide-source) replaces them for the Guide. Steps 1
+and 5–8 are shared. If the existing `snapshot.json` has a different `source`, the run starts from an
+empty snapshot (no merge, no shrink guard).
 
 1. It reads `subjects.json`. A `--subjects` name that is not listed there is an error before any
    request is sent. With no `--subjects`, every listed subject is fetched.
@@ -1805,6 +1979,7 @@ Commands are run from `backend/`, for example `cd backend && python -m course_im
 | `backend/course_import/__main__.py` | The CLI. Imports `course_import.fetch` **inside** the `fetch` branch only | Only lazily, for `fetch` |
 | `backend/course_import/client.py` | `UWClient`: the only file that imports `httpx` for UW | **Yes** |
 | `backend/course_import/fetch.py` | Paging, grouping, merging | Yes, through `client` |
+| `backend/course_import/guide.py` | Guide index and page parsing ([Guide source](#guide-source)); BeautifulSoup is imported only here | Yes, through `client` |
 | `backend/course_import/load.py` | Files → MySQL | **No** |
 | `backend/app/courses.py` | `lookup_code`, `lookup_codes`, `search_courses`, `get_course`, used by the API and the advisor tools. `app` is the API package; its name is fixed in [Stack](#stack) | **No** UW access (the package may use the Vertex AI SDK) |
 | `backend/data/courses/` | `subjects.json`, `snapshot.json`, `manual_courses.json`, and `.cache/` | — |
@@ -1842,7 +2017,7 @@ may take up to 3 attempts.
 
 | Limit | Value | What happens when it is hit |
 |---|---|---|
-| Budget | `max_requests` **attempts** per run. Default: **1 + 8 × (subjects requested) + (extra codes requested)**: about 2× the pages a subject really needs, plus exactly one per extra code. With 3 subjects and 50 extras that is 75 | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
+| Budget | `max_requests` **attempts** per run. Enroll default (the Guide's is in [Guide source](#guide-source)): **1 + 8 × (subjects requested) + (extra codes requested)**: about 2× the pages a subject really needs, plus exactly one per extra code. With 3 subjects and 50 extras that is 75 | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
 | Concurrency | 1 attempt at a time | — |
 | Gap | ≥ 1.0 s from the end of one attempt to the start of the next, including retries | — |
 | Timeout | `httpx.Timeout(20.0)` (20 s per phase: connect, read, write, pool) | The attempt fails |
@@ -1850,7 +2025,7 @@ may take up to 3 attempts.
 | Retries | Up to 2 more attempts. The wait is 2 s, then 4 s. If a 429 or 503 has `Retry-After` as an integer number of seconds ≤ 60, that wait is used **instead**. A non-integer `Retry-After` (such as an HTTP date) is ignored and the normal wait is used. The actual wait is always at least the 1.0 s gap | — |
 | `Retry-After` > 60 s | — | The run stops at once |
 | A request that still fails after its retries | — | **The run stops.** There is no "N failed requests in a row" rule |
-| Any other 4xx, any 3xx, invalid JSON, `success: false` | — | The run stops at once; no retry |
+| Any other 4xx, any 3xx, invalid JSON or `success: false` (enroll), a non-HTML or non-UTF-8 body (Guide) | — | The run stops at once; no retry |
 | Response size | 5 MB | The run stops |
 | Hosts | Only `https://public.enroll.wisc.edu` and `https://guide.wisc.edu`; TLS verification on; redirects not followed | Any other URL raises before sending |
 | User-Agent | `CourseCompass/0.1 (UW-Madison student course project)` — no personal name, email or NetID | — |
@@ -1968,6 +2143,77 @@ A value that is too long is **truncated**: it keeps the first `cap − 1` charac
 the result is exactly `cap` long. It is counted in the summary. It is never a reason to skip the
 course, because a skipped course could be one a degree rule needs.
 
+### Guide source
+
+`fetch --source guide` (the default) replaces enroll steps 2–4 of [Commands](#commands). It lives in
+`backend/course_import/guide.py` and parses HTML with BeautifulSoup (`beautifulsoup4`, the stdlib
+`html.parser` backend). Every request still goes through `UWClient`. Observed 2026-11-30.
+
+**1. Index.** `GET https://guide.wisc.edu/courses/` lists every subject as a link
+`<a href="/courses/<slug>/">Name (SHORT)</a>` (376 subjects). Build a map `SHORT → (Name, slug)`
+from it, taking `SHORT` from the **last** parenthesized group; other links are ignored. For each
+requested subject, `short` must be in the map and `Name` must equal `formal` case-insensitively
+(`Computer Sciences` = `COMPUTER SCIENCES`); otherwise the run stops.
+
+**2. Subject pages.** `GET https://guide.wisc.edu/courses/<slug>/` once per requested subject. There
+is no paging. Then, unless `--no-extras` or `--subjects` is given, fetch once each **distinct
+subject** of the codes in `extra_courses.json`, and keep only entries that have one of those codes.
+An extra code whose subject is not in the index, or that no entry has, is reported *"not found"*; the
+run continues. Measured sizes: COMP SCI 138 entries, MATH 152, STAT 91 (each page under 1 MB).
+
+**3. Entries.** Each `div.courseblock` is one entry. A page with **zero** entries stops the run.
+Before parsing, non-breaking and zero-width spaces become plain spaces and `–` becomes `-` in every
+field. An **extra** is a `p.courseblockextra` in the entry: its label is the `.cbextra-label` text
+without the trailing `:` (observed: `Requisites`, `Course Designation`, `Repeatable for Credit`,
+`Last Taught`, `Learning Outcomes`) and its value is the `.cbextra-data` text. *Course Designation*
+holds one line per `<br>`, verbatim for COMP SCI/MATH 240:
+`Core GenEd - Mathematics & Quantitative Reasoning` / `Breadth - Natural Science` /
+`Level - Intermediate` / `L&S Credit - L&S Liberal Arts and Science`. The prefix is the text before
+the first ` - `.
+
+| Element | Field | Rule |
+|---|---|---|
+| `.courseblockcode`, e.g. `COMP SCI/MATH 240` | `codes` | Replace non-breaking and zero-width spaces with spaces, then split into `<subjects> <number>`; `<subjects>` splits on `/`. One code per subject, all sharing the number. Normalized and checked against `CODE_PATTERN` as in [Turning hits into courses](#turning-hits-into-courses) step 3 (invalid cross-listed code dropped and counted; invalid primary skips the entry). Primary = alphabetically first |
+| `.courseblocktitle` text after ` — ` | `title` | Cleaned; kept as the Guide writes it (upper case) |
+| `.courseblockcredits`: `3 credits.`, `1 credit.`, `1-3 credits.` | `credits_min`, `credits_max` | `^(\d+(\.\d)?)(-(\d+(\.\d)?))? credits?\.$`; one number sets both. Same bounds as the enroll hit check |
+| `.courseblockdesc` | `description` | Cleaned; null if empty |
+| Extra *Requisites:* | `requisites_text` | Cleaned; `None` or empty → null |
+| Extra *Course Designation:* lines `<Prefix> - <Label>` | `breadths`, `level`, `gen_ed`, `ls_credit` | `Breadth` → one `breadths` item each; first `Level`, `Core GenEd` and `L&S Credit` → the single fields. Each value is `{"code": <Label>, "label": <Label>}` (the Guide gives no codes). Other prefixes ignored |
+| Extra *Repeatable for Credit:* | `repeatable` | `true` only if `Yes` |
+| Extra *Last Taught:* `Fall 2026` | `last_taught_term` | `make_term(season, year)` ([Term codes](#term-codes)); missing or unparsable → null (about 3% of entries have none) |
+| — | `typically_offered`, `source_term` | Always null |
+| — | `course_id` | `"guide:<primary code>"`, e.g. `"guide:COMP SCI 240"` |
+| — | `source` | `"guide"` |
+| Everything else (learning outcomes, links) | — | Dropped |
+
+Required: a valid primary code, a non-empty title and parsable credits. A failing entry is skipped and
+counted. The 5% skip threshold is **per page, over all its entries** (an extra subject's page too,
+not only the kept entries).
+
+**4. Grouping.** A cross-listed course appears on each of its subjects' pages (`COMP SCI/MATH 240`,
+`MATH/COMP SCI 240`); entries are grouped by `course_id`. The whole course (fields and codes) comes
+from one entry: the one on the primary code's subject page if that page was fetched, otherwise from
+the alphabetically first fetched slug; within a page, the first in page order. If two groups share a
+code, step 6's duplicate-code rule finds equal (null) `source_term`s, so the run stops and names
+both; for Guide data its message says to **re-run a full fetch** (see the ID note below).
+
+**Responses.** `UWClient.get_text(url) -> str` is the Guide's only call. It accepts a response only
+if the status is 200, `Content-Type` starts with `text/html` and the body decodes as UTF-8; the JSON
+and `success` checks apply to enroll only. The cache file is the same `<key>.json`, with
+`"response"` holding the HTML string.
+
+**Budget and dry run.** Pages = 1 (index) + requested subjects + distinct extra subjects, counted
+from the files before any request. Default budget: 3 × pages (12 for three subjects and no extras).
+`--dry-run` prints the index URL, then the subject shorts whose pages it would fetch (the slugs come
+from the index, so it cannot print their URLs).
+
+**Course IDs are derived from the primary code**, so a new cross-listing that sorts first gives the
+course a new ID. On a full run the old row becomes inactive (records keep pointing at it). On a
+`--subjects` run that did not fetch all of the old row's tracked subjects, the old row stays active
+and step 6 stops the run; a full fetch resolves it. Audits are
+unaffected, because the engine matches codes and the inactive row keeps them; the record screen
+labels the old row *"no longer in the catalog."* Accepted: we fetch once or twice before the expo.
+
 ### Snapshot format
 
 `backend/data/courses/snapshot.json`:
@@ -2011,6 +2257,8 @@ course, because a skipped course could be one a degree rule needs.
   shows only real changes.
 - Before any data exists, the file is
   `{"schema_version": 1, "source": "enroll", "fetched_at": null, "subjects": {}, "courses": []}`.
+- A Guide snapshot has the same shape with `"source": "guide"`, `guide:` IDs and null
+  `typically_offered` and `source_term` ([Guide source](#guide-source)).
 
 `backend/data/courses/manual_courses.json` has the same shape, except:
 
@@ -2023,10 +2271,10 @@ course, because a skipped course could be one a degree rule needs.
 `catalog/snapshot.py` defines one Pydantic model. `fetch` uses it before writing and `load` uses it
 before reading. A file fails if **any** of these is false:
 
-- `schema_version` is 1, and `source` matches the file (`enroll` for `snapshot.json`, `manual` for
-  `manual_courses.json`).
-- `course_id` matches `^\d{6}$` in `snapshot.json`, and `^manual:` followed by that course's primary
-  code in `manual_courses.json`.
+- `schema_version` is 1, and `source` matches the file (`enroll` or `guide` for `snapshot.json`,
+  `manual` for `manual_courses.json`).
+- `course_id` matches `^\d{6}$` when `source` is `enroll`, and is `guide:` or `manual:` followed by
+  that course's primary code when `source` is `guide` or `manual`.
 - `course_id` values are unique within the file.
 - Each course has ≥ 1 code, exactly one `is_primary`, and every code matches `CODE_PATTERN`.
 - `0 ≤ credits_min ≤ credits_max ≤ 99.9`, `credits_max > 0`, at most one decimal place.
@@ -2139,6 +2387,8 @@ Both lookups are in `app/courses.py`:
 
 #### Planner
 
+- When `typically_offered` is **null** (always, for Guide data) it shows nothing and gives no
+  warning; the rest of this list applies only to non-null values.
 - It shows *"Typically offered: Fall, Spring (per Course Search & Enroll — not a guarantee)."*
 - To parse `typically_offered`, it splits on commas and keeps the tokens `Fall`, `Spring` and `Summer`
   (case-insensitive).
@@ -2159,7 +2409,8 @@ Both tools are read-only. Course data is public, so the result does not depend o
     otherwise the result is `{"error": "invalid_argument"}`.
   - It searches **active** courses that are recent: `last_taught_term` ≥ a cutoff, **or**
     `source_term` ≥ the cutoff (a new course with only future terms has no `lastTaught`), **or**
-    `source = manual`.
+    `source = manual`. A Guide course with no *Last Taught* (both terms null) is **not** recent; the
+    record picker still finds it.
   - The function in `app/courses.py` takes `today: date` as a parameter. The tool passes
     `date.today()`, and tests pass a fixed date.
   - **Cutoff:** take the most recent Fall term that has started (Fall of this year if today is on or
@@ -2203,6 +2454,9 @@ courses they took in the past.
 - **Workaround:** if a seed student or a degree rule needs such a course, a developer adds it to
   `manual_courses.json`. Students can only record courses in the catalog; this is listed in the
   record screen's help text.
+- **The Guide lists only the current catalog.** A retired course is absent, with the same
+  workaround. Guide titles are upper case, there is no "typically offered" data, and IDs follow the
+  primary code ([Guide source](#guide-source)).
 
 ### Security summary
 
@@ -2211,7 +2465,7 @@ courses they took in the past.
 | Runaway requests to UW | The limits table, the paging stops and the tests below |
 | Injection through course text reaching the model | `instructorProvidedContent` dropped; text cleaned and length-capped; tool results marked as data; tools are read-only; the engine decides every status |
 | Stored XSS through course text | HTML removed at import; the frontend renders course text as plain text and never uses `dangerouslySetInnerHTML` for it |
-| Malformed or malicious API response | Required fields, patterns, length caps, the 5 MB limit, the 5% skip threshold |
+| Malformed or malicious API response or Guide page | Required fields, patterns, length caps, the 5 MB limit, the 5% skip threshold, the zero-entries stop; Guide HTML is parsed, never stored |
 | Server-side request forgery | Two hard-coded HTTPS hosts; no redirects; no user input reaches the client; no import endpoint |
 | A bad import corrupting the database | Reviewed snapshot diff in an MR, shrink guard, duplicate-code check, one transaction, no deleted courses, `schema_version` check |
 | Personal data | No section or instructor fields; the User-Agent names the project, not a person |
@@ -2274,12 +2528,20 @@ and locally against the `docker compose` MySQL.
 | `load` never deletes | A course in neither file becomes `active = false`; its row and codes stay |
 | `load` reactivates | An inactive course that is active in the file becomes active again |
 | `load` rejects a conflict | A code active in both files stops the load and changes nothing |
-| Import isolation | In a fresh interpreter, importing each of `catalog.*`, `course_import`, `course_import.load` and `app.courses` does not load `course_import.client` or `course_import.fetch` (checked in `sys.modules`) |
+| Import isolation | In a fresh interpreter, importing each of `catalog.*`, `course_import`, `course_import.load` and `app.courses` does not load `course_import.client`, `course_import.fetch` or `course_import.guide` (checked in `sys.modules`) |
 | App never calls UW | With the network guard on, the app starts. The test calls every route and every advisor tool, using the sample inputs in `backend/tests/smoke_inputs.py`, signed in as the role each route needs, and expects no connection outside the allowed pairs |
 | Smoke inputs are complete | Every route in `app.routes` and every tool in the advisor tool registry has an entry in `smoke_inputs.py`. Adding a route without one fails this test |
 | `search_courses` | With `today=2026-11-19`: a course last taught `1232` is found, `1222` is not, a new course with only `source_term` `1282` is found; `"50%"` matches literally |
 | `lookup_codes` | A code shared by an inactive and an active course returns both, active first; `lookup_code` returns only the active one |
 | Lint | `ruff check backend` fails if `httpx`, `requests` or `urllib.request` is imported outside the allowed files |
+| Guide full mocked run | Saved fixture pages (index, COMP SCI, MATH, STAT, trimmed) with an empty `extra_courses.json` give exactly `tests/course_import/expected_snapshot_guide.json`, in 4 attempts; the default budget is 12 |
+| Guide new primary code | A course stored as `guide:MATH 300` comes back as `COMP SCI/MATH 300`: a full run deactivates the old row; a `--subjects "COMP SCI"` run stops, naming both and saying to re-run a full fetch |
+| Guide cross-listing | `COMP SCI/MATH 240` on the COMP SCI page and `MATH/COMP SCI 240` on the MATH page become one course `guide:COMP SCI 240` with both codes; non-breaking and zero-width spaces are handled |
+| Guide fields | Credits `1 credit.` → 1–1, `1-3 credits.` and `1–3 credits.` → 1–3, `three credits` → skipped; the verbatim designation block above gives all four fields; `Last Taught: Fall 2026` → `1272`, missing → null; `Requisites: None` → null; designation lines map as in the table |
+| Guide page checks | A page with zero entries stops the run; 6 bad entries out of 100 stops it; a subject whose index name differs from `formal` stops it before its page is fetched; a JSON body stops it |
+| Guide extras | An extra code is kept from its subject's page; a subject missing from the index or a code not on the page is reported "not found" and the run continues; each extra subject is fetched once |
+| Source switch | A Guide run over an `enroll` snapshot starts empty and writes `"source": "guide"` |
+| Guide recency | A Guide course with null `last_taught_term` is not returned by `search_courses` but is by the picker search |
 
 ### First live run
 
@@ -2288,6 +2550,10 @@ and locally against the `docker compose` MySQL.
    snapshot by hand against 3 courses on the website.
 3. Full `fetch`. Check that it used about 18 requests, commit `snapshot.json`, and open the MR with
    the summary in the description.
+
+For the Guide the steps are the same, except step 2 is 2 attempts (index and COMP SCI page) and
+step 3 is about 4 attempts plus one per extra subject. The MR description records the Guide's
+catalog year (shown on its pages, e.g. 2026–2027).
 
 ### Schedule and fallback
 
@@ -2308,6 +2574,10 @@ courses come from it.
 3. **Rebuild the database from the seed files.** At that point it holds only synthetic data, and the
    seeds name courses by code, so they resolve to the new IDs.
 
+**What happened.** The enroll API never answered a full run, and from 2026-11-29 it blocks scripted
+requests ([Sources](#sources)), so the Guide became the default source. The same three switching
+steps apply if the enroll API ever comes back (`guide:` IDs → six-digit IDs).
+
 ### Depends on other sections
 
 This section assumes the following, and each other section must confirm it or this one changes:
@@ -2327,7 +2597,8 @@ This section assumes the following, and each other section must confirm it or th
 
 The proposal said the app has no data on when courses are offered and would not guess. We now show
 the enroll API's `typicallyOffered` value as a labeled hint (see [Planner](#planner)). The engine
-does not use it. Runyu, as owner of the planner screen, approves this in the MR for this section.
+does not use it. With the Guide as source there is no such value, so the hint does not appear and
+the app is back to the proposal's position. Runyu, as owner of the planner screen, approves this in the MR for this section.
 
 ## Program rules
 
@@ -3353,6 +3624,12 @@ changed from your plan and why.
   a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
   review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
   credit. Details the frontend needs that the first version left open.
+- **Course data import → Guide source:** guide.wisc.edu course pages are now the default source
+  (`fetch --source guide`), because since 2026-11-29 the enroll API blocks all scripted requests
+  and the instructor said there is no approval route. IDs are `guide:<primary code>`;
+  `typically_offered` and `source_term` are null, so the planner's offering hint disappears and a
+  course with no *Last Taught* is not "recent" for advisor search. The enroll code stays behind
+  `--source enroll`. New dependency: `beautifulsoup4`.
 - **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
   so the record form can pre-fill and check credits. All API credits are JSON numbers; the
   Projection example's `"15.0"` string was a mistake.
@@ -3391,3 +3668,21 @@ changed from your plan and why.
   the sign-out check. Sign-in and sign-out retry are now mutually exclusive (a late sign-out
   response could clear a new user's cookie); new mock control `__mock.requests()` lets the check
   prove no second request is sent.
+- **Screens → Frontend structure, step 2:** designed the sign-in screen (sign-in and create-account
+  tabs, the demo accounts panel) and My record (query keys, no optimistic updates with
+  invalidation after each write, the record form, declared programs) as one MR, on the existing
+  API contracts. The term list shows recent terms and allows any older valid term, with no term
+  chosen for AP or transfer credit; *Edit* starts from the entry's credits, read-only until course
+  detail gives the range (other fields stay editable and savable if it fails). Mocks stay small (synthetic `MOCK` courses, a new `__mock.failNext`
+  control for error states), and a new check runs the session-isolation test on record data.
+  After the goldfish test: `retry: false` on the demo-accounts and course-detail queries only (so
+  one failure reaches the fallback), course ids encoded as one path segment, a program-names
+  failure kept to its panel, invalid credits blocking submission, and switching sign-in tabs
+  keeping the remembered page. After a mean review: the declared-programs result is dropped if the
+  session generation changed after the request started (it could otherwise restore the old user
+  after an account change), and is compared with the user who sent it; the PUT itself isn't sent
+  if the session changed between pressing *Save programs* and sending; mock sign-up ids are
+  never reused after a reload; cross-tab reads are recorded as open next to cross-tab writes.
+  `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
+  backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
+  tab's writes) are recorded as open, for the API's owner.
