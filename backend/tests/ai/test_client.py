@@ -195,6 +195,7 @@ def test_vertex_json_result_and_request_settings():
     assert config.max_output_tokens == 16_384 and config.temperature == 0
     assert config.response_mime_type == "application/json"
     assert config.http_options.timeout == 120_000  # milliseconds
+    assert config.thinking_config is None  # the importer keeps the default thinking
 
 
 def test_vertex_retries_a_503_once():
@@ -231,6 +232,7 @@ def test_vertex_chat_tool_calls_force_tool_and_raw_replay():
     assert cfg.tool_config.function_calling_config.mode == types.FunctionCallingConfigMode.ANY
     assert cfg.tool_config.function_calling_config.allowed_function_names == ["lookup"]
     assert cfg.max_output_tokens == 8_192
+    assert cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW
 
     history = [Message(role="user", text="q"), Message.from_turn(first),
                Message(role="tool", tool_results=[ToolResult(name="lookup", result={"c": 3})])]

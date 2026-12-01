@@ -1418,12 +1418,15 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
+| Thinking level | Model default | `low` |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx. **No retry on a timeout** (it would double
   the wait). Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
   `MAX_TOKENS`) raises `ModelUnavailable("bad_response")`.
-- Safety settings and thinking settings are the model's defaults. The first live run records
-  latency; if the advisor's turns are too slow, lowering the thinking level is the first change.
+- Safety settings are the model's defaults. The advisor's thinking level is `low` because the first
+  live advisor question timed out at default thinking (see
+  [Changes since the first version](#changes-since-the-first-version)); the importer keeps the
+  default, since it has 120 s and no turn loop.
 
 ### Untrusted text
 
@@ -3976,3 +3979,8 @@ changed from your plan and why.
   cached by background revalidation while the check had failed can't turn an account change into
   the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
   covers both.
+- **AI pipeline → Call settings:** the advisor's chat calls use thinking level `low`. The first
+  live advisor question (demo student `demo_cs_mid`, a two-semester plan question) failed: after
+  6 tool calls in 38 s, the next turn hit Vertex's `504 DEADLINE_EXCEEDED` inside its ~18 s
+  timeout, so the run ended `unavailable` at 55 s. It used 31,944 input and 2,259 output tokens,
+  mostly thinking. The spec named lowering the thinking level as the first change to try.

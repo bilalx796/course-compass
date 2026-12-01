@@ -29,6 +29,7 @@ from app.ai.client import (
 
 JSON_MAX_TOKENS = 16_384  # rule import
 CHAT_MAX_TOKENS = 8_192  # advisor, per turn; thinking tokens count toward it
+CHAT_THINKING = "low"  # default thinking timed out the first live advisor run (spec: Call settings)
 BLOCKED = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION"}
 BAD = {"MAX_TOKENS", "MALFORMED_FUNCTION_CALL", "MALFORMED_RESPONSE",
        "MISSING_THOUGHT_SIGNATURE", "UNEXPECTED_TOOL_CALL", "TOO_MANY_TOOL_CALLS"}
@@ -145,6 +146,7 @@ class VertexModel:
             system_instruction=system,
             temperature=temperature,
             max_output_tokens=CHAT_MAX_TOKENS,
+            thinking_config=types.ThinkingConfig(thinking_level=CHAT_THINKING),
             tools=[types.Tool(function_declarations=[
                 types.FunctionDeclaration(name=t.name, description=t.description,
                                           parameters_json_schema=t.parameters)
