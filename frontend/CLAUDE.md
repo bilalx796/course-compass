@@ -17,6 +17,8 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 | `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 handling, sign-out state), `signOut.ts` (the sign-out flow), `useMe`, `RequireRole`, `SessionBoundary` |
 | `src/mocks/` | Mock mode only: transport, fixtures, `window.__mock` controls. Loaded by a dynamic import in `main.tsx`; never imported elsewhere |
 | `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen (placeholders until their step) |
+| `src/components/record/` | My record's pieces: table, record form, course picker, declared programs; `queries.ts` (query keys, invalidation after writes), `saveDeclaredPrograms.ts` (session checks before sending and on success) |
+| `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list) |
 | `src/styles/global.css` | Variables re-typed from the mock-ups; nothing imported from `docs/mockups/` |
 
 ## Rules that are easy to break

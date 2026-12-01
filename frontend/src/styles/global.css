@@ -129,3 +129,59 @@ p { margin: 0 0 8px; }
 .signin-card { width: 100%; max-width: 400px; }
 .signin-card h1 { font-size: 20px; margin-bottom: 16px; }
 .page-state { padding: 48px 32px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+/* Shared form pieces (step 2) */
+h2 { font-size: 17px; margin: 0 0 10px; }
+.field label, .field legend { font-size: 13px; color: var(--gray); }
+.field select, .older-term input, .older-term select {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+fieldset.field { border: 0; padding: 0; margin: 0 0 12px; flex-direction: row; gap: 16px; }
+fieldset.field legend { margin-bottom: 4px; }
+.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); }
+.field-error { color: var(--red); font-size: 13px; }
+.actions { display: flex; gap: 8px; }
+.link { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; font: inherit; }
+.readonly { font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.inactive { color: var(--amber); }
+
+/* Sign-in screen */
+.signin-layout { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.tab {
+  font: inherit;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--primary); }
+.demo-panel { width: 100%; max-width: 300px; }
+.demo-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* My record */
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.summary { font-size: 15px; margin-bottom: 16px; }
+.record-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.record-side { display: flex; flex-direction: column; gap: 20px; }
+.record-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.record-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.record-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.inline-field { flex-direction: row; align-items: center; gap: 8px; }
+.row-actions { white-space: nowrap; }
+.row-actions .btn { padding: 3px 8px; font-size: 13px; }
+.picker-results { border: 1px solid var(--border); border-radius: 8px; padding: 6px; max-height: 240px; overflow: auto; }
+.picker-results ul { list-style: none; margin: 0; padding: 0; }
+.picker-result { font: inherit; font-size: 14px; text-align: left; width: 100%; background: none; border: 0; padding: 6px; border-radius: 6px; cursor: pointer; }
+.picker-result:hover { background: var(--gray-soft); }
+.selected-course { font-size: 14px; }
+.older-term { display: flex; gap: 8px; margin-top: 6px; }
+.older-term input { width: 100px; }
+.program-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 4px; }
