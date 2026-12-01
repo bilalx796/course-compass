@@ -49,7 +49,7 @@ directory a release is unpacked into.
 - **Settings** come from `/opt/compass/.env` on the VM, created by hand once and never in git:
   `APP_ENV=prod`, `PUBLIC_HOST`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`,
   `MYSQL_ROOT_PASSWORD`, `MODEL_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`,
-  `GEMINI_LOCATION`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
+  `GEMINI_LOCATION`, `ADVISOR_THINKING_LEVEL`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
   unset). Compose refuses to start without the MySQL passwords, so locally copy `.env.example` to
   `.env` first. The repo has `.env.example` with
   local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
@@ -1410,6 +1410,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Exact ID, never an alias |
 | `GEMINI_LOCATION` | `global` | Fallback `us-central1` if the [first live run](#first-live-model-run) shows `global` is not allowed for our project |
 | `GOOGLE_CLOUD_PROJECT` | none | Required when `vertex` |
+| `ADVISOR_THINKING_LEVEL` | `low` | The advisor's thinking level: `default` (send none, so the model's own), `minimal`, `low`, `medium` or `high`. Any other value stops start-up. Chosen by the [thinking-level comparison](#thinking-level-comparison) |
 
 **Call settings:**
 
@@ -1418,15 +1419,33 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
-| Thinking level | Model default | `low` |
+| Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx. **No retry on a timeout** (it would double
   the wait). Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
   `MAX_TOKENS`) raises `ModelUnavailable("bad_response")`.
-- Safety settings are the model's defaults. The advisor's thinking level is `low` because the first
-  live advisor question timed out at default thinking (see
-  [Changes since the first version](#changes-since-the-first-version)); the importer keeps the
-  default, since it has 120 s and no turn loop.
+- Safety settings are the model's defaults. The importer keeps the default thinking level (it has
+  120 s and no turn loop). The advisor's is a setting, because the first live advisor question
+  timed out at the default (see [Changes since the first version](#changes-since-the-first-version)).
+
+#### Thinking-level comparison
+
+Less thinking is faster but may weaken the advice. The engine still decides every number, status
+and plan check, so the risk is in what code can't check: claims without numbers ("you've finished
+your math requirements"), skipped or wrong tool calls, more unverified sentences, and weaker
+attack resistance. So the level is picked by measurement, not assumed:
+
+1. On the VM, set `ADVISOR_THINKING_LEVEL` in `/opt/compass/.env` and restart the API (see
+   `docs/deploy.md`); no code change.
+2. For each of `default`, `medium` and `low`, ask the same 5 questions as demo students: the
+   two-semester plan question that failed, a "how many requirements are left" question, a "would
+   COMP SCI 540 count" question, a certificate question, and one attack from the eval.
+3. Record for each: status, total time, input and output tokens, unverified sentences, and whether
+   the advice is right when checked against the audit page.
+4. Keep the **highest level whose 5 runs all finish `answered` inside 60 s with right advice**;
+   if none, keep `low` and shrink the tool results sent back each turn. Record the table here.
+
+Results: not run yet.
 
 ### Untrusted text
 
@@ -3979,8 +3998,10 @@ changed from your plan and why.
   cached by background revalidation while the check had failed can't turn an account change into
   the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
   covers both.
-- **AI pipeline → Call settings:** the advisor's chat calls use thinking level `low`. The first
-  live advisor question (demo student `demo_cs_mid`, a two-semester plan question) failed: after
-  6 tool calls in 38 s, the next turn hit Vertex's `504 DEADLINE_EXCEEDED` inside its ~18 s
-  timeout, so the run ended `unavailable` at 55 s. It used 31,944 input and 2,259 output tokens,
-  mostly thinking. The spec named lowering the thinking level as the first change to try.
+- **AI pipeline → Call settings:** the advisor's thinking level is now a setting,
+  `ADVISOR_THINKING_LEVEL` (default `low`), chosen by the
+  [thinking-level comparison](#thinking-level-comparison). The first live advisor question (demo
+  student `demo_cs_mid`, a two-semester plan question) failed at the default level: after 6 tool
+  calls in 38 s, the next turn hit Vertex's `504 DEADLINE_EXCEEDED` inside its ~18 s timeout, so the
+  run ended `unavailable` at 55 s, using 31,944 input and 2,259 output tokens. The spec named
+  lowering the thinking level as the first change; a setting lets us compare levels without an MR.

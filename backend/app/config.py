@@ -4,6 +4,10 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 
+# ADVISOR_THINKING_LEVEL values (docs/spec.md, AI pipeline → Model and client). "default"
+# sends no thinking setting, so the model uses its own default.
+THINKING_LEVELS = ("default", "minimal", "low", "medium", "high")
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -19,6 +23,7 @@ class Settings:
     gemini_model: str = "gemini-3.8-flash"  # exact ID, never an alias
     gemini_location: str = "global"
     google_cloud_project: str = ""
+    advisor_thinking_level: str = "low"
 
     @property
     def is_dev(self) -> bool:
@@ -40,7 +45,17 @@ class Settings:
             gemini_model=env.get("GEMINI_MODEL") or "gemini-3.8-flash",
             gemini_location=env.get("GEMINI_LOCATION") or "global",
             google_cloud_project=env.get("GOOGLE_CLOUD_PROJECT", ""),
+            advisor_thinking_level=thinking_level(env.get("ADVISOR_THINKING_LEVEL") or "low"),
         )
+
+
+def thinking_level(value: str) -> str:
+    """Refuse a typo at start-up rather than silently running another level."""
+    level = value.strip().lower()
+    if level not in THINKING_LEVELS:
+        raise ValueError(f"ADVISOR_THINKING_LEVEL must be one of {', '.join(THINKING_LEVELS)}, "
+                         f"not {value!r}")
+    return level
 
 
 @lru_cache

@@ -147,7 +147,7 @@ def get_client(settings: Settings | None = None) -> ModelClient:
         if not settings.google_cloud_project:
             raise ModelUnavailable("auth", "GOOGLE_CLOUD_PROJECT is not set")
         return VertexModel.shared(settings.google_cloud_project, settings.gemini_location,
-                                  settings.gemini_model)
+                                  settings.gemini_model, settings.advisor_thinking_level)
     if settings.model_provider == "mock":
         from app.ai.mock import MockModel
 
