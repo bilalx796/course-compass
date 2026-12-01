@@ -1154,6 +1154,8 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+            /** Source Url */
+            source_url: string;
             /** Type */
             type: string;
         };

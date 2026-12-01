@@ -120,6 +120,7 @@ MODEL_PROVIDER=vertex
 GOOGLE_CLOUD_PROJECT=<your-project-id>
 GEMINI_MODEL=gemini-3.8-flash
 GEMINI_LOCATION=global
+ADVISOR_THINKING_LEVEL=low
 MYSQL_DATABASE=compass
 MYSQL_USER=compass
 MYSQL_PASSWORD=<random>
@@ -192,3 +193,18 @@ forward.
 sudo ln -sfn /opt/compass/releases/<older-sha> /opt/compass/current
 cd /opt/compass/current && sudo docker compose --profile prod up -d --build --remove-orphans
 ```
+
+## Change the advisor's thinking level
+
+For the [thinking-level comparison](spec.md#thinking-level-comparison). Edit
+`ADVISOR_THINKING_LEVEL` in `/opt/compass/.env` (`default`, `minimal`, `low`, `medium` or `high`),
+then recreate the API so it reads the file again (`restart` would keep the old value):
+
+```sh
+sudo nano /opt/compass/.env
+cd /opt/compass/current && sudo docker compose --profile prod up -d api
+```
+
+A value outside that list stops the API at start-up, so check `/api/health` afterwards. The next
+deploy keeps the value, because every release links the same `.env`.
+

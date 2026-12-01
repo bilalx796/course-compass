@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import student
 from app.db import get_engine
 from app.models import User
+from tests.audit_engine.test_validate import good
 
 from .conftest import SLUG, WEB, add, needs_mysql
 
@@ -102,7 +103,8 @@ def _user(name: str):
 def test_programs(people):
     assert people.a.get("/api/programs").json() == [{
         "slug": SLUG, "name": "Illustrative program", "type": "major",
-        "catalog_year": "2026-27", "declared_name": "Other major"}]
+        "catalog_year": "2026-27", "declared_name": "Other major",
+        "source_url": good()["program"]["source_url"]}]
 
 
 def test_audit_is_the_engines_json_byte_for_byte(people):

@@ -49,7 +49,7 @@ directory a release is unpacked into.
 - **Settings** come from `/opt/compass/.env` on the VM, created by hand once and never in git:
   `APP_ENV=prod`, `PUBLIC_HOST`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`,
   `MYSQL_ROOT_PASSWORD`, `MODEL_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, `GEMINI_MODEL`,
-  `GEMINI_LOCATION`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
+  `GEMINI_LOCATION`, `ADVISOR_THINKING_LEVEL`, and `HTTP_PORT=80`, `HTTPS_PORT=443` (nginx's host ports; 8080 and 8443 when
   unset). Compose refuses to start without the MySQL passwords, so locally copy `.env.example` to
   `.env` first. The repo has `.env.example` with
   local-dev values (`APP_ENV=dev`, `MODEL_PROVIDER=mock`). The MySQL password never leaves the VM.
@@ -365,7 +365,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 | Method | Path | What it does | Who can call it (role) |
 |---|---|---|---|
-| GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name}]` | Student |
+| GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name, source_url}]` | Student |
 | GET | `/api/audit/{slug}` | `ProgramAudit` ([Engine interface](#engine-interface)) for the student's record. 404 if not published | Student |
 | GET | `/api/discovery` | `Discovery` for the student | Student |
 | GET | `/api/prereqs` | Query `course_id`, `term`. `PrereqResult` against the real record | Student |
@@ -493,16 +493,16 @@ shown as-is.
 - **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
   *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
   there is none, it shows a program picker in place.
-  - Summary: `x_of_y`, `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
+  - Summary: `x_of_y` as *"X of Y requirements satisfied or in progress"* (X counts both), `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
     `degree_requirements_not_checked` → the *"University and L&S degree requirements are not
     checked…"* line from [Scope](#scope)).
-  - Requirements tree from `requirements`, by `parent` and `order`: label, status badge, `assigned`
+  - Requirements tree from `requirements`, in the order sent (already depth-first), indented by `parent`: label, status badge, `assigned`
     courses (✓ completed, ◔ in progress), `missing` text. `unsure` lines show *Needs review*.
   - Then `constraints`, `notes` and, for programs that have it, `to_declare`.
-  - Header: program name, `catalog_year`, source link. Buttons: *Open planner*, *Ask the advisor*
+  - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
 - **4 Explore programs:** `GET /api/discovery`. One card per `cards` entry: type, name,
-  `catalog_year`, *"X of Y requirements satisfied — N courses remaining,"* courses that count and
+  `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
   `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
 - **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
@@ -1535,6 +1535,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Exact ID, never an alias |
 | `GEMINI_LOCATION` | `global` | Fallback `us-central1` if the [first live run](#first-live-model-run) shows `global` is not allowed for our project |
 | `GOOGLE_CLOUD_PROJECT` | none | Required when `vertex` |
+| `ADVISOR_THINKING_LEVEL` | `low` | The advisor's thinking level: `default` (send none, so the model's own), `minimal`, `low`, `medium` or `high`. Any other value stops start-up. Chosen by the [thinking-level comparison](#thinking-level-comparison) |
 
 **Call settings:**
 
@@ -1543,12 +1544,33 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
+| Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
 
-- **Retries:** one retry, after 2 s, on HTTP 429 or 5xx. **No retry on a timeout** (it would double
-  the wait). Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
+- **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
+  the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
   `MAX_TOKENS`) raises `ModelUnavailable("bad_response")`.
-- Safety settings and thinking settings are the model's defaults. The first live run records
-  latency; if the advisor's turns are too slow, lowering the thinking level is the first change.
+- Safety settings are the model's defaults. The importer keeps the default thinking level (it has
+  120 s and no turn loop). The advisor's is a setting, because the first live advisor question
+  timed out at the default (see [Changes since the first version](#changes-since-the-first-version)).
+
+#### Thinking-level comparison
+
+Less thinking is faster but may weaken the advice. The engine still decides every number, status
+and plan check, so the risk is in what code can't check: claims without numbers ("you've finished
+your math requirements"), skipped or wrong tool calls, more unverified sentences, and weaker
+attack resistance. So the level is picked by measurement, not assumed:
+
+1. On the VM, set `ADVISOR_THINKING_LEVEL` in `/opt/compass/.env` and restart the API (see
+   `docs/deploy.md`); no code change.
+2. For each of `default`, `medium` and `low`, ask the same 5 questions as demo students: the
+   two-semester plan question that failed, a "how many requirements are left" question, a "would
+   COMP SCI 540 count" question, a certificate question, and one attack from the eval.
+3. Record for each: status, total time, input and output tokens, unverified sentences, and whether
+   the advice is right when checked against the audit page.
+4. Keep the **highest level whose 5 runs all finish `answered` inside 60 s with right advice**;
+   if none, keep `low` and shrink the tool results sent back each turn. Record the table here.
+
+Results: not run yet.
 
 ### Untrusted text
 
@@ -4101,6 +4123,21 @@ changed from your plan and why.
   cached by background revalidation while the check had failed can't turn an account change into
   the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
   covers both.
+- **API contracts → `GET /api/programs`; Screens 3 and 4 (step 3b follow-up, raised by Runyu):**
+  `ProgramSummary` gains `source_url`, so the audit header can link the Guide page. The audit
+  summary and Explore cards say *"satisfied or in progress"*, since the engine's X counts both. The
+  requirements tree is shown in the order sent, indented by `parent`; `NodeResult` has no `order`.
+- **AI pipeline → Call settings:** the advisor's thinking level is now a setting,
+  `ADVISOR_THINKING_LEVEL` (default `low`), chosen by the
+  [thinking-level comparison](#thinking-level-comparison). The first live advisor question (demo
+  student `demo_cs_mid`, a two-semester plan question) failed at the default level: after 6 tool
+  calls in 38 s, the next turn hit Vertex's `504 DEADLINE_EXCEEDED` inside its ~18 s timeout, so the
+  run ended `unavailable` at 55 s, using 31,944 input and 2,259 output tokens. The spec named
+  lowering the thinking level as the first change; a setting lets us compare levels without an MR.
+- **AI pipeline → Call settings, retries:** a Vertex `504 DEADLINE_EXCEEDED` is now a timeout, not
+  retried. The default-level baseline (runs 2–6, 2026-12-01) showed every failing turn running twice
+  (~16.7 s, a 2 s wait, ~16.7 s again), spending about 19 s of the 60 s budget on a retry that
+  could not succeed.
 - **Screens → Frontend structure, step 3b (Degree audit):** the audit page's data, redirect,
   picker, header, summary and flag lines, status badges, requirement rows, constraints, notes and
   *To declare*, the router-state hand-offs to the advisor (question pre-filled, not sent) and

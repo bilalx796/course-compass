@@ -49,6 +49,8 @@ def _sdk_call(fn):  # noqa: ANN001, ANN202 - a thin wrapper
     try:
         return fn()
     except errors.APIError as exc:
+        if exc.code == 504:  # DEADLINE_EXCEEDED: Vertex enforcing our own timeout, so not retried
+            raise ProviderError(timeout=True, detail=str(exc)[:300]) from exc
         raise ProviderError(status=exc.code, detail=str(exc)[:300]) from exc
     except Exception as exc:  # anything else from the SDK or the network
         if _is_timeout(exc):
@@ -87,11 +89,14 @@ def _texts(content: types.Content | None) -> str:
 
 
 class VertexModel:
-    _shared: ClassVar[dict[tuple[str, str, str], VertexModel]] = {}
+    _shared: ClassVar[dict[tuple[str, str, str, str], VertexModel]] = {}
 
-    def __init__(self, project: str, location: str, model: str,
+    def __init__(self, project: str, location: str, model: str, chat_thinking: str = "default",
                  client: Any | None = None, sleep=time.sleep):  # noqa: ANN001
         self.model = model
+        # `chat` only (the advisor); "default" sends no thinking setting. The importer's
+        # `generate_json` always uses the model default.
+        self.chat_thinking = chat_thinking
         self.sleep = sleep
         self.client = client or genai.Client(
             vertexai=True, project=project, location=location,
@@ -99,11 +104,12 @@ class VertexModel:
         )
 
     @classmethod
-    def shared(cls, project: str, location: str, model: str) -> VertexModel:
+    def shared(cls, project: str, location: str, model: str,
+               chat_thinking: str = "default") -> VertexModel:
         """The client is built once per process."""
-        key = (project, location, model)
+        key = (project, location, model, chat_thinking)
         if key not in cls._shared:
-            cls._shared[key] = cls(project, location, model)
+            cls._shared[key] = cls(project, location, model, chat_thinking)
         return cls._shared[key]
 
     def _generate(self, contents: Any, config: types.GenerateContentConfig, retry: bool):
@@ -145,6 +151,8 @@ class VertexModel:
             system_instruction=system,
             temperature=temperature,
             max_output_tokens=CHAT_MAX_TOKENS,
+            thinking_config=None if self.chat_thinking == "default" else
+            types.ThinkingConfig(thinking_level=self.chat_thinking.upper()),
             tools=[types.Tool(function_declarations=[
                 types.FunctionDeclaration(name=t.name, description=t.description,
                                           parameters_json_schema=t.parameters)
