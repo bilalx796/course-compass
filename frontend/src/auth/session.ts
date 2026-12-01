@@ -5,8 +5,9 @@
 // old requests, clears the cache and remounts the app's route tree, so late answers are dropped.
 
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { isApiError, isStale } from "../api/errors";
-import type { Me, Role } from "../api/types";
+import { isApiError, isStale, isUserMismatch } from "../api/errors";
+import type { Me } from "../api/types";
+import { canSee, homeFor } from "../routes";
 
 let generation = 0;
 let controller = new AbortController();
@@ -110,21 +111,6 @@ let signedOutIn: number | null = signOutState.status === "idle" ? null : generat
 export function shouldRememberPage(): boolean {
   return signedOutIn !== generation;
 }
-// ---- roles and home pages ----------------------------------------------------------------------
-
-const STUDENT_PREFIXES = ["/record", "/audit", "/discover", "/advisor", "/planner"];
-
-export function homeFor(role: Role): string {
-  return role === "admin" ? "/admin" : "/record";
-}
-
-/** Whether a role may see a path; used to pick where to go after sign-in or an account change. */
-export function canSee(role: Role, pathname: string): boolean {
-  const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
-  if (role === "admin") return under("/admin");
-  return STUDENT_PREFIXES.some(under);
-}
-
 // ---- the query client --------------------------------------------------------------------------
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
@@ -169,6 +155,12 @@ export function endSession(options: { signOut?: boolean } = {}): void {
   listeners.forEach((listener) => listener()); // resets the route tree
 }
 
+/** The session expired (a 401 on the current session): end it, then let the account check clear. */
+export function expireSession(): void {
+  endSession();
+  onSessionExpired();
+}
+
 /** After a successful sign-in or sign-up. */
 export function startSession(me: Me): void {
   endSession();
@@ -185,12 +177,26 @@ export function switchAccount(me: Me): void {
   }
 }
 
+// Set by auth/accountCheck.ts (it imports this module, so it registers itself instead).
+let onUserMismatch: () => void = () => {};
+let onSessionExpired: () => void = () => {};
+
+export function setUserMismatchHandler(handler: () => void): void {
+  onUserMismatch = handler;
+}
+
+export function setSessionExpiredHandler(handler: () => void): void {
+  onSessionExpired = handler;
+}
+
 /**
  * The global error handler for queries and mutations. A 401 from a request of the current session
- * is an expiry. Sign-in and sign-up don't go through here (they run outside the session), and
- * `/api/me` turns its 401 into `null` itself.
+ * is an expiry; a 409 `user_mismatch` starts the account check (Signed-in state → Expected user).
+ * Sign-in and sign-up don't go through here (they run outside the session), and `/api/me` turns
+ * its 401 into `null` itself.
  */
 export function handleSessionError(error: unknown): void {
   if (isStale(error)) return;
-  if (isApiError(error) && error.status === 401 && cachedMe() !== null) endSession();
+  if (isApiError(error) && error.status === 401 && cachedMe() !== null) expireSession();
+  else if (isUserMismatch(error) && cachedMe() !== null) onUserMismatch();
 }

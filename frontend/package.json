@@ -11,7 +11,8 @@
     "dev:mock": "vite --mode mock",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:types": "openapi-typescript src/api/openapi.json -o src/api/generated.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
@@ -23,6 +24,7 @@
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
+    "openapi-typescript": "7.13.0",
     "typescript": "^5.9.3",
     "vite": "^5.4.21"
   }

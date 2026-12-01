@@ -7,6 +7,7 @@
 import { signOut as postSignOut } from "../api/auth";
 import { BAD_RESPONSE_MESSAGE, isApiError } from "../api/errors";
 import type { Me } from "../api/types";
+import { clearAccountCheck } from "./accountCheck";
 import { endSession, getSignOutState, replaceWith, setSignOutState, startSession } from "./session";
 
 // ---- the lock: sign-in and sign-out are never in flight together -------------------------------
@@ -40,7 +41,9 @@ export async function signInWith(send: () => Promise<Me>): Promise<void> {
   if (signingIn || getSignOutState().status === "pending") return;
   setSigningIn(true);
   try {
-    startSession(await send());
+    const me = await send();
+    clearAccountCheck();
+    startSession(me);
   } finally {
     setSigningIn(false);
   }
@@ -48,6 +51,7 @@ export async function signInWith(send: () => Promise<Me>): Promise<void> {
 
 /** The *Sign out* button. In the spec's order: flag, end the session, go to /signin, send. */
 export function signOut(): void {
+  clearAccountCheck();
   setSignOutState({ status: "pending", message: "" });
   endSession({ signOut: true });
   replaceWith("/signin");

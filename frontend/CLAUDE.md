@@ -8,16 +8,22 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 - `npm ci`, then `npm run dev` (against the API via the `/api` proxy) or `npm run dev:mock` (fixtures, no backend)
 - `npx tsc --noEmit` (what CI runs; `tsconfig.json` must keep `include: ["src"]`)
 - `npm run build` → `dist/` (type check, then `vite build`; Nginx builds this in Docker)
+- `npm run gen:types`: `src/api/openapi.json` → `src/api/generated.ts` (CI fails if they differ). After
+  an API change, re-export the snapshot first; where the export command lives is open with Bilal
+  (spec → Types). Until then: from `backend/`, with its dependencies installed, `APP_ENV=dev python
+  -c` writing `json.dumps(create_app(Settings.from_env(), startup=None).openapi(), indent=2,
+  sort_keys=True) + "\n"` to `../frontend/src/api/openapi.json`
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `src/api/` | `api.ts` (the one fetch wrapper, `ApiError`, the session generation check), `types.ts` (hand-written from the spec), one file per endpoint area |
-| `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 handling, sign-out state), `signOut.ts` (the sign-out flow), `useMe`, `RequireRole`, `SessionBoundary` |
+| `src/api/` | `api.ts` (the one fetch wrapper, `ApiError`, the session generation check, the `X-Compass-User` header), `openapi.json` + `generated.ts` (the API snapshot and its generated types; never edit by hand), `types.ts` (the names the code uses, aliasing the generated schemas), one file per endpoint area |
+| `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 / `user_mismatch` handling, sign-out state), `signOut.ts` (the sign-out flow), `accountCheck.ts` + `AccountNotice` (the check after a 409 `user_mismatch`), `useMe`, `RequireRole`, `SessionBoundary` |
 | `src/mocks/` | Mock mode only: transport, fixtures, `window.__mock` controls. Loaded by a dynamic import in `main.tsx`; never imported elsewhere |
 | `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen (placeholders until their step) |
 | `src/components/record/` | My record's pieces: table, record form, course picker, declared programs; `queries.ts` (query keys, invalidation after writes), `saveDeclaredPrograms.ts` (session checks before sending and on success) |
+| `src/routes.ts` | The route patterns per role (the router is built from them) and the remembered-page target check (`canSee`, `targetFor`) |
 | `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list) |
 | `src/styles/global.css` | Variables re-typed from the mock-ups; nothing imported from `docs/mockups/` |
 
@@ -35,7 +41,11 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
     together, add the check to `signOut()` first (spec first: Signed-in state → Sign-out).
   - A refused `signInWith()` returns silently, with no error. Every form that calls it must disable
     its submit button while `isSigningIn()` or a sign-out is `pending`, as `SignInPage` does.
-- A `stale` `ApiError` is never shown, cached or retried. Check `code === "stale"` before anything else.
+- A `stale` `ApiError` is never shown, cached or retried. A `user_mismatch` is never shown by a page
+  or form (the account notice does). Check `isHandledElsewhere(error)` before anything else.
+- A new route: add its pattern to `routes.ts` (and its page to `router.tsx`), or the remembered-page
+  check sends users home instead. A new anonymous endpoint the app calls in-session: add it to
+  `NO_EXPECTED_USER` in `api.ts`.
 - Nothing outside `src/mocks/` may import from it, or mock code reaches the production bundle.
   Check: the marker `cc-mock-fixture-only` is in a mock build and not in `dist/`.
 - Fixtures use synthetic users only (`mock_student_a`, `mock_student_b`, `mock_admin`).

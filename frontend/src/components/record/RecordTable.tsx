@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { isApiError, isStale } from "../../api/errors";
+import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { deleteEntry } from "../../api/record";
 import type { RecordEntry } from "../../api/types";
 import { formatCredits, invalidateAfterRecordWrite, messageOf } from "./queries";
@@ -78,7 +78,7 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
     mutationFn: () => deleteEntry(entry.id),
     onSuccess: () => invalidateAfterRecordWrite(),
     onError: (caught) => {
-      if (isStale(caught)) return;
+      if (isHandledElsewhere(caught)) return; // stale, or user_mismatch (the account notice)
       // Already gone (deleted elsewhere): counts as deleted; the record is refetched either way.
       if (isApiError(caught) && caught.status === 404) {
         invalidateAfterRecordWrite();

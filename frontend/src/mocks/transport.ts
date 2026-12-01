@@ -143,6 +143,7 @@ function toEntry(stored: StoredEntry): RecordEntry {
   const course = MOCK_COURSES.find((c) => c.course_id === stored.course_id);
   return {
     ...stored,
+    grade: stored.grade ?? null,
     code: course?.code ?? stored.course_id,
     title: course?.title ?? "",
     term_name: formatTerm(stored.term),
@@ -250,6 +251,11 @@ function answer(name: string, init: RequestInit, url: URL): Response {
   if (isPrivate) {
     const user = sessionUser();
     if (!user) return error(401, "not_signed_in", "Please sign in.");
+    // The API's expected-user rule (API → Conventions): after the 401 check, before anything else.
+    const expected = headerOf(init, "x-compass-user");
+    if (expected !== null && expected !== String(user.id)) {
+      return error(409, "user_mismatch", "You're signed in as a different account in another tab.");
+    }
     if (path === "/api/courses/search" && method === "GET") return searchCourses(url);
     return answerPrivate(user, method, path, init);
   }
@@ -297,9 +303,26 @@ function answer(name: string, init: RequestInit, url: URL): Response {
 // ---- holding responses (for the session checks) ------------------------------------------------
 
 const requested: string[] = []; // every request received, by name, oldest first
+const headersByName = new Map<string, Record<string, string>>(); // the latest request's, per name
 
 export function requests(): string[] {
   return [...requested];
+}
+
+/** The request headers of the latest request with this name, names lower-cased. */
+export function lastHeaders(name: string): Record<string, string> | null {
+  const headers = headersByName.get(name);
+  return headers ? { ...headers } : null;
+}
+
+function headersOf(init: RequestInit): Record<string, string> {
+  const out: Record<string, string> = {};
+  new Headers(init.headers).forEach((value, key) => (out[key] = value));
+  return out;
+}
+
+function headerOf(init: RequestInit, name: string): string | null {
+  return new Headers(init.headers).get(name);
 }
 
 const holds: string[] = []; // names whose next request is held
@@ -348,6 +371,7 @@ export const mockTransport: Transport = (path, init) => {
   const name = `${(init.method ?? "GET").toUpperCase()} ${url.pathname}`;
   const signal = init.signal ?? undefined;
   requested.push(name);
+  headersByName.set(name, headersOf(init));
 
   const failure = takeFailure(name);
   if (failure !== null) {

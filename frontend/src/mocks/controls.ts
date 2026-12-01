@@ -2,13 +2,15 @@
 // (docs/spec.md → Frontend structure → Dev server and mock mode, Session isolation).
 
 import { getMe } from "../api/auth";
-import type { Me } from "../api/types";
+import type { Me, Role } from "../api/types";
 import { cachedMe, handleSessionError, ME_KEY, queryClient } from "../auth/session";
+import { targetFor, type TargetLocation } from "../routes";
 import { MOCK_MARKER } from "./fixtures";
 import {
   expireSession,
   failNext,
   hold,
+  lastHeaders,
   release,
   requests,
   switchUser,
@@ -27,6 +29,8 @@ export interface MockControls {
   cache: () => { key: readonly unknown[]; data: unknown }[];
   requests: () => string[];
   failNext: (name: string, failure: Failure) => void;
+  lastHeaders: (name: string) => Record<string, string> | null;
+  targetFor: (role: Role, location: TargetLocation) => string;
 }
 
 declare global {
@@ -72,6 +76,8 @@ export function installControls(): void {
         .map((query) => ({ key: query.queryKey, data: query.state.data })),
     requests,
     failNext,
+    lastHeaders,
+    targetFor,
   };
   console.info(`${MOCK_MARKER}: mock mode. Session checks: window.__mock`);
 }
