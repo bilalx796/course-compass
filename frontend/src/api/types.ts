@@ -55,6 +55,17 @@ export type RecordEntry = Omit<Schemas["RecordOut"], "status" | "grade"> & {
 /** GET /api/record */
 export type RecordList = Omit<Schemas["RecordList"], "entries"> & { entries: RecordEntry[] };
 
+// ---- programs and audit (API → Programs and audit; Program rules → Engine interface) -----------
+
+/** One item of GET /api/programs: a published program. */
+export type ProgramSummary = Schemas["ProgramSummary"];
+
+/** GET /api/audit/{slug}: the engine's output, shown as sent. */
+export type ProgramAudit = Schemas["ProgramAudit"];
+export type NodeResult = Schemas["NodeResult"];
+export type AuditStatus = ProgramAudit["status"];
+export type AuditFlag = ProgramAudit["flags"][number];
+
 /** The error format (API → Conventions); the OpenAPI document doesn't describe it. */
 export interface ErrorBody {
   error: {

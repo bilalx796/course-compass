@@ -8,8 +8,12 @@ import { formatTerm } from "../lib/terms";
 import {
   courseDetail,
   demoAccounts,
+  MOCK_CERT_AUDIT,
+  MOCK_CERT_NOT_WITH,
   MOCK_COURSES,
+  MOCK_MAJOR_AUDIT,
   MOCK_MARKER,
+  MOCK_PROGRAMS,
   MOCK_PROGRAM_NAMES,
   MOCK_RECORDS,
   MOCK_USERS,
@@ -173,9 +177,22 @@ function entryIn(body: Record<string, unknown>): RecordEntryIn {
 
 const DUPLICATE = "That course is already on your record for that term.";
 
+/** Step 3b → Mocks: mock-cert's eligibility follows the user's declarations at request time. */
+function answerAudit(user: MockUser, slug: string): Response {
+  if (slug === MOCK_MAJOR_AUDIT.slug) return json(200, MOCK_MAJOR_AUDIT);
+  if (slug === MOCK_CERT_AUDIT.slug) {
+    const excluded = user.declared_programs.filter((name) => name === MOCK_CERT_NOT_WITH);
+    return json(200, { ...MOCK_CERT_AUDIT, eligible: excluded.length === 0, ineligible_because: excluded });
+  }
+  return error(404, "not_found", "Not found.");
+}
+
 /** Record, courses and profile routes: signed-in students only. */
 function answerPrivate(user: MockUser, method: string, path: string, init: RequestInit): Response {
   if (path === "/api/program-names" && method === "GET") return json(200, MOCK_PROGRAM_NAMES);
+  if (path === "/api/programs" && method === "GET") return json(200, MOCK_PROGRAMS);
+  const auditMatch = /^\/api\/audit\/([^/]+)$/.exec(path);
+  if (auditMatch && method === "GET") return answerAudit(user, decodeURIComponent(auditMatch[1]));
   const courseMatch = /^\/api\/courses\/([^/]+)$/.exec(path);
   if (courseMatch && method === "GET") {
     const id = decodeURIComponent(courseMatch[1]);
@@ -244,6 +261,8 @@ function answer(name: string, init: RequestInit, url: URL): Response {
   const [method, path] = name.split(" ");
   const isPrivate =
     path === "/api/program-names" ||
+    path === "/api/programs" ||
+    path.startsWith("/api/audit/") ||
     path.startsWith("/api/courses/") ||
     path === "/api/me/declared-programs" ||
     path === "/api/record" ||
