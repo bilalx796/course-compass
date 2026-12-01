@@ -23,6 +23,25 @@ export function isStale(error: unknown): boolean {
   return isApiError(error) && error.code === "stale";
 }
 
+/**
+ * 409 `user_mismatch`: the request carried a user other than the session's (another tab signed in
+ * as someone else). The global handler starts the account check; pages never show it themselves
+ * (docs/spec.md → Frontend structure → Signed-in state → Expected user).
+ */
+export const USER_MISMATCH = "user_mismatch";
+
+export function isUserMismatch(error: unknown): boolean {
+  return isApiError(error) && error.code === USER_MISMATCH;
+}
+
+/**
+ * Errors a page or form never shows in its own error spot: `stale` (an old session's answer) and
+ * `user_mismatch` (the global notice shows it). Check this first in every page and form handler.
+ */
+export function isHandledElsewhere(error: unknown): boolean {
+  return isStale(error) || isUserMismatch(error);
+}
+
 export const BAD_RESPONSE_MESSAGE = "Something went wrong. Try again.";
 export const NETWORK_MESSAGE = "Can't reach Course Compass. Check your connection.";
 

@@ -5,7 +5,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type FormEvent } from "react";
 import { getCourse } from "../../api/courses";
-import { isApiError, isStale } from "../../api/errors";
+import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { addEntry, editEntry } from "../../api/record";
 import {
   GRADES,
@@ -119,7 +119,8 @@ export function RecordForm(props: Props) {
       props.onDone();
     },
     onError: (error) => {
-      if (isStale(error)) return; // an old session's answer: the page is being reset anyway
+      // An old session's answer, or user_mismatch (the account notice shows it; the page is hidden).
+      if (isHandledElsewhere(error)) return;
       if (isApiError(error) && error.status === 422 && error.fields) {
         setServerFields(error.fields);
       }
@@ -285,7 +286,7 @@ export function RecordForm(props: Props) {
         ) : entry && range === null ? (
           <div className="readonly" data-testid="credits-readonly">
             <span>{formatCredits(entry.credits)}</span>{" "}
-            {detail.isError ? (
+            {detail.isError && !isHandledElsewhere(detail.error) ? (
               <>
                 <span className="form-error">{messageOf(detail.error)}</span>{" "}
                 <button type="button" className="btn" onClick={() => void detail.refetch()}>

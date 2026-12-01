@@ -52,8 +52,14 @@ typescript-typecheck:
         - frontend/package.json
   script:
     - cd frontend
-    - npm ci || npm install
+    - npm ci
     - npx tsc --noEmit
+    # Checks the generated types against the committed OpenAPI snapshot: regenerating
+    # src/api/generated.ts from src/api/openapi.json must change nothing (docs/spec.md → Frontend
+    # structure → Types). Comparing the snapshot with the backend's app.openapi() is still pending
+    # (a backend test, owned by Bilal); until it lands, a stale snapshot isn't caught here.
+    - npm run gen:types
+    - git diff --exit-code src/api/generated.ts
 
 # --- test ------------------------------------------------------------------
 

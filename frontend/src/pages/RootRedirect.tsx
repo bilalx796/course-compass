@@ -1,7 +1,7 @@
 // `/`: the role's home page, or /signin.
 
 import { Navigate } from "react-router-dom";
-import { homeFor } from "../auth/session";
+import { homeFor } from "../routes";
 import { useMe } from "../auth/useMe";
 import { ErrorState, Loading } from "../components/PageState";
 

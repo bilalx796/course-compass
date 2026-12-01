@@ -4,7 +4,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { getProgramNames } from "../../api/auth";
-import { isApiError, isStale } from "../../api/errors";
+import { isApiError, isHandledElsewhere } from "../../api/errors";
 import type { Me } from "../../api/types";
 import { messageOf, PROGRAM_NAMES_KEY } from "./queries";
 import { saveDeclaredProgramsOptions, startOfSave } from "./saveDeclaredPrograms";
@@ -24,7 +24,7 @@ export function DeclaredPrograms({ me }: { me: Me }) {
   const save = useMutation({
     ...saveDeclaredProgramsOptions((outcome) => setSaved(outcome === "saved")),
     onError: (caught: unknown) => {
-      if (isStale(caught)) return;
+      if (isHandledElsewhere(caught)) return; // stale, or user_mismatch (the account notice)
       setError(
         isApiError(caught) && caught.fields?.names ? caught.fields.names : messageOf(caught),
       );
@@ -40,7 +40,7 @@ export function DeclaredPrograms({ me }: { me: Me }) {
     <section className="card declared" data-testid="declared-programs">
       <h2>Declared programs</h2>
       {names.isPending && <p className="muted">Loading…</p>}
-      {names.isError && (
+      {names.isError && !isHandledElsewhere(names.error) && (
         <div role="alert" data-testid="program-names-error">
           <p className="form-error">{messageOf(names.error)}</p>
           <button type="button" className="btn" onClick={() => void names.refetch()}>

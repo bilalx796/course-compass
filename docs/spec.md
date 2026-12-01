@@ -535,8 +535,8 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–2 built; step 3a (API integration) designed, not built yet. Owner: Runyu.
-Reviewer: Bilal.
+**Status:** steps 1–2 and 3a (API integration) built; later steps designed per screen as they
+start. Owner: Runyu. Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
 error format and pass-through of engine output are in [API → Conventions](#conventions). This
@@ -693,16 +693,19 @@ for 422, `fields`:
        form input (a half-filled *Add a course*, an unsaved declared-programs selection), in every
        outcome below, the same user included. That is accepted: nothing of a possibly wrong
        account may stay on screen.
-    2. **One `/api/me` request, with no automatic retry.** The check fetches `["me"]` once, with
-       retries off for this fetch only (`queryClient.fetchQuery` with `retry: false`, cancelling a
-       fetch in flight). Normal background revalidation (focus, reconnect, guard mount) keeps the
-       Retries rule below, unchanged. The result goes through the table above:
+    2. **One `/api/me` request, with no automatic retry.** The check cancels a `["me"]` fetch in
+       flight, then sends `GET /api/me` once through `api.ts` directly (not through the query, so
+       no retry applies; `auth/accountCheck.ts`). Normal background revalidation (focus, reconnect,
+       guard mount) keeps the Retries rule below, unchanged. The result is judged against the
+       **checked user**: the user on screen when the first `user_mismatch` started the check. It is
+       kept across every *Retry*, even if background revalidation has meanwhile cached another
+       user (the pages are still hidden then), and dropped when the check ends or is cleared:
 
        | `/api/me` answers | Does | Notice afterwards |
        |---|---|---|
-       | A user with a different `id` | The account change (end the session, set the new user, stay on the URL if the new role may see it, else the role's home) | *"Another tab signed in as <username>. This tab now shows that account."* |
-       | 401 | The expiry: end the session, `/signin` | None (the sign-in page explains itself) |
-       | The same `id` (another tab switched away and back) | The subtree renders again (fresh: its earlier local state is gone); pages refetch as usual | *"Your last action didn't go through because the account changed in another tab. Check and try again."* |
+       | A user with a different `id` | The account change (end the session, set the new user, stay on the URL if the new role may see it, else the role's home; if that user is already cached, it is kept as is) | *"Another tab signed in as <username>. This tab now shows that account."* |
+       | 401 | The expiry: end the session, `/signin`; then the check is cleared | None (the sign-in page explains itself) |
+       | The same `id` (another tab switched away and back) | If background revalidation cached another user meanwhile, the account change back to this one first; then the subtree renders again (fresh: its earlier local state is gone); pages refetch as usual | *"Your last action didn't go through because the account changed in another tab. Check and try again."* |
        | Any other error (network, `timeout`, 5xx, `bad_response`) | The protected pages **stay hidden**: the account on screen is in doubt | *"Can't confirm which account is signed in."* with a *Retry* button |
 
        *Retry* is the only way out of the last row, short of signing in or out: it runs the same
@@ -710,6 +713,20 @@ for 422, `fields`:
        While it runs, the notice reads *"Checking which account…"* and *Retry* is disabled.
        Background revalidation of `["me"]` meanwhile doesn't end the check: the pages come back only
        through this table.
+
+       **Tied to the session generation.** Each attempt records the generation it started in and
+       gets its own token. Its answer is applied only if both still hold: an answer that arrives
+       after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it `stale`),
+       so it can never restore an old session. A sign-in, sign-up or explicit sign-out clears the
+       check and its notice. If the session changes during an attempt some other way: after an
+       expiry (no user left) the check simply ends; after an account change made by another
+       `/api/me` answer (for example the page's own revalidation on mount, cancelled by the check
+       but already on its way), that fresh answer names the account, so the attempt ends as the
+       *different `id`* row; anything else counts as failed. Once a check has failed no attempt
+       runs, so background revalidation never brings the pages back, whatever it answers: only
+       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation
+       or any request's 401) ends the session first and then clears the check, so a failed check
+       never outlives its session.
 
     The notice sits above the layouts, outside the subtree that ending a session resets, so it
     survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is
@@ -863,7 +880,8 @@ account change's "stay on the URL". The pathname is accepted only if all of thes
 1. it starts with `/` and not with `//`;
 2. it contains no backslash, raw or percent-encoded (`%5C`, any case);
 3. it matches one of the app's own route patterns, **for that role**, with React Router's
-   `matchRoutes`. The patterns are one list per role, the same list the router is built from, so
+   `matchRoutes`. The patterns are one list per role in `src/routes.ts`, the same lists the router
+   is built from (`router.tsx` maps each pattern to its page, and `tsc` fails if one has none), so
    the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/discover`, `/advisor`,
    `/planner`, `/planner/:id`. Admin: `/admin`, `/admin/versions/:id`, `/admin/imports/:id`. `/`,
    `/signin` and the not-found catch-all are never targets.
@@ -1107,10 +1125,13 @@ switch itself needs no code.
   1. **Headers.** Sign in as A, open `/record`. `__mock.lastHeaders("GET /api/record")` has
      `x-compass-user` equal to A's `id`; `GET /api/me` and `POST /api/auth/signin` have none. Sign
      out: `POST /api/auth/signout` and the next `GET /api/demo-accounts` have none.
-  2. **A read.** Sign in as A, open `/discover`. `__mock.switchUser("mock_student_b")`,
-     `__mock.hold("GET /api/me")`, then open `/record`: its queries get 409. Expect at once: no
-     table, no A username, no A entry on the page, the *"Checking which account…"* notice, and
-     exactly one new `GET /api/me` in `__mock.requests()` although two queries were refused.
+  2. **A read.** Sign in as A, open `/discover`, wait until it settles (no request in flight: the
+     mock answers as its session is at delivery). `__mock.switchUser("mock_student_b")`,
+     `__mock.hold("GET /api/me")` twice, then open `/record`: its queries get 409. Expect at once: no
+     table, no A username, no A entry on the page, the *"Checking which account…"* notice, no
+     further private request of A's (the page's other queries never start), and a single
+     `GET /api/me` from the check (opening the page also revalidates `["me"]` once on mount, so
+     hold `GET /api/me` twice and expect two in `__mock.requests()`, not three).
      `__mock.release()`: B's username, B's entries only, the *"Another tab signed in as
      mock_student_b…"* notice, nothing of A's in `__mock.cache()`.
   3. **A write.** Sign in as A, open `/record`, fill *Add a course*, run
@@ -1121,13 +1142,28 @@ switch itself needs no code.
      "user_mismatch", message: "You're signed in as a different account in another tab."})`, add a
      course. Expect A's page back with the *"didn't go through"* notice, no new entry, one `POST`,
      and an empty *Add a course* form (its unsaved input was discarded).
-  5. **Can't tell, then Retry.** As A, `__mock.switchUser("mock_student_b")`,
-     `__mock.failNext("GET /api/me", "network")`, open `/record`. Expect the page hidden with
+  5. **Can't tell, then Retry.** As A on `/record`, fill *Add a course*,
+     `__mock.switchUser("mock_student_b")`, `__mock.failNext("GET /api/me", "network")`, submit
+     (a write, so the page's own revalidation on mount can't take the failure). Expect the page hidden with
      *"Can't confirm which account is signed in."* and *Retry*, and exactly one `GET /api/me` since
      the 409 in `__mock.requests()`; wait 10 seconds and expect still one (no automatic retry) and
-     the page still hidden. Switch to another browser tab and back: background revalidation runs as
-     usual, and the page stays hidden. `__mock.failNext("GET /api/me", "network")` again, click
-     *Retry*: one more `GET /api/me`, still hidden. Click *Retry* once more: B's page.
+     the page still hidden. Switch to another browser tab and back (or `__mock.refetchMe()`):
+     background revalidation runs as usual, and the page stays hidden. `__mock.failNext("GET /api/me", "network")` again, click
+     *Retry*: one more `GET /api/me`, still hidden. `__mock.hold("GET /api/me")`, click *Retry*:
+     *"Checking which account…"* with *Retry* disabled; `__mock.release()`: B's page.
+  6. **A late answer after a new sign-in.** As A on `/record`, fill *Add a course*,
+     `__mock.switchUser("mock_student_b")`, `__mock.hold("GET /api/me")`, submit: the check's
+     request (answered as B) is held. `__mock.expireSession(); __mock.refetchMe()`: `/signin`, no
+     notice. Sign in as A, then `__mock.release()`. Expect A still shown, B's `id` not in the new
+     `__mock.meHistory()` entries, and no notice. Then a forced `user_mismatch` on a write shows
+     its notice, *Sign out* clears it, and the next sign-in shows none.
+  7. **Failed, then B cached in the background, then Retry.** As A on `/record`,
+     `__mock.switchUser("mock_student_b")`, `__mock.failNext("GET /api/me", "network")`, add a
+     course: the failed notice, pages hidden. `__mock.refetchMe()`: background revalidation caches
+     B (`__mock.me()` is B), and the pages stay hidden with the failed notice. Click *Retry*: B's
+     `/record` with *"Another tab signed in as mock_student_b…"* (the *changed* notice, not the
+     *same* one). Then, from a failed check again, `__mock.expireSession(); __mock.refetchMe()`:
+     `/signin`, no notice, and signing in as A shows A's pages with no notice.
 - **Check: real API** (`docker compose up`, `npm run dev`).
   1. **One tab.** Sign in as a seeded demo student: the record shows the seeded entries; add, edit
      and delete an entry; save declared programs; sign out.
@@ -1136,12 +1172,15 @@ switch itself needs no code.
      browser context, logging responses). Window 1 must not lose and regain visibility during the
      run: that would trigger focus revalidation, and an account switch reached that way does
      **not** pass this check.
-     - **Read:** window 1 signs in as demo student A and opens `/discover`. Window 2 signs in as
-       demo student B. In window 1, click *My record*. Expect in window 1's log: `GET /api/record`
-       sent with `X-Compass-User: <A's id>` and answered **409** with `code: "user_mismatch"`; no
+     - **Read:** window 1 signs in as demo student A and opens `/record`. Window 2 (sharing the
+       cookie, so it signs out first) signs in as demo student B. In window 1, type into the course
+       picker: a read from a page already open (opening a page would also revalidate `["me"]` on
+       mount, which could see B first). Expect in window 1's log: `GET /api/courses/search` sent
+       with `X-Compass-User: <A's id>` and answered **409** with `code: "user_mismatch"`; no
        `GET /api/me` between window 2's sign-in and that 409; then one `GET /api/me` (the account
-       check) answering B; window 1 now shows B with the notice.
-     - **Write:** window 1 now shows B on `/record`. Window 2 signs in as A again. In window 1,
+       check) answering B before B's first request (the new session's pages revalidate once more
+       after that, as usual); window 1 now shows B with the notice.
+     - **Write:** window 1 now shows B on `/record`. Window 2 signs out and signs in as A again. In window 1,
        fill *Add a course* and submit. Expect: `POST /api/record` sent once with
        `X-Compass-User: <B's id>` and answered **409** `user_mismatch`; no second `POST
        /api/record` afterwards (not replayed); window 1 then shows A with the notice; and A's record
@@ -3932,3 +3971,8 @@ changed from your plan and why.
   input; the real-API check must see the 409 on the stale tab's read and write, with no replay,
   and doesn't pass through a focus revalidation; the backend snapshot test lands with or after the
   snapshot file, and the export command's owner stays open for Bilal.
+- **Screens → Frontend structure, step 3a follow-up:** the account check judges every attempt,
+  *Retry* included, against the user shown when the first `user_mismatch` started it, so a user
+  cached by background revalidation while the check had failed can't turn an account change into
+  the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
+  covers both.

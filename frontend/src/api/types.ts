@@ -1,101 +1,61 @@
-// Response types, written by hand from docs/spec.md (API → Endpoints). Never from the mock-ups.
-// Later steps add their own types here; generation from OpenAPI is decided at API integration.
+// The names the code imports, as aliases of the types generated from the API's OpenAPI document
+// (docs/spec.md → Frontend structure → Types). Never from the mock-ups. After an API change:
+// export openapi.json, `npm run gen:types`, commit both.
 
-export type Role = "student" | "admin";
+import type { components } from "./generated";
+
+type Schemas = components["schemas"];
 
 /** GET /api/me, and the body of sign-in and sign-up. */
-export interface Me {
-  id: number;
-  username: string;
-  role: Role;
-  declared_programs: string[];
-  is_demo: boolean;
-}
+export type Me = Schemas["Me"];
+export type Role = Me["role"];
 
-/** GET /api/demo-accounts */
-export interface DemoAccounts {
-  password: string;
-  accounts: { username: string }[];
-}
+/** GET /api/demo-accounts; `password` is null when the server has no demo seed file. */
+export type DemoAccounts = Schemas["DemoAccounts"];
 
 /** One item of GET /api/program-names (a bare array); `slug` is null without a published document. */
-export interface ProgramName {
-  name: string;
-  slug: string | null;
-}
+export type ProgramName = Schemas["ProgramName"];
 
 // ---- courses (API → Courses) --------------------------------------------------------------------
 
 /** One result of GET /api/courses/search. `credits` is display text ("3", "1–3"). */
-export interface CourseSearchResult {
-  course_id: string;
-  code: string;
-  title: string;
-  credits: string;
-  credits_min: number;
-  credits_max: number;
-  typically_offered: string | null;
-  active: boolean;
-  last_taught: string | null;
-}
+export type CourseSearchResult = Schemas["CourseHit"];
 
-/** GET /api/courses/{course_id}: the advisor's get_course fields plus the credit range. */
-export interface CourseDetail {
-  code: string;
-  all_codes: string[];
-  title: string;
-  credits: string;
-  credits_min: number;
-  credits_max: number;
-  description: string | null;
-  requisites_text: string | null;
-  typically_offered: string | null;
-  breadths: unknown;
-  level: unknown;
-  last_taught: string | null;
-  active: boolean;
-}
+/** GET /api/courses/{course_id}. */
+export type CourseDetail = Schemas["CourseDetail"];
 
 // ---- record (API → Record; Data model → Record entries) -----------------------------------------
 
-/** The 16 allowed grades, in the order of Program rules → Grades. */
+/** The body of POST /api/record, and of PATCH (which always sends all six fields). */
+export type RecordEntryIn = Schemas["RecordIn"];
+
+export type Grade = NonNullable<RecordEntryIn["grade"]>;
+export type EntryStatus = RecordEntryIn["status"];
+
+/** The 16 allowed grades, in the order of Program rules → Grades: the grade select's options. */
 export const GRADES = [
   "A", "AB", "B", "BC", "C", "D", "F", "S", "CR", "P", "T", "U", "N", "W", "I", "NR",
-] as const;
-export type Grade = (typeof GRADES)[number];
+] as const satisfies readonly Grade[];
 
-export type EntryStatus = "completed" | "in_progress";
+// Both ways: a grade the API adds that this list lacks fails here too.
+type MissingGrades = Exclude<Grade, (typeof GRADES)[number]>;
+const allGradesListed: [MissingGrades] extends [never] ? true : MissingGrades = true;
+void allGradesListed;
 
-export interface RecordEntry {
-  id: number;
-  course_id: string;
-  code: string;
-  title: string;
-  term: string;
-  term_name: string;
+/**
+ * One entry of GET /api/record. Until the API tightens it (docs/spec.md → Types, open for Bilal),
+ * the response model types `status` and `grade` as plain strings although only RecordIn's values
+ * occur, so they are narrowed here by hand.
+ */
+export type RecordEntry = Omit<Schemas["RecordOut"], "status" | "grade"> & {
   status: EntryStatus;
   grade: Grade | null;
-  credits: number;
-  at_uw: boolean;
-}
+};
 
 /** GET /api/record */
-export interface RecordList {
-  entries: RecordEntry[];
-  credits_entered: { completed: number; in_progress: number };
-}
+export type RecordList = Omit<Schemas["RecordList"], "entries"> & { entries: RecordEntry[] };
 
-/** The body of POST /api/record, and of PATCH (which always sends all six fields). */
-export interface RecordEntryIn {
-  course_id: string;
-  term: string;
-  status: EntryStatus;
-  grade: Grade | null;
-  credits: number;
-  at_uw: boolean;
-}
-
-/** The error format (API → Conventions). */
+/** The error format (API → Conventions); the OpenAPI document doesn't describe it. */
 export interface ErrorBody {
   error: {
     code: string;
