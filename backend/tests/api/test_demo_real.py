@@ -61,3 +61,25 @@ def test_the_explorer_sees_the_cs_bs_in_discovery(seeded: None) -> None:
         cards = {c.slug: c for c in student.discovery(s, explorer).cards}
     assert "cs-bs" in cards
     assert cards["cs-bs"].x_of_y.x / cards["cs-bs"].x_of_y.y >= 0.60
+
+
+def test_review_screen_shows_only_demo_students_under_the_draft(seeded: None) -> None:
+    from app.models import RuleVersion
+    from tests.auth.conftest import PASSWORD, WEB, make_admin
+
+    from .conftest import client
+
+    make_admin("synthetic_admin")
+    with client() as real, client() as admin:
+        assert real.post("/api/auth/signup", headers=WEB, json={
+            "username": "synthetic_real", "password": PASSWORD}).status_code == 201
+        assert admin.post("/api/auth/signin", headers=WEB, json={
+            "username": "synthetic_admin", "password": PASSWORD + "-admin"}).status_code == 200
+        with Session(get_engine()) as s:
+            version_id = s.scalars(select(RuleVersion.id).where(
+                RuleVersion.program_slug == "cs-bs", RuleVersion.status == "published")).one()
+        body = admin.get(f"/api/admin/rule-versions/{version_id}").json()
+    demos = {d["username"]: (d["status"], d["x_of_y"]) for d in body["demo_audits"]}
+    assert list(demos) == ["demo_cs_early", "demo_cs_mid", "demo_cs_senior", "demo_explorer"]
+    assert demos["demo_cs_senior"] == ("needs_review", {"x": 8, "y": 9})
+    assert demos["demo_explorer"] == ("not_yet", {"x": 6, "y": 9})
