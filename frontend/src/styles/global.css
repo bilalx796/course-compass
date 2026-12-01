@@ -1,0 +1,131 @@
+/* Course Compass base styles. Variables re-typed by hand from the mock-ups; nothing is imported
+   from docs/mockups/. The action color is still the mock-ups' green: restyling waits until most
+   screens are built. Font: the system stack (docs/spec.md → Changes from the mock-ups). */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --navy: #0f172a;
+  --side-active: #1e293b;
+  --primary: #15803d;
+  --primary-hover: #116932;
+  --green: #166534;
+  --green-soft: #dcfce7;
+  --amber: #a16207;
+  --amber-soft: #fef3c7;
+  --red: #e11d48;
+  --red-soft: #ffe4e6;
+  --gray: #475569;
+  --gray-soft: #f1f5f9;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --sidebar-width: 232px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+
+.btn {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-width: 360px; }
+.field span { font-size: 13px; color: var(--gray); }
+.field input {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.form-error { color: var(--red); font-size: 14px; }
+
+/* Student layout: sidebar + main column */
+.app { display: grid; grid-template-columns: var(--sidebar-width) 1fr; min-height: 100vh; }
+.sidebar {
+  background: var(--navy);
+  color: #dfe6f5;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brand { font-weight: 700; color: #fff; margin: 0 8px 16px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a { color: #dfe6f5; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+.nav a:hover { background: var(--side-active); text-decoration: none; }
+.nav a.active {
+  background: var(--side-active);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.user {
+  margin-top: auto;
+  padding: 12px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.user b { color: #fff; }
+.btn-sidebar {
+  margin-top: 8px;
+  background: transparent;
+  color: #dfe6f5;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.main-column { display: flex; flex-direction: column; min-height: 100vh; }
+.page { padding: 28px 32px; flex: 1; }
+.footer { padding: 12px 32px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+
+/* Admin layout: top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--navy);
+  color: #dfe6f5;
+}
+.topbar .brand { margin: 0; }
+.topbar a { color: #dfe6f5; font-size: 14px; }
+.topbar a.active { color: #fff; font-weight: 600; }
+.topbar b { color: #fff; font-size: 13px; }
+.spacer { flex: 1; }
+
+/* Sign-in, loading, errors, not found */
+.signin { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.signin-card { width: 100%; max-width: 400px; }
+.signin-card h1 { font-size: 20px; margin-bottom: 16px; }
+.page-state { padding: 48px 32px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
