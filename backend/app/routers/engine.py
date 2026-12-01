@@ -17,7 +17,9 @@ from app.db import get_session
 from app.errors import error_response
 from app.models import Course
 from app.rules_store import published_programs
+from app.schemas.responses import ok
 from app.schemas.student import ProgramSummary
+from audit_engine.models import Discovery, PrereqResult, ProgramAudit
 from catalog.terms import is_term
 
 router = APIRouter(dependencies=[Depends(require_role("student"))])
@@ -35,7 +37,7 @@ def programs(db: Db) -> list[ProgramSummary]:
             for p in (r.document.program for r in published_programs(db))]
 
 
-@router.get("/api/audit/{slug}", response_class=Response)
+@router.get("/api/audit/{slug}", response_class=Response, responses=ok(ProgramAudit))
 def audit(slug: str, user: CurrentUser, db: Db) -> Response:
     result = student.audit(db, user, slug)
     if result is None:
@@ -43,12 +45,12 @@ def audit(slug: str, user: CurrentUser, db: Db) -> Response:
     return engine_json(result)
 
 
-@router.get("/api/discovery", response_class=Response)
+@router.get("/api/discovery", response_class=Response, responses=ok(Discovery))
 def discovery(user: CurrentUser, db: Db) -> Response:
     return engine_json(student.discovery(db, user))
 
 
-@router.get("/api/prereqs", response_class=Response)
+@router.get("/api/prereqs", response_class=Response, responses=ok(PrereqResult))
 def prereqs(user: CurrentUser, db: Db,
             course_id: Annotated[str, Query(min_length=1, max_length=40)],
             term: Annotated[str, Query(min_length=1, max_length=8)]) -> Response:

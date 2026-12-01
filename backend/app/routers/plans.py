@@ -20,6 +20,7 @@ from app.courses import codes_of
 from app.db import get_session
 from app.errors import error_response
 from app.models import AdvisorRun, Course, Plan, PlanEntry
+from app.schemas.responses import Projection, WouldCount, ok
 from app.schemas.student import (
     PlanEntryIn,
     PlanEntryOut,
@@ -139,7 +140,7 @@ def create_plan(body: PlanIn, user: CurrentUser, db: Db, today: Today):
     return _out(db, plan, today)
 
 
-@router.post("/api/plans/project")
+@router.post("/api/plans/project", response_model=None, responses=ok(Projection))
 def project(body: ProjectIn, user: CurrentUser, db: Db, today: Today):
     entries = _planned(body.entries)
     fields = student.plan_problems(db, user.id, body.programs, entries, today,
@@ -155,7 +156,7 @@ def project(body: ProjectIn, user: CurrentUser, db: Db, today: Today):
     })
 
 
-@router.post("/api/plans/would-count")
+@router.post("/api/plans/would-count", response_model=None, responses=ok(WouldCount))
 def would_count(body: WouldCountIn, user: CurrentUser, db: Db, today: Today):
     entries = _planned(body.entries)
     candidates = []

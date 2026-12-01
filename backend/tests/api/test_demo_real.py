@@ -83,3 +83,23 @@ def test_review_screen_shows_only_demo_students_under_the_draft(seeded: None) ->
     assert list(demos) == ["demo_cs_early", "demo_cs_mid", "demo_cs_senior", "demo_explorer"]
     assert demos["demo_cs_senior"] == ("needs_review", {"x": 8, "y": 9})
     assert demos["demo_explorer"] == ("not_yet", {"x": 6, "y": 9})
+
+
+def test_demo_discovery_matches_the_hand_worked_fixture(seeded: None) -> None:
+    """Acceptance criteria → Program discovery, through the API as each demo student."""
+    from app.users import demo_password
+    from tests.auth.conftest import WEB
+
+    from .conftest import client
+
+    want = json.loads((Path(__file__).parent / "fixtures/demo_discovery.json").read_text())
+    for username, expected in want["students"].items():
+        with client() as c:
+            assert c.post("/api/auth/signin", headers=WEB, json={
+                "username": username, "password": demo_password()}).status_code == 200
+            body = c.get("/api/discovery").json()
+        cards = [{"slug": x["slug"], "x": x["x_of_y"]["x"], "y": x["x_of_y"]["y"],
+                  "courses_remaining": x["courses_remaining"], "catalog_year": x["catalog_year"]}
+                 for x in body["cards"]]
+        assert cards == expected["cards"], username
+        assert body["hidden"] == expected["hidden"], username
