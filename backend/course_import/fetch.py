@@ -18,7 +18,15 @@ from typing import Any
 
 from catalog import DATA_DIR
 from catalog.codes import CODE_PATTERN, clean_code, normalize_code, subjects
-from catalog.snapshot import CAPS, Course, Snapshot, empty_snapshot, read_snapshot, write_snapshot
+from catalog.snapshot import (
+    CAPS,
+    Course,
+    Snapshot,
+    Source,
+    empty_snapshot,
+    read_snapshot,
+    write_snapshot,
+)
 from catalog.terms import is_term
 from course_import.client import FetchError, UWClient, iso
 
@@ -305,17 +313,29 @@ def run_fetch(
         for cid, hits in by_id.items()
     }
 
-    # Step 5: merge into the existing snapshot.
+    return merge_and_write(client, fetched, summary, source="enroll", stamp=stamp,
+                           fetched_subjects={s["short"] for s in chosen},
+                           extras_fetched=bool(extras), allow_shrink=allow_shrink,
+                           data_dir=data_dir)
+
+
+def merge_and_write(client: UWClient, fetched: dict[str, Course], summary: Summary, *,
+                    source: Source, stamp: str, fetched_subjects: set[str],
+                    extras_fetched: bool, allow_shrink: bool, data_dir: Path) -> Summary:
+    """Steps 5–8, shared by both sources: merge, the duplicate-code rule, the shrink guard,
+    validation and the write. A snapshot from the other source is not merged: the run starts
+    from an empty one, with no shrink guard."""
     path = data_dir / "snapshot.json"
-    old = read_snapshot(path, "enroll") if path.exists() else empty_snapshot()
+    old = read_snapshot(path, ("enroll", "guide")) if path.exists() else empty_snapshot(source)
+    if old.source != source:
+        old = empty_snapshot(source)
     old_by_id = {c.course_id: c for c in old.courses}
-    fetched_subjects = {s["short"] for s in chosen}
     merged: dict[str, Course] = {}
     for c in old.courses:
         if c.course_id in fetched:
             continue
         tracked = tracked_subjects(c)
-        gone = (tracked and tracked <= fetched_subjects) or (not tracked and bool(extras))
+        gone = (tracked and tracked <= fetched_subjects) or (not tracked and extras_fetched)
         merged[c.course_id] = c.model_copy(update={"active": False}) if c.active and gone else c
     merged.update(fetched)
 
@@ -330,8 +350,9 @@ def run_fetch(
             continue
         courses = sorted(courses, key=lambda c: c.source_term or "", reverse=True)
         if courses[0].source_term == courses[1].source_term:
+            fix = ("re-run a full fetch" if source == "guide" else "resolve it by hand")
             raise FetchError(f"{code} belongs to {courses[0].course_id} and {courses[1].course_id}"
-                             f", both from term {courses[0].source_term}; resolve it by hand")
+                             f", both from term {courses[0].source_term}; {fix}")
         for loser in courses[1:]:
             if merged[loser.course_id].active:
                 merged[loser.course_id] = merged[loser.course_id].model_copy(
@@ -355,14 +376,14 @@ def run_fetch(
 
     # Step 7: the shrink guard, on the final active counts.
     for s in fetched_subjects:
-        before = sum(1 for c in old.courses if c.active and s in tracked_subjects(c))
-        after = sum(1 for c in merged.values() if c.active and s in tracked_subjects(c))
-        if before and after < SHRINK_LIMIT * before and not allow_shrink:
-            raise FetchError(f"{s}: active courses would drop from {before} to {after}; "
+        before_n = sum(1 for c in old.courses if c.active and s in tracked_subjects(c))
+        after_n = sum(1 for c in merged.values() if c.active and s in tracked_subjects(c))
+        if before_n and after_n < SHRINK_LIMIT * before_n and not allow_shrink:
+            raise FetchError(f"{s}: active courses would drop from {before_n} to {after_n}; "
                              "pass --allow-shrink if that is real")
 
     # Step 8: validate and write.
-    snapshot = Snapshot(schema_version=1, source="enroll", fetched_at=stamp,
+    snapshot = Snapshot(schema_version=1, source=source, fetched_at=stamp,
                         subjects={**old.subjects, **{s: stamp for s in fetched_subjects}},
                         courses=list(merged.values()))
     write_snapshot(path, snapshot)

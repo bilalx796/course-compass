@@ -59,7 +59,7 @@ def _values(c: Course, source: str) -> dict:
 
 def read_files(data_dir: Path) -> list[tuple[Course, str]]:
     """Both files, checked; a code active in both stops the load."""
-    snapshot = read_snapshot(data_dir / "snapshot.json", "enroll")
+    snapshot = read_snapshot(data_dir / "snapshot.json", ("enroll", "guide"))
     manual = read_snapshot(data_dir / "manual_courses.json", "manual")
     active = {code.code for c in snapshot.courses if c.active for code in c.codes}
     for c in manual.courses:
@@ -67,7 +67,8 @@ def read_files(data_dir: Path) -> list[tuple[Course, str]]:
             if c.active and code.code in active:
                 raise LoadError(f"{code.code} is active in both snapshot.json and "
                                 "manual_courses.json; remove it from manual_courses.json")
-    return [(c, "enroll") for c in snapshot.courses] + [(c, "manual") for c in manual.courses]
+    return [(c, snapshot.source) for c in snapshot.courses] + \
+        [(c, "manual") for c in manual.courses]
 
 
 def run_load(engine: Engine, data_dir: Path = DATA_DIR,
@@ -82,7 +83,7 @@ def run_load(engine: Engine, data_dir: Path = DATA_DIR,
             in_files.add(course.course_id)
             values = _values(course, source)
             imported = stamp
-            if source == "enroll" and course.fetched_at:
+            if source != "manual" and course.fetched_at:
                 imported = datetime.strptime(course.fetched_at, TIME_FORMAT)
             row = rows.get(course.course_id)
             if row is None:
@@ -99,7 +100,7 @@ def run_load(engine: Engine, data_dir: Path = DATA_DIR,
                 if changed:
                     for k, v in values.items():
                         setattr(row, k, v)
-                if source == "enroll":
+                if source != "manual":
                     row.imported_at = imported
                 elif changed:
                     row.imported_at = stamp  # manual: only when the values change
