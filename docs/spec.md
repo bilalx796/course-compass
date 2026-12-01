@@ -365,7 +365,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 | Method | Path | What it does | Who can call it (role) |
 |---|---|---|---|
-| GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name}]` | Student |
+| GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name, source_url}]` | Student |
 | GET | `/api/audit/{slug}` | `ProgramAudit` ([Engine interface](#engine-interface)) for the student's record. 404 if not published | Student |
 | GET | `/api/discovery` | `Discovery` for the student | Student |
 | GET | `/api/prereqs` | Query `course_id`, `term`. `PrereqResult` against the real record | Student |
@@ -493,16 +493,16 @@ shown as-is.
 - **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
   *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
   there is none, it shows a program picker in place.
-  - Summary: `x_of_y`, `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
+  - Summary: `x_of_y` as *"X of Y requirements satisfied or in progress"* (X counts both), `courses_remaining`, the flags (`needs_review` → *"Some lines need review"*;
     `degree_requirements_not_checked` → the *"University and L&S degree requirements are not
     checked…"* line from [Scope](#scope)).
-  - Requirements tree from `requirements`, by `parent` and `order`: label, status badge, `assigned`
+  - Requirements tree from `requirements`, in the order sent (already depth-first), indented by `parent`: label, status badge, `assigned`
     courses (✓ completed, ◔ in progress), `missing` text. `unsure` lines show *Needs review*.
   - Then `constraints`, `notes` and, for programs that have it, `to_declare`.
-  - Header: program name, `catalog_year`, source link. Buttons: *Open planner*, *Ask the advisor*
+  - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
 - **4 Explore programs:** `GET /api/discovery`. One card per `cards` entry: type, name,
-  `catalog_year`, *"X of Y requirements satisfied — N courses remaining,"* courses that count and
+  `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
   `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
 - **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
@@ -3976,3 +3976,7 @@ changed from your plan and why.
   cached by background revalidation while the check had failed can't turn an account change into
   the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
   covers both.
+- **API contracts → `GET /api/programs`; Screens 3 and 4 (step 3b follow-up, raised by Runyu):**
+  `ProgramSummary` gains `source_url`, so the audit header can link the Guide page. The audit
+  summary and Explore cards say *"satisfied or in progress"*, since the engine's X counts both. The
+  requirements tree is shown in the order sent, indented by `parent`; `NodeResult` has no `order`.
