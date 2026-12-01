@@ -2177,9 +2177,9 @@ the first ` - `.
 | `.courseblocktitle` text after ` — ` | `title` | Cleaned; kept as the Guide writes it (upper case) |
 | `.courseblockcredits`: `3 credits.`, `1 credit.`, `1-3 credits.` | `credits_min`, `credits_max` | `^(\d+(\.\d)?)(-(\d+(\.\d)?))? credits?\.$`; one number sets both. Same bounds as the enroll hit check |
 | `.courseblockdesc` | `description` | Cleaned; null if empty |
-| Extra *Requisites:* | `requisites_text` | Cleaned; `None` or empty → null |
+| Extra *Requisites:* | `requisites_text` | Its text with the step 3 space rules, then cleaned; `None` or empty → null |
 | Extra *Course Designation:* lines `<Prefix> - <Label>` | `breadths`, `level`, `gen_ed`, `ls_credit` | `Breadth` → one `breadths` item each; first `Level`, `Core GenEd` and `L&S Credit` → the single fields. Each value is `{"code": <Label>, "label": <Label>}` (the Guide gives no codes). Other prefixes ignored |
-| Extra *Repeatable for Credit:* | `repeatable` | `true` only if `Yes` |
+| Extra *Repeatable for Credit:* | `repeatable` | `true` only if it starts with `Yes` (observed: `No`, `Yes, unlimited number of completions`, `Yes, for 3 number of completions`) |
 | Extra *Last Taught:* `Fall 2026` | `last_taught_term` | `make_term(season, year)` ([Term codes](#term-codes)); missing or unparsable → null (about 3% of entries have none) |
 | — | `typically_offered`, `source_term` | Always null |
 | — | `course_id` | `"guide:<primary code>"`, e.g. `"guide:COMP SCI 240"` |
@@ -2534,7 +2534,7 @@ and locally against the `docker compose` MySQL.
 | `search_courses` | With `today=2026-11-19`: a course last taught `1232` is found, `1222` is not, a new course with only `source_term` `1282` is found; `"50%"` matches literally |
 | `lookup_codes` | A code shared by an inactive and an active course returns both, active first; `lookup_code` returns only the active one |
 | Lint | `ruff check backend` fails if `httpx`, `requests` or `urllib.request` is imported outside the allowed files |
-| Guide full mocked run | Saved fixture pages (index, COMP SCI, MATH, STAT, trimmed) with an empty `extra_courses.json` give exactly `tests/course_import/expected_snapshot_guide.json`, in 4 attempts; the default budget is 12 |
+| Guide full mocked run | Fixture pages in the Guide's markup (index, COMP SCI, MATH, STAT; illustrative courses) with an empty `extra_courses.json` give exactly the courses written out in the test, in 4 attempts; the default budget is 12 |
 | Guide new primary code | A course stored as `guide:MATH 300` comes back as `COMP SCI/MATH 300`: a full run deactivates the old row; a `--subjects "COMP SCI"` run stops, naming both and saying to re-run a full fetch |
 | Guide cross-listing | `COMP SCI/MATH 240` on the COMP SCI page and `MATH/COMP SCI 240` on the MATH page become one course `guide:COMP SCI 240` with both codes; non-breaking and zero-width spaces are handled |
 | Guide fields | Credits `1 credit.` → 1–1, `1-3 credits.` and `1–3 credits.` → 1–3, `three credits` → skipped; the verbatim designation block above gives all four fields; `Last Taught: Fall 2026` → `1272`, missing → null; `Requisites: None` → null; designation lines map as in the table |

@@ -15,6 +15,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m course_import")
     sub = parser.add_subparsers(dest="command", required=True)
     f = sub.add_parser("fetch", help="download course data into snapshot.json (laptop only)")
+    f.add_argument("--source", choices=["guide", "enroll"], default="guide",
+                   help="guide.wisc.edu (default) or the enroll API (blocks scripts since Nov 29)")
     f.add_argument("--subjects", help='comma-separated short names, e.g. "COMP SCI,MATH"')
     f.add_argument("--no-extras", action="store_true")
     f.add_argument("--max-requests", type=int)
@@ -37,27 +39,46 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     from course_import.client import FetchError, UWClient  # network code: fetch only
-    from course_import.fetch import BASE, default_budget, plan, run_fetch
 
     requested = [s.strip() for s in args.subjects.split(",")] if args.subjects else None
     try:
-        chosen, extras = plan(requested, args.no_extras, _data_dir())
+        if args.source == "guide":
+            from course_import import guide
+
+            shorts, extra_subjects = guide.planned_pages(requested, args.no_extras, _data_dir())
+            budget = args.max_requests or guide.default_budget(
+                1 + len(shorts) + len(extra_subjects))
+            if args.dry_run:
+                print(f"GET {guide.INDEX}")
+                for s in shorts:
+                    print(f"GET subject page for {s} (slug from the index)")
+                for s in extra_subjects:
+                    print(f"GET extra subject page for {s} (slug from the index)")
+                print(f"budget: {budget} attempts")
+                return 0
+            run, client = guide.run_guide_fetch, UWClient(max_requests=budget,
+                                                          refresh=args.refresh)
+        else:
+            from course_import.fetch import BASE, default_budget, plan, run_fetch
+
+            chosen, extras = plan(requested, args.no_extras, _data_dir())
+            budget = args.max_requests or default_budget(len(chosen), len(extras))
+            if args.dry_run:
+                print(f"GET {BASE}/aggregate")
+                for s in chosen:
+                    print(f"POST {BASE}  subject {s['short']} ({s['enroll_code']}), "
+                          "pages 1.. as needed")
+                for code in extras:
+                    print(f"POST {BASE}  extra code {code}")
+                print(f"budget: {budget} attempts")
+                return 0
+            run, client = run_fetch, UWClient(max_requests=budget, refresh=args.refresh)
     except FetchError as exc:
         print(f"fetch stopped: {exc}", file=sys.stderr)
         return 1
-    budget = args.max_requests or default_budget(len(chosen), len(extras))
-    if args.dry_run:
-        print(f"GET {BASE}/aggregate")
-        for s in chosen:
-            print(f"POST {BASE}  subject {s['short']} ({s['enroll_code']}), pages 1.. as needed")
-        for code in extras:
-            print(f"POST {BASE}  extra code {code}")
-        print(f"budget: {budget} attempts")
-        return 0
-    client = UWClient(max_requests=budget, refresh=args.refresh)
     try:
-        summary = run_fetch(client, requested=requested, no_extras=args.no_extras,
-                            allow_shrink=args.allow_shrink)
+        summary = run(client, requested=requested, no_extras=args.no_extras,
+                      allow_shrink=args.allow_shrink)
     except FetchError as exc:
         print("\n".join(client.log), file=sys.stderr)
         print(f"fetch stopped, snapshot.json not written: {exc}", file=sys.stderr)
