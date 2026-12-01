@@ -3643,26 +3643,20 @@ changed from your plan and why.
 
 - **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
-- **API → Conventions:** new `X-Compass-User` header and 409 `user_mismatch`, agreed with Runyu, so
-  a tab showing one account can't read or write another account's data after a sign-in in another
-  tab (closes the open item in Frontend structure). Every hand-built response now has a documented
-  model, so the frontend can generate types.
-- **Acceptance → Program discovery:** `backend/tests/api/fixtures/demo_discovery.json` holds the
-  hand-worked discovery for the four demo students across the four seeded programs.
 - **Program rules → Statuses:** notes no longer count toward the program's status; they still show
   as *Needs review* lines and set the flag. All three certificate pages carry a "completed
   concurrently with the degree" note, which made every certificate permanently *Needs review*.
+- **AI pipeline → Checking the answer:** fixed the response for `incomplete` and `unavailable`
+  (the message is the one sentence), the plan card's exact keys, and the projected-citation label;
+  a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
+  review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
+  credit. Details the frontend needs that the first version left open.
 - **Course data import → Guide source:** guide.wisc.edu course pages are now the default source
   (`fetch --source guide`), because since 2026-11-29 the enroll API blocks all scripted requests
   and the instructor said there is no approval route. IDs are `guide:<primary code>`;
   `typically_offered` and `source_term` are null, so the planner's offering hint disappears and a
   course with no *Last Taught* is not "recent" for advisor search. The enroll code stays behind
   `--source enroll`. New dependency: `beautifulsoup4`.
-- **AI pipeline → Checking the answer:** fixed the response for `incomplete` and `unavailable`
-  (the message is the one sentence), the plan card's exact keys, and the projected-citation label;
-  a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
-  review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
-  credit. Details the frontend needs that the first version left open.
 - **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
   so the record form can pre-fill and check credits. All API credits are JSON numbers; the
   Projection example's `"15.0"` string was a mistake.
@@ -3719,3 +3713,9 @@ changed from your plan and why.
   `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
   backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
   tab's writes) are recorded as open, for the API's owner.
+- **API → Conventions:** new `X-Compass-User` header and 409 `user_mismatch`, agreed with Runyu, so
+  a tab showing one account can't read or write another account's data after a sign-in in another
+  tab (closes the open item in Frontend structure). Every hand-built response now has a documented
+  model, so the frontend can generate types.
+- **Acceptance → Program discovery:** `backend/tests/api/fixtures/demo_discovery.json` holds the
+  hand-worked discovery for the four demo students across the four seeded programs.
