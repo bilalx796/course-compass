@@ -887,16 +887,27 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. If
   `["program-names"]` fails, only this panel shows the `ApiError` message and *Retry*; the table,
   the summary and the record form still work. (Only a `["record"]` failure uses the whole-page
-  error of Loading and errors on a page.) On
-  success the returned `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated.
-  If the returned `id` differs from the cached user's (another tab signed in as someone else), it
-  goes through the account change of Signed-in state instead.
-- **Open (for Bilal): writes from a tab showing another account.** The session is a cookie shared
-  by every tab. If another tab signs in as a different user, a record or declared-programs write
-  sent from this tab carries the new user's cookie and changes the new user's data, while this
-  tab still shows the old one. Revalidating `/api/me` (Signed-in state) shortens that window but
-  can't guarantee that a write goes to the account on screen. Closing it would need an API
-  change, for example the server refusing a write whose expected user doesn't match the
+  error of Loading and errors on a page.) When *Save programs* is pressed, the app records the
+  session generation and the signed-in user's `id`. Just before the request is sent it checks
+  both again: if either changed in between, nothing is sent (the save is dropped like a late
+  answer, with no message). On success it first checks the generation again: if the
+  session has ended or changed since (an expiry, or an account change seen through `/api/me`),
+  the result is dropped before it touches `["me"]` or anything else, even when the response
+  itself arrived in time. Otherwise, if the returned `id` is the recorded user's, the returned
+  `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated; if it differs
+  (another tab signed in as someone else and the write went to that account), it goes through
+  the account change of Signed-in state instead.
+- **Open (for Bilal): reads and writes from a tab showing another account.** The session is a
+  cookie shared by every tab. If another tab signs in as a different user, this tab's requests
+  carry the new user's cookie while it still shows the old one:
+  - **Writes:** a record or declared-programs write changes the new user's data.
+  - **Reads:** a refetch (for example `["record"]` after a write, or on a later visit) returns the
+    new user's data, which this tab shows under the old user's name until `/api/me` revalidates
+    and the account change resets the page.
+
+  Revalidating `/api/me` (Signed-in state) shortens that window but can't guarantee that a
+  request goes to, or an answer comes from, the account on screen. Closing it would need an API
+  change, for example the server refusing a request whose expected user doesn't match the
   session, so it stays open until it is agreed with the API's owner. Mock development continues
   meanwhile.
 - **Mocks for step 2.** Small: enough for each success and error state on screen, not a copy of
@@ -906,7 +917,10 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     course, and two courses sharing one code. Search matches code or title; detail returns
     `credits_min` and `credits_max` (404 for an unknown id).
   - **Record:** a few entries for `mock_student_a` and a different few for `mock_student_b`, kept
-    in `sessionStorage` like the mock session. `POST` and `PATCH` answer 409 for a second entry
+    in `sessionStorage` like the mock session, by user `id`. Mock users, including ones signed up
+    in mock mode and their declared programs, are kept there too, and a new sign-up's `id` is
+    higher than any `id` already used in the tab, so after a reload a new account never gets an
+    earlier account's `id` (and with it that account's record). `POST` and `PATCH` answer 409 for a second entry
     with the same course and term and otherwise accept; `credits_entered` is summed from the
     entries. No other rule is checked: 422 states come from `__mock.failNext`.
   - **Program names:** the 13 names of [Eligibility](#eligibility), slugs `null` except
@@ -3547,7 +3561,11 @@ changed from your plan and why.
   After the goldfish test: `retry: false` on the demo-accounts and course-detail queries only (so
   one failure reaches the fallback), course ids encoded as one path segment, a program-names
   failure kept to its panel, invalid credits blocking submission, and switching sign-in tabs
-  keeping the remembered page.
+  keeping the remembered page. After a mean review: the declared-programs result is dropped if the
+  session generation changed after the request started (it could otherwise restore the old user
+  after an account change), and is compared with the user who sent it; the PUT itself isn't sent
+  if the session changed between pressing *Save programs* and sending; mock sign-up ids are
+  never reused after a reload; cross-tab reads are recorded as open next to cross-tab writes.
   `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
   backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
   tab's writes) are recorded as open, for the API's owner.

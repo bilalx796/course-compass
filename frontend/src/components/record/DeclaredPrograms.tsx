@@ -1,0 +1,92 @@
+// Declared programs on the record screen (docs/spec.md → Frontend structure → Step 2).
+// A program-names failure stays inside this panel; the rest of the page keeps working.
+
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { getProgramNames } from "../../api/auth";
+import { isApiError, isStale } from "../../api/errors";
+import type { Me } from "../../api/types";
+import { messageOf, PROGRAM_NAMES_KEY } from "./queries";
+import { saveDeclaredProgramsOptions, startOfSave } from "./saveDeclaredPrograms";
+
+const MAX_PROGRAMS = 3;
+
+export function DeclaredPrograms({ me }: { me: Me }) {
+  const names = useQuery({
+    queryKey: PROGRAM_NAMES_KEY,
+    queryFn: getProgramNames,
+    staleTime: Infinity, // not refetched within a session
+  });
+  const [selected, setSelected] = useState<string[]>(me.declared_programs);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const save = useMutation({
+    ...saveDeclaredProgramsOptions((outcome) => setSaved(outcome === "saved")),
+    onError: (caught: unknown) => {
+      if (isStale(caught)) return;
+      setError(
+        isApiError(caught) && caught.fields?.names ? caught.fields.names : messageOf(caught),
+      );
+    },
+  });
+
+  function toggle(name: string, on: boolean) {
+    setSaved(false);
+    setSelected((current) => (on ? [...current, name] : current.filter((n) => n !== name)));
+  }
+
+  return (
+    <section className="card declared" data-testid="declared-programs">
+      <h2>Declared programs</h2>
+      {names.isPending && <p className="muted">Loading…</p>}
+      {names.isError && (
+        <div role="alert" data-testid="program-names-error">
+          <p className="form-error">{messageOf(names.error)}</p>
+          <button type="button" className="btn" onClick={() => void names.refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
+      {names.data && (
+        <>
+          <p className="muted">Up to {MAX_PROGRAMS}.</p>
+          <ul className="program-list">
+            {names.data.map(({ name }) => {
+              const checked = selected.includes(name);
+              return (
+                <li key={name}>
+                  <label className="inline">
+                    <input
+                      type="checkbox"
+                      name="program"
+                      value={name}
+                      checked={checked}
+                      disabled={!checked && selected.length >= MAX_PROGRAMS}
+                      onChange={(event) => toggle(name, event.target.checked)}
+                    />
+                    {name}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {saved && <p className="muted" data-testid="programs-saved">Saved.</p>}
+          <button
+            type="button"
+            className="btn primary"
+            disabled={save.isPending}
+            onClick={() => {
+              setError(null);
+              setSaved(false);
+              save.mutate({ names: selected, start: startOfSave() });
+            }}
+          >
+            Save programs
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
