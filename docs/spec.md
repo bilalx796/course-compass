@@ -515,6 +515,234 @@ shown as-is.
   `queued` or `running`, `/admin/imports/:id` polls every 2 s, then redirects to its draft or shows
   the error with *Retry* (same inputs, new import) and *Write rules by hand*.
 
+### Frontend structure
+
+**Status:** agreed design, not built yet. Owner: Runyu. Reviewer: Bilal.
+
+How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
+error format and pass-through of engine output are in [API → Conventions](#conventions). This
+section adds only what those don't say.
+
+**Build contract:** the frontend keeps the one in [Hosting and deploy](#hosting-and-deploy) (build
+command, output folder, base path, SPA fallback, dev proxy). `frontend/.nvmrc` pins Node 22, the
+version the Nginx image and CI use.
+
+**Type checking.** CI runs `npx tsc --noEmit` in `frontend/`, which reads `frontend/tsconfig.json`
+only. So that file is one plain config whose `include` covers `src/`. It is not a references-only
+file (`"files": []` plus `references`, as Vite's template makes), which makes `tsc --noEmit` check
+nothing and pass. `strict` is on. Check: put a deliberate type error in a file under `src/`, run
+`npx tsc --noEmit`, and see it fail with a non-zero exit; then remove the error.
+
+**Folders** (under `frontend/src/`):
+
+| Folder | Holds |
+|---|---|
+| `api/` | `api.ts`, the one fetch wrapper; `types.ts`, the response types; one small function per endpoint, grouped by area (`auth.ts`, `record.ts`, …) |
+| `auth/` | `session.ts` (the session generation, below), `useMe` (the signed-in user) and `RequireRole` (the route guard) |
+| `mocks/` | The mock transport and fixture data (mock mode only) |
+| `layouts/` | `StudentLayout` and `AdminLayout` |
+| `components/` | Shared pieces: `Nav`, `Footer`, `StatusBadge`, … |
+| `pages/` | One file per screen in the [Screens](#screens) table, plus `NotFound` |
+| `styles/` | `global.css`: the color, spacing and type variables and base styles |
+
+**Types.** Written by hand in `api/types.ts` from this spec's tables ([Endpoints](#endpoints),
+[Engine interface](#engine-interface)), never from the mock-ups. The fixtures in `mocks/` are `.ts`
+files typed with these types (for example `satisfies Me`), so `tsc` checks them too. Credit fields
+follow [API → Conventions](#conventions): numbers, except the display string `credits` in course
+search and course detail. Generating types from `/api/openapi.json` with `openapi-typescript` (the
+script, and where the generated file lives) is decided in a later step, API integration. Today the
+OpenAPI document has no success schema for the endpoints that return engine output
+(`/api/audit/{slug}`, `/api/discovery`, `/api/prereqs`, `/api/plans/project`,
+`/api/plans/would-count`), so those stay hand-written until the backend declares one.
+
+**`api.ts` errors.** Every failure is thrown as one `ApiError` with `status`, `code`, `message` and,
+for 422, `fields`:
+
+| Response | Thrown or returned |
+|---|---|
+| 2xx with a JSON body | The body, unchanged |
+| 204 | Nothing (`undefined`) |
+| Non-2xx with the [error format](#conventions) | `ApiError` with that body's `code`, `message`, `fields` |
+| Non-2xx without it (for example an HTML 502 from Nginx) | `ApiError` with `code: "bad_response"`, message *"Something went wrong. Try again."* |
+| The request never completes (network down) | `ApiError` with `status: 0`, `code: "network"`, message *"Can't reach Course Compass. Check your connection."* |
+
+**Dev server and mock mode.**
+
+- `npm run dev`: against the real API, through the Vite proxy in
+  [Hosting and deploy](#hosting-and-deploy).
+- `npm run dev:mock` (`vite --mode mock`): when `import.meta.env.MODE === "mock"`, `main.tsx` loads
+  `mocks/` with a dynamic import and swaps `api.ts`'s transport (the step that sends the request) for
+  a function that answers from fixtures with real `Response` objects, error bodies included. Pages,
+  `api.ts` and its error handling run exactly as against the real API.
+- The swap finishes **before the first render**: `main.tsx` has an async `start()` that awaits the
+  mock import and install (in mock mode only), then creates the router and renders. No top-level
+  `await`, which the build target doesn't allow. So no request, not even the first `/api/me`, goes
+  to the real transport in mock mode.
+- The mock transport honors the request's `AbortSignal`, except for held responses (below). Whether
+  the mock session survives a page reload is decided while building it.
+- **Mock controls.** In mock mode only, `main.tsx` puts `window.__mock` on the page for the
+  session checks below. Requests are named as `"METHOD /path"`, without the query string.
+
+  | Control | Does |
+  |---|---|
+  | `__mock.hold("GET /api/me")` | The next matching request is answered when it arrives, as the mock's session is then, but the response is held. A held response ignores abort: it is delivered on release even if the request was aborted, like a response already on its way |
+  | `__mock.release("GET /api/me")` | Delivers the oldest held response for that request |
+  | `__mock.release()` | Delivers every held response, oldest first |
+  | `__mock.expireSession()` | The mock forgets the current session; the next private request gets 401 `not_signed_in` |
+  | `__mock.switchUser("mock_student_b")` | The mock's session now belongs to another user, as if another tab signed in |
+  | `__mock.refetchMe()` | Refetches `["me"]` now, cancelling a fetch in flight |
+  | `__mock.sendMe()` | Sends `GET /api/me` through `api.ts` in the current session but outside the query cache, the way a mutation does. On success it writes the result to `["me"]` (like a mutation's `onSuccess`); a 401 goes to the same expiry handling as a mutation's. TanStack Query can't drop this result for us, so it tests the generation check itself |
+  | `__mock.me()` | The cached `["me"]` value |
+  | `__mock.cache()` | Every query key in the cache with its data |
+
+- Each placeholder page has one text field kept in local state, a stand-in for page state such as
+  a half-filled form, so a check can see whether the page was reset.
+- **No mock code in production.** Every file in `mocks/` (fixtures and the transport) includes the
+  marker string `cc-mock-fixture-only` in a value it uses (for example the *mock only* password
+  label, or the transport's response header), so the marker is in any bundle that includes them. Check: `npx vite build --mode mock --outDir dist-mock`,
+  then `grep -r cc-mock-fixture-only dist-mock` finds it (so the check can fail); then `npm run
+  build`, and `grep -r cc-mock-fixture-only dist` finds nothing. Delete `dist-mock/` afterwards.
+- Fixtures follow this spec's response shapes, use synthetic users only (`mock_student_a`,
+  `mock_student_b`, `mock_admin`), and give the mock users a password labeled *mock only*. They don't copy the API's validation rules; those are tested against
+  the real API.
+
+**Signed-in state.**
+
+- `useMe` runs `GET /api/me` (query key `["me"]`). Its query function turns a 401 into `null`
+  (*signed out*), so it is never an error and never reaches the global handler.
+- `["me"]` is revalidated when the tab becomes visible again and on reconnect
+  (`refetchOnWindowFocus` and `refetchOnReconnect` on, `staleTime: 0`). TanStack Query 5's focus
+  manager listens to `visibilitychange`, so switching to another browser tab and back triggers it;
+  clicking between DevTools and the page does not.
+- **When an expiry or account change is detected.** On every `/api/me` response of the current
+  session (app start, tab visible again, reconnect, after a guard mounts) the query function
+  compares it with the cached `["me"]` (nothing cached yet, on first load, counts as `null`):
+
+  | Cached | Response | Means | Does |
+  |---|---|---|---|
+  | A user | 401 | The session expired | End the session (below); the guard sends the user to `/signin` |
+  | A user | A user with a different `id` | Another account signed in (another tab; the cookie is shared) | End the session, then set `["me"]` to the new user. Stay on the current URL if the new role may see it, else go to that role's home page |
+  | A user | The same `id` | No change | Update `["me"]` |
+  | `null` | A user | Signed in elsewhere | Set `["me"]`; there is no private data to drop |
+  | A user | Any other error (network, 5xx, `bad_response`) | Can't tell | Keep the user and the page; no session change |
+  | `null` | Any other error | Can't tell | The guard shows the `ApiError` message and *Retry* |
+  | Any | `stale` | An old session's answer | Nothing |
+
+  A 401 from any other request of the current session is also an expiry: the query client's global
+  error handler (on queries and mutations) ends the session.
+- A 401 from `POST /api/auth/signin` (`wrong_credentials`) or from sign-up is a form error: the
+  form shows its message and the session doesn't change.
+- **Retries.** Queries don't retry an `ApiError` with a 4xx status or `code: "stale"`; other errors
+  keep TanStack Query's default. Mutations don't retry (the default).
+- After sign-in or sign-up: back to the requested page (below) if the new user's role may see it,
+  else the role's home page (`/record` for students, `/admin` for admins). A signed-in user who
+  opens `/signin` goes to their home page.
+- Sign-out: `POST /api/auth/signout`, then end the session and go to `/signin` with no remembered
+  page. Sign-out ignores the result of its own request (a 401 from an already-expired session
+  included), so the session ends on the client either way and no page is remembered.
+
+**Session isolation.** One user's private data must never show for the next user in the same tab.
+`auth/session.ts` keeps a **session generation**, a number, and one `AbortController` per
+generation.
+
+- Every request from `api.ts` records the generation it started in and passes the current
+  controller's `signal` to the transport.
+- **Ending a session** (sign-out, an expiry, or an account change) does, in this order: add 1 to
+  the generation; abort the old controller and make a new one; `queryClient.cancelQueries()`;
+  `queryClient.clear()`, which drops every query and mutation, private data included; set `["me"]`
+  to `null`; and **reset the protected route subtree** (both layouts and their pages), so no local
+  UI state of the previous user survives. How the subtree is reset (for example a React `key` from
+  the generation) is chosen while building it.
+- **Late responses are dropped.** When a response arrives, `api.ts` compares its generation with
+  the current one. If they differ, it throws an `ApiError` with `status: 0`, `code: "stale"` and an
+  empty message instead of returning the body or the server's error, so a stale 401 never looks
+  like a 401. Every handler checks `code === "stale"` first. A stale error is never written to the
+  cache, never shown, never retried, and never ends a session. An aborted request gives the same
+  `stale` error.
+- **Sign-in and sign-up are outside the session.** Their requests don't use the session's
+  controller and skip the generation check, so ending a session (an old 401, a cancellation) can't
+  cancel or drop a sign-in in progress. A failed sign-in shows its error on the form, whatever
+  happened to the old session meanwhile. On success: end the old session (as above), then set
+  `["me"]` to the returned `Me`. From then on, every response from before is from an older
+  generation, so it is stale and can neither sign the new user out nor bring the old user back.
+- **Check: expiry, then a new user** (one tab, `npm run dev:mock`, [mock controls](#frontend-structure)):
+  1. Sign in as `mock_student_a`, open `/discover?x=1#y` (not the home page), type into the
+     placeholder's text field.
+  2. Twice: `__mock.hold("GET /api/me"); __mock.sendMe()`. Two 200s with A's `Me` are held.
+  3. `__mock.expireSession(); __mock.hold("GET /api/me"); __mock.sendMe()`: a 401 is held.
+  4. `__mock.refetchMe()`: a 401 arrives. Expect `/signin`.
+  5. `__mock.hold("POST /api/auth/signin")`, then sign in as `mock_student_b`: B's sign-in is held.
+  6. `__mock.release("GET /api/me")`: A's first 200 arrives while B's sign-in is in progress.
+     Expect: still on `/signin`, `__mock.me()` is `null` (A is not back).
+  7. `__mock.release("POST /api/auth/signin")`. Expect `/discover?x=1#y` (the remembered page,
+     search and hash included) with B's username and an empty text field.
+  8. `__mock.release()`: A's second 200 and A's 401 arrive after B signed in. Expect: still B on
+     the same page (`__mock.me().id` is B's), not sent to `/signin`; `__mock.cache()` holds nothing
+     of A's.
+  9. Type into the text field as B, then `__mock.refetchMe()` (same user). Expect the text kept and
+     no *Loading…* (a background refetch never hides the page).
+
+  Without the generation check, step 6 would bring A back and step 8 would switch to A, then sign
+  B out, so this check fails on a broken build.
+- **Check: account change** (same setup): sign in as `mock_student_a`, open `/discover`, type into
+  the text field, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab and
+  back (or run `__mock.refetchMe()`). Expect B's username on `/discover`, an empty text field, and
+  nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
+  `/admin`, since an admin may not see `/discover`.
+
+The checks use `/api/me` only, the one private fixture in the scaffold. When My record ships, its
+MR extends them to A's record data.
+
+The scaffold aborts only whole sessions. Cancelling single requests (for example a superseded
+planner check) is designed with the Planner, and which queries a change invalidates is designed
+with My record and Degree audit.
+
+**Remembered page.** Routes use `createBrowserRouter`. When the guard sends a signed-out user to
+`/signin`, it navigates with `replace` and router state `{ from: location }`. After sign-in the app
+goes to `from`'s pathname, search and hash if the new role may see it. Nothing is kept outside
+router state, and a reload of `/signin` forgets it. Only the URL is kept, never data: the page
+loads fresh for the user who signed in.
+
+**Guard.** `RequireRole` wraps each layout: until `["me"]` first has data (`isPending`), *"Loading…"*;
+a background refetch never hides the page; signed out → `/signin`;
+the wrong role → *"Not available for your account."* (as in [What each screen shows](#what-each-screen-shows)).
+
+**Layouts and routes.**
+
+| Layout | Routes | Shows |
+|---|---|---|
+| None | `/signin` | The sign-in / sign-up screen |
+| `StudentLayout` | The student routes in the [Screens](#screens) table, including the bare `/audit` | Sidebar nav (screens 2–6), username and *Sign out*, the footer *"Unofficial. Confirm with DARS and your academic advisor."* |
+| `AdminLayout` | `/admin`, `/admin/versions/:id`, `/admin/imports/:id` | Top bar with *Programs* (`/admin`), username and *Sign out* |
+| — | `/` | Redirects to the role's home page, or to `/signin` |
+| — | Anything else | `NotFound`: *"Page not found."* with a link home |
+
+**Loading and errors on a page.** While a page's first query loads, it shows *"Loading…"*. If it
+fails, it shows the `ApiError` message and a *Retry* button. The advisor's longer loading state is
+in [What each screen shows](#what-each-screen-shows).
+
+**Style.** Plain CSS. `styles/global.css` re-types the mock-ups' variables by hand; nothing is
+imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
+
+**Build order.** Each part is one MR:
+
+1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
+   form (username and password → `POST /api/auth/signin`). Mocks for the auth endpoints, `/api/me`
+   and `/api/demo-accounts`. It is done when:
+   - `npm ci && npm run build` succeeds on Node 22;
+   - `npx tsc --noEmit` passes, and fails on a deliberate type error in `src/` (Type checking);
+   - in mock mode, a mock student and a mock admin can each sign in and sign out, and a wrong
+     password shows the `wrong_credentials` message on the form;
+   - the guards work: signed out → `/signin`, then back to the requested page; a student on
+     `/admin` and an admin on `/record` see *"Not available for your account."*;
+   - both session checks pass (Session isolation);
+   - the marker scan finds `cc-mock-fixture-only` in the mock build and not in `dist/` (Dev server
+     and mock mode).
+2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2.
+3. **Degree audit and Explore programs.**
+4. **Advisor**, then **Planner**.
+5. **Admin: programs and rule review.**
+
 ### Changes from the mock-ups
 
 | Mock-up | Shows | Built instead | Why |
@@ -525,6 +753,7 @@ shown as-is.
 | `03-discover` | Threshold selector; a minor card | Fixed 60%; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
+| All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
 | `06-admin-import` | Its own JSON format; test audit on 4 samples | [Program document format](#program-document-format); the spec's test audit plus the demo students' X/Y | The mock-up's JSON was illustrative |
 | `06-admin-import` | *Re-run extraction*, *Reject* | *Retry* (a new import) and *Discard* | Same actions, lifecycle names |
 
@@ -3062,3 +3291,10 @@ changed from your plan and why.
 - **Program rules → Engine interface, Validation:** `CourseFacts` gained `has_requisites`, so
   `check_prereqs` can tell *No prerequisites listed* from *Not checked* (its inputs had no
   requisites text). `ValidationError` got a fixed shape, `{check, where, message}`.
+- **Screens → Frontend structure:** new section (Owner: Runyu) with the frontend's folders, `api.ts`
+  error handling, mock mode, signed-in state, layouts and routes, and build order, so the frontend
+  can be built against mocks before the API is finished. After a goldfish test it also covers
+  session isolation (no data or page state from the previous user after an expiry or account
+  change, detected by revalidating `/api/me`; sign-in kept outside the session), mock controls
+  that make those checks runnable, a fixture marker scan for the production bundle, a
+  `tsconfig.json` that `tsc --noEmit` actually checks, and the scaffold's acceptance checks.
