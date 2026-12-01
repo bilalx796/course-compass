@@ -49,6 +49,8 @@ def _sdk_call(fn):  # noqa: ANN001, ANN202 - a thin wrapper
     try:
         return fn()
     except errors.APIError as exc:
+        if exc.code == 504:  # DEADLINE_EXCEEDED: Vertex enforcing our own timeout, so not retried
+            raise ProviderError(timeout=True, detail=str(exc)[:300]) from exc
         raise ProviderError(status=exc.code, detail=str(exc)[:300]) from exc
     except Exception as exc:  # anything else from the SDK or the network
         if _is_timeout(exc):

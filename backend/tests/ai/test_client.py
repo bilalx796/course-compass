@@ -211,6 +211,13 @@ def test_vertex_timeout_is_not_retried():
     assert (exc.value.reason, len(fake.models.requests), slept) == ("timeout", 1, [])
 
 
+def test_vertex_504_deadline_is_a_timeout_not_retried():
+    model, fake, slept = vertex(api_error(504), "never")
+    with pytest.raises(ModelUnavailable) as exc:
+        gen(model)
+    assert (exc.value.reason, len(fake.models.requests), slept) == ("timeout", 1, [])
+
+
 @pytest.mark.parametrize(("finish", "reason"), [("MAX_TOKENS", "bad_response"),
                                                 ("SAFETY", "blocked")])
 def test_vertex_finish_reasons(finish, reason):

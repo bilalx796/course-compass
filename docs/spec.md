@@ -1421,8 +1421,8 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
 | Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
 
-- **Retries:** one retry, after 2 s, on HTTP 429 or 5xx. **No retry on a timeout** (it would double
-  the wait). Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
+- **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
+  the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
   `MAX_TOKENS`) raises `ModelUnavailable("bad_response")`.
 - Safety settings are the model's defaults. The importer keeps the default thinking level (it has
   120 s and no turn loop). The advisor's is a setting, because the first live advisor question
@@ -4005,3 +4005,7 @@ changed from your plan and why.
   calls in 38 s, the next turn hit Vertex's `504 DEADLINE_EXCEEDED` inside its ~18 s timeout, so the
   run ended `unavailable` at 55 s, using 31,944 input and 2,259 output tokens. The spec named
   lowering the thinking level as the first change; a setting lets us compare levels without an MR.
+- **AI pipeline → Call settings, retries:** a Vertex `504 DEADLINE_EXCEEDED` is now a timeout, not
+  retried. The default-level baseline (runs 2–6, 2026-12-01) showed every failing turn running twice
+  (~16.7 s, a 2 s wait, ~16.7 s again), spending about 19 s of the 60 s budget on a retry that
+  could not succeed.
