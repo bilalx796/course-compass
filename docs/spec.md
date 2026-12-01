@@ -295,11 +295,29 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
   | 400 | Malformed JSON or query |
   | 401 / 403 | Not signed in / wrong role or missing `X-Compass-Client` |
   | 404 | Not found, or another user's row |
-  | 409 | Conflicts with current state (duplicate, name taken, plan limit, not a draft, older version) |
+  | 409 | Conflicts with current state (duplicate, name taken, plan limit, not a draft, older version), or `user_mismatch` (below) |
   | 422 | Fails a validation rule; `fields` names each bad field |
   | 429 | A rate limit or the import-job limit |
   | 503 | `GET /api/health` before start-up finished, or the database is down |
 
+- **Expected user (`X-Compass-User`).** The session cookie is shared by every tab, so a tab can
+  still show one account after another tab signs in as someone else. A signed-in request may carry
+  `X-Compass-User: <id of the user the tab shows>`. If it does and the id differs from the
+  session's user, the API answers **409 `user_mismatch`** (*"You're signed in as a different
+  account in another tab."*) and does nothing.
+  - **Where:** inside `current_user`, so every signed-in route gets it. Order: no valid session →
+    401 first, then `user_mismatch`, then the role check (403). A tab showing a student while an
+    admin signed in elsewhere therefore sees "account changed", not "forbidden".
+  - **Exempt:** `GET /api/me` (how a tab learns who is signed in) and `POST /api/auth/signout`
+    (ends whatever session this browser has). Anonymous routes never see the header.
+  - **Optional:** a request without the header is allowed, so curl, tests and the eval keep
+    working. The frontend's `api.ts` adds it to every signed-in request, and tells this 409 from a
+    conflict by `code`.
+- **Response models.** Routes that build their JSON by hand (engine pass-through, planner,
+  courses, advisor, admin) declare it in `responses=` from `backend/app/schemas/responses.py`, so
+  the OpenAPI schema covers every route and the frontend can generate types. The bodies are
+  unchanged. A test validates real responses against these models, which forbid unknown keys, so
+  the documented shape can't drift.
 - **Engine output is passed through.** The audit, discovery and prerequisite endpoints return the
   engine's `model_dump_json()` byte for byte, and the plan endpoints embed it unchanged
   ([Engine tests](#engine-tests) checks this).
@@ -897,7 +915,10 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated; if it differs
   (another tab signed in as someone else and the write went to that account), it goes through
   the account change of Signed-in state instead.
-- **Open (for Bilal): reads and writes from a tab showing another account.** The session is a
+- **Decided (with Bilal): reads and writes from a tab showing another account.** The API now
+  refuses a request whose expected user doesn't match the session: see `X-Compass-User` in
+  [API → Conventions](#conventions). `api.ts` sends the header on every signed-in request and
+  treats `user_mismatch` as an account change. The problem it closes: the session is a
   cookie shared by every tab. If another tab signs in as a different user, this tab's requests
   carry the new user's cookie while it still shows the old one:
   - **Writes:** a record or declared-programs write changes the new user's data.
@@ -905,11 +926,8 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     new user's data, which this tab shows under the old user's name until `/api/me` revalidates
     and the account change resets the page.
 
-  Revalidating `/api/me` (Signed-in state) shortens that window but can't guarantee that a
-  request goes to, or an answer comes from, the account on screen. Closing it would need an API
-  change, for example the server refusing a request whose expected user doesn't match the
-  session, so it stays open until it is agreed with the API's owner. Mock development continues
-  meanwhile.
+  Revalidating `/api/me` (Signed-in state) alone shortens that window but can't guarantee that a
+  request goes to, or an answer comes from, the account on screen; the header check does.
 - **Mocks for step 2.** Small: enough for each success and error state on screen, not a copy of
   the backend's validation.
   - **Courses:** a handful of synthetic courses under the made-up subject `MOCK` (so no one reads
@@ -1073,6 +1091,7 @@ In `backend/tests/auth/`:
 | Cross-user | Student A asking for student B's plan or record entry by id → 404; B's data unchanged |
 | Admin sees no student data | No admin route returns a `record_entries`, `plans` or `advisor_runs` row |
 | CSRF header | A `POST` without `X-Compass-Client` → 403 |
+| Expected user | With B's session, `X-Compass-User: <A's id>` on a read and on a write → 409 `user_mismatch` and nothing written; the right id or no header → normal; `GET /api/me` and sign-out are exempt; no session → 401 before the header is looked at; an admin session with a student's id → 409, not 403 |
 | Sessions | Expired token → 401; sign-out then reuse → 401; sign-in issues a different token each time |
 | Limits | The 11th failed sign-in for one username in 15 minutes → 429, even with the right password |
 
@@ -3624,6 +3643,12 @@ changed from your plan and why.
 
 - **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **API → Conventions:** new `X-Compass-User` header and 409 `user_mismatch`, agreed with Runyu, so
+  a tab showing one account can't read or write another account's data after a sign-in in another
+  tab (closes the open item in Frontend structure). Every hand-built response now has a documented
+  model, so the frontend can generate types.
+- **Acceptance → Program discovery:** `backend/tests/api/fixtures/demo_discovery.json` holds the
+  hand-worked discovery for the four demo students across the four seeded programs.
 - **Program rules → Statuses:** notes no longer count toward the program's status; they still show
   as *Needs review* lines and set the flag. All three certificate pages carry a "completed
   concurrently with the degree" note, which made every certificate permanently *Needs review*.
