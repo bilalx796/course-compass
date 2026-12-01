@@ -1142,7 +1142,9 @@ The admin review screen (row in [Screens](#screens)) shows:
 - **Validation errors**, which block approval, and **unsure items**, which don't.
 - The **test audit** results from [Validation](#validation) step 8, plus (program drafts only) each
   demo student's X/Y and status under the draft, from the seeded `is_demo` records. This is display
-  only; it never blocks approval.
+  only; it never blocks approval. `demo_audits` is `[{username, status, x_of_y: {x, y}}]` by
+  username (`[{username, error}]` for a draft the engine can't run), and `[]` for a prerequisite
+  draft. Only `is_demo` accounts appear, never a real student.
 - **Instruction-overlap warnings** (below).
 - The model's **raw output** for each call, collapsed, plus model id, prompt version, tokens and
   time.
