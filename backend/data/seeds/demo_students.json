@@ -1,9 +1,397 @@
 {
   "password": "compass-demo-2026",
   "students": [
-    {"username": "demo_cs_early", "declared_programs": [], "record": []},
-    {"username": "demo_cs_mid", "declared_programs": [], "record": []},
-    {"username": "demo_cs_senior", "declared_programs": [], "record": []},
-    {"username": "demo_explorer", "declared_programs": [], "record": []}
+    {
+      "username": "demo_cs_early",
+      "declared_programs": [
+        "Computer Sciences major"
+      ],
+      "record": [
+        {
+          "code": "MATH 221",
+          "term": "1252",
+          "status": "completed",
+          "grade": "A",
+          "credits": 5,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 222",
+          "term": "1254",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 300",
+          "term": "1272",
+          "status": "in_progress",
+          "grade": null,
+          "credits": 3,
+          "at_uw": true
+        }
+      ]
+    },
+    {
+      "username": "demo_cs_mid",
+      "declared_programs": [
+        "Computer Sciences major"
+      ],
+      "record": [
+        {
+          "code": "MATH 221",
+          "term": "1242",
+          "status": "completed",
+          "grade": "A",
+          "credits": 5,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 222",
+          "term": "1244",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 240",
+          "term": "1252",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 252",
+          "term": "1252",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 300",
+          "term": "1254",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 354",
+          "term": "1262",
+          "status": "completed",
+          "grade": "F",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 354",
+          "term": "1272",
+          "status": "in_progress",
+          "grade": null,
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 400",
+          "term": "1272",
+          "status": "in_progress",
+          "grade": null,
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 340",
+          "term": "1264",
+          "status": "completed",
+          "grade": "I",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 324",
+          "term": "1264",
+          "status": "completed",
+          "grade": "D",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 577",
+          "term": "1262",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 520",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 640",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 642",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 564",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        }
+      ]
+    },
+    {
+      "username": "demo_cs_senior",
+      "declared_programs": [
+        "Computer Sciences major"
+      ],
+      "record": [
+        {
+          "code": "MATH 221",
+          "term": "1232",
+          "status": "completed",
+          "grade": "A",
+          "credits": 5,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 222",
+          "term": "1234",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 240",
+          "term": "1242",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 252",
+          "term": "1242",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 300",
+          "term": "1244",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 354",
+          "term": "1252",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 400",
+          "term": "1252",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 340",
+          "term": "1254",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 324",
+          "term": "1254",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 577",
+          "term": "1262",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 537",
+          "term": "1262",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 564",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 540",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 520",
+          "term": "1272",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 559",
+          "term": "1272",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        }
+      ]
+    },
+    {
+      "username": "demo_explorer",
+      "declared_programs": [
+        "Mathematics major"
+      ],
+      "record": [
+        {
+          "code": "MATH 221",
+          "term": "1232",
+          "status": "completed",
+          "grade": "A",
+          "credits": 5,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 222",
+          "term": "1234",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 240",
+          "term": "1242",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 252",
+          "term": "1242",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 300",
+          "term": "1244",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 354",
+          "term": "1252",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 400",
+          "term": "1252",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 340",
+          "term": "1254",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 324",
+          "term": "1254",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 577",
+          "term": "1262",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 537",
+          "term": "1262",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 564",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        }
+      ]
+    }
   ]
 }
