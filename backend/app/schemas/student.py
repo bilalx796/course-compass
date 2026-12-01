@@ -63,6 +63,7 @@ class ProgramSummary(BaseModel):
     type: str
     catalog_year: str
     declared_name: str
+    source_url: str
 
 
 class PlanEntryIn(_In):
