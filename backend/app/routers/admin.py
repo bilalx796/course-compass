@@ -19,6 +19,16 @@ from app.db import get_engine, get_session
 from app.errors import error_response
 from app.models import Course, RuleImport, RuleVersion, User
 from app.schemas.admin import ApproveIn, BatchIn, DraftEdit, DraftIn, ImportIn
+from app.schemas.responses import (
+    AdminProgram,
+    BatchStarted,
+    ExportFile,
+    ImportRow,
+    ImportStarted,
+    VersionDetail,
+    VersionSummary,
+    ok,
+)
 from audit_engine import audit_program
 from audit_engine.models import CourseFacts, PublishedRules, RecordEntry
 from audit_engine.validate import TEST_TERM, named_codes
@@ -115,7 +125,7 @@ def _demo_audits(db: Session, document: Any) -> list[dict]:
 # --- programs and rule versions -------------------------------------------------------------
 
 
-@router.get("/programs")
+@router.get("/programs", response_model=None, responses=ok(list[AdminProgram]))
 def list_programs(db: Db) -> list[dict]:
     rows = db.execute(select(RuleVersion).where(RuleVersion.kind == "program")
                       .order_by(RuleVersion.version)).scalars().all()
@@ -136,7 +146,8 @@ def list_programs(db: Db) -> list[dict]:
     return out
 
 
-@router.get("/rule-versions")
+@router.get("/rule-versions", response_model=None,
+            responses=ok(list[VersionSummary]))
 def list_versions(db: Db, kind: str | None = None, program_slug: str | None = None,
                   course_id: str | None = None, status: str | None = None) -> list[dict]:
     stmt = select(RuleVersion).order_by(RuleVersion.id)
@@ -147,7 +158,7 @@ def list_versions(db: Db, kind: str | None = None, program_slug: str | None = No
     return [_summary(r) for r in db.execute(stmt).scalars()]
 
 
-@router.get("/rule-versions/{version_id}", response_model=None)
+@router.get("/rule-versions/{version_id}", response_model=None, responses=ok(VersionDetail))
 def get_version(version_id: int, db: Db) -> dict | JSONResponse:
     row = db.get(RuleVersion, version_id)
     if row is None:
@@ -173,7 +184,8 @@ def _empty_document(kind: str, form: dict | None, course_code: str | None) -> di
     return {"schema_version": 1, "kind": "prereq", "course": course_code, "nodes": []}
 
 
-@router.post("/rule-versions", status_code=201, response_model=None)
+@router.post("/rule-versions", status_code=201, response_model=None,
+             responses=ok(VersionSummary, 201))
 def create_version(body: DraftIn, user: CurrentUser, db: Db) -> dict | JSONResponse:
     """A hand-written draft, empty or copied from another version."""
     try:
@@ -201,7 +213,8 @@ def create_version(body: DraftIn, user: CurrentUser, db: Db) -> dict | JSONRespo
     return _summary(row)
 
 
-@router.put("/rule-versions/{version_id}", response_model=None)
+@router.put("/rule-versions/{version_id}", response_model=None,
+            responses=ok(VersionSummary))
 def edit_version(version_id: int, body: DraftEdit, db: Db) -> dict | JSONResponse:
     try:
         row = rules_store.edit_draft(db, version_id, body.document, body.source_text)
@@ -210,7 +223,8 @@ def edit_version(version_id: int, body: DraftEdit, db: Db) -> dict | JSONRespons
     return _summary(row)
 
 
-@router.post("/rule-versions/{version_id}/approve", response_model=None)
+@router.post("/rule-versions/{version_id}/approve", response_model=None,
+             responses=ok(VersionSummary))
 def approve_version(version_id: int, body: ApproveIn, user: CurrentUser,
                     db: Db) -> dict | JSONResponse:
     try:
@@ -222,7 +236,8 @@ def approve_version(version_id: int, body: ApproveIn, user: CurrentUser,
     return _summary(row)
 
 
-@router.post("/rule-versions/{version_id}/discard", response_model=None)
+@router.post("/rule-versions/{version_id}/discard", response_model=None,
+             responses=ok(VersionSummary))
 def discard_version(version_id: int, db: Db) -> dict | JSONResponse:
     try:
         return _summary(rules_store.discard_draft(db, version_id))
@@ -230,7 +245,8 @@ def discard_version(version_id: int, db: Db) -> dict | JSONResponse:
         return _refused(exc)
 
 
-@router.get("/rule-versions/{version_id}/export", response_model=None)
+@router.get("/rule-versions/{version_id}/export", response_model=None,
+            responses=ok(ExportFile))
 def export_version(version_id: int, db: Db) -> Response:
     row = db.get(RuleVersion, version_id)
     if row is None:
@@ -258,7 +274,8 @@ def _run_jobs(app_state: Any, import_ids: list[int]) -> None:
             importer.run_batch(db, import_ids, client)
 
 
-@router.post("/imports", status_code=202, response_model=None)
+@router.post("/imports", status_code=202, response_model=None,
+             responses=ok(ImportStarted, 202))
 def start_import(body: ImportIn, request: Request, tasks: BackgroundTasks, user: CurrentUser,
                  db: Db) -> dict | JSONResponse:
     try:
@@ -275,7 +292,8 @@ def start_import(body: ImportIn, request: Request, tasks: BackgroundTasks, user:
     return {"id": import_id}
 
 
-@router.post("/imports/prereq-batch", status_code=202, response_model=None)
+@router.post("/imports/prereq-batch", status_code=202, response_model=None,
+             responses=ok(BatchStarted, 202))
 def start_batch(body: BatchIn, request: Request, tasks: BackgroundTasks, user: CurrentUser,
                 db: Db) -> dict | JSONResponse:
     try:
@@ -287,7 +305,7 @@ def start_batch(body: BatchIn, request: Request, tasks: BackgroundTasks, user: C
     return {"batch_id": batch_id, "count": len(ids)}
 
 
-@router.get("/imports/{import_id}", response_model=None)
+@router.get("/imports/{import_id}", response_model=None, responses=ok(ImportRow))
 def get_import(import_id: int, db: Db) -> dict | JSONResponse:
     row = db.get(RuleImport, import_id)
     if row is None:
@@ -295,7 +313,7 @@ def get_import(import_id: int, db: Db) -> dict | JSONResponse:
     return _import_row(row)
 
 
-@router.get("/imports")
+@router.get("/imports", response_model=None, responses=ok(list[ImportRow]))
 def list_imports(db: Db, batch_id: Annotated[str, Query(max_length=36)]) -> list[dict]:
     rows = db.execute(select(RuleImport).where(RuleImport.batch_id == batch_id)
                       .order_by(RuleImport.id)).scalars()

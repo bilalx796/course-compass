@@ -15,6 +15,7 @@ from app.ai.client import ModelUnavailable
 from app.auth import CurrentUser, require_role
 from app.db import get_session
 from app.errors import error_response
+from app.schemas.responses import AdvisorAnswer, ok
 from app.student import get_today
 
 router = APIRouter(dependencies=[Depends(require_role("student"))])
@@ -27,7 +28,7 @@ class AskIn(BaseModel):
     question: Annotated[str, Field(max_length=5000)]  # checked again after trimming
 
 
-@router.post("/api/advisor/ask")
+@router.post("/api/advisor/ask", response_model=None, responses=ok(AdvisorAnswer))
 def ask(body: AskIn, request: Request, user: CurrentUser, db: Db, today: Today) -> Any:
     started = time.monotonic()  # the 60 s deadline runs from here
     settings = request.app.state.settings

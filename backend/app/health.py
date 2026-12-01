@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 
 from app.db import get_db_ping
 from app.errors import error_response
+from app.schemas.responses import Health, ok
 
 router = APIRouter()
 
 
-@router.get("/api/health", response_model=None)
+@router.get("/api/health", response_model=None, responses=ok(Health))
 def health(
     request: Request, db_ping: Annotated[Callable[[], bool], Depends(get_db_ping)]
 ) -> dict[str, str] | JSONResponse:

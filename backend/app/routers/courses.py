@@ -14,6 +14,7 @@ from app.courses import InvalidArgument, course_detail, search_courses
 from app.db import get_session
 from app.errors import error_response
 from app.models import Course
+from app.schemas.responses import CourseDetail, CourseHit, ok
 from app.student import get_today
 
 router = APIRouter(dependencies=[Depends(require_role("student", "admin"))])
@@ -21,7 +22,8 @@ Db = Annotated[Session, Depends(get_session)]
 Today = Annotated[date, Depends(get_today)]
 
 
-@router.get("/api/courses/search")
+@router.get("/api/courses/search", response_model=None,
+            responses=ok(list[CourseHit]))
 def search(db: Db, today: Today,
            q: Annotated[str, Query(max_length=200)],
            mode: Literal["catalog", "picker"],
@@ -39,7 +41,8 @@ def search(db: Db, today: Today,
     return [asdict(h) for h in hits]
 
 
-@router.get("/api/courses/{course_id}")
+@router.get("/api/courses/{course_id}", response_model=None,
+            responses=ok(CourseDetail))
 def detail(course_id: str, db: Db) -> Any:
     course = db.get(Course, course_id) if len(course_id) <= 40 else None
     if course is None:
