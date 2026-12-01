@@ -65,6 +65,8 @@ class SearchHit:
     code: str  # the primary code
     title: str
     credits: str  # "3" or "1–3"
+    credits_min: float
+    credits_max: float
     typically_offered: str | None
     active: bool
     last_taught: str | None  # e.g. "Fall 2026"
@@ -111,6 +113,7 @@ def search_courses(db: Session, query: str, subject: str | None = None, limit: i
         .limit(limit)
     return [
         SearchHit(course_id=c.course_id, code=code, title=c.title, credits=credits_text(c),
+                  credits_min=float(c.credits_min), credits_max=float(c.credits_max),
                   typically_offered=c.typically_offered, active=c.active,
                   last_taught=format_term(c.last_taught_term) if c.last_taught_term else None)
         for c, code in db.execute(stmt).all()
@@ -123,7 +126,11 @@ def get_course(db: Session, code: str) -> dict[str, Any]:
     found = lookup_codes(db, normalized) if normalized else []
     if not found:
         return {"error": "not_found"}
-    c = found[0]
+    return course_detail(db, found[0])
+
+
+def course_detail(db: Session, c: Course) -> dict[str, Any]:
+    """The `get_course` fields for one course."""
     codes = codes_of(db, c.course_id)
     out = {
         "code": codes[0], "all_codes": codes, "title": c.title, "credits": credits_text(c),
