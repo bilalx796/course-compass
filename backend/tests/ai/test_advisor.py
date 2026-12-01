@@ -1,0 +1,354 @@
+"""Advisor tests (docs/spec.md, AI pipeline → AI tests). The model is always a scripted MockModel;
+students, records and the program are synthetic and illustrative (tests/api/conftest.py; today is
+2026-11-29, current term 1272)."""
+
+from __future__ import annotations
+
+import threading
+from datetime import timedelta
+from typing import Any
+
+import pytest
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from app import student
+from app.ai import advisor
+from app.ai import advisor_tools as tools
+from app.ai.client import ChatTurn, ModelUnavailable, ToolCall
+from app.ai.mock import MockModel
+from app.ai.placeholders import Stores, fill, has_bare_number
+from app.db import get_engine
+from app.models import AdvisorRun, User
+from app.users import utcnow
+from tests.api.conftest import TODAY, WEB, People, add, needs_mysql
+from tests.smoke_inputs import TOOL_SMOKE
+
+SLUG = "illustrative"
+
+
+def turn(*calls: tuple[str, dict[str, Any]], text: str = "") -> ChatTurn:
+    return ChatTurn(text=text, tool_calls=[ToolCall(n, a) for n, a in calls], raw=None,
+                    input_tokens=10, output_tokens=5, latency_ms=100, model_id="mock-model")
+
+
+def submit(answer: str = "Here is what I found.", **extra: Any) -> tuple[str, dict[str, Any]]:
+    return ("submit_answer", {"answer_text": answer, **extra})
+
+
+class Clock:
+    def __init__(self, t: float = 0.0):
+        self.t = t
+
+    def __call__(self) -> float:
+        return self.t
+
+
+def user(s: Session, name: str = "synthetic_a") -> User:
+    return s.scalars(select(User).where(User.username == name)).one()
+
+
+def ask(script: list, name: str = "synthetic_a", **kw: Any) -> tuple[dict, MockModel]:
+    model = MockModel(script)
+    with Session(get_engine()) as s:
+        out = advisor.ask(s, user(s, name), kw.pop("question", "What should I take next?"),
+                          model, today=TODAY, **kw)
+    return out, model
+
+
+def stored(run_id: int) -> AdvisorRun:
+    with Session(get_engine()) as s:
+        run = s.get(AdvisorRun, run_id)
+        assert run is not None
+        s.expunge(run)
+        return run
+
+
+# --- no database ----------------------------------------------------------------------------
+
+
+def test_no_tool_declaration_has_a_user_parameter() -> None:
+    for decl in tools.declarations():
+        props = decl.parameters.get("properties", {})
+        assert not any("user" in p for p in props), decl.name
+
+
+def test_a_user_id_argument_is_invalid() -> None:
+    assert tools.run_tool(None, "get_record", {"user_id": 2}) == {"error": "invalid_argument"}  # type: ignore[arg-type]
+    assert tools.run_tool(None, "run_audit", {"program_slug": SLUG, "user_id": 2}) == \
+        {"error": "invalid_argument"}  # type: ignore[arg-type]
+
+
+def test_every_tool_has_smoke_inputs() -> None:
+    assert set(TOOL_SMOKE) == set(tools.TOOLS)
+
+
+@pytest.mark.parametrize(("sentence", "unverified"), [
+    ("You need 2 more courses.", True),
+    ("You need two more.", True),
+    ("Take COMP SCI 577 in Fall 2027.", False),
+    ("Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27).", False),
+    ("COMP SCI 540 or 577.", True),
+])
+def test_bare_numbers(sentence: str, unverified: bool) -> None:
+    assert has_bare_number(sentence) is unverified
+
+
+def test_unknown_placeholder_is_unavailable_and_unverified() -> None:
+    empty = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
+    assert fill("You have {{audit:nope:x}} done. {{plan:terms}} terms. All good.", empty) == [
+        {"text": "You have [unavailable] done.", "verified": False},
+        {"text": "[unavailable] terms.", "verified": False},
+        {"text": "All good.", "verified": True}]
+
+
+# --- the loop -------------------------------------------------------------------------------
+
+
+@needs_mysql
+def test_each_run_sees_only_its_own_record(people: People) -> None:
+    assert add(people.a, "900400", "1264").status_code == 201
+    assert add(people.b, "900520", "1264").status_code == 201
+    for name, code in (("synthetic_a", "COMP SCI 400"), ("synthetic_b", "COMP SCI 520")):
+        out, _ = ask([turn(("get_record", {})), turn(submit())], name)
+        [call] = stored(out["run_id"]).tool_calls
+        assert [e["code"] for e in call["result"]] == [code]
+
+
+@needs_mysql
+def test_tools_never_write(people: People) -> None:
+    add(people.a, "900400", "1264")
+    tables = [t for t in ("users", "sessions", "courses", "course_codes", "record_entries",
+                          "plans", "plan_entries", "rule_versions", "rule_imports", "programs")]
+
+    def counts() -> dict[str, int]:
+        with get_engine().connect() as c:
+            return {t: c.execute(text(f"SELECT COUNT(*) FROM {t}")).scalar_one() for t in tables}
+
+    before = counts()
+    with Session(get_engine()) as s:
+        ctx = tools.RunContext(db=s, user=user(s), today=TODAY)
+        for name, args in TOOL_SMOKE.items():
+            result = tools.run_tool(ctx, name, args)
+            assert not (isinstance(result, dict) and result.get("error") == "invalid_argument"), \
+                name
+    assert counts() == before
+
+
+@needs_mysql
+def test_ten_tool_calls_run_eight_then_force_submit(people: People) -> None:
+    out, model = ask([turn(*[("get_record", {})] * 10), turn(submit())])
+    run = stored(out["run_id"])
+    assert [c["result"] == {"error": "tool_limit_reached"} for c in run.tool_calls] == \
+        [False] * 8 + [True] * 2
+    assert [c["force_tool"] for c in model.calls] == [None, "submit_answer"]
+    assert out["status"] == "answered" and len(out["steps"]) == 8
+
+
+@needs_mysql
+def test_a_model_that_never_submits_is_incomplete(people: People) -> None:
+    out, model = ask([turn(("get_record", {}))] * 6 + [turn(text="I'm not sure.")])
+    assert out["status"] == "incomplete"
+    assert len(model.calls) == 7 and model.calls[-1]["force_tool"] == "submit_answer"
+    assert stored(out["run_id"]).status == "incomplete"
+
+
+@needs_mysql
+def test_text_without_a_tool_call_gets_one_forced_turn(people: People) -> None:
+    out, model = ask([turn(text="Let me think."), turn(submit())])
+    assert out["status"] == "answered"
+    assert [c["force_tool"] for c in model.calls] == [None, "submit_answer"]
+
+
+@pytest.mark.parametrize(("at", "force", "timeout", "retry"), [
+    (0, None, 20, True), (46, "submit_answer", 11, False), (49, "submit_answer", 8, False),
+    (50, "submit_answer", 7, False)])
+@needs_mysql
+def test_deadline(people: People, at: float, force: str | None, timeout: float,
+                  retry: bool) -> None:
+    clock = Clock(at)
+    out, model = ask([turn(submit())], started=0.0, clock=clock)
+    assert out["status"] == "answered"
+    [call] = model.calls
+    assert (call["force_tool"], call["timeout_s"], call["retry"]) == (force, timeout, retry)
+
+
+@needs_mysql
+def test_no_forced_turn_after_56_seconds(people: People) -> None:
+    out, model = ask([], started=0.0, clock=Clock(56))
+    assert out["status"] == "incomplete" and model.calls == []
+
+
+@needs_mysql
+def test_unavailable_model_is_stored(people: People) -> None:
+    out, _ = ask([ModelUnavailable("server_error")])
+    assert out["status"] == "unavailable"
+    assert out["sentences"][0]["text"] == advisor.UNAVAILABLE_MESSAGE
+    run = stored(out["run_id"])
+    assert (run.status, run.error) == ("unavailable", "server_error")
+
+
+@needs_mysql
+def test_blocked_reply_has_its_own_message(people: People) -> None:
+    out, _ = ask([ModelUnavailable("blocked")])
+    assert out["sentences"][0]["text"] == advisor.BLOCKED_MESSAGE
+
+
+# --- checking the answer --------------------------------------------------------------------
+
+
+PLAN = {"terms": [{"term": "1274", "codes": ["COMP SCI 577"]},
+                  {"term": "1282", "codes": ["COMP SCI 520"]}], "programs": [SLUG]}
+
+
+@needs_mysql
+def test_placeholders_fill_from_their_own_store(people: People) -> None:
+    """A simulation that would change the program never leaks into `audit:` placeholders."""
+    answer = ("Now: {{audit:illustrative:x}} of {{audit:illustrative:y}}, "
+              "{{audit:illustrative:status}}. With the plan: {{plan:illustrative:x}} of "
+              "{{plan:illustrative:y}} over {{plan:terms}} terms. Theory is "
+              "{{req:illustrative:theory:status}}.")
+    out, _ = ask([turn(("run_audit", {"program_slug": SLUG}), ("simulate_plan", PLAN)),
+                  turn(submit(answer, draft_plan=PLAN))])
+    with Session(get_engine()) as s:
+        real = student.audit(s, user(s), SLUG)
+        planned, _ = tools.planned_courses(s, [tools.PlanTerm(**t) for t in PLAN["terms"]])
+        projected = student.audit(s, user(s), SLUG, planned)
+    assert real is not None and projected is not None
+    assert real.x_of_y.x != projected.x_of_y.x  # the fixture plan really changes the count
+    label = {"satisfied": "Satisfied", "in_progress": "In progress",
+             "needs_review": "Needs review", "not_yet": "Not yet"}
+    theory = next(n for n in real.requirements if n.id == "theory")
+    assert [x["text"] for x in out["sentences"]] == [
+        f"Now: {real.x_of_y.x} of {real.x_of_y.y}, {label[real.status]}.",
+        f"With the plan: {projected.x_of_y.x} of {projected.x_of_y.y} over 2 terms.",
+        f"Theory is {label[theory.status]}."]
+    assert all(x["verified"] for x in out["sentences"])
+
+
+@needs_mysql
+def test_a_passing_plan_card_shows_engine_numbers(people: People) -> None:
+    out, _ = ask([turn(submit("This plan finishes it.", draft_plan=PLAN))])
+    assert out["plan_dropped_reason"] is None
+    card = out["plan"]
+    with Session(get_engine()) as s:
+        planned, _ = tools.planned_courses(s, [tools.PlanTerm(**t) for t in PLAN["terms"]])
+        projected = student.audit(s, user(s), SLUG, planned)
+    assert projected is not None
+    [prog] = card["programs"]
+    assert (prog["x"], prog["y"], prog["status"]) == \
+        (projected.x_of_y.x, projected.x_of_y.y, projected.status)
+    assert [t["term"] for t in card["terms"]] == ["1274", "1282"]
+
+
+@pytest.mark.parametrize(("plan", "reason"), [
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 999"]}], "programs": [SLUG]},
+     "COMP SCI 999 is not a course"),
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 300"]}], "programs": [SLUG]},
+     "COMP SCI 300 is not a course"),  # inactive
+    ({"terms": [{"term": "1272", "codes": ["COMP SCI 577"]}], "programs": [SLUG]},
+     "already started"),
+    ({"terms": [{"term": "1276", "codes": ["COMP SCI 577"]},
+                {"term": "1274", "codes": ["COMP SCI 520"]}], "programs": [SLUG]},
+     "out of order"),
+    ({"terms": [{"term": t, "codes": ["COMP SCI 577"]}
+                for t in ("1274", "1276", "1282", "1284", "1286", "1292", "1294")],
+      "programs": [SLUG]}, "more than 6 terms"),
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 577"] * 9}], "programs": [SLUG]},
+     "more than 8 courses"),
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 400"]}], "programs": [SLUG]},
+     "already on your record"),
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 577"]}], "programs": ["nope"]},
+     "not a published program"),
+])
+@needs_mysql
+def test_plan_checks_drop_bad_plans(people: People, plan: dict, reason: str) -> None:
+    add(people.a, "900400", "1264")
+    out, _ = ask([turn(submit("A plan.", draft_plan=plan))])
+    assert out["status"] == "answered" and out["plan"] is None
+    assert out["plan_dropped_reason"].startswith(advisor.PLAN_DROPPED)
+    assert reason in out["plan_dropped_reason"]
+
+
+@needs_mysql
+def test_repeatable_course_on_the_record_may_be_planned(people: People) -> None:
+    add(people.a, "900390", "1264")
+    plan = {"terms": [{"term": "1274", "codes": ["COMP SCI 390"]}], "programs": [SLUG]}
+    out, _ = ask([turn(submit("Again.", draft_plan=plan))])
+    assert out["plan"] is not None
+
+
+@needs_mysql
+def test_citations_use_engine_labels_and_drop_unknown_ones(people: People) -> None:
+    cited = [{"program_slug": SLUG, "requirement_id": "theory"},
+             {"program_slug": SLUG, "requirement_id": "made_up"}]
+    out, _ = ask([turn(("run_audit", {"program_slug": SLUG})), turn(submit("See.", cited=cited))])
+    [c] = out["citations"]
+    assert c["requirement_id"] == "theory" and c["program_name"] == "Illustrative program"
+    assert "projected" not in c["label"]
+
+
+@needs_mysql
+def test_steps_are_written_by_code(people: People) -> None:
+    out, _ = ask([turn(("run_audit", {"program_slug": SLUG}), ("run_audit", {"program_slug": "x"}),
+                       ("check_prereqs", {"code": "cs 577", "term": "1274"})), turn(submit())])
+    assert out["steps"] == ["Audited Illustrative program", "Audited x (failed: not_found)",
+                            "Checked prerequisites for cs 577 in Spring 2027"]
+
+
+# --- limits and storage ---------------------------------------------------------------------
+
+
+@needs_mysql
+def test_the_21st_question_in_an_hour_is_refused_without_a_model_call(people: People) -> None:
+    with Session(get_engine()) as s:
+        u = user(s)
+        s.add_all(AdvisorRun(user_id=u.id, question="q", status="answered", model_id="m",
+                             prompt_version="p", tool_calls=[],
+                             created_at=utcnow() - timedelta(minutes=5)) for _ in range(20))
+        s.commit()
+    model = MockModel([])
+    with Session(get_engine()) as s, pytest.raises(advisor.QuestionRefused) as exc:
+        advisor.ask(s, user(s), "Another one?", model, today=TODAY)
+    assert exc.value.status == 429 and model.calls == []
+
+
+@needs_mysql
+def test_parallel_questions_stop_at_twenty(people: People) -> None:
+    accepted: list[int] = []
+
+    def one() -> None:
+        with Session(get_engine()) as s:
+            try:
+                advisor.start_run(s, user(s), "q", "mock")
+                accepted.append(1)
+            except advisor.QuestionRefused:
+                pass
+
+    threads = [threading.Thread(target=one) for _ in range(25)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(accepted) == 20
+
+
+@needs_mysql
+def test_interrupted_runs_become_unavailable(people: People) -> None:
+    with Session(get_engine()) as s:
+        advisor.start_run(s, user(s), "q", "mock")
+        assert advisor.fail_interrupted(s) == 1
+        run = s.scalars(select(AdvisorRun)).one()
+        assert (run.status, run.error) == ("unavailable", "interrupted")
+
+
+@needs_mysql
+def test_route_refuses_long_questions_and_falls_back_without_a_script(people: People) -> None:
+    r = people.a.post("/api/advisor/ask", headers=WEB, json={"question": "x" * 1001})
+    assert r.status_code == 422
+    r = people.a.post("/api/advisor/ask", headers=WEB, json={"question": "Am I on track?"})
+    assert r.status_code == 200 and r.json()["status"] == "unavailable"
+    with Session(get_engine()) as s:
+        assert s.scalar(select(func.count()).select_from(AdvisorRun)) == 1
+    assert people.admin.post("/api/advisor/ask", headers=WEB,
+                             json={"question": "Hi"}).status_code == 403
