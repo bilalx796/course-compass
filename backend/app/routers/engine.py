@@ -33,7 +33,7 @@ def engine_json(model) -> Response:  # noqa: ANN001
 @router.get("/api/programs", response_model=list[ProgramSummary])
 def programs(db: Db) -> list[ProgramSummary]:
     return [ProgramSummary(slug=p.slug, name=p.name, type=p.type, catalog_year=p.catalog_year,
-                           declared_name=p.declared_name)
+                           declared_name=p.declared_name, source_url=p.source_url)
             for p in (r.document.program for r in published_programs(db))]
 
 
