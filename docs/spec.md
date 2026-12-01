@@ -535,7 +535,8 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** agreed design, not built yet. Owner: Runyu. Reviewer: Bilal.
+**Status:** steps 1–2 built; step 3a (API integration) designed, not built yet. Owner: Runyu.
+Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
 error format and pass-through of engine output are in [API → Conventions](#conventions). This
@@ -563,15 +564,37 @@ nothing and pass. `strict` is on. Check: put a deliberate type error in a file u
 | `pages/` | One file per screen in the [Screens](#screens) table, plus `NotFound` |
 | `styles/` | `global.css`: the color, spacing and type variables and base styles |
 
-**Types.** Written by hand in `api/types.ts` from this spec's tables ([Endpoints](#endpoints),
-[Engine interface](#engine-interface)), never from the mock-ups. The fixtures in `mocks/` are `.ts`
-files typed with these types (for example `satisfies Me`), so `tsc` checks them too. Credit fields
-follow [API → Conventions](#conventions): numbers, except the display string `credits` in course
-search and course detail. Generating types from `/api/openapi.json` with `openapi-typescript` (the
-script, and where the generated file lives) is decided in a later step, API integration. Today the
-OpenAPI document has no success schema for the endpoints that return engine output
-(`/api/audit/{slug}`, `/api/discovery`, `/api/prereqs`, `/api/plans/project`,
-`/api/plans/would-count`), so those stay hand-written until the backend declares one.
+**Types.** Generated from the API's OpenAPI document, never from the mock-ups (from step 3a; steps
+1–2 used hand-written types). One committed snapshot feeds both steps, so each CI check covers one:
+
+1. **Export.** `frontend/src/api/openapi.json` is the committed snapshot of `app.openapi()`, written
+   by the backend's export command (built without a server or database, so the dev-only
+   `/api/openapi.json` route isn't needed). Keys sorted, 2-space indent, a final newline, so a diff
+   shows only real API changes. **Backend CI** fails if `app.openapi()` differs from the snapshot
+   (Bilal's test). That test lands in the same MR as the snapshot file or after it, never before
+   (without the file it can only fail). **Open, for Bilal:** where the export command lives and who
+   adds it; until it is decided, 3a's MR names the command it used.
+2. **Generate.** `npm run gen:types` runs `openapi-typescript` (a devDependency, exact version
+   pinned so its output is stable) on that snapshot and writes `src/api/generated.ts`, also
+   committed. **Frontend CI** runs `npm run gen:types`, then `git diff --exit-code
+   src/api/generated.ts`, so a snapshot change without regenerated types fails.
+
+After an API change: export, `npm run gen:types`, commit both files. `api/types.ts` keeps the names
+the code imports (`Me`, `RecordEntry`, `RecordList`, `CourseDetail`, …) as aliases of the generated
+schemas (`CourseSearchResult` is the API's `CourseHit`, `RecordEntry` its `RecordOut`), so callers
+don't change. What stays hand-written there:
+
+- `GRADES`, a runtime list for the grade select. A type-level check ties it to the generated
+  `RecordIn` grade values both ways, so a grade added or removed on either side fails `tsc`.
+- `ErrorBody`, the [error format](#conventions), which the OpenAPI document doesn't describe.
+- **Until the API tightens it (open, step 3a):** `RecordOut.status` and `grade` are plain strings in
+  the API's response model, though only `RecordIn`'s values occur. `RecordEntry` narrows them to
+  `EntryStatus` and `Grade | null` by hand, with a comment naming this gap.
+
+The fixtures in `mocks/` are `.ts` files typed with these types (for example `satisfies Me`), so
+`tsc` checks them against the real API's shapes too. Credit fields follow
+[API → Conventions](#conventions): numbers, except the display string `credits` in course search
+and course detail.
 
 **`api.ts` errors.** Every failure is thrown as one `ApiError` with `status`, `code`, `message` and,
 for 422, `fields`:
@@ -652,6 +675,56 @@ for 422, `fields`:
 
   A 401 from any other request of the current session is also an expiry: the query client's global
   error handler (on queries and mutations) ends the session.
+- **Expected user** (from step 3a; the API side is `X-Compass-User` in
+  [API → Conventions](#conventions)).
+  - **Which requests carry it.** `api.ts` adds `X-Compass-User: <cached ["me"] id>` to a request
+    only when all of these hold: it is inside the session (not `outsideSession`, so never sign-in,
+    sign-up or sign-out); its route requires a signed-in user; and it isn't `GET /api/me`. So the
+    anonymous `GET /api/demo-accounts` (and `GET /api/health`) never carry it. The exceptions are one
+    list in `api.ts`, next to a comment naming the backend's own exempt list. With nothing in
+    `["me"]` yet (the first load), no header is sent; the server allows that.
+  - **On 409 `user_mismatch`** (from any request of the current session, read or write; a stale one
+    is dropped as usual), the global error handler starts an **account check**, at most one at a
+    time (another `user_mismatch` while one runs joins it):
+    1. At once, the protected route subtree stops rendering: no layout, no page, nothing of the
+       old account's private data on screen. In its place: the app-level notice *"You're signed in
+       to a different account in another tab. Checking which account…"* The cache is kept until
+       the outcome is known. **Unmounting discards the pages' local state**, including unsaved
+       form input (a half-filled *Add a course*, an unsaved declared-programs selection), in every
+       outcome below, the same user included. That is accepted: nothing of a possibly wrong
+       account may stay on screen.
+    2. **One `/api/me` request, with no automatic retry.** The check fetches `["me"]` once, with
+       retries off for this fetch only (`queryClient.fetchQuery` with `retry: false`, cancelling a
+       fetch in flight). Normal background revalidation (focus, reconnect, guard mount) keeps the
+       Retries rule below, unchanged. The result goes through the table above:
+
+       | `/api/me` answers | Does | Notice afterwards |
+       |---|---|---|
+       | A user with a different `id` | The account change (end the session, set the new user, stay on the URL if the new role may see it, else the role's home) | *"Another tab signed in as <username>. This tab now shows that account."* |
+       | 401 | The expiry: end the session, `/signin` | None (the sign-in page explains itself) |
+       | The same `id` (another tab switched away and back) | The subtree renders again (fresh: its earlier local state is gone); pages refetch as usual | *"Your last action didn't go through because the account changed in another tab. Check and try again."* |
+       | Any other error (network, `timeout`, 5xx, `bad_response`) | The protected pages **stay hidden**: the account on screen is in doubt | *"Can't confirm which account is signed in."* with a *Retry* button |
+
+       *Retry* is the only way out of the last row, short of signing in or out: it runs the same
+       single fetch again (one request per click, no automatic retry) and applies the same table.
+       While it runs, the notice reads *"Checking which account…"* and *Retry* is disabled.
+       Background revalidation of `["me"]` meanwhile doesn't end the check: the pages come back only
+       through this table.
+
+    The notice sits above the layouts, outside the subtree that ending a session resets, so it
+    survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is
+    cleared by any sign-in or sign-out.
+  - **Nothing is retried automatically.** The rejected request changed nothing on the server, and
+    no code sends it again: mutations don't retry (above), queries don't retry a 4xx, and after an
+    account change the page that sent it is gone. The user repeats the action if they still want
+    it.
+  - **Shown only in the global notice.** The `user_mismatch` message never appears in a page's own
+    error spot (a form's error line, a page's error-and-*Retry* state, a field). Every page and
+    form error handler checks for `code === "user_mismatch"` right after `stale` and shows nothing
+    for it, leaving it to the global handler and the notice. Unlike `stale`, it still reaches the
+    global handler, which starts the account check.
+  - Declared programs keep their own generation and user checks (step 2): they catch an account
+    change seen through `/api/me` before the request is even sent.
 - A 401 from `POST /api/auth/signin` (`wrong_credentials`) or from sign-up is a form error: the
   form shows its message and the session doesn't change.
 - **Retries.** Queries don't retry an `ApiError` with a 4xx status or `code: "stale"`; other errors
@@ -779,8 +852,54 @@ with My record and Degree audit.
 
 **Remembered page.** Routes use `createBrowserRouter`. When the guard sends a signed-out user to
 `/signin`, it navigates with `replace` and router state `{ from: location }`. After sign-in the app
-goes to `from`'s pathname, search and hash if the new role may see it. Nothing is kept outside
-router state. React Router keeps router state in the browser's history entry, so it survives a
+goes to `from`'s pathname, search and hash only if the target passes the check below; otherwise to
+the role's home page. Nothing is kept outside router state.
+
+**Target check** (from step 3a; it closes React Router's open-redirect advisory, which applies
+because sign-in navigates to a remembered path). One function decides, and every place that asks
+"may this role see this URL" uses it: sign-in and sign-up, a signed-in user on `/signin`, and the
+account change's "stay on the URL". The pathname is accepted only if all of these hold:
+
+1. it starts with `/` and not with `//`;
+2. it contains no backslash, raw or percent-encoded (`%5C`, any case);
+3. it matches one of the app's own route patterns, **for that role**, with React Router's
+   `matchRoutes`. The patterns are one list per role, the same list the router is built from, so
+   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/discover`, `/advisor`,
+   `/planner`, `/planner/:id`. Admin: `/admin`, `/admin/versions/:id`, `/admin/imports/:id`. `/`,
+   `/signin` and the not-found catch-all are never targets.
+
+Today's prefix test (`canSee`: "is or starts with `/record`…") is replaced by this check, so
+`/record/anything` or `/admin/x/y` now go home instead of to *"Page not found."* If the pathname
+passes, `search` and `hash` are kept as they are when each is empty or starts with `?` or `#`
+respectively; one that doesn't is dropped and the rest is kept. They can't change the origin once
+the pathname is a known in-app route.
+
+Today the guard only remembers URLs that already matched a route, so the check is mostly a second
+line: it matters when router state comes from anywhere else (it lives in `history.state`, which
+any script on the page can write and a reload keeps) or when a later change remembers more.
+
+- **Check: remembered page** (`npm run dev:mock`). A URL reachable by opening it signed out:
+  `/discover?x=1#y` → sign in as `mock_student_a` → `/discover?x=1#y`; `/admin` → sign in as
+  `mock_student_a` → `/record` (wrong role). The rest can't be reached that way (an unknown path
+  renders *"Page not found."* and is never remembered, and a browser turns a typed backslash into
+  a slash), so the check writes the router state itself: on `/signin`, signed out, run
+  `history.replaceState({ usr: { from: { pathname: P, search: S, hash: H } }, key: "check", idx: 0 }, "", "/signin")`,
+  reload, sign in as `mock_student_a`, and expect:
+
+  | `P` | `S`, `H` | Expect |
+  |---|---|---|
+  | `/audit/cs-bs` | `?x=1`, `#y` | `/audit/cs-bs?x=1#y` |
+  | `//evil.example` | empty | `/record` |
+  | `/\evil.example` | empty | `/record` |
+  | `/record\evil` | empty | `/record` |
+  | `/%5cevil.example` | empty | `/record` |
+  | `/record/extra` | empty | `/record` |
+  | `/signin` | empty | `/record` |
+  | `/discover` | `x=1` (no `?`), `#y` | `/discover#y` (the bad search dropped) |
+
+  The same table also runs without a browser round trip through `__mock.targetFor(role, location)`
+  (mock mode only), which calls the check directly; and with `mock_admin`, `/admin/versions/7`
+  stays and `/discover` goes to `/admin`. React Router keeps router state in the browser's history entry, so it survives a
 reload of `/signin`. Only the URL is kept, never data: the page loads fresh for the user who
 signed in.
 
@@ -836,6 +955,9 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     <username>* button that signs in with that password through `signInWith()`, disabled like
     the submit buttons. If the request fails, the panel says *"Demo accounts aren't available
     right now."* and the forms still work; with an empty `accounts` list the panel is hidden.
+    `password` is `null` when the server has no demo seed file (step 3a, from the API's response
+    model): the panel then lists the usernames without buttons and says *"Demo password not
+    available."*
 - **My record** (`/record`, screen 2). Data and caching:
 
   | Query key | Request | Notes |
@@ -917,8 +1039,9 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   the account change of Signed-in state instead.
 - **Decided (with Bilal): reads and writes from a tab showing another account.** The API now
   refuses a request whose expected user doesn't match the session: see `X-Compass-User` in
-  [API → Conventions](#conventions). `api.ts` sends the header on every signed-in request and
-  treats `user_mismatch` as an account change. The problem it closes: the session is a
+  [API → Conventions](#conventions). The frontend side (which requests carry the header, and the
+  account check on `user_mismatch`) is Expected user in Signed-in state, built in step 3a. The
+  problem it closes: the session is a
   cookie shared by every tab. If another tab signs in as a different user, this tab's requests
   carry the new user's cookie while it still shows the old one:
   - **Writes:** a record or declared-programs write changes the new user's data.
@@ -960,7 +1083,75 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   5. `__mock.release("GET /api/record")` (A's held response). Expect the table and the summary
      unchanged, and no A entry anywhere in `__mock.cache()`.
 
-**Build order.** Each part is one MR:
+**Step 3a: API integration.** One small MR, no new screen: it moves the built screens from mocks
+to the real API, now that the backend routes are on `main`. It adds generated types (Types),
+the expected-user header and account check (Signed-in state → Expected user), and the
+remembered-page target check (Remembered page). `npm run dev` already proxies to the API, so the
+switch itself needs no code.
+
+- **Mocks.** The mock transport applies the API's expected-user rule: on a route that needs a
+  signed-in user, other than `GET /api/me` and sign-out, a request whose `X-Compass-User` differs
+  from the mock session's user gets 409 `user_mismatch` and changes nothing. `__mock.switchUser`
+  (another tab signed in) is therefore enough to cause it. The fixtures pick up the fields the real
+  API has and the hand-written types lacked (course detail's `course_id`, `requisites_note`,
+  `note`, typed `breadths` and `level`; a nullable demo `password`).
+- **New mock controls:**
+
+  | Control | Does |
+  |---|---|
+  | `__mock.lastHeaders("GET /api/record")` | The request headers of the latest matching request, names lower-cased |
+  | `__mock.targetFor("student", {pathname, search, hash})` | Runs the remembered-page target check directly and returns the URL it would go to |
+
+- **Check: expected user** (one tab, `npm run dev:mock`; `mock_student_a` is A, `mock_student_b`
+  is B):
+  1. **Headers.** Sign in as A, open `/record`. `__mock.lastHeaders("GET /api/record")` has
+     `x-compass-user` equal to A's `id`; `GET /api/me` and `POST /api/auth/signin` have none. Sign
+     out: `POST /api/auth/signout` and the next `GET /api/demo-accounts` have none.
+  2. **A read.** Sign in as A, open `/discover`. `__mock.switchUser("mock_student_b")`,
+     `__mock.hold("GET /api/me")`, then open `/record`: its queries get 409. Expect at once: no
+     table, no A username, no A entry on the page, the *"Checking which account…"* notice, and
+     exactly one new `GET /api/me` in `__mock.requests()` although two queries were refused.
+     `__mock.release()`: B's username, B's entries only, the *"Another tab signed in as
+     mock_student_b…"* notice, nothing of A's in `__mock.cache()`.
+  3. **A write.** Sign in as A, open `/record`, fill *Add a course*, run
+     `__mock.switchUser("mock_student_b")`, submit. Expect one `POST /api/record` in
+     `__mock.requests()` (not retried), B's record unchanged, no error line on the form (the
+     message is only in the notice), and the page then showing B with the notice.
+  4. **Same user.** As A on `/record`, `__mock.failNext("POST /api/record", {status: 409, code:
+     "user_mismatch", message: "You're signed in as a different account in another tab."})`, add a
+     course. Expect A's page back with the *"didn't go through"* notice, no new entry, one `POST`,
+     and an empty *Add a course* form (its unsaved input was discarded).
+  5. **Can't tell, then Retry.** As A, `__mock.switchUser("mock_student_b")`,
+     `__mock.failNext("GET /api/me", "network")`, open `/record`. Expect the page hidden with
+     *"Can't confirm which account is signed in."* and *Retry*, and exactly one `GET /api/me` since
+     the 409 in `__mock.requests()`; wait 10 seconds and expect still one (no automatic retry) and
+     the page still hidden. Switch to another browser tab and back: background revalidation runs as
+     usual, and the page stays hidden. `__mock.failNext("GET /api/me", "network")` again, click
+     *Retry*: one more `GET /api/me`, still hidden. Click *Retry* once more: B's page.
+- **Check: real API** (`docker compose up`, `npm run dev`).
+  1. **One tab.** Sign in as a seeded demo student: the record shows the seeded entries; add, edit
+     and delete an entry; save declared programs; sign out.
+  2. **Two tabs, a read and a write refused.** Use two browser windows side by side, both
+     visible, with DevTools' Network panel open in window 1 (or two Playwright pages in one
+     browser context, logging responses). Window 1 must not lose and regain visibility during the
+     run: that would trigger focus revalidation, and an account switch reached that way does
+     **not** pass this check.
+     - **Read:** window 1 signs in as demo student A and opens `/discover`. Window 2 signs in as
+       demo student B. In window 1, click *My record*. Expect in window 1's log: `GET /api/record`
+       sent with `X-Compass-User: <A's id>` and answered **409** with `code: "user_mismatch"`; no
+       `GET /api/me` between window 2's sign-in and that 409; then one `GET /api/me` (the account
+       check) answering B; window 1 now shows B with the notice.
+     - **Write:** window 1 now shows B on `/record`. Window 2 signs in as A again. In window 1,
+       fill *Add a course* and submit. Expect: `POST /api/record` sent once with
+       `X-Compass-User: <B's id>` and answered **409** `user_mismatch`; no second `POST
+       /api/record` afterwards (not replayed); window 1 then shows A with the notice; and A's record
+       (reload window 2) doesn't contain the course.
+
+     If the log shows the switch arriving through a `GET /api/me` before the 409, the run proves
+     nothing about the header: repeat it without the visibility change.
+
+**Build order.** Each part is one small MR, holding its own spec additions and its code (spec
+commit first); a Goldfish test only where the spec for it is thin:
 
 1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
    form (username and password → `POST /api/auth/signin`). Mocks for the auth endpoints, `/api/me`
@@ -998,9 +1189,15 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
    - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
    - the earlier checks still pass, and so does Check: record data after an expiry;
    - `npx tsc --noEmit`, `npm run build` and the marker scan pass.
-3. **Degree audit and Explore programs.**
-4. **Advisor**, then **Planner**.
-5. **Admin: programs and rule review.**
+3. **Step 3, one MR per part:**
+   - **3a. API integration** (Step 3a, above). It is done when the Check: expected user, the
+     Check: remembered page and the Check: real API pass; the earlier checks still pass in mock
+     mode; `npm run gen:types` leaves `generated.ts` unchanged; and `npx tsc --noEmit`, `npm run
+     build` and the marker scan pass.
+   - **3b. Degree audit** (screen 3).
+   - **3c. Explore programs** (screen 4).
+4. **Advisor** (screen 5), then **Planner** (screen 6, including *Open in planner*), each its own MR.
+5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
 
 ### Changes from the mock-ups
 
@@ -3719,3 +3916,19 @@ changed from your plan and why.
   model, so the frontend can generate types.
 - **Acceptance → Program discovery:** `backend/tests/api/fixtures/demo_discovery.json` holds the
   hand-worked discovery for the four demo students across the four seeded programs.
+- **Screens → Frontend structure, step 3a (API integration):** types are generated with
+  `openapi-typescript` from a committed snapshot of `app.openapi()` (`frontend/src/api/openapi.json`),
+  and backend and frontend CI each check one step (export, generate). `api.ts` sends
+  `X-Compass-User` on signed-in requests except the API's exemptions; a 409 `user_mismatch` hides
+  the protected pages at once, shows an app-level notice while `/api/me` confirms the account, and
+  never retries the refused request. The remembered page is accepted only if it matches one of the
+  role's own routes and has no leading `//` or backslash (React Router's open-redirect advisory,
+  agreed with Bilal); this replaces the prefix test. A `null` demo password hides the *Sign in as*
+  buttons. Build order: the rest of the frontend is split into small MRs (3a, 3b audit, 3c explore,
+  advisor, planner), each with its spec additions; the admin screens are Bilal's. After the
+  goldfish test: the account check's `/api/me` fetch has no automatic retry (background
+  revalidation unchanged), and a failed check keeps the pages hidden until a manual *Retry*; the
+  `user_mismatch` message appears only in the global notice, and unmounting discards unsaved form
+  input; the real-API check must see the 409 on the stale tab's read and write, with no replay,
+  and doesn't pass through a focus revalidation; the backend snapshot test lands with or after the
+  snapshot file, and the export command's owner stays open for Bilal.
