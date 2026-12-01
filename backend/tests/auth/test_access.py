@@ -21,8 +21,9 @@ from app.users import utcnow
 
 from .conftest import PASSWORD, WEB, make_admin, make_client, needs_mysql, settings, signup
 
-# Routes that need no role: sign-up, sign-in and health. Sign-out needs only current_user.
-ALLOW_LIST = {"/api/auth/signup", "/api/auth/signin", "/api/health"}
+# Routes that need no role: sign-up, sign-in, health and demo accounts. Sign-out needs only
+# current_user.
+ALLOW_LIST = {"/api/auth/signup", "/api/auth/signin", "/api/health", "/api/demo-accounts"}
 SIGNED_IN_ONLY = {"/api/auth/signout"}
 
 
