@@ -220,14 +220,14 @@ def audit_program(
         for k, c in enumerate(checks.items)
     ]
 
-    # Notes are rules the engine does not check: met only in R, so always Needs review.
+    # Notes are rules the engine does not check: met only in R, so always Needs review. They are
+    # shown and set the flag, but don't count toward the program's status (spec: Statuses).
     note_status = status_from({"C": False, "P": False, "R": True})
     notes = [NoteResult(id=x.id, text=x.text, status=note_status) for x in doc.notes]
     status = status_from({
         s: req.all_top_level_met(s)
         and all(r.met and (not c.unsure or s == "R")
                 for r, c in zip(per_scenario[s], checks.items, strict=True))
-        and (not doc.notes or s == "R")
         for s in SCENARIOS
     })
 
