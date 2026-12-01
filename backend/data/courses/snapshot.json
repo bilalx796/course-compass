@@ -1,13 +1,42 @@
 {
   "schema_version": 1,
   "source": "guide",
-  "fetched_at": "2026-12-01T02:15:43Z",
+  "fetched_at": "2026-12-01T02:34:11Z",
   "subjects": {
-    "COMP SCI": "2026-12-01T02:15:43Z",
-    "MATH": "2026-12-01T02:15:43Z",
-    "STAT": "2026-12-01T02:15:43Z"
+    "COMP SCI": "2026-12-01T02:34:11Z",
+    "MATH": "2026-12-01T02:34:11Z",
+    "STAT": "2026-12-01T02:34:11Z"
   },
   "courses": [
+    {
+      "course_id": "guide:B M E 325",
+      "codes": [
+        {
+          "code": "B M E 325",
+          "subject_short": "B M E",
+          "catalog_number": "325",
+          "is_primary": true
+        }
+      ],
+      "title": "APPLIED STATISTICS FOR BIOMEDICAL ENGINEERS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Learn and apply the fundamentals of descriptive and inferential statistics to analyze data and present the results in appropriate graphical formats. Emphasis will be on applications commonly encountered in biomedical engineering including t-tests, linear regression, analysis of variance, diagnostic tests, ROC curves, and methods for graphing and presenting data. Examples and practice problems will be drawn from biomedical research. Learn how to analyze data and interpret statistical analysis presented in research papers, and will get practical hands-on experience implementing these tools during class in a computer lab setting.",
+      "requisites_text": "Declared in Biomedical Engineering and MATH 222",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1266",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:34:11Z"
+    },
     {
       "course_id": "guide:B M E 915",
       "codes": [
@@ -62,7 +91,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 541",
@@ -100,7 +129,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 542",
@@ -138,7 +167,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 567",
@@ -184,7 +213,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 576",
@@ -222,7 +251,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 609",
@@ -275,7 +304,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 620",
@@ -316,7 +345,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 641",
@@ -362,7 +391,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 642",
@@ -403,7 +432,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 643",
@@ -444,7 +473,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 722",
@@ -488,7 +517,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 727",
@@ -520,7 +549,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 741",
@@ -552,7 +581,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 767",
@@ -584,7 +613,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 768",
@@ -616,7 +645,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 771",
@@ -648,7 +677,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 775",
@@ -680,7 +709,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 776",
@@ -712,7 +741,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 828",
@@ -744,7 +773,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 841",
@@ -782,7 +811,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:B M I 877",
@@ -814,7 +843,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 102",
@@ -860,7 +889,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 200",
@@ -900,7 +929,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 220",
@@ -940,7 +969,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 239",
@@ -972,7 +1001,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 240",
@@ -1018,7 +1047,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 252",
@@ -1059,7 +1088,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 272",
@@ -1094,7 +1123,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 298",
@@ -1126,7 +1155,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 300",
@@ -1166,7 +1195,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 303",
@@ -1195,7 +1224,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 304",
@@ -1230,7 +1259,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 310",
@@ -1265,7 +1294,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 319",
@@ -1291,7 +1320,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 320",
@@ -1331,7 +1360,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 352",
@@ -1374,7 +1403,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 354",
@@ -1420,7 +1449,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 368",
@@ -1452,7 +1481,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 370",
@@ -1481,7 +1510,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 400",
@@ -1521,7 +1550,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 401",
@@ -1565,7 +1594,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 402",
@@ -1600,7 +1629,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 403",
@@ -1638,7 +1667,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 407",
@@ -1673,7 +1702,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 412",
@@ -1713,7 +1742,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 425",
@@ -1762,7 +1791,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 435",
@@ -1809,7 +1838,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 440",
@@ -1838,7 +1867,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 471",
@@ -1884,7 +1913,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 472",
@@ -1925,7 +1954,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 475",
@@ -1977,7 +2006,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 477",
@@ -2006,7 +2035,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 502",
@@ -2044,7 +2073,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 506",
@@ -2085,7 +2114,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 513",
@@ -2131,7 +2160,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 514",
@@ -2177,7 +2206,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 518",
@@ -2224,7 +2253,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 520",
@@ -2264,7 +2293,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 524",
@@ -2316,7 +2345,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 525",
@@ -2374,7 +2403,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 526",
@@ -2412,7 +2441,7 @@
       "last_taught_term": "1204",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 532",
@@ -2461,7 +2490,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 533",
@@ -2504,7 +2533,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 536",
@@ -2544,7 +2573,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 537",
@@ -2584,7 +2613,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 538",
@@ -2619,7 +2648,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 539",
@@ -2663,7 +2692,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 540",
@@ -2703,7 +2732,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 541",
@@ -2738,7 +2767,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 542",
@@ -2770,7 +2799,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 544",
@@ -2810,7 +2839,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 550",
@@ -2845,7 +2874,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 552",
@@ -2888,7 +2917,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 557",
@@ -2920,7 +2949,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 559",
@@ -2952,7 +2981,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 561",
@@ -2990,7 +3019,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 564",
@@ -3030,7 +3059,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 565",
@@ -3062,7 +3091,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 566",
@@ -3094,7 +3123,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 570",
@@ -3129,7 +3158,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 571",
@@ -3161,7 +3190,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 574",
@@ -3201,7 +3230,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 577",
@@ -3241,7 +3270,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 578",
@@ -3276,7 +3305,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 579",
@@ -3314,7 +3343,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 580",
@@ -3354,7 +3383,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 611",
@@ -3386,7 +3415,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 612",
@@ -3418,7 +3447,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 613",
@@ -3450,7 +3479,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 614",
@@ -3482,7 +3511,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 620",
@@ -3517,7 +3546,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 638",
@@ -3557,7 +3586,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 639",
@@ -3589,7 +3618,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 640",
@@ -3621,7 +3650,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 642",
@@ -3653,7 +3682,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 681",
@@ -3685,7 +3714,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 682",
@@ -3717,7 +3746,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 691",
@@ -3749,7 +3778,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 692",
@@ -3781,7 +3810,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 698",
@@ -3813,7 +3842,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 699",
@@ -3845,7 +3874,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 701",
@@ -3871,7 +3900,7 @@
       "last_taught_term": "1204",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 702",
@@ -3897,7 +3926,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 703",
@@ -3923,7 +3952,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 704",
@@ -3949,7 +3978,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 707",
@@ -3981,7 +4010,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 710",
@@ -4007,7 +4036,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 714",
@@ -4039,7 +4068,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 715",
@@ -4071,7 +4100,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 719",
@@ -4103,7 +4132,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 723",
@@ -4135,7 +4164,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 726",
@@ -4179,7 +4208,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 727",
@@ -4211,7 +4240,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 728",
@@ -4249,7 +4278,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 730",
@@ -4287,7 +4316,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 736",
@@ -4313,7 +4342,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 739",
@@ -4339,7 +4368,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 740",
@@ -4365,7 +4394,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 744",
@@ -4391,7 +4420,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 750",
@@ -4423,7 +4452,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 752",
@@ -4455,7 +4484,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 755",
@@ -4487,7 +4516,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 757",
@@ -4519,7 +4548,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 758",
@@ -4545,7 +4574,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 759",
@@ -4595,7 +4624,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 760",
@@ -4627,7 +4656,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 761",
@@ -4659,7 +4688,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 762",
@@ -4685,7 +4714,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 763",
@@ -4717,7 +4746,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 764",
@@ -4743,7 +4772,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 765",
@@ -4769,7 +4798,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 766",
@@ -4801,7 +4830,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 769",
@@ -4827,7 +4856,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 770",
@@ -4865,7 +4894,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 772",
@@ -4891,7 +4920,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 774",
@@ -4917,7 +4946,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 782",
@@ -4949,7 +4978,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 784",
@@ -4975,7 +5004,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 787",
@@ -5001,7 +5030,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 790",
@@ -5027,7 +5056,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 799",
@@ -5053,7 +5082,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 812",
@@ -5079,7 +5108,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 838",
@@ -5105,7 +5134,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 839",
@@ -5131,7 +5160,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 861",
@@ -5169,7 +5198,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 880",
@@ -5195,7 +5224,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 899",
@@ -5221,7 +5250,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 900",
@@ -5247,7 +5276,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 990",
@@ -5273,7 +5302,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:COMP SCI 999",
@@ -5299,7 +5328,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:CURRIC 471",
@@ -5345,7 +5374,33 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
+    },
+    {
+      "course_id": "guide:E C E 331",
+      "codes": [
+        {
+          "code": "E C E 331",
+          "subject_short": "E C E",
+          "catalog_number": "331",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO RANDOM SIGNAL ANALYSIS AND STATISTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to probability, random variables, and random processes. Confidence intervals, introduction to experimental design and hypothesis testing. Statistical averages, correlation, and spectral analysis for wide sense stationary processes. Random signals and noise in linear systems.",
+      "requisites_text": "(E C E 203 or 330) or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:E C E 842",
@@ -5377,7 +5432,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:E C E 888",
@@ -5415,7 +5470,42 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
+    },
+    {
+      "course_id": "guide:ECON 310",
+      "codes": [
+        {
+          "code": "ECON 310",
+          "subject_short": "ECON",
+          "catalog_number": "310",
+          "is_primary": true
+        }
+      ],
+      "title": "STATISTICS: MEASUREMENT IN ECONOMICS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Introduction to analysis of economic data. The techniques of descriptive statistics and statistical inference (hypothesis testing and estimation) as directed toward application in economic research.",
+      "requisites_text": "(ECON 101, 102, or 111) and (MATH 211, 217, or 221)",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:ECON 775",
@@ -5453,7 +5543,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:F&W ECOL 571",
@@ -5491,7 +5581,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:F&W ECOL 572",
@@ -5529,7 +5619,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:HIST SCI 473",
@@ -5575,7 +5665,36 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
+    },
+    {
+      "course_id": "guide:I SY E 210",
+      "codes": [
+        {
+          "code": "I SY E 210",
+          "subject_short": "I SY E",
+          "catalog_number": "210",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO INDUSTRIAL STATISTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to basic probability and statistical tools and methods from an industrial application perspective. Random variables and probability distributions; descriptive statistics; point estimates. Perform hypothesis testing, construct confidence intervals, and understand design of experiments in the context of motivating case studies. Regression and correlation analysis. Focus on applying statistical methods and tools to solve engineering problems. Use of Microsoft Excel to interpret and analyze data.",
+      "requisites_text": "(MATH 211, 217, or 221) or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:I SY E 632",
@@ -5633,7 +5752,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 112",
@@ -5668,7 +5787,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 113",
@@ -5703,7 +5822,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 114",
@@ -5738,7 +5857,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 141",
@@ -5773,7 +5892,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 198",
@@ -5805,7 +5924,7 @@
       "last_taught_term": "1126",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 207",
@@ -5845,7 +5964,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 211",
@@ -5885,7 +6004,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 213",
@@ -5925,7 +6044,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 221",
@@ -5965,7 +6084,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 222",
@@ -6005,7 +6124,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 228",
@@ -6037,7 +6156,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 234",
@@ -6077,7 +6196,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 298",
@@ -6109,7 +6228,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 309",
@@ -6155,7 +6274,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 310",
@@ -6201,7 +6320,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 319",
@@ -6241,7 +6360,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 320",
@@ -6281,7 +6400,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 321",
@@ -6321,7 +6440,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 322",
@@ -6361,7 +6480,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 331",
@@ -6401,7 +6520,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 340",
@@ -6441,7 +6560,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 341",
@@ -6481,7 +6600,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 345",
@@ -6521,7 +6640,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 375",
@@ -6561,7 +6680,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 376",
@@ -6601,7 +6720,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 390",
@@ -6633,7 +6752,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 407",
@@ -6673,7 +6792,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 415",
@@ -6713,7 +6832,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 421",
@@ -6753,7 +6872,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 431",
@@ -6799,7 +6918,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 443",
@@ -6839,7 +6958,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 444",
@@ -6879,7 +6998,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 461",
@@ -6919,7 +7038,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 467",
@@ -6959,7 +7078,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 490",
@@ -6999,7 +7118,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 491",
@@ -7039,7 +7158,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 519",
@@ -7079,7 +7198,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 521",
@@ -7119,7 +7238,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 522",
@@ -7159,7 +7278,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 531",
@@ -7194,7 +7313,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 535",
@@ -7234,7 +7353,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 540",
@@ -7274,7 +7393,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 541",
@@ -7314,7 +7433,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 542",
@@ -7354,7 +7473,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 551",
@@ -7394,7 +7513,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 552",
@@ -7434,7 +7553,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 561",
@@ -7474,7 +7593,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 567",
@@ -7514,7 +7633,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 570",
@@ -7554,7 +7673,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 571",
@@ -7600,7 +7719,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 607",
@@ -7640,7 +7759,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 616",
@@ -7680,7 +7799,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 619",
@@ -7715,7 +7834,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 621",
@@ -7755,7 +7874,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 623",
@@ -7795,7 +7914,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 627",
@@ -7830,7 +7949,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 629",
@@ -7870,7 +7989,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 635",
@@ -7905,7 +8024,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 681",
@@ -7937,7 +8056,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 682",
@@ -7969,7 +8088,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 691",
@@ -8001,7 +8120,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 692",
@@ -8033,7 +8152,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 698",
@@ -8065,7 +8184,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 699",
@@ -8097,7 +8216,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 703",
@@ -8123,7 +8242,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 704",
@@ -8149,7 +8268,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 705",
@@ -8175,7 +8294,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 709",
@@ -8207,7 +8326,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 710",
@@ -8239,7 +8358,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 716",
@@ -8265,7 +8384,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 717",
@@ -8291,7 +8410,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 718",
@@ -8317,7 +8436,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 719",
@@ -8343,7 +8462,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 720",
@@ -8369,7 +8488,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 721",
@@ -8395,7 +8514,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 722",
@@ -8421,7 +8540,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 725",
@@ -8447,7 +8566,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 733",
@@ -8479,7 +8598,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 734",
@@ -8511,7 +8630,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 735",
@@ -8537,7 +8656,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 740",
@@ -8563,7 +8682,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 741",
@@ -8589,7 +8708,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 742",
@@ -8615,7 +8734,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 746",
@@ -8641,7 +8760,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 747",
@@ -8667,7 +8786,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 748",
@@ -8693,7 +8812,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 749",
@@ -8719,7 +8838,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 750",
@@ -8745,7 +8864,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 751",
@@ -8771,7 +8890,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 752",
@@ -8797,7 +8916,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 753",
@@ -8823,7 +8942,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 758",
@@ -8849,7 +8968,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 761",
@@ -8875,7 +8994,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 763",
@@ -8901,7 +9020,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 764",
@@ -8927,7 +9046,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 765",
@@ -8953,7 +9072,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 770",
@@ -8979,7 +9098,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 771",
@@ -9005,7 +9124,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 773",
@@ -9031,7 +9150,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 776",
@@ -9057,7 +9176,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 790",
@@ -9083,7 +9202,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 801",
@@ -9109,7 +9228,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 803",
@@ -9141,7 +9260,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 807",
@@ -9167,7 +9286,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 821",
@@ -9193,7 +9312,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 823",
@@ -9219,7 +9338,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 825",
@@ -9245,7 +9364,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 826",
@@ -9271,7 +9390,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 827",
@@ -9297,7 +9416,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 828",
@@ -9323,7 +9442,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 833",
@@ -9355,7 +9474,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 843",
@@ -9381,7 +9500,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 844",
@@ -9407,7 +9526,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 845",
@@ -9433,7 +9552,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 846",
@@ -9459,7 +9578,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 847",
@@ -9485,7 +9604,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 848",
@@ -9511,7 +9630,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 849",
@@ -9537,7 +9656,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 851",
@@ -9563,7 +9682,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 853",
@@ -9589,7 +9708,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 856",
@@ -9615,7 +9734,7 @@
       "last_taught_term": "1222",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 858",
@@ -9641,7 +9760,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 863",
@@ -9667,7 +9786,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 865",
@@ -9693,7 +9812,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 873",
@@ -9719,7 +9838,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 890",
@@ -9745,7 +9864,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 900",
@@ -9771,7 +9890,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 921",
@@ -9797,7 +9916,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 941",
@@ -9823,7 +9942,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 951",
@@ -9849,7 +9968,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 96",
@@ -9875,7 +9994,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 967",
@@ -9901,7 +10020,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 975",
@@ -9927,7 +10046,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:MATH 990",
@@ -9953,7 +10072,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 240",
@@ -9993,7 +10112,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 301",
@@ -10033,7 +10152,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 303",
@@ -10073,7 +10192,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 304",
@@ -10113,7 +10232,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 305",
@@ -10153,7 +10272,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 311",
@@ -10193,7 +10312,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 312",
@@ -10233,7 +10352,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 324",
@@ -10268,7 +10387,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 333",
@@ -10308,7 +10427,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 340",
@@ -10348,7 +10467,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 349",
@@ -10388,7 +10507,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 351",
@@ -10428,7 +10547,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 360",
@@ -10460,7 +10579,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 361",
@@ -10492,7 +10611,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 371",
@@ -10532,7 +10651,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 405",
@@ -10572,7 +10691,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 411",
@@ -10612,7 +10731,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 421",
@@ -10652,7 +10771,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 424",
@@ -10692,7 +10811,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 433",
@@ -10732,7 +10851,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 436",
@@ -10772,7 +10891,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 441",
@@ -10812,7 +10931,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 443",
@@ -10852,7 +10971,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 451",
@@ -10892,7 +11011,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 453",
@@ -10932,7 +11051,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 456",
@@ -10972,7 +11091,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 461",
@@ -11007,7 +11126,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 479",
@@ -11042,7 +11161,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 575",
@@ -11077,7 +11196,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 601",
@@ -11109,7 +11228,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 602",
@@ -11135,7 +11254,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 605",
@@ -11161,7 +11280,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 606",
@@ -11187,7 +11306,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 609",
@@ -11219,7 +11338,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 610",
@@ -11256,7 +11375,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 611",
@@ -11282,7 +11401,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 612",
@@ -11308,7 +11427,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 613",
@@ -11334,7 +11453,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 615",
@@ -11360,7 +11479,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 627",
@@ -11386,7 +11505,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 628",
@@ -11412,7 +11531,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 678",
@@ -11438,7 +11557,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 679",
@@ -11470,7 +11589,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 681",
@@ -11502,7 +11621,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 682",
@@ -11534,7 +11653,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 698",
@@ -11566,7 +11685,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 699",
@@ -11598,7 +11717,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 701",
@@ -11624,7 +11743,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 703",
@@ -11650,7 +11769,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 760",
@@ -11676,7 +11795,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 761",
@@ -11702,7 +11821,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 771",
@@ -11728,7 +11847,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 772",
@@ -11754,7 +11873,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 780",
@@ -11780,7 +11899,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 801",
@@ -11806,7 +11925,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 849",
@@ -11832,7 +11951,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 990",
@@ -11858,7 +11977,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 992",
@@ -11884,7 +12003,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     },
     {
       "course_id": "guide:STAT 998",
@@ -11910,7 +12029,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:34:11Z"
     }
   ]
 }
