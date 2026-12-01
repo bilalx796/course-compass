@@ -1,0 +1,9 @@
+{
+  "password": "compass-demo-2026",
+  "students": [
+    {"username": "demo_cs_early", "declared_programs": [], "record": []},
+    {"username": "demo_cs_mid", "declared_programs": [], "record": []},
+    {"username": "demo_cs_senior", "declared_programs": [], "record": []},
+    {"username": "demo_explorer", "declared_programs": [], "record": []}
+  ]
+}

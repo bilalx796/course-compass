@@ -16,6 +16,7 @@ ENTRY = {"course_id": "900400", "term": "1264", "status": "completed", "grade": 
 
 SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("GET", "/api/health"): {"role": None},
+    ("GET", "/api/demo-accounts"): {"role": None},
     ("POST", "/api/auth/signup"): {"role": None,
                                    "json": {"username": "smoke_signup",
                                             "password": "synthetic-pass-123"}},
