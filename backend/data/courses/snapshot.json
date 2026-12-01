@@ -1,13 +1,193 @@
 {
   "schema_version": 1,
   "source": "guide",
-  "fetched_at": "2026-12-01T02:15:43Z",
+  "fetched_at": "2026-12-01T02:39:29Z",
   "subjects": {
-    "COMP SCI": "2026-12-01T02:15:43Z",
-    "MATH": "2026-12-01T02:15:43Z",
-    "STAT": "2026-12-01T02:15:43Z"
+    "COMP SCI": "2026-12-01T02:39:29Z",
+    "MATH": "2026-12-01T02:39:29Z",
+    "STAT": "2026-12-01T02:39:29Z"
   },
   "courses": [
+    {
+      "course_id": "guide:A A E 421",
+      "codes": [
+        {
+          "code": "A A E 421",
+          "subject_short": "A A E",
+          "catalog_number": "421",
+          "is_primary": true
+        },
+        {
+          "code": "ECON 421",
+          "subject_short": "ECON",
+          "catalog_number": "421",
+          "is_primary": false
+        }
+      ],
+      "title": "ECONOMIC DECISION ANALYSIS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Managerial oriented, applied presentation of microeconomic theory. Quantitative emphasis with extensive homework use of spreadsheets and written executive summaries of applied economic analyses. Applications on natural resources and agricultural markets.",
+      "requisites_text": "STAT 301, 371, ECON 310, SOC/C&E SOC 360, PSYCH 210, or (GEN BUS 306 and 307)",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ACT SCI 654",
+      "codes": [
+        {
+          "code": "ACT SCI 654",
+          "subject_short": "ACT SCI",
+          "catalog_number": "654",
+          "is_primary": true
+        }
+      ],
+      "title": "REGRESSION AND TIME SERIES FOR ACTUARIES",
+      "credits_min": 2,
+      "credits_max": 3,
+      "description": "Foundation of multiple regression and time series analysis with focus on business. Introduction to skills needed to become critical consumers of reports that are based on regression and time series analysis.",
+      "requisites_text": "(ACT SCI 640, GEN BUS 656, STAT 333, or 340), or declared in undergraduate Business Exchange program",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ACT SCI 655",
+      "codes": [
+        {
+          "code": "ACT SCI 655",
+          "subject_short": "ACT SCI",
+          "catalog_number": "655",
+          "is_primary": true
+        }
+      ],
+      "title": "HEALTH ANALYTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to the broad area of health, integrating how researchers from multiple perspectives have investigated various aspects of health, along with the hands-on practice of learning and using statistical tools to analyze these topics.",
+      "requisites_text": "(ACT SCI 640, GEN BUS 656, STAT 333, or 340), or declared in undergraduate Business Exchange program",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1262",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ACT SCI 657",
+      "codes": [
+        {
+          "code": "ACT SCI 657",
+          "subject_short": "ACT SCI",
+          "catalog_number": "657",
+          "is_primary": true
+        }
+      ],
+      "title": "RISK ANALYTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Develop a toolbox for modeling, communicating, and managing risk and uncertainty in business applications. Emphasis on the notation of probabilistic forecasting and introduces a predictive modeling framework that integrate modern machine learning methods with distribution-based regression models. Topics include heavy-tailed regression, count data regression, survival data analysis, feature engineering using neural networks and natural language processing, among others.",
+      "requisites_text": "(ACT SCI 640, GEN BUS 656, STAT 333, or 340), or declared in undergraduate Business Exchange program",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:B M E 325",
+      "codes": [
+        {
+          "code": "B M E 325",
+          "subject_short": "B M E",
+          "catalog_number": "325",
+          "is_primary": true
+        }
+      ],
+      "title": "APPLIED STATISTICS FOR BIOMEDICAL ENGINEERS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Learn and apply the fundamentals of descriptive and inferential statistics to analyze data and present the results in appropriate graphical formats. Emphasis will be on applications commonly encountered in biomedical engineering including t-tests, linear regression, analysis of variance, diagnostic tests, ROC curves, and methods for graphing and presenting data. Examples and practice problems will be drawn from biomedical research. Learn how to analyze data and interpret statistical analysis presented in research papers, and will get practical hands-on experience implementing these tools during class in a computer lab setting.",
+      "requisites_text": "Declared in Biomedical Engineering and MATH 222",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1266",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
     {
       "course_id": "guide:B M E 915",
       "codes": [
@@ -62,7 +242,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 541",
@@ -100,7 +280,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 542",
@@ -138,7 +318,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 567",
@@ -184,7 +364,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 576",
@@ -222,7 +402,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 609",
@@ -275,7 +455,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 620",
@@ -316,7 +496,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 641",
@@ -362,7 +542,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 642",
@@ -403,7 +583,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 643",
@@ -444,7 +624,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 722",
@@ -488,7 +668,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 727",
@@ -520,7 +700,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 741",
@@ -552,7 +732,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 767",
@@ -584,7 +764,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 768",
@@ -616,7 +796,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 771",
@@ -648,7 +828,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 775",
@@ -680,7 +860,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 776",
@@ -712,7 +892,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 828",
@@ -744,7 +924,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 841",
@@ -782,7 +962,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:B M I 877",
@@ -814,7 +994,407 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:BIOCORE 382",
+      "codes": [
+        {
+          "code": "BIOCORE 382",
+          "subject_short": "BIOCORE",
+          "catalog_number": "382",
+          "is_primary": true
+        }
+      ],
+      "title": "EVOLUTION, ECOLOGY, AND GENETICS LABORATORY",
+      "credits_min": 2,
+      "credits_max": 2,
+      "description": "Writing-intensive with opportunities to make observations and generate and test questions. Includes ecology field trips and research projects that focus on genetics and evolution.",
+      "requisites_text": "BIOCORE 381 or concurrent enrollment",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Biological Science",
+          "label": "Biological Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:BIOCORE 384",
+      "codes": [
+        {
+          "code": "BIOCORE 384",
+          "subject_short": "BIOCORE",
+          "catalog_number": "384",
+          "is_primary": true
+        }
+      ],
+      "title": "CELLULAR BIOLOGY LABORATORY",
+      "credits_min": 2,
+      "credits_max": 2,
+      "description": "Writing-intensive with opportunities to generate and test questions utilizing concepts and procedures of cell biology. Includes research projects in subcellular fractionation, protein structure and enzyme catalysis, molecular genetics of C.elegans worms, and signal transduction in yeast.",
+      "requisites_text": "BIOCORE 383 or concurrent enrollment",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Biological Science",
+          "label": "Biological Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:BIOCORE 486",
+      "codes": [
+        {
+          "code": "BIOCORE 486",
+          "subject_short": "BIOCORE",
+          "catalog_number": "486",
+          "is_primary": true
+        }
+      ],
+      "title": "PRINCIPLES OF PHYSIOLOGY LABORATORY",
+      "credits_min": 2,
+      "credits_max": 2,
+      "description": "Experience the process of science by collaborating on independent experiments to investigate your questions about animal and plant physiology. Emphasis is on critical thinking required in designing and conducting experiments, analyzing and interpreting data, and communicating findings orally and in writing.",
+      "requisites_text": "BIOCORE 485 or concurrent enrollment",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Biological Science",
+          "label": "Biological Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:BOTANY 563",
+      "codes": [
+        {
+          "code": "BOTANY 563",
+          "subject_short": "BOTANY",
+          "catalog_number": "563",
+          "is_primary": true
+        },
+        {
+          "code": "PL PATH 563",
+          "subject_short": "PL PATH",
+          "catalog_number": "563",
+          "is_primary": false
+        }
+      ],
+      "title": "PHYLOGENETIC ANALYSIS OF MOLECULAR DATA",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Theory and practice of phylogenetic inference from DNA sequence data.",
+      "requisites_text": "(ZOOLOGY/BIOLOGY/BOTANY 151, BOTANY/BIOLOGY 130, ZOOLOGY/BIOLOGY 101, or BIOCORE 381) and (STAT 240, 301, 324, or 371) or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Biological Science",
+          "label": "Biological Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:BSE 405",
+      "codes": [
+        {
+          "code": "BSE 405",
+          "subject_short": "BSE",
+          "catalog_number": "405",
+          "is_primary": true
+        }
+      ],
+      "title": "ARTIFICIAL INTELLIGENCE IN AGRICULTURE",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Provides an understanding of how cutting-edge Artificial Intelligence (AI) technologies revolutionize and optimize various aspects of the agricultural sector. Covers topics related to advanced sensors for data acquisition, data processing and visualization, and machine learning models to inform agricultural decision making. Introduces both theoretical concepts and practical insights into real-world AI implementation in agriculture.",
+      "requisites_text": "BSE 380, COMP SCI 220, 300, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Natural Science",
+          "label": "Natural Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:C&E SOC 361",
+      "codes": [
+        {
+          "code": "C&E SOC 361",
+          "subject_short": "C&E SOC",
+          "catalog_number": "361",
+          "is_primary": true
+        },
+        {
+          "code": "SOC 361",
+          "subject_short": "SOC",
+          "catalog_number": "361",
+          "is_primary": false
+        }
+      ],
+      "title": "STATISTICS FOR SOCIOLOGISTS II",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Applied linear regression modeling for social scientists. Bivariate and multiple regression, dummy variables, interactions, nonlinear relationships, indirect effects and omitted variable bias, outliers, heteroskedasticity, and mulitcollinearity; associated diagnostics and corrections. Use of Stata and/or SAS for dataset creation and analysis.",
+      "requisites_text": "C&E SOC/SOC 360, ECON 310, PSYCH 210, MATH/STAT 310, STAT 301, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:C&E SOC 365",
+      "codes": [
+        {
+          "code": "C&E SOC 365",
+          "subject_short": "C&E SOC",
+          "catalog_number": "365",
+          "is_primary": true
+        },
+        {
+          "code": "SOC 365",
+          "subject_short": "SOC",
+          "catalog_number": "365",
+          "is_primary": false
+        }
+      ],
+      "title": "DATA MANAGEMENT FOR SOCIAL SCIENCE RESEARCH",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Understanding the structure of different types of social scientific data, techniques for data evaluation, cleaning, documentation and visual display, merging data from multiple sources, restructuring data for analysis.",
+      "requisites_text": "C&E SOC/SOC 360, PSYCH 210, STAT 301, ECON 310, or MATH/STAT 310",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Social & Behavioral Science",
+        "label": "Social & Behavioral Science"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:C&E SOC 618",
+      "codes": [
+        {
+          "code": "C&E SOC 618",
+          "subject_short": "C&E SOC",
+          "catalog_number": "618",
+          "is_primary": true
+        },
+        {
+          "code": "SOC 618",
+          "subject_short": "SOC",
+          "catalog_number": "618",
+          "is_primary": false
+        }
+      ],
+      "title": "SOCIAL NETWORK ANALYSIS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Social network analysis is a social scientific approach examining individuals as embedded in networks of social relations. Covers the fundamentals of network thinking, network tools, and the analysis and presentation of social network data. Direct practice with network data using software R.",
+      "requisites_text": "Junior standing and (C&E SOC/SOC 360, STAT 301, STAT 371, ECON 310, PSYCH 210, STAT/MATH 310, or GEN BUS 303)",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Social & Behavioral Science",
+        "label": "Social & Behavioral Science"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1254",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:CHEM 361",
+      "codes": [
+        {
+          "code": "CHEM 361",
+          "subject_short": "CHEM",
+          "catalog_number": "361",
+          "is_primary": true
+        }
+      ],
+      "title": "MACHINE LEARNING IN CHEMISTRY",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "An in-depth introduction to the use of machine learning techniques in Chemistry. Topics will include basics of probability theory and statistics, basics of function fitting and parameter inference, basics of optimization, and machine learning techniques. Discuss a selection of Chemistry topics that are particularly amenable to analysis using machine learning. These might include generative models for organic synthesis, force-fields, application to phase transitions, structure and dynamics of molecular systems, and AI-driven drug discovery.",
+      "requisites_text": "(CHEM 103, 109, or 115) and (MATH 234, 320, 331, 340, 345, or 375)",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness",
+        "label": "Natural Science & Wellness"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:CIV ENGR 516",
+      "codes": [
+        {
+          "code": "CIV ENGR 516",
+          "subject_short": "CIV ENGR",
+          "catalog_number": "516",
+          "is_primary": true
+        }
+      ],
+      "title": "HYDROLOGIC DATA ANALYSIS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to probability and statistics and application to the analysis and modeling of real-world problems in hydrology, water resources engineering, and environmental data analysis.",
+      "requisites_text": "(MATH 221 or 217) and (STAT 311, 324, 340, MATH/STAT 309, 409, 431, B M E 325, I SY E 210, or E C E 331), graduate/professional standing, or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1252",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 102",
@@ -860,7 +1440,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 200",
@@ -900,7 +1480,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 220",
@@ -940,7 +1520,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 239",
@@ -972,7 +1552,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 240",
@@ -1018,7 +1598,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 252",
@@ -1059,7 +1639,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 272",
@@ -1094,7 +1674,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 298",
@@ -1126,7 +1706,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 300",
@@ -1166,7 +1746,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 303",
@@ -1195,7 +1775,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 304",
@@ -1230,7 +1810,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 310",
@@ -1265,7 +1845,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 319",
@@ -1291,7 +1871,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 320",
@@ -1331,7 +1911,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 352",
@@ -1374,7 +1954,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 354",
@@ -1420,7 +2000,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 368",
@@ -1452,7 +2032,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 370",
@@ -1481,7 +2061,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 400",
@@ -1521,7 +2101,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 401",
@@ -1565,7 +2145,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 402",
@@ -1600,7 +2180,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 403",
@@ -1638,7 +2218,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 407",
@@ -1673,7 +2253,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 412",
@@ -1713,7 +2293,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 425",
@@ -1762,7 +2342,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 435",
@@ -1809,7 +2389,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 440",
@@ -1838,7 +2418,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 471",
@@ -1884,7 +2464,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 472",
@@ -1925,7 +2505,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 475",
@@ -1977,7 +2557,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 477",
@@ -2006,7 +2586,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 502",
@@ -2044,7 +2624,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 506",
@@ -2085,7 +2665,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 513",
@@ -2131,7 +2711,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 514",
@@ -2177,7 +2757,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 518",
@@ -2224,7 +2804,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 520",
@@ -2264,7 +2844,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 524",
@@ -2316,7 +2896,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 525",
@@ -2374,7 +2954,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 526",
@@ -2412,7 +2992,7 @@
       "last_taught_term": "1204",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 532",
@@ -2461,7 +3041,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 533",
@@ -2504,7 +3084,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 536",
@@ -2544,7 +3124,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 537",
@@ -2584,7 +3164,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 538",
@@ -2619,7 +3199,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 539",
@@ -2663,7 +3243,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 540",
@@ -2703,7 +3283,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 541",
@@ -2738,7 +3318,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 542",
@@ -2770,7 +3350,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 544",
@@ -2810,7 +3390,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 550",
@@ -2845,7 +3425,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 552",
@@ -2888,7 +3468,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 557",
@@ -2920,7 +3500,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 559",
@@ -2952,7 +3532,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 561",
@@ -2990,7 +3570,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 564",
@@ -3030,7 +3610,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 565",
@@ -3062,7 +3642,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 566",
@@ -3094,7 +3674,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 570",
@@ -3129,7 +3709,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 571",
@@ -3161,7 +3741,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 574",
@@ -3201,7 +3781,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 577",
@@ -3241,7 +3821,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 578",
@@ -3276,7 +3856,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 579",
@@ -3314,7 +3894,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 580",
@@ -3354,7 +3934,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 611",
@@ -3386,7 +3966,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 612",
@@ -3418,7 +3998,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 613",
@@ -3450,7 +4030,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 614",
@@ -3482,7 +4062,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 620",
@@ -3517,7 +4097,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 638",
@@ -3557,7 +4137,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 639",
@@ -3589,7 +4169,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 640",
@@ -3621,7 +4201,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 642",
@@ -3653,7 +4233,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 681",
@@ -3685,7 +4265,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 682",
@@ -3717,7 +4297,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 691",
@@ -3749,7 +4329,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 692",
@@ -3781,7 +4361,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 698",
@@ -3813,7 +4393,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 699",
@@ -3845,7 +4425,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 701",
@@ -3871,7 +4451,7 @@
       "last_taught_term": "1204",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 702",
@@ -3897,7 +4477,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 703",
@@ -3923,7 +4503,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 704",
@@ -3949,7 +4529,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 707",
@@ -3981,7 +4561,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 710",
@@ -4007,7 +4587,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 714",
@@ -4039,7 +4619,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 715",
@@ -4071,7 +4651,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 719",
@@ -4103,7 +4683,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 723",
@@ -4135,7 +4715,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 726",
@@ -4179,7 +4759,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 727",
@@ -4211,7 +4791,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 728",
@@ -4249,7 +4829,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 730",
@@ -4287,7 +4867,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 736",
@@ -4313,7 +4893,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 739",
@@ -4339,7 +4919,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 740",
@@ -4365,7 +4945,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 744",
@@ -4391,7 +4971,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 750",
@@ -4423,7 +5003,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 752",
@@ -4455,7 +5035,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 755",
@@ -4487,7 +5067,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 757",
@@ -4519,7 +5099,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 758",
@@ -4545,7 +5125,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 759",
@@ -4595,7 +5175,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 760",
@@ -4627,7 +5207,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 761",
@@ -4659,7 +5239,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 762",
@@ -4685,7 +5265,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 763",
@@ -4717,7 +5297,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 764",
@@ -4743,7 +5323,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 765",
@@ -4769,7 +5349,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 766",
@@ -4801,7 +5381,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 769",
@@ -4827,7 +5407,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 770",
@@ -4865,7 +5445,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 772",
@@ -4891,7 +5471,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 774",
@@ -4917,7 +5497,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 782",
@@ -4949,7 +5529,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 784",
@@ -4975,7 +5555,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 787",
@@ -5001,7 +5581,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 790",
@@ -5027,7 +5607,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 799",
@@ -5053,7 +5633,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 812",
@@ -5079,7 +5659,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 838",
@@ -5105,7 +5685,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 839",
@@ -5131,7 +5711,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 861",
@@ -5169,7 +5749,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 880",
@@ -5195,7 +5775,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 899",
@@ -5221,7 +5801,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 900",
@@ -5247,7 +5827,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 990",
@@ -5273,7 +5853,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:COMP SCI 999",
@@ -5299,7 +5879,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:CURRIC 471",
@@ -5345,7 +5925,94 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:E C E 204",
+      "codes": [
+        {
+          "code": "E C E 204",
+          "subject_short": "E C E",
+          "catalog_number": "204",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA SCIENCE & ENGINEERING",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "A hands-on introduction to Data Science using the Python programming language. Data-centric and computational thinking. Describe, analyze, and make predictions using data from real-world phenomena. Programming in Python. Importing, manipulating, summarizing, and visualizing data of various types. Notions of bias, fairness, and ethics in data science.",
+      "requisites_text": "MATH 112, 114, 171, or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1262",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:E C E 331",
+      "codes": [
+        {
+          "code": "E C E 331",
+          "subject_short": "E C E",
+          "catalog_number": "331",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO RANDOM SIGNAL ANALYSIS AND STATISTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to probability, random variables, and random processes. Confidence intervals, introduction to experimental design and hypothesis testing. Statistical averages, correlation, and spectral analysis for wide sense stationary processes. Random signals and noise in linear systems.",
+      "requisites_text": "(E C E 203 or 330) or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:E C E 570",
+      "codes": [
+        {
+          "code": "E C E 570",
+          "subject_short": "E C E",
+          "catalog_number": "570",
+          "is_primary": true
+        },
+        {
+          "code": "I SY E 570",
+          "subject_short": "I SY E",
+          "catalog_number": "570",
+          "is_primary": false
+        }
+      ],
+      "title": "ETHICS OF DATA FOR ENGINEERS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to ethical issues in data engineering and principled solutions. Algorithmic fairness (individual fairness, group fairness, counterfactual fairness), differential privacy and its applications, and robustness.",
+      "requisites_text": "(I SY E 521, 562, M E/COMP SCI/E C E 532, or 539) and (E C E 331, MATH/STAT 309, STAT 311, MATH 331, or STAT/MATH 431), or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1254",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:E C E 842",
@@ -5377,7 +6044,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:E C E 888",
@@ -5415,7 +6082,254 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 310",
+      "codes": [
+        {
+          "code": "ECON 310",
+          "subject_short": "ECON",
+          "catalog_number": "310",
+          "is_primary": true
+        }
+      ],
+      "title": "STATISTICS: MEASUREMENT IN ECONOMICS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Introduction to analysis of economic data. The techniques of descriptive statistics and statistical inference (hypothesis testing and estimation) as directed toward application in economic research.",
+      "requisites_text": "(ECON 101, 102, or 111) and (MATH 211, 217, or 221)",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 315",
+      "codes": [
+        {
+          "code": "ECON 315",
+          "subject_short": "ECON",
+          "catalog_number": "315",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA VISUALIZATION FOR ECONOMISTS",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Introduction to the fundamental concepts of economic data visualization and analysis. Develop a toolkit of skills to visualize, interpret, and communicate data. After examining the fundamentals of data visualization, emphasis is on methods using Tableau to design and develop dashboards, graphs, and charts to ease quick and accurate interpretation of economic relationships. Move beyond tabular results to display and demonstrate the findings of economic research.",
+      "requisites_text": "(ECON 101 or 111) and ECON 310",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 400",
+      "codes": [
+        {
+          "code": "ECON 400",
+          "subject_short": "ECON",
+          "catalog_number": "400",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO APPLIED ECONOMETRICS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "An introduction to applied econometrics - the statistical methods economists use to evaluate empirical relationships and test economic theory. Emphasis on application of econometrics to real world data using modern statistical software and developing skills needed to understand empirical work in economics.",
+      "requisites_text": "ECON 310, (STAT 240 and 340), STAT 302, 303, 311, 324, STAT/MATH 309, or 431. Not open to students with credit for ECON 410.",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 410",
+      "codes": [
+        {
+          "code": "ECON 410",
+          "subject_short": "ECON",
+          "catalog_number": "410",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTORY ECONOMETRICS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Statistical methods used in applied economic research. Topics include: survey methods and data sources; multiple regression and analysis of variance; econometric estimation; forecasting and policy applications.",
+      "requisites_text": "ECON 310 and (MATH 217 or 221). Not open to students with credit for ECON 400",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 460",
+      "codes": [
+        {
+          "code": "ECON 460",
+          "subject_short": "ECON",
+          "catalog_number": "460",
+          "is_primary": true
+        }
+      ],
+      "title": "ECONOMIC FORECASTING",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Introduction to econometric time series analysis, forecasting methods, and forecast evaluation. Covers theoretical, methodological, and applied topics, and much of the work will be hands-on data analysis.",
+      "requisites_text": "ECON 400, 410, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 570",
+      "codes": [
+        {
+          "code": "ECON 570",
+          "subject_short": "ECON",
+          "catalog_number": "570",
+          "is_primary": true
+        }
+      ],
+      "title": "FUNDAMENTALS OF DATA ANALYTICS FOR ECONOMISTS",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Introduction to the data that underlies quantitative economic analysis. Learn how to formulate a research question, access economic data sources, conduct preliminary and formal analysis, and report findings in a professional manner.",
+      "requisites_text": "[ECON 310, (STAT 240 and 340), or (STAT 303 and 333)], and (ECON 301 or 311)",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Social & Behavioral Science",
+        "label": "Social & Behavioral Science"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ECON 695",
+      "codes": [
+        {
+          "code": "ECON 695",
+          "subject_short": "ECON",
+          "catalog_number": "695",
+          "is_primary": true
+        }
+      ],
+      "title": "TOPICS IN ECONOMIC DATA ANALYSIS",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Various advanced topics on the use of data to answer important economic questions.",
+      "requisites_text": "ECON 310, (STAT 240 and 340), or (STAT 303 and 333)",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": null,
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": true,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:ECON 775",
@@ -5453,7 +6367,97 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:ED PSYCH 551",
+      "codes": [
+        {
+          "code": "ED PSYCH 551",
+          "subject_short": "ED PSYCH",
+          "catalog_number": "551",
+          "is_primary": true
+        }
+      ],
+      "title": "QUANTITATIVE ETHNOGRAPHY",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Explores the theoretical foundations and practical use of quantitative ethnography, focusing on new insights in the field of cognitive modeling and automated coding and their use in applied fields such as anthropology, education, market research, product development, assessment, and training.",
+      "requisites_text": "ED PSYCH 301 or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1266",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:F&W ECOL 395",
+      "codes": [
+        {
+          "code": "F&W ECOL 395",
+          "subject_short": "F&W ECOL",
+          "catalog_number": "395",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA AND GIS TOOLS FOR ECOLOGY",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Quantitative tools applicable to the investigation of ecological problems, including but not limited to, statistics, Geographic Information Systems (GIS), Remote Sensing, and spatial analysis. Overview of commonly used quantitative techniques in ecological sciences with an emphasis on GIS and spatial analysis. Introduces spatial tools and practical applications using ecological/environmental data sets.",
+      "requisites_text": "MATH 113, 114, 171, placement into MATH 221, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:F&W ECOL 458",
+      "codes": [
+        {
+          "code": "F&W ECOL 458",
+          "subject_short": "F&W ECOL",
+          "catalog_number": "458",
+          "is_primary": true
+        }
+      ],
+      "title": "ENVIRONMENTAL DATA SCIENCE",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduces fundamental machine learning techniques for numerical modeling and data analysis and modern computer programming tools used to analyze, prepare, and visualize data from common formats of datasets in the field of Earth and environmental sciences. Emphasizes opportunities to consider real-world applications for concepts in environmental data science.",
+      "requisites_text": "STAT 240, 301, 324, 371, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:F&W ECOL 571",
@@ -5491,7 +6495,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:F&W ECOL 572",
@@ -5529,7 +6533,255 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:FINANCE 310",
+      "codes": [
+        {
+          "code": "FINANCE 310",
+          "subject_short": "FINANCE",
+          "catalog_number": "310",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA ANALYTICS FOR FINANCE",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "With a hands-on approach, covers advanced analytics methods for forecasting, predicting, reporting, and analyzing. Relies on Python as its primary coding language. Begins with a review of coding fundamentals and progressively delves into increasingly realistic and complex finance applications.",
+      "requisites_text": "ECON/FINANCE 300",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1224",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEN BUS 307",
+      "codes": [
+        {
+          "code": "GEN BUS 307",
+          "subject_short": "GEN BUS",
+          "catalog_number": "307",
+          "is_primary": true
+        }
+      ],
+      "title": "BUSINESS ANALYTICS II",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Emphasis on hands-on experience with many commonly used analytic methodologies using the modeling and optimization tools available on almost every professional desktop. The focus is predictive and prescriptive analytics. Predictive approaches use historical data to infer causal relationships and forecast future outcomes from a given action. Prescriptive methods take this a step further, helping managers formulate decision models that identify optimal actions given a set of circumstances.",
+      "requisites_text": "GEN BUS 106 and 306, or declared in undergraduate Business Exchange program",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEOG 378",
+      "codes": [
+        {
+          "code": "GEOG 378",
+          "subject_short": "GEOG",
+          "catalog_number": "378",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO GEOCOMPUTING",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Introduction to scripting for Geographic Information Science. Geoprocessing with open-source GIS utilities. Python scripting with ArcGIS and open-source libraries.",
+      "requisites_text": "CIV ENGR/ENVIR ST/GEOG 377 or concurrent enrollment, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEOG 560",
+      "codes": [
+        {
+          "code": "GEOG 560",
+          "subject_short": "GEOG",
+          "catalog_number": "560",
+          "is_primary": true
+        }
+      ],
+      "title": "ADVANCED QUANTITATIVE METHODS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Selected topics in the analysis of spatial distributions with emphasis on multivariate techniques.",
+      "requisites_text": "Junior standing or GEOG 360",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness",
+        "label": "Natural Science & Wellness"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEOG 573",
+      "codes": [
+        {
+          "code": "GEOG 573",
+          "subject_short": "GEOG",
+          "catalog_number": "573",
+          "is_primary": true
+        }
+      ],
+      "title": "ADVANCED GEOCOMPUTING AND GEOSPATIAL BIG DATA ANALYTICS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Geospatial big data is an extension of big data with an emphasis on the geospatial component. It is used to describe large volumes of georeferenced data about various aspects of the environment and society captured by millions of environmental and human sensors. An introduction to the theory, techniques, and analytical methods for geospatial big data. Methods for storing, processing, analyzing, and visualizing various types of geospatial big data using advanced Python programming will be introduced. Designed for students who have programming experience and want to reinforce their programming skills and learn AI and machine learning methods for solving geospatial big data problems.",
+      "requisites_text": "GEOG 378, COMP SCI 220, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEOG 574",
+      "codes": [
+        {
+          "code": "GEOG 574",
+          "subject_short": "GEOG",
+          "catalog_number": "574",
+          "is_primary": true
+        }
+      ],
+      "title": "GEOSPATIAL DATABASE DESIGN AND DEVELOPMENT",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Introduces the basic concepts, techniques and methodologies for designing and implementing a spatial database to prepare for professional work as a GIS designer, analyst, specialist or researcher. Design conceptual spatial database models and implement them within specific spatial data management systems (DBMS). Covers basic SQL database language and the latest developments in database systems (e.g. NoSQL database) for managing and mining spatial big data such as social media datasets and GPS trajectories.",
+      "requisites_text": "GEOG 170, GEOG 370, ENVIR ST/CIV ENGR/GEOG 377 or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:GEOG 579",
+      "codes": [
+        {
+          "code": "GEOG 579",
+          "subject_short": "GEOG",
+          "catalog_number": "579",
+          "is_primary": true
+        }
+      ],
+      "title": "GIS AND SPATIAL ANALYSIS",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Principles and algorithms for spatial analysis in geographic imformation systems. A theoretical and practical examination of analytical methods used in GIS, including point, line and polygon processing, interpolation, smoothing, spatial overlay and query, network analysis, terrain analysis, and classification.",
+      "requisites_text": "GEOG/CIV ENGR/ENVIR ST 377 or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:HIST SCI 473",
@@ -5575,7 +6827,88 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:I SY E 210",
+      "codes": [
+        {
+          "code": "I SY E 210",
+          "subject_short": "I SY E",
+          "catalog_number": "210",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO INDUSTRIAL STATISTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to basic probability and statistical tools and methods from an industrial application perspective. Random variables and probability distributions; descriptive statistics; point estimates. Perform hypothesis testing, construct confidence intervals, and understand design of experiments in the context of motivating case studies. Regression and correlation analysis. Focus on applying statistical methods and tools to solve engineering problems. Use of Microsoft Excel to interpret and analyze data.",
+      "requisites_text": "(MATH 211, 217, or 221) or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:I SY E 412",
+      "codes": [
+        {
+          "code": "I SY E 412",
+          "subject_short": "I SY E",
+          "catalog_number": "412",
+          "is_primary": true
+        }
+      ],
+      "title": "FUNDAMENTALS OF INDUSTRIAL DATA ANALYTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Provides an understanding of the fundamentals of using data analytics to make data-driven decisions. Emphasizes applying techniques to industrial engineering problems. Focuses on formulating and solving real industrial problems with the appropriate modeling strategies and analytics principles for better decision making.",
+      "requisites_text": "(I SY E 210, B M E 325, E C E 331, STAT 311, 324, MATH/STAT 309, 409, 431, MATH 331, or 531), graduate/professional standing, or member of Engineering Guest Students",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:I SY E 521",
+      "codes": [
+        {
+          "code": "I SY E 521",
+          "subject_short": "I SY E",
+          "catalog_number": "521",
+          "is_primary": true
+        }
+      ],
+      "title": "MACHINE LEARNING IN ACTION FOR INDUSTRIAL ENGINEERS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Principles, algorithms, and industrial engineering applications of machine learning. Predictive analytics, with a focus on combining data and models to improve decision-making. Methods include: statistics, linear regression, logistic regression, regularization, over-fitting, clustering, classification and regression trees, boosting, bagging, deep learning, and neural networks. Applications areas include: healthcare, transportation, and the public sector.",
+      "requisites_text": "(COMP SCI 200, 220, or placement in COMP SCI 300),(I SY E 323 or I SY E/COMP SCI/E C E 524), and (I SY E 210, STAT 311, 324, STAT/MATH 309, 409, 431, or MATH 331), grad/prof standing, member of Engr Guest Stdnts, or declared in AI for Engr Data Analytics",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:I SY E 632",
@@ -5633,7 +6966,262 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:INFO SYS 423",
+      "codes": [
+        {
+          "code": "INFO SYS 423",
+          "subject_short": "INFO SYS",
+          "catalog_number": "423",
+          "is_primary": true
+        }
+      ],
+      "title": "DIGITAL PLATFORM ANALYTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "An introduction to data analysis procedures covering topics including: data collection, pre-processing, analysis, and presentation. Content covers important data analysis concepts, such as structured and unstructured data. Learn about supervised, unsupervised learning methods and advanced analytics topics, such as text mining, recommendation systems, and algorithm bias.",
+      "requisites_text": null,
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": null,
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:L I S 407",
+      "codes": [
+        {
+          "code": "L I S 407",
+          "subject_short": "L I S",
+          "catalog_number": "407",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA STORYTELLING WITH VISUALIZATION",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Introduction to data visualization including how and why visualization can be an effective tool for summarizing, analyzing and communicating about data, the limitations and challenges in using data visualizations, including misrepresentation and bias and planning appropriate types of visualization(s) based on source data, audience, and goals. Instruction will include hands-on experience with popular visualization software platforms to develop visualizations and presentations.",
+      "requisites_text": "Sophomore standing and satisfied Quantitative Reasoning (QR) A",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Social & Behavioral Science",
+        "label": "Social & Behavioral Science"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:L I S 440",
+      "codes": [
+        {
+          "code": "L I S 440",
+          "subject_short": "L I S",
+          "catalog_number": "440",
+          "is_primary": true
+        }
+      ],
+      "title": "NAVIGATING THE DATA REVOLUTION: CONCEPTS OF DATA & INFORMATION SCIENCE",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Provides an introduction into the world of Data Science. Includes hands-on projects using scenarios involving analysis of real-world data and development of graphical visualizations. Introduces statistical tests, data management, data programming, data ethics and visualization of data.",
+      "requisites_text": "Satisfied Quantitative Reasoning (QR) A, satisfied Communications A, and sophomore standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Natural Science",
+          "label": "Natural Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:L I S 461",
+      "codes": [
+        {
+          "code": "L I S 461",
+          "subject_short": "L I S",
+          "catalog_number": "461",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA AND ALGORITHMS: ETHICS AND POLICY",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "An introduction to ethical, legal and policy issues related to analytics, \"big data\" and algorithms to support decision making. Gain familiarity with major debates and controversies in a variety of contexts. Critically analyze course materials and apply moral reasoning and legal concepts to assess case studies and critique arguments made by others.",
+      "requisites_text": "Sophomore standing. Not open to students with credit for L I S 462.",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Humanities",
+          "label": "Humanities"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Humanities & Arts",
+        "label": "Humanities & Arts"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:L I S 462",
+      "codes": [
+        {
+          "code": "L I S 462",
+          "subject_short": "L I S",
+          "catalog_number": "462",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA AND ALGORITHMS: ETHICS AND POLICY (COMMUNICATIONS INTENSIVE)",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "An introduction to ethical, legal and policy issues related to analytics, \"big data\" and algorithms to support decision making. Gain familiarity with major debates and controversies in a variety of contexts. Critically analyze course materials and apply moral reasoning and legal concepts to assess case studies and critique arguments made by others. Develop ability to write, present, and communicate complex concepts, evidence, and arguments related to data ethics and policy.",
+      "requisites_text": "Sophomore standing. Not open to students with credit for L I S 461.",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Humanities",
+          "label": "Humanities"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Communication & Literacy",
+        "label": "Communication & Literacy"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:LSC 460",
+      "codes": [
+        {
+          "code": "LSC 460",
+          "subject_short": "LSC",
+          "catalog_number": "460",
+          "is_primary": true
+        }
+      ],
+      "title": "SOCIAL MEDIA ANALYTICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Provides an introduction and practical guide to understanding, collecting, and analyzing data from social media to evaluate their impact on consumer choices, human interaction, and public opinion of scientific issues and industries. Prepares students to apply metrics from current social media platforms (e.g. Instagram, Youtube, Twitter, etc.) to develop strategic communication recommendations for clients, ranging from industry to policymakers.",
+      "requisites_text": "Satisfied Quantitative Reasoning A or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:LSC 660",
+      "codes": [
+        {
+          "code": "LSC 660",
+          "subject_short": "LSC",
+          "catalog_number": "660",
+          "is_primary": true
+        }
+      ],
+      "title": "DATA ANALYSIS IN COMMUNICATIONS RESEARCH",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "How to use chi-square, analysis of variance, simple and multiple correlation and regression analysis, and various nonparametric tests in communication research.",
+      "requisites_text": "LSC 250 and senior standing or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": null,
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": null,
+      "repeatable": false,
+      "last_taught_term": "1232",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 112",
@@ -5668,7 +7256,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 113",
@@ -5703,7 +7291,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 114",
@@ -5738,7 +7326,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 141",
@@ -5773,7 +7361,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 198",
@@ -5805,7 +7393,7 @@
       "last_taught_term": "1126",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 207",
@@ -5845,7 +7433,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 211",
@@ -5885,7 +7473,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 213",
@@ -5925,7 +7513,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 221",
@@ -5965,7 +7553,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 222",
@@ -6005,7 +7593,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 228",
@@ -6037,7 +7625,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 234",
@@ -6077,7 +7665,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 298",
@@ -6109,7 +7697,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 309",
@@ -6155,7 +7743,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 310",
@@ -6201,7 +7789,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 319",
@@ -6241,7 +7829,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 320",
@@ -6281,7 +7869,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 321",
@@ -6321,7 +7909,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 322",
@@ -6361,7 +7949,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 331",
@@ -6401,7 +7989,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 340",
@@ -6441,7 +8029,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 341",
@@ -6481,7 +8069,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 345",
@@ -6521,7 +8109,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 375",
@@ -6561,7 +8149,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 376",
@@ -6601,7 +8189,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 390",
@@ -6633,7 +8221,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 407",
@@ -6673,7 +8261,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 415",
@@ -6713,7 +8301,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 421",
@@ -6753,7 +8341,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 431",
@@ -6799,7 +8387,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 443",
@@ -6839,7 +8427,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 444",
@@ -6879,7 +8467,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 461",
@@ -6919,7 +8507,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 467",
@@ -6959,7 +8547,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 490",
@@ -6999,7 +8587,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 491",
@@ -7039,7 +8627,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 519",
@@ -7079,7 +8667,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 521",
@@ -7119,7 +8707,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 522",
@@ -7159,7 +8747,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 531",
@@ -7194,7 +8782,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 535",
@@ -7234,7 +8822,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 540",
@@ -7274,7 +8862,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 541",
@@ -7314,7 +8902,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 542",
@@ -7354,7 +8942,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 551",
@@ -7394,7 +8982,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 552",
@@ -7434,7 +9022,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 561",
@@ -7474,7 +9062,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 567",
@@ -7514,7 +9102,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 570",
@@ -7554,7 +9142,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 571",
@@ -7600,7 +9188,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 607",
@@ -7640,7 +9228,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 616",
@@ -7680,7 +9268,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 619",
@@ -7715,7 +9303,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 621",
@@ -7755,7 +9343,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 623",
@@ -7795,7 +9383,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 627",
@@ -7830,7 +9418,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 629",
@@ -7870,7 +9458,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 635",
@@ -7905,7 +9493,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 681",
@@ -7937,7 +9525,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 682",
@@ -7969,7 +9557,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 691",
@@ -8001,7 +9589,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 692",
@@ -8033,7 +9621,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 698",
@@ -8065,7 +9653,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 699",
@@ -8097,7 +9685,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 703",
@@ -8123,7 +9711,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 704",
@@ -8149,7 +9737,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 705",
@@ -8175,7 +9763,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 709",
@@ -8207,7 +9795,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 710",
@@ -8239,7 +9827,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 716",
@@ -8265,7 +9853,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 717",
@@ -8291,7 +9879,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 718",
@@ -8317,7 +9905,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 719",
@@ -8343,7 +9931,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 720",
@@ -8369,7 +9957,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 721",
@@ -8395,7 +9983,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 722",
@@ -8421,7 +10009,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 725",
@@ -8447,7 +10035,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 733",
@@ -8479,7 +10067,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 734",
@@ -8511,7 +10099,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 735",
@@ -8537,7 +10125,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 740",
@@ -8563,7 +10151,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 741",
@@ -8589,7 +10177,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 742",
@@ -8615,7 +10203,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 746",
@@ -8641,7 +10229,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 747",
@@ -8667,7 +10255,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 748",
@@ -8693,7 +10281,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 749",
@@ -8719,7 +10307,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 750",
@@ -8745,7 +10333,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 751",
@@ -8771,7 +10359,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 752",
@@ -8797,7 +10385,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 753",
@@ -8823,7 +10411,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 758",
@@ -8849,7 +10437,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 761",
@@ -8875,7 +10463,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 763",
@@ -8901,7 +10489,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 764",
@@ -8927,7 +10515,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 765",
@@ -8953,7 +10541,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 770",
@@ -8979,7 +10567,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 771",
@@ -9005,7 +10593,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 773",
@@ -9031,7 +10619,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 776",
@@ -9057,7 +10645,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 790",
@@ -9083,7 +10671,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 801",
@@ -9109,7 +10697,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 803",
@@ -9141,7 +10729,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 807",
@@ -9167,7 +10755,7 @@
       "last_taught_term": "1234",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 821",
@@ -9193,7 +10781,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 823",
@@ -9219,7 +10807,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 825",
@@ -9245,7 +10833,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 826",
@@ -9271,7 +10859,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 827",
@@ -9297,7 +10885,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 828",
@@ -9323,7 +10911,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 833",
@@ -9355,7 +10943,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 843",
@@ -9381,7 +10969,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 844",
@@ -9407,7 +10995,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 845",
@@ -9433,7 +11021,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 846",
@@ -9459,7 +11047,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 847",
@@ -9485,7 +11073,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 848",
@@ -9511,7 +11099,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 849",
@@ -9537,7 +11125,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 851",
@@ -9563,7 +11151,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 853",
@@ -9589,7 +11177,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 856",
@@ -9615,7 +11203,7 @@
       "last_taught_term": "1222",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 858",
@@ -9641,7 +11229,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 863",
@@ -9667,7 +11255,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 865",
@@ -9693,7 +11281,7 @@
       "last_taught_term": "1252",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 873",
@@ -9719,7 +11307,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 890",
@@ -9745,7 +11333,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 900",
@@ -9771,7 +11359,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 921",
@@ -9797,7 +11385,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 941",
@@ -9823,7 +11411,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 951",
@@ -9849,7 +11437,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 96",
@@ -9875,7 +11463,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 967",
@@ -9901,7 +11489,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 975",
@@ -9927,7 +11515,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:MATH 990",
@@ -9953,7 +11541,202 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:PHILOS 244",
+      "codes": [
+        {
+          "code": "PHILOS 244",
+          "subject_short": "PHILOS",
+          "catalog_number": "244",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTORY ARTIFICIAL INTELLIGENCE (AI) AND DATA ETHICS",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Introduction to contemporary moral and political issues in Artificial Intelligence (AI) and Data Ethics, integrating urgent problems, controversies, and continuously updated case studies. Introduces basic technical concepts such as the bias/variance tradeoff, the reference class problem, and inductive risk. Covers topics such as data and privacy, the impacts of automation on society, and the use of algorithms in medicine and criminal law.",
+      "requisites_text": "Sophomore standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Humanities or Social Science",
+          "label": "Humanities or Social Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Humanities & Arts",
+        "label": "Humanities & Arts"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1272",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:PHYSICS 361",
+      "codes": [
+        {
+          "code": "PHYSICS 361",
+          "subject_short": "PHYSICS",
+          "catalog_number": "361",
+          "is_primary": true
+        }
+      ],
+      "title": "MACHINE LEARNING IN PHYSICS",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "A detailed introduction to the use of machine learning techniques in physics. Topics will include basics of probability theory and statistics, basics of function fitting and parameter inference, basics of optimization, and machine learning techniques. A selection of physics topics that are particularly amenable to analysis using machine learning will be discussed. These might include processing collider data, classifying astronomical images, solving the Ising model, parameter estimation from physics data sets, learning physical probability distributions, finding string theory compactifications, and finding symbolic physical laws.",
+      "requisites_text": "MATH 234 and (PHYSICS 104, 202, 208, or 248), or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness",
+        "label": "Natural Science & Wellness"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:SOC 351",
+      "codes": [
+        {
+          "code": "SOC 351",
+          "subject_short": "SOC",
+          "catalog_number": "351",
+          "is_primary": true
+        }
+      ],
+      "title": "INTRODUCTION TO SURVEY METHODS FOR SOCIAL RESEARCH",
+      "credits_min": 3,
+      "credits_max": 4,
+      "description": "Introduction to principles and basic techniques in surveys for social research. Specific topics include the basic concepts of sampling and survey measurement. Learn how survey researchers apply the methods presented and practice applying the concepts and methods learned. The techniques used in this class are relevant for many kinds of data collection and standardized measurement. Provides a substantial experience with practical research skills that are relevant in many academic and private sector contexts.",
+      "requisites_text": "Sophomore standing and (C&E SOC/SOC 357, 360, STAT 301, 371, ECON 310, PSYCH 210, or MATH/STAT 310)",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Social Science",
+          "label": "Social Science"
+        }
+      ],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Social & Behavioral Science",
+        "label": "Social & Behavioral Science"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1254",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:SOC 362",
+      "codes": [
+        {
+          "code": "SOC 362",
+          "subject_short": "SOC",
+          "catalog_number": "362",
+          "is_primary": true
+        }
+      ],
+      "title": "STATISTICS FOR SOCIOLOGISTS III",
+      "credits_min": 4,
+      "credits_max": 4,
+      "description": "Generalized linear models with selected applications to social science data. Topics: Review of multiple regression; properties of estimators; general linear restrictions; instrumental variables; two-stage least squares; panel data; fixed and random effects; logit, probit, and related models.",
+      "requisites_text": "C&E SOC/SOC 361, STAT 302, ECON 400, 410, MATH/STAT 309, or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [],
+      "level": {
+        "code": "Advanced",
+        "label": "Advanced"
+      },
+      "gen_ed": {
+        "code": "Natural Science & Wellness + Lab",
+        "label": "Natural Science & Wellness + Lab"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
+    },
+    {
+      "course_id": "guide:SOIL SCI 585",
+      "codes": [
+        {
+          "code": "SOIL SCI 585",
+          "subject_short": "SOIL SCI",
+          "catalog_number": "585",
+          "is_primary": true
+        }
+      ],
+      "title": "USING R FOR SOIL AND ENVIRONMENTAL SCIENCES",
+      "credits_min": 3,
+      "credits_max": 3,
+      "description": "Data science techniques are increasingly important in soil and environmental science, improving the efficiency and repeatability of data analysis and enhancing fundamental understanding of soil and environmental issues. Various R packages will be introduced and used to analyze and process soil and environmental data collected using a variety of in situ, ground-based, and remote sensing platforms. R software will be applied to detailed case studies covering soil and environmental data processing, manipulation, and modeling.",
+      "requisites_text": "(STAT 240, 301, 324, 371, or F&W ECOL/STAT 571, or HORT 571 prior to Spring 2025) and (BSE 301, ENVIR ST/CIV ENGR/GEOG 377, LAND ARC/ENVIR ST/G L E/GEOG/GEOSCI 371, or FW ECOL 371 prior to Summer 2026), or graduate/professional standing",
+      "typically_offered": null,
+      "breadths": [
+        {
+          "code": "Physical Science",
+          "label": "Physical Science"
+        }
+      ],
+      "level": {
+        "code": "Intermediate",
+        "label": "Intermediate"
+      },
+      "gen_ed": {
+        "code": "Mathematics & Quantitative Reasoning",
+        "label": "Mathematics & Quantitative Reasoning"
+      },
+      "ls_credit": {
+        "code": "L&S Liberal Arts and Science",
+        "label": "L&S Liberal Arts and Science"
+      },
+      "repeatable": false,
+      "last_taught_term": "1264",
+      "source_term": null,
+      "active": true,
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 240",
@@ -9993,7 +11776,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 301",
@@ -10033,7 +11816,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 303",
@@ -10073,7 +11856,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 304",
@@ -10113,7 +11896,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 305",
@@ -10153,7 +11936,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 311",
@@ -10193,7 +11976,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 312",
@@ -10233,7 +12016,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 324",
@@ -10268,7 +12051,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 333",
@@ -10308,7 +12091,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 340",
@@ -10348,7 +12131,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 349",
@@ -10388,7 +12171,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 351",
@@ -10428,7 +12211,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 360",
@@ -10460,7 +12243,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 361",
@@ -10492,7 +12275,7 @@
       "last_taught_term": null,
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 371",
@@ -10532,7 +12315,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 405",
@@ -10572,7 +12355,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 411",
@@ -10612,7 +12395,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 421",
@@ -10652,7 +12435,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 424",
@@ -10692,7 +12475,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 433",
@@ -10732,7 +12515,7 @@
       "last_taught_term": "1232",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 436",
@@ -10772,7 +12555,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 441",
@@ -10812,7 +12595,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 443",
@@ -10852,7 +12635,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 451",
@@ -10892,7 +12675,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 453",
@@ -10932,7 +12715,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 456",
@@ -10972,7 +12755,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 461",
@@ -11007,7 +12790,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 479",
@@ -11042,7 +12825,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 575",
@@ -11077,7 +12860,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 601",
@@ -11109,7 +12892,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 602",
@@ -11135,7 +12918,7 @@
       "last_taught_term": "1224",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 605",
@@ -11161,7 +12944,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 606",
@@ -11187,7 +12970,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 609",
@@ -11219,7 +13002,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 610",
@@ -11256,7 +13039,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 611",
@@ -11282,7 +13065,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 612",
@@ -11308,7 +13091,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 613",
@@ -11334,7 +13117,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 615",
@@ -11360,7 +13143,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 627",
@@ -11386,7 +13169,7 @@
       "last_taught_term": "1254",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 628",
@@ -11412,7 +13195,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 678",
@@ -11438,7 +13221,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 679",
@@ -11470,7 +13253,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 681",
@@ -11502,7 +13285,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 682",
@@ -11534,7 +13317,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 698",
@@ -11566,7 +13349,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 699",
@@ -11598,7 +13381,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 701",
@@ -11624,7 +13407,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 703",
@@ -11650,7 +13433,7 @@
       "last_taught_term": "1266",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 760",
@@ -11676,7 +13459,7 @@
       "last_taught_term": "1242",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 761",
@@ -11702,7 +13485,7 @@
       "last_taught_term": "1244",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 771",
@@ -11728,7 +13511,7 @@
       "last_taught_term": "1264",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 772",
@@ -11754,7 +13537,7 @@
       "last_taught_term": "1262",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 780",
@@ -11780,7 +13563,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 801",
@@ -11806,7 +13589,7 @@
       "last_taught_term": "1212",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 849",
@@ -11832,7 +13615,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 990",
@@ -11858,7 +13641,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 992",
@@ -11884,7 +13667,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     },
     {
       "course_id": "guide:STAT 998",
@@ -11910,7 +13693,7 @@
       "last_taught_term": "1272",
       "source_term": null,
       "active": true,
-      "fetched_at": "2026-12-01T02:15:43Z"
+      "fetched_at": "2026-12-01T02:39:29Z"
     }
   ]
 }
