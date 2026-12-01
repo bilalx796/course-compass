@@ -5,7 +5,15 @@ import { getMe } from "../api/auth";
 import type { Me } from "../api/types";
 import { cachedMe, handleSessionError, ME_KEY, queryClient } from "../auth/session";
 import { MOCK_MARKER } from "./fixtures";
-import { expireSession, hold, release, requests, switchUser } from "./transport";
+import {
+  expireSession,
+  failNext,
+  hold,
+  release,
+  requests,
+  switchUser,
+  type Failure,
+} from "./transport";
 
 export interface MockControls {
   hold: (name: string) => void;
@@ -18,6 +26,7 @@ export interface MockControls {
   meHistory: () => (number | null)[];
   cache: () => { key: readonly unknown[]; data: unknown }[];
   requests: () => string[];
+  failNext: (name: string, failure: Failure) => void;
 }
 
 declare global {
@@ -62,6 +71,7 @@ export function installControls(): void {
         .getAll()
         .map((query) => ({ key: query.queryKey, data: query.state.data })),
     requests,
+    failNext,
   };
   console.info(`${MOCK_MARKER}: mock mode. Session checks: window.__mock`);
 }

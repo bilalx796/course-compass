@@ -794,6 +794,154 @@ in [What each screen shows](#what-each-screen-shows).
 **Style.** Plain CSS. `styles/global.css` re-types the mock-ups' variables by hand; nothing is
 imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
 
+**Step 2: sign-in screen and My record.** One MR, built in this order: the sign-in screen first,
+then My record. It uses the API contracts in [Endpoints](#endpoints) unchanged. Three routes it
+calls are in the API table but not yet in the backend: `GET /api/demo-accounts`,
+`GET /api/courses/search` and `GET /api/courses/{course_id}`. Until they exist, step 2 runs on
+mocks (Mocks for step 2, below); it is checked against the real API when they land.
+
+- **Sign-in screen** (`/signin`, screen 1). Two tabs on the one route: *Sign in* (the scaffold's
+  form) and *Create account*. The tab is local state, not a navigation, so switching tabs keeps
+  the router state and with it the remembered page: either tab lands there on success.
+  - **Create account** sends `POST /api/auth/signup` with the username as typed (the server
+    lower-cases it) and the password. The form only checks that both are filled in; the
+    [password and username rules](#sign-up-and-sign-in) are the server's. A 422 shows each
+    `fields` message under its input (`username`, `password`); a 409 shows its message under the
+    username; anything else (429, network, 5xx) shows the `ApiError` message above the form. On
+    success, the same as sign-in: the remembered page if the role may see it, else `/record`
+    (Remembered page).
+  - Both tabs send through `signInWith()` (Sign-out), so neither can run while a sign-out request
+    is in flight; while either runs, both submit buttons are disabled.
+  - **Demo accounts panel**, beside the form, from `GET /api/demo-accounts` (query key
+    `["demo-accounts"]`, anonymous, `retry: false` so one failure shows the message at once).
+    It shows the public password and, per account, a *Sign in as
+    <username>* button that signs in with that password through `signInWith()`, disabled like
+    the submit buttons. If the request fails, the panel says *"Demo accounts aren't available
+    right now."* and the forms still work; with an empty `accounts` list the panel is hidden.
+- **My record** (`/record`, screen 2). Data and caching:
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["record"]` | `GET /api/record` | The table and the summary |
+  | `["program-names"]` | `GET /api/program-names` | Not refetched within a session (`staleTime: Infinity`) |
+  | `["courses", "picker", q]` | `GET /api/courses/search?mode=picker&q=…&limit=10` | Sent 250 ms after typing stops, and only when the trimmed `q` has at least 2 characters |
+  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for *Edit* (below). `retry: false`, so one failure shows the read-only fallback at once |
+
+  Every other query keeps the global retry policy (Signed-in state). A `course_id` is placed in a
+  path as one segment, encoded with `encodeURIComponent`, so any character it holds stays inside
+  that segment.
+
+  - **No optimistic updates.** After a record add, edit or delete succeeds, the app invalidates
+    `["record"]`, `["audit"]` and `["discovery"]` (prefixes; the last two are used from step 3),
+    so every number on screen is the server's. Until the refetch answers, the old summary stays.
+  - **Header:** *My academic record*, the line *"Add the courses you've completed or are taking
+    now. Only you can see this."*, and *Run my audit →* (a link to `/audit`).
+  - **Summary:** *"Credits entered: N completed · M in progress"* from `credits_entered`, exactly
+    as sent, and *"Courses on record: K"* where K is the number of `entries`.
+  - **Table:** one row per entry, newest term first (the API's order reversed): code, title,
+    credits, term name, grade (*—* when null), status (*✓ Completed* or *◔ In progress*), and
+    *Edit* and *Delete*. A term filter above it offers *All terms* and each term that has an entry.
+    With no entries: *"No courses yet. Add your first one below."*
+  - **Delete** asks inline (*Delete COMP SCI 400, Spring 2026? Yes / No*), then sends
+    `DELETE /api/record/{id}`. A 404 counts as already deleted (the record is refetched either
+    way); any other error shows its message in the row.
+- **Record form** (a panel beside the table, as in `01-record`). *Add a course* and *Edit* use the
+  same form; it enforces the rules below by its structure and leaves every other rule to the
+  server.
+  - **Course** (add only): a search box over the picker query. Each result shows code, title and
+    `credits`; inactive ones add *"no longer in the catalog."* Several courses sharing a code are
+    all listed as the API returns them. In *Edit* the course is fixed: to change it, delete the
+    entry and add it again.
+  - **Status:** *Completed* or *In progress*.
+  - **Term:** a list of recent terms, newest first: the current term (the rule in
+    [Advisor flow](#advisor-flow), from the browser's date) and the 12 terms before it. Its last
+    option, *Older term…*, shows a season (Fall, Spring, Summer) and a year field, and the code is
+    built with the [term code](#term-codes) rule; any valid term not after the current one may be
+    entered this way. Nothing is chosen for the student: there is no default for AP or transfer
+    credit, and an entry whose term is older than the list opens in *Older term…* mode. The
+    browser's current term can differ from the server's near a season boundary; the server's 422
+    `fields.term` message is then shown under *Term*.
+  - **Grade:** shown only when *Completed*, required then, with exactly the 16 grades of
+    [Grades](#grades) in that order. Choosing *In progress* hides it and sends `grade: null`.
+  - **Credits:** for a fixed-credit course (`credits_min` = `credits_max`) shown as text, not
+    editable. For a variable-credit course a number field. A value that is empty, not a number,
+    outside `credits_min`–`credits_max`, or has more than one decimal place
+    ([Conventions](#conventions)) shows *"Enter a number from <min> to <max>."* under *Credits*
+    and blocks *Add to record* and *Save* until fixed. *Add* pre-fills `credits_min` from the search result. *Edit* starts from the
+    entry's own `credits` and gets the range from `["course", course_id]`. Until that answers,
+    credits are read-only: the entry's value as text, with *"Loading credit range…"* while it
+    loads, or the `ApiError` message and *Retry* if it fails. Meanwhile the other fields can be
+    edited and saved, and *Save* sends the entry's credits unchanged. Once the range loads, credits
+    become editable as above where the course allows it (a variable-credit course).
+  - **Taken at UW–Madison:** a checkbox, on by default. With grade *T* while it is on, the form
+    shows *"A T credit is not taken at UW–Madison: untick this box."* and won't send; it never
+    changes the box by itself.
+  - **Sending:** *Add to record* sends `POST /api/record`; *Save* sends `PATCH /api/record/{id}`
+    with all six fields, so the merged row is exactly what the form shows. A 422 shows each
+    `fields` message under its input (`term`, `grade`, `credits`, `at_uw`, `course_id`), with the
+    top-level message above the form; a 409 shows its message above the form; network and other
+    errors show the `ApiError` message above the form. On any error the form keeps what was
+    entered. On success the add form clears, or the edit form closes.
+- **Declared programs** (on the record screen): a checkbox per name from `["program-names"]`, in
+  the API's order. Once three are checked, the rest are disabled. *Save programs* sends
+  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. If
+  `["program-names"]` fails, only this panel shows the `ApiError` message and *Retry*; the table,
+  the summary and the record form still work. (Only a `["record"]` failure uses the whole-page
+  error of Loading and errors on a page.) When *Save programs* is pressed, the app records the
+  session generation and the signed-in user's `id`. Just before the request is sent it checks
+  both again: if either changed in between, nothing is sent (the save is dropped like a late
+  answer, with no message). On success it first checks the generation again: if the
+  session has ended or changed since (an expiry, or an account change seen through `/api/me`),
+  the result is dropped before it touches `["me"]` or anything else, even when the response
+  itself arrived in time. Otherwise, if the returned `id` is the recorded user's, the returned
+  `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated; if it differs
+  (another tab signed in as someone else and the write went to that account), it goes through
+  the account change of Signed-in state instead.
+- **Open (for Bilal): reads and writes from a tab showing another account.** The session is a
+  cookie shared by every tab. If another tab signs in as a different user, this tab's requests
+  carry the new user's cookie while it still shows the old one:
+  - **Writes:** a record or declared-programs write changes the new user's data.
+  - **Reads:** a refetch (for example `["record"]` after a write, or on a later visit) returns the
+    new user's data, which this tab shows under the old user's name until `/api/me` revalidates
+    and the account change resets the page.
+
+  Revalidating `/api/me` (Signed-in state) shortens that window but can't guarantee that a
+  request goes to, or an answer comes from, the account on screen. Closing it would need an API
+  change, for example the server refusing a request whose expected user doesn't match the
+  session, so it stays open until it is agreed with the API's owner. Mock development continues
+  meanwhile.
+- **Mocks for step 2.** Small: enough for each success and error state on screen, not a copy of
+  the backend's validation.
+  - **Courses:** a handful of synthetic courses under the made-up subject `MOCK` (so no one reads
+    them as UW data), covering a fixed-credit course, a variable-credit course (1–3), an inactive
+    course, and two courses sharing one code. Search matches code or title; detail returns
+    `credits_min` and `credits_max` (404 for an unknown id).
+  - **Record:** a few entries for `mock_student_a` and a different few for `mock_student_b`, kept
+    in `sessionStorage` like the mock session, by user `id`. Mock users, including ones signed up
+    in mock mode and their declared programs, are kept there too, and a new sign-up's `id` is
+    higher than any `id` already used in the tab, so after a reload a new account never gets an
+    earlier account's `id` (and with it that account's record). `POST` and `PATCH` answer 409 for a second entry
+    with the same course and term and otherwise accept; `credits_entered` is summed from the
+    entries. No other rule is checked: 422 states come from `__mock.failNext`.
+  - **Program names:** the 13 names of [Eligibility](#eligibility), slugs `null` except
+    `Computer Sciences major` (`cs-bs`). `PUT /api/me/declared-programs` stores the names on the
+    mock user and returns `Me`; more than 3 names gets a 422 on `names`.
+  - **New mock control:**
+
+    | Control | Does |
+    |---|---|
+    | `__mock.failNext("POST /api/record", {status: 422, code: "validation_error", message: "Some fields are not valid.", fields: {term: "…"}})` | The next matching request is answered with that error body and status instead of its usual answer, and changes nothing. With `"network"` in place of the object, the request fails as if the server were unreachable |
+
+- **Check: record data after an expiry** (one tab, `npm run dev:mock`). It extends the session
+  checks to private data.
+  1. Sign in as `mock_student_a`, open `/record`, and add an entry. Note A's entry codes.
+  2. Open `/discover`. Run `__mock.hold("GET /api/record")`, then open `/record`: A's request is
+     held.
+  3. `__mock.expireSession()`, then `__mock.refetchMe()`: the app goes to `/signin`.
+  4. Sign in as `mock_student_b` and open `/record`. Expect only B's entries.
+  5. `__mock.release("GET /api/record")` (A's held response). Expect the table and the summary
+     unchanged, and no A entry anywhere in `__mock.cache()`.
+
 **Build order.** Each part is one MR:
 
 1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
@@ -808,7 +956,30 @@ imported from `docs/mockups/`. Changes from the mock-ups' look are in the table 
    - the three session checks pass (Session isolation);
    - the marker scan finds `cc-mock-fixture-only` in the mock build and not in `dist/` (Dev server
      and mock mode).
-2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2.
+2. **Sign-in and My record:** the full sign-in / sign-up screen with the demo accounts, then screen 2
+   (Step 2, above). It is done when, in mock mode:
+   - *Create account* signs a new user in and lands on `/record`; a 422 from `__mock.failNext`
+     shows its `fields` messages under *Username* and *Password*; a taken username shows the 409
+     message under *Username*;
+   - the demo panel lists the mock's demo accounts and *Sign in as* signs in; with
+     `__mock.failNext("GET /api/demo-accounts", "network")` run while signed in, then *Sign out*
+     (the cache is cleared, so `/signin` asks again), the panel shows its message and the forms
+     still work;
+   - a completed entry (with a grade) and an in-progress entry (no grade field) can be added; the
+     variable-credit course accepts only its range; the inactive course shows its label; both
+     courses that share a code are listed;
+   - with `__mock.hold("GET /api/record")` after an add, the summary keeps the old numbers until
+     the release, then shows the mock's new `credits_entered`;
+   - a duplicate shows the 409 message; a `failNext` 422 on `term` shows under *Term*; a
+     `"network"` failure keeps the form's input;
+   - *Edit* starts from the entry's credits; with `__mock.failNext("GET /api/courses/<the entry's
+     course_id>", "network")` the credits stay read-only at that value while a changed grade still saves, and
+     after *Retry* a variable-credit course's credits become editable; a credits value outside
+     the range shows the field error and sends nothing; switching to *In progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
+     deleted;
+   - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
+   - the earlier checks still pass, and so does Check: record data after an expiry;
+   - `npx tsc --noEmit`, `npm run build` and the marker scan pass.
 3. **Degree audit and Explore programs.**
 4. **Advisor**, then **Planner**.
 5. **Admin: programs and rule review.**
@@ -3380,3 +3551,21 @@ changed from your plan and why.
   the sign-out check. Sign-in and sign-out retry are now mutually exclusive (a late sign-out
   response could clear a new user's cookie); new mock control `__mock.requests()` lets the check
   prove no second request is sent.
+- **Screens → Frontend structure, step 2:** designed the sign-in screen (sign-in and create-account
+  tabs, the demo accounts panel) and My record (query keys, no optimistic updates with
+  invalidation after each write, the record form, declared programs) as one MR, on the existing
+  API contracts. The term list shows recent terms and allows any older valid term, with no term
+  chosen for AP or transfer credit; *Edit* starts from the entry's credits, read-only until course
+  detail gives the range (other fields stay editable and savable if it fails). Mocks stay small (synthetic `MOCK` courses, a new `__mock.failNext`
+  control for error states), and a new check runs the session-isolation test on record data.
+  After the goldfish test: `retry: false` on the demo-accounts and course-detail queries only (so
+  one failure reaches the fallback), course ids encoded as one path segment, a program-names
+  failure kept to its panel, invalid credits blocking submission, and switching sign-in tabs
+  keeping the remembered page. After a mean review: the declared-programs result is dropped if the
+  session generation changed after the request started (it could otherwise restore the old user
+  after an account change), and is compared with the user who sent it; the PUT itself isn't sent
+  if the session changed between pressing *Save programs* and sending; mock sign-up ids are
+  never reused after a reload; cross-tab reads are recorded as open next to cross-tab writes.
+  `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
+  backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
+  tab's writes) are recorded as open, for the API's owner.
