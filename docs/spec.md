@@ -1189,6 +1189,90 @@ switch itself needs no code.
      If the log shows the switch arriving through a `GET /api/me` before the 409, the run proves
      nothing about the header: repeat it without the visibility change.
 
+**Step 3b: Degree audit** (`/audit`, `/audit/:slug`, screen 3). One MR, spec and code together.
+The page renders `ProgramAudit` as sent: it computes no status, count or text of its own.
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["audit", slug]` | `GET /api/audit/{slug}` | The page. Already invalidated by record writes and declared-program saves (Step 2) |
+  | `["programs"]` | `GET /api/programs` | Published programs, for the switcher and the picker. `staleTime: Infinity` |
+  | `["me"]`, `["program-names"]` | as in step 2 | Only for the bare-`/audit` redirect |
+
+- **Bare `/audit`:** while `["me"]` and `["program-names"]` load, the loading state. Then the first
+  of the student's `declared_programs`, in their saved order, whose `["program-names"]` entry has a
+  non-null `slug`: navigate to `/audit/<slug>` with *replace*. If none has one, the **picker** in
+  place: *"Choose a program to audit"* and one link per `["programs"]` entry (name, type,
+  `catalog_year`).
+- **`/audit/:slug`:** loading and errors as on every page (`PageState`). A 404 shows *"This program
+  isn't available."* and the picker.
+- **Header:** the program `name`, *"Catalog year <catalog_year>"*, a switcher (a select of the
+  `["programs"]` names; choosing one navigates to its `/audit/<slug>`, a normal push), *Open
+  planner*, and *See nearby programs →* (a link to `/discover`). **Pending Bilal:** a *Source* link
+  to the Guide page, once `GET /api/programs` returns the published program's `source_url`; until
+  then no link is shown.
+- **Ineligible:** when `eligible` is false, a banner above the summary: *"Not available with your
+  declared program: <ineligible_because, joined with ", ">."* The audit still shows below it.
+- **Summary:** *"<x> of <y> requirements satisfied"* and *"About <courses_remaining> courses
+  remaining"* ("course" when it is 1). Then one line per flag, in the API's order:
+
+  | Flag | Line |
+  |---|---|
+  | `needs_review` | *"Some lines need review."* |
+  | `degree_requirements_not_checked` | *"University and L&S degree requirements are not checked by Course Compass; see DARS."* ([Scope](#scope)) |
+  | `sharing_disclaimer` | **Pending Bilal:** *"Courses may also count toward your major or another certificate. Ask your advisor whether limits on sharing courses apply."* |
+
+- **Status badges** (one `StatusBadge`, reused by later screens), with a legend above the tree:
+  `satisfied` *✓ Satisfied*, `in_progress` *◔ In progress*, `needs_review` *? Needs review*,
+  `not_yet` *○ Not yet*. A status is shown exactly as sent, never changed by the UI.
+- **Requirements:** `requirements` in the order sent (the engine's depth-first tree order),
+  each row indented by its depth (count of `parent` steps; the indent stops growing after 3). A
+  row: `label`, its badge, a *"rule unclear"* tag when `unsure` is true, each `assigned` course
+  (*✓* for `completed`, *◔* for `in_progress`, then `code` and the term name from
+  `lib/terms.ts`), and each `missing` string as written.
+- **Ask the advisor:** on each top-level requirement (`parent` null) whose status isn't
+  `satisfied`. It opens `/advisor` with router state `{question: "What could I take to finish
+  '<label>' for <name>?"}`.
+- **Then**, each only when not empty: *Constraints* (`label`, badge, `detail`), *Notes* (`text`,
+  badge), and *To declare this program* (the `to_declare_status` badge, then `to_declare` rendered
+  like `requirements`).
+- **Hand-offs** (router state, never saved, never in the URL):
+
+  | From | To | State |
+  |---|---|---|
+  | *Open planner* | `/planner` | `{programs: [slug]}` |
+  | *Ask the advisor* | `/advisor` | `{question: string}` |
+
+  The receiving screen treats the state as **optional**: missing or the wrong shape (lost on a
+  reload, typed URL) means the empty screen. The advisor puts `question` in its box and does
+  **not** send it; the student sends it. Explore's *Add to what-if* uses the planner's shape.
+- **Mocks.** `GET /api/programs` and `GET /api/audit/{slug}` for the mock users, labelled as mock
+  data (no real UW rule):
+  - `mock-major` (a major): every status, an `unsure` row, an assigned completed and in-progress
+    course, a `missing` sentence, a constraint, a note, `to_declare`, and the `needs_review` and
+    `degree_requirements_not_checked` flags; `courses_remaining` 1 for one user and more for the
+    other, to see both wordings.
+  - `mock-cert` (a certificate): `sharing_disclaimer`, and `eligible: false` with
+    `ineligible_because` for `mock_student_a`.
+  - Any other slug: 404 `not_found`. `mock_student_a` declares a name whose slug is `mock-major`;
+    `mock_student_b` declares only names with a `null` slug.
+- **Check: audit** (`npm run dev:mock`):
+  1. As A, open `/audit`: replaced by `/audit/mock-major` (*Back* doesn't return to `/audit`).
+     Every value above is on the page as in the fixture: X of Y, courses remaining, flag lines,
+     each row's badge, indent, assigned courses with term names, `missing`, the *rule unclear* tag,
+     constraints, notes and *To declare this program*.
+  2. Switch to `mock-cert`: the ineligible banner and the sharing line; no DARS line.
+  3. As B, open `/audit`: the picker; `/audit/nope`: *"This program isn't available."*
+  4. *Ask the advisor* on a requirement: `/advisor` with the question in router state (checked
+     from the advisor page once built; until then from `history.state`). *Open planner*: `/planner`
+     with `{programs: ["mock-major"]}`.
+  5. Add a course on `/record`, then open the audit: `GET /api/audit/mock-major` is sent again.
+  6. `__mock.failNext("GET /api/audit/mock-major", "network")`: the error state and *Retry*.
+- **Check: real API** (`docker compose up`): for each demo student, open `/audit` and each
+  published program; everything the page shows (X of Y, courses remaining, flags, and each row's
+  label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session.
+
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
 
@@ -1233,9 +1317,11 @@ commit first); a Goldfish test only where the spec for it is thin:
      Check: remembered page and the Check: real API pass; the earlier checks still pass in mock
      mode; `npm run gen:types` leaves `generated.ts` unchanged; and `npx tsc --noEmit`, `npm run
      build` and the marker scan pass.
-   - **3b. Degree audit** (screen 3).
-   - **3c. Explore programs** (screen 4).
-4. **Advisor** (screen 5), then **Planner** (screen 6, including *Open in planner*), each its own MR.
+   - **3b. Degree audit** (Step 3b, above). It is done when the Check: audit and the Check: real
+     API for it pass; the earlier checks still pass; and `npx tsc --noEmit`, `npm run build` and
+     the marker scan pass.
+4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5), **Planner** (screen 6,
+   including *Open in planner*), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
 
 ### Changes from the mock-ups
@@ -3976,3 +4062,9 @@ changed from your plan and why.
   cached by background revalidation while the check had failed can't turn an account change into
   the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
   covers both.
+- **Screens → Frontend structure, step 3b (Degree audit):** the audit page's data, redirect,
+  picker, header, summary and flag lines, status badges, requirement rows, constraints, notes and
+  *To declare*, the router-state hand-offs to the advisor (question pre-filled, not sent) and
+  planner (optional state), the mocks and the checks. Pending with Bilal: the published program's
+  `source_url` in `GET /api/programs` (for the *Source* link) and the sharing-disclaimer wording.
+  Build order: one MR per screen; after audit come Advisor, Planner, then Explore.
