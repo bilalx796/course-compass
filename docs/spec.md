@@ -2733,8 +2733,11 @@ This makes "never guess satisfied" mechanical:
   - This follows `CLAUDE.md`: "when a rule is unclear, return Needs review." When the admin resolves
     the ambiguity, they set `unsure: false` and publish again.
 
-**The program's status** is computed the same way over all top-level requirements, constraints and
-notes.
+**The program's status** is computed the same way over all top-level requirements and constraints.
+**Notes are shown, each as *Needs review*, and set the *"Some lines need review"* flag, but they do
+not count toward the program's status.** A note is a rule about timing or process ("must be
+completed concurrently with the degree"), not about courses, so counting it would make every
+program that has one permanently *Needs review*, even for a student who has done everything.
 
 **Consequence for the CS BS:** its "39 total credits" requirement is `manual` (see the
 [worked example](#worked-example-cs-bs-abridged)). Until an admin rewrites it, **the CS BS can never
@@ -3442,6 +3445,9 @@ changed from your plan and why.
 
 - **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **Program rules → Statuses:** notes no longer count toward the program's status; they still show
+  as *Needs review* lines and set the flag. All three certificate pages carry a "completed
+  concurrently with the degree" note, which made every certificate permanently *Needs review*.
 - **Course data import → Guide source:** guide.wisc.edu course pages are now the default source
   (`fetch --source guide`), because since 2026-11-29 the enroll API blocks all scripted requests
   and the instructor said there is no approval route. IDs are `guide:<primary code>`;

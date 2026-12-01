@@ -267,14 +267,15 @@ def test_to_declare_does_not_change_x_of_y_or_status():
 # --- Notes, remaining, flags, output text ---------------------------------------------------
 
 
-def test_notes_are_needs_review_and_cap_the_program():
+def test_notes_are_needs_review_but_do_not_cap_the_program():
     rules = program([course("t577", "COMP SCI 577")],
                     notes=[{"id": "conc", "text": "Must be completed with the degree.",
                             "source_quote": "illustrative"}])
     a = audit(rules, [entry("c577")])
     assert a.notes[0].status == "needs_review"
-    assert a.status == "needs_review"
+    assert a.status == "satisfied"  # notes are shown and flagged, never counted
     assert "needs_review" in a.flags
+    assert audit(rules, []).status == "not_yet"
 
 
 def test_courses_remaining_prefers_non_manual_children():
