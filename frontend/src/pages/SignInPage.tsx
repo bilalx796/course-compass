@@ -3,20 +3,19 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, type Location } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { getDemoAccounts, signIn, signUp } from "../api/auth";
 import { BAD_RESPONSE_MESSAGE, isApiError, isStale } from "../api/errors";
 import type { Me } from "../api/types";
-import { canSee, homeFor } from "../auth/session";
 import { retrySignOut, signInWith } from "../auth/signOut";
 import { useMe, useSignOutState, useSigningIn } from "../auth/useMe";
 import { Loading } from "../components/PageState";
+import { targetFor, type TargetLocation } from "../routes";
 
-/** The remembered page (search and hash included) if the role may see it, else the home page. */
-function targetFor(me: Me, state: unknown): string {
-  const from = (state as { from?: Location } | null)?.from;
-  if (from && canSee(me.role, from.pathname)) return from.pathname + from.search + from.hash;
-  return homeFor(me.role);
+/** The remembered page if it passes the target check (Remembered page), else the home page. */
+function targetOf(me: Me, state: unknown): string {
+  const from = (state as { from?: TargetLocation } | null)?.from;
+  return targetFor(me.role, from);
 }
 
 function messageOf(error: unknown): string {
@@ -37,7 +36,7 @@ export function SignInPage() {
   // The one navigation after sign-in or sign-up: startSession() sets ["me"] and remounts this page,
   // which then goes to the remembered page. Opening /signin while signed in goes home.
   if (me.isPending) return <Loading />;
-  if (me.data) return <Navigate to={targetFor(me.data, location.state)} replace />;
+  if (me.data) return <Navigate to={targetOf(me.data, location.state)} replace />;
 
   // Sign-in and sign-out are never in flight together; signInWith and retrySignOut enforce it,
   // the disabled buttons only show it.
@@ -234,10 +233,27 @@ function DemoAccountsPanel({ busy }: { busy: boolean }) {
   if (demo.data.accounts.length === 0) return null;
 
   const { password, accounts } = demo.data;
+  // No demo seed file on the server: list the accounts, but there is nothing to sign in with.
+  if (password === null) {
+    return (
+      <aside className="card demo-panel" data-testid="demo-panel">
+        <h2>Demo accounts</h2>
+        <p className="muted" data-testid="demo-no-password">
+          Demo password not available.
+        </p>
+        <ul className="demo-list">
+          {accounts.map((account) => (
+            <li key={account.username}>{account.username}</li>
+          ))}
+        </ul>
+      </aside>
+    );
+  }
+  const demoPassword: string = password;
   async function signInAs(username: string) {
     setError(null);
     try {
-      await signInWith(() => signIn({ username, password }));
+      await signInWith(() => signIn({ username, password: demoPassword }));
     } catch (caught) {
       if (!isStale(caught)) setError(messageOf(caught));
     }

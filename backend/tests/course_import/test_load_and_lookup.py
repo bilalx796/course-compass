@@ -214,3 +214,24 @@ def test_get_course_finds_inactive_courses(db, tmp_path):
         assert c["requisites_note"] == "catalog text — not checked by the engine"
         assert c["last_taught"] == "Fall 2026"
         assert get_course(s, "nope") == {"error": "not_found"}
+
+
+def test_a_guide_snapshot_loads_and_a_course_with_no_last_taught_is_not_recent(db, tmp_path):
+    """Guide recency (docs/spec.md, Import tests): null last_taught and source_term → left out
+    of advisor search, still found by the picker. Illustrative courses."""
+    d = data_dir(tmp_path)
+    (d / "snapshot.json").write_text(json.dumps(snap(
+        good_course("guide:COMP SCI 401", "COMP SCI 401", last_taught_term="1272",
+                    source_term=None),
+        good_course("guide:COMP SCI 402", "COMP SCI 402", last_taught_term=None,
+                    source_term=None),
+        source="guide")))
+    run_load(get_engine(), d, now=NOW)
+    today = date(2026, 11, 30)
+    with Session(get_engine()) as s:
+        assert lookup_code(s, "COMP SCI 402").source == "guide"
+        found = {h.course_id for h in search_courses(s, "comp sci 40", today=today)}
+        assert found == {"guide:COMP SCI 401"}
+        picker = {h.course_id for h in search_courses(s, "comp sci 40", today=today,
+                                                       mode="picker")}
+        assert picker == {"guide:COMP SCI 401", "guide:COMP SCI 402"}

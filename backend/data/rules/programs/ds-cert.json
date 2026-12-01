@@ -1,0 +1,315 @@
+{
+  "format": 1,
+  "content_hash": "c23f37401dba32580cdae7b1de4e1a17949fd0d4f5d290c7d60c9b44f98be0ef",
+  "document": {
+    "schema_version": 1,
+    "kind": "program",
+    "program": {
+      "slug": "ds-cert",
+      "name": "Data Science certificate",
+      "declared_name": "Data Science certificate",
+      "type": "certificate",
+      "catalog_year": "2026-27",
+      "source_url": "https://guide.wisc.edu/undergraduate/letters-science/statistics/data-science-certificate/",
+      "scope_note": "Standard certificate. \"In residence\" is treated as \"taken at UW–Madison.\""
+    },
+    "eligibility": {
+      "not_with": [
+        "Data Science major",
+        "Engineering Data Analytics certificate"
+      ]
+    },
+    "letter_grades_only": false,
+    "max_shared_credits": null,
+    "count_repeats_once": [],
+    "course_sets": [
+      {
+        "id": "fundamental",
+        "label": "Fundamental Electives",
+        "courses": [
+          "ACT SCI 654",
+          "ACT SCI 655",
+          "ACT SCI 657",
+          "BIOCORE 382",
+          "BIOCORE 384",
+          "BIOCORE 486",
+          "BSE 405",
+          "CHEM 361",
+          "CIV ENGR 516",
+          "COMP SCI 320",
+          "COMP SCI 532",
+          "COMP SCI 544",
+          "COMP SCI 565",
+          "COMP SCI 574",
+          "COMP SCI 576",
+          "ECON 315",
+          "ECON 400",
+          "ECON 410",
+          "ECON 460",
+          "ECON 570",
+          "ECON 695",
+          "ED PSYCH 551",
+          "FINANCE 310",
+          "F&W ECOL 395",
+          "F&W ECOL 458",
+          "GEOG 378",
+          "GEOG 560",
+          "GEOG 573",
+          "GEOG 574",
+          "GEOG 579",
+          "I SY E 412",
+          "I SY E 521",
+          "INFO SYS 423",
+          "MATH 444",
+          "MATH 535",
+          "MATH 616",
+          "PHYSICS 361",
+          "SOC 361",
+          "SOC 362",
+          "SOIL SCI 585",
+          "STAT 340",
+          "STAT 405",
+          "STAT 436",
+          "STAT 471"
+        ],
+        "source_quote": "Fundamental Electives"
+      },
+      {
+        "id": "domain",
+        "label": "Domain Electives",
+        "courses": [
+          "A A E 421",
+          "BOTANY 563",
+          "COMP SCI 524",
+          "COMP SCI 541",
+          "GEN BUS 307",
+          "L I S 407",
+          "L I S 440",
+          "LSC 460",
+          "LSC 660",
+          "SOC 351",
+          "SOC 365",
+          "SOC 618",
+          "STAT 441",
+          "STAT 620"
+        ],
+        "source_quote": "Domain Electives"
+      },
+      {
+        "id": "cert",
+        "label": "Certificate courses",
+        "union": [
+          "assigned"
+        ],
+        "source_quote": "Minimum 2.000 GPA on all certificate courses"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "programming",
+        "parent": null,
+        "order": 1,
+        "type": "n_of",
+        "label": "Two programming courses",
+        "n": 2,
+        "source_quote": "Complete two programming courses from",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_220_320",
+        "parent": "programming",
+        "order": 1,
+        "type": "n_of",
+        "label": "COMP SCI 220 or 320",
+        "n": 1,
+        "source_quote": "COMP SCI 220 Data Science Programming I 1 or COMP SCI 320",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_comp_sci_220",
+        "parent": "pr_220_320",
+        "order": 1,
+        "type": "course",
+        "label": "COMP SCI 220",
+        "code": "COMP SCI 220",
+        "source_quote": "COMP SCI 220 Data Science Programming I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_comp_sci_320",
+        "parent": "pr_220_320",
+        "order": 2,
+        "type": "course",
+        "label": "COMP SCI 320",
+        "code": "COMP SCI 320",
+        "source_quote": "COMP SCI 320 Data Science Programming II",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_stat_240",
+        "parent": "programming",
+        "order": 2,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240 Data Science Modeling I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_e_c_e_204",
+        "parent": "programming",
+        "order": 3,
+        "type": "course",
+        "label": "E C E 204",
+        "code": "E C E 204",
+        "source_quote": "E C E 204 Data Science & Engineering",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "ethics",
+        "parent": null,
+        "order": 2,
+        "type": "n_of",
+        "label": "One ethics course",
+        "n": 1,
+        "source_quote": "Complete one ethics course from",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "et_l_i_s_461",
+        "parent": "ethics",
+        "order": 1,
+        "type": "course",
+        "label": "L I S 461",
+        "code": "L I S 461",
+        "source_quote": "L I S 461 Data and Algorithms: Ethics and Policy",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "et_e_c_e_570",
+        "parent": "ethics",
+        "order": 2,
+        "type": "course",
+        "label": "E C E/I SY E 570",
+        "code": "E C E 570",
+        "source_quote": "E C E/I SY E 570 Ethics of Data for Engineers",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "et_l_i_s_462",
+        "parent": "ethics",
+        "order": 3,
+        "type": "course",
+        "label": "L I S 462",
+        "code": "L I S 462",
+        "source_quote": "L I S 462 Data and Algorithms: Ethics and Policy (Communications Intensive)",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "et_philos_244",
+        "parent": "ethics",
+        "order": 4,
+        "type": "course",
+        "label": "PHILOS 244",
+        "code": "PHILOS 244",
+        "source_quote": "PHILOS 244 Introductory Artificial Intelligence (AI) and Data Ethics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "electives",
+        "parent": null,
+        "order": 3,
+        "type": "credits",
+        "label": "Electives (6 credits)",
+        "min_credits": 6,
+        "child_limits": [
+          {
+            "child": "el_fundamental",
+            "min_credits": 3
+          }
+        ],
+        "source_quote": "Complete a minimum of 6 credits of electives, including at least 3 credits from the Fundamental Electives list.",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "el_fundamental",
+        "parent": "electives",
+        "order": 1,
+        "type": "from_set",
+        "label": "Fundamental Electives",
+        "set": "fundamental",
+        "source_quote": "Fundamental Electives",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "el_domain",
+        "parent": "electives",
+        "order": 2,
+        "type": "from_set",
+        "label": "Domain Electives",
+        "set": "domain",
+        "source_quote": "Domain Electives",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "to_declare": [],
+    "constraints": [
+      {
+        "id": "total16",
+        "type": "credits",
+        "label": "16 certificate credits",
+        "set": "cert",
+        "min_credits": 16,
+        "residence_only": false,
+        "source_quote": "The certificate requires a minimum of 16 credits.",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "residence9",
+        "type": "credits",
+        "label": "9 certificate credits at UW–Madison",
+        "set": "cert",
+        "min_credits": 9,
+        "residence_only": true,
+        "source_quote": "At least 9 credits must be taken in residence at UW-Madison",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "cert_gpa",
+        "type": "gpa",
+        "label": "2.000 GPA on certificate courses",
+        "set": "cert",
+        "min_gpa": 2.0,
+        "residence_only": false,
+        "min_credits": null,
+        "source_quote": "Minimum 2.000 GPA on all certificate courses",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "notes": [
+      {
+        "id": "concurrent",
+        "text": "The certificate must be completed concurrently with the undergraduate degree.",
+        "source_quote": "This undergraduate certificate must be completed concurrently with the student’s undergraduate degree."
+      }
+    ]
+  },
+  "source_text": "How to Get in\nStudents are eligible to declare the certificate at any point in their studies, however they should declare it as early as possible to plan the required coursework. See\nthe departmental website\nfor information about how to declare.\nStudents declared in the Data Science major or the Certificate in Engineering Data Analytics are not eligible to declare the Certificate in Data Science.\nRequirements\nThe certificate requires a minimum of 16 credits.\nCourse List\nCode\nTitle\nCredits\nFoundation Courses\n10-12\nComplete two programming courses from\n7-8\nCOMP SCI 220\nData Science Programming I\n1\nor\nCOMP SCI 320\nData Science Programming II\nSTAT 240\nData Science Modeling I\nE C E 204\nData Science & Engineering\nComplete one ethics course from\n3-4\nL I S 461\nData and Algorithms: Ethics and Policy\nor\nE C E/I SY E 570\nEthics of Data for Engineers\nor\nL I S 462\nData and Algorithms: Ethics and Policy (Communications Intensive)\nor\nPHILOS 244\nIntroductory Artificial Intelligence (AI) and Data Ethics\nElective Courses\n6\nComplete a minimum of 6 credits of electives, including at least 3 credits from the Fundamental Electives list.\nFundamental Electives\n3-6\nACT SCI 654\nRegression and Time Series for Actuaries\nACT SCI 655\nHealth Analytics\nACT SCI 657\nRisk Analytics\nBIOCORE 382\nEvolution, Ecology, and Genetics Laboratory\nBIOCORE 384\nCellular Biology Laboratory\nBIOCORE 486\nPrinciples of Physiology Laboratory\nBSE 405\nArtificial Intelligence in Agriculture\nCHEM 361\nMachine Learning in Chemistry\nCIV ENGR 516\nHydrologic Data Analysis\nCOMP SCI 320\nData Science Programming II\n1\nCOMP SCI/E C E/M E 532\nMatrix Methods in Machine Learning\nCOMP SCI 544\nIntroduction to Big Data Systems\nCOMP SCI 565\nIntroduction to Data Visualization\nCOMP SCI 574\nData Management for Data Science\nCOMP SCI/B M I 576\nIntroduction to Bioinformatics\nECON 315\nData Visualization for Economists\nECON 400\nIntroduction to Applied Econometrics\nECON 410\nIntroductory Econometrics\nECON 460\nEconomic Forecasting\nECON 570\nFundamentals of Data Analytics for Economists\nECON 695\nTopics in Economic Data Analysis\nED PSYCH 551\nQuantitative Ethnography\nFINANCE 310\nData Analytics for Finance\nF&W ECOL 395\nData and GIS Tools for Ecology\nF&W ECOL 458\nEnvironmental Data Science\nGEOG 378\nIntroduction to Geocomputing\nGEOG 560\nAdvanced Quantitative Methods\nGEOG 573\nAdvanced Geocomputing and Geospatial Big Data Analytics\nGEOG 574\nGeospatial Database Design and Development\nGEOG 579\nGIS and Spatial Analysis\nI SY E 412\nFundamentals of Industrial Data Analytics\nI SY E 521\nMachine Learning in Action for Industrial Engineers\nINFO SYS 423\nDigital Platform Analytics\nMATH 444\nGraphs and Networks in Data Science\nMATH 535\nMathematical Methods in Data Science\nMATH 616\nData-Driven Dynamical Systems, Stochastic Modeling and Prediction\nPHYSICS 361\nMachine Learning in Physics\nSOC/C&E SOC 361\nStatistics for Sociologists II\nSOC 362\nStatistics for Sociologists III\nSOIL SCI 585\nUsing R for Soil and Environmental Sciences\nSTAT 340\nData Science Modeling II\nSTAT 405\nData Science Computing Project\nSTAT 436\nStatistical Data Visualization\nSTAT/COMP SCI 471\nIntroduction to Computational Statistics\nDomain Electives\n0-3\nA A E/ECON 421\nEconomic Decision Analysis\nBOTANY/PL PATH 563\nPhylogenetic Analysis of Molecular Data\nCOMP SCI/E C E/I SY E 524\nIntroduction to Optimization\nCOMP SCI 541\nTheory & Algorithms for Data Science\nGEN BUS 307\nBusiness Analytics II\nL I S 407\nData Storytelling with Visualization\nL I S 440\nNavigating the Data Revolution: Concepts of Data & Information Science\nLSC 460\nSocial Media Analytics\nLSC 660\nData Analysis in Communications Research\nSOC 351\nIntroduction to Survey Methods for Social Research\nSOC/C&E SOC 365\nData Management for Social Science Research\nSOC/C&E SOC 618\nSocial Network Analysis\nSTAT 441\nAdvanced Sports Analytics\nSTAT/B M I 620\nStatistics in Human Genetics\nResidence and Quality of Work\nMinimum 2.000 GPA on all certificate courses\nAt least 9 credits must be taken in residence at UW-Madison\nFootnotes\n1\nCOMP SCI 320\nmay count toward either the Foundation Courses or Fundamental Electives requirement, but not both.\nCertificate Completion Requirement\nThis undergraduate certificate must be completed concurrently with the student’s undergraduate degree. Students cannot delay degree completion to complete the certificate.\n"
+}

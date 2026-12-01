@@ -7,7 +7,7 @@ import { isApiError, isStale } from "../api/errors";
 import type { Me } from "../api/types";
 import {
   cachedMe,
-  endSession,
+  expireSession,
   getSignOutState,
   mayFetchMe,
   ME_KEY,
@@ -28,7 +28,7 @@ async function fetchMe(): Promise<Me | null> {
   } catch (error) {
     if (isStale(error)) throw error; // an old session's answer: changes nothing
     if (isApiError(error) && error.status === 401) {
-      if (previous !== null) endSession(); // the session expired
+      if (previous !== null) expireSession(); // the session expired
       return null;
     }
     throw error; // network, 5xx, bad_response: a cached user is kept (TanStack keeps data)

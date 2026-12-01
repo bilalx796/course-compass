@@ -1,6 +1,6 @@
 // The one fetch wrapper (docs/spec.md → Stack, API → Conventions, Frontend structure).
 
-import { currentGeneration, currentSignal } from "../auth/session";
+import { cachedMe, currentGeneration, currentSignal } from "../auth/session";
 import { ApiError, BAD_RESPONSE_MESSAGE, NETWORK_MESSAGE, staleError, timeoutError } from "./errors";
 import type { ErrorBody } from "./types";
 
@@ -59,6 +59,26 @@ function startDeadline(timeoutMs: number | undefined, sessionSignal: AbortSignal
   };
 }
 
+// ---- the expected user (docs/spec.md → Frontend structure → Signed-in state → Expected user) -----
+
+export const EXPECTED_USER_HEADER = "X-Compass-User";
+
+/**
+ * In-session requests that never carry X-Compass-User: `GET /api/me` (exempt on the server too,
+ * backend/app/auth.py EXPECTED_USER_EXEMPT, with sign-out, which runs outside the session) and the
+ * anonymous routes the frontend calls. Sign-in, sign-up and sign-out are `outsideSession`.
+ */
+const NO_EXPECTED_USER = new Set(["GET /api/me", "GET /api/demo-accounts", "GET /api/health"]);
+
+/** The id of the user this tab shows, for a request that carries it; otherwise null. */
+function expectedUser(path: string, options: ApiOptions): string | null {
+  if (options.outsideSession) return null;
+  const name = `${options.method ?? "GET"} ${path.split("?")[0]}`;
+  if (NO_EXPECTED_USER.has(name)) return null;
+  const me = cachedMe();
+  return me === null ? null : String(me.id); // nothing loaded yet: no header, the server allows it
+}
+
 function isErrorBody(value: unknown): value is ErrorBody {
   if (typeof value !== "object" || value === null || !("error" in value)) return false;
   const error = (value as { error: unknown }).error;
@@ -94,6 +114,8 @@ async function send<T>(
     "X-Compass-Client": "web",
     Accept: "application/json",
   };
+  const user = expectedUser(path, options);
+  if (user !== null) headers[EXPECTED_USER_HEADER] = user;
   let body: string | undefined;
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";

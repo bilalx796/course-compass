@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { isApiError, isStale } from "../../api/errors";
+import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { deleteEntry } from "../../api/record";
 import type { RecordEntry } from "../../api/types";
 import { formatCredits, invalidateAfterRecordWrite, messageOf } from "./queries";
@@ -78,7 +78,7 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
     mutationFn: () => deleteEntry(entry.id),
     onSuccess: () => invalidateAfterRecordWrite(),
     onError: (caught) => {
-      if (isStale(caught)) return;
+      if (isHandledElsewhere(caught)) return; // stale, or user_mismatch (the account notice)
       // Already gone (deleted elsewhere): counts as deleted; the record is refetched either way.
       if (isApiError(caught) && caught.status === 404) {
         invalidateAfterRecordWrite();
@@ -99,22 +99,27 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
       <td>{entry.status === "completed" ? "✓ Completed" : "◔ In progress"}</td>
       <td className="row-actions">
         {confirming ? (
+          // The question may wrap; the two buttons stay together (styles/global.css).
           <span className="confirm">
-            Delete {entry.code}, {entry.term_name}?{" "}
-            <button
-              type="button"
-              className="btn"
-              disabled={remove.isPending}
-              onClick={() => {
-                setError(null);
-                remove.mutate();
-              }}
-            >
-              Yes
-            </button>{" "}
-            <button type="button" className="btn" onClick={() => setConfirming(false)}>
-              No
-            </button>
+            <span>
+              Delete {entry.code}, {entry.term_name}?
+            </span>{" "}
+            <span className="confirm-buttons">
+              <button
+                type="button"
+                className="btn"
+                disabled={remove.isPending}
+                onClick={() => {
+                  setError(null);
+                  remove.mutate();
+                }}
+              >
+                Yes
+              </button>{" "}
+              <button type="button" className="btn" onClick={() => setConfirming(false)}>
+                No
+              </button>
+            </span>
           </span>
         ) : (
           <>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { searchPicker } from "../../api/courses";
 import type { CourseSearchResult } from "../../api/types";
+import { isHandledElsewhere } from "../../api/errors";
 import { messageOf, pickerKey } from "./queries";
 
 const DEBOUNCE_MS = 250;
@@ -48,7 +49,7 @@ export function CoursePicker({
       {enabled && (
         <div className="picker-results" data-testid="picker-results">
           {results.isPending && <p className="muted">Searching…</p>}
-          {results.isError && <p className="form-error">{messageOf(results.error)}</p>}
+          {results.isError && !isHandledElsewhere(results.error) && <p className="form-error">{messageOf(results.error)}</p>}
           {results.data && results.data.length === 0 && <p className="muted">No courses found.</p>}
           {results.data && results.data.length > 0 && (
             <ul>

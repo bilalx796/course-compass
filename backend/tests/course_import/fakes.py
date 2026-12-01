@@ -104,11 +104,14 @@ def client(server: FakeEnroll, time: FakeTime, *, max_requests: int = 40,
 
 
 def data_dir(tmp: Path, extras: list[str] | None = None, name: str = "courses") -> Path:
-    """A scratch data folder with the real subjects.json and an empty snapshot."""
+    """A scratch data folder with the real subjects.json and an empty snapshot (never the real
+    snapshot, which holds fetched data)."""
     d = tmp / name
     d.mkdir()
     shutil.copy(DATA_DIR / "subjects.json", d / "subjects.json")
-    shutil.copy(DATA_DIR / "snapshot.json", d / "snapshot.json")
+    (d / "snapshot.json").write_text(json.dumps({
+        "schema_version": 1, "source": "enroll", "fetched_at": None, "subjects": {},
+        "courses": []}))
     shutil.copy(DATA_DIR / "manual_courses.json", d / "manual_courses.json")
     (d / "extra_courses.json").write_text(json.dumps({"codes": extras or []}))
     return d

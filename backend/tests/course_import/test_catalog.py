@@ -143,6 +143,6 @@ def test_snapshot_text_is_stable():
                                     "app.courses"])
 def test_import_isolation(module):
     code = (f"import sys, {module}\n"
-            "bad = [m for m in ('course_import.client', 'course_import.fetch') "
-            "if m in sys.modules]\nassert not bad, bad\n")
+            "bad = [m for m in ('course_import.client', 'course_import.fetch', "
+            "'course_import.guide') if m in sys.modules]\nassert not bad, bad\n")
     subprocess.run([sys.executable, "-c", code], check=True)

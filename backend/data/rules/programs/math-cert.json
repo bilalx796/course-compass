@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "content_hash": "6a2b29eeae93f7f8cc3bfac37e27fe4906931e4730b37ea716f3465970d27571",
+  "document": {
+    "schema_version": 1,
+    "kind": "program",
+    "program": {
+      "slug": "math-cert",
+      "name": "Mathematics certificate",
+      "declared_name": "Mathematics certificate",
+      "type": "certificate",
+      "catalog_year": "2026-27",
+      "source_url": "https://guide.wisc.edu/undergraduate/letters-science/mathematics/mathematics-certificate/",
+      "scope_note": "Standard certificate. \"In residence\" is treated as \"taken at UW–Madison.\""
+    },
+    "eligibility": {
+      "not_with": [
+        "Applied Mathematics, Engineering, and Physics (AMEP)",
+        "Mathematics major"
+      ]
+    },
+    "letter_grades_only": false,
+    "max_shared_credits": null,
+    "count_repeats_once": [
+      "MATH 390"
+    ],
+    "course_sets": [
+      {
+        "id": "math400",
+        "label": "MATH 400–699, excluding MATH 471",
+        "filter": {
+          "subjects": [
+            "MATH"
+          ],
+          "number_min": 400,
+          "number_max": 699,
+          "exclude": [
+            "MATH 471"
+          ]
+        },
+        "source_quote": "3 credits MATH 400–699"
+      },
+      {
+        "id": "math307",
+        "label": "MATH 307–699, excluding MATH 471",
+        "filter": {
+          "subjects": [
+            "MATH"
+          ],
+          "number_min": 307,
+          "number_max": 699,
+          "exclude": [
+            "MATH 471"
+          ]
+        },
+        "source_quote": "9 credits from MATH 307–699"
+      },
+      {
+        "id": "grp_la",
+        "label": "Linear Algebra",
+        "courses": [
+          "MATH 320",
+          "MATH 340",
+          "MATH 341",
+          "MATH 345",
+          "MATH 375"
+        ],
+        "source_quote": "Linear Algebra:"
+      },
+      {
+        "id": "grp_de",
+        "label": "Differential Equations",
+        "courses": [
+          "MATH 319",
+          "MATH 320",
+          "MATH 376"
+        ],
+        "source_quote": "Differential Equations:"
+      },
+      {
+        "id": "grp_pb",
+        "label": "Probability",
+        "courses": [
+          "MATH 309",
+          "MATH 331",
+          "MATH 431"
+        ],
+        "source_quote": "Probability:"
+      },
+      {
+        "id": "cert",
+        "label": "Certificate courses",
+        "union": [
+          "assigned"
+        ],
+        "source_quote": "Minimum 2.000 GPA on all certificate courses."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "math_reqs",
+        "parent": null,
+        "order": 1,
+        "type": "all_of",
+        "label": "Mathematics certificate requirements",
+        "caps": [
+          {
+            "set": "grp_la",
+            "max_courses": 1
+          },
+          {
+            "set": "grp_de",
+            "max_courses": 1
+          },
+          {
+            "set": "grp_pb",
+            "max_courses": 1
+          }
+        ],
+        "source_quote": "The certificate requires a minimum of 12 credits which satisfy the requirements below.",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "upper3",
+        "parent": "math_reqs",
+        "order": 1,
+        "type": "from_set",
+        "label": "3 credits MATH 400–699",
+        "set": "math400",
+        "min_credits": 3,
+        "source_quote": "3 credits MATH 400–699",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "mid9",
+        "parent": "math_reqs",
+        "order": 2,
+        "type": "from_set",
+        "label": "9 credits from MATH 307–699",
+        "set": "math307",
+        "min_credits": 9,
+        "source_quote": "9 credits from MATH 307–699",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "to_declare": [
+      {
+        "id": "d_advisor",
+        "parent": null,
+        "order": 1,
+        "type": "manual",
+        "label": "Meet with a math advisor",
+        "text": "Meet with a math advisor to declare and discuss courses.",
+        "source_quote": "Students must meet with a math advisor in order to declare and to discuss course selection.",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "id": "residence9",
+        "type": "credits",
+        "label": "9 certificate credits at UW–Madison",
+        "set": "cert",
+        "min_credits": 9,
+        "residence_only": true,
+        "source_quote": "At least 9 certificate credits must be completed in residence.",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "cert_gpa",
+        "type": "gpa",
+        "label": "2.000 GPA on certificate courses",
+        "set": "cert",
+        "min_gpa": 2.0,
+        "residence_only": false,
+        "min_credits": null,
+        "source_quote": "Minimum 2.000 GPA on all certificate courses.",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "notes": [
+      {
+        "id": "undergrad",
+        "text": "Intended to be completed with the undergraduate degree; a University Special student may finish it within a year of the bachelor's degree.",
+        "source_quote": "This certificate is intended to be completed in the context of an undergraduate degree and for those seeking this certificate that is preferred."
+      }
+    ]
+  },
+  "source_text": "How to Get in\nStudents must meet with a math advisor in order to declare and to discuss course selection. Math advisor information is provided at the\nmath advising page\n.\nStudents pursuing the Applied Mathematics, Engineering, and Physics degree program (BS-AMEP) are not eligible to declare the Mathematics certificate.\nStudents declared in the Mathematics major are not eligible to declare the Mathematics certificate.\nRequirements\nThe certificate requires a minimum of 12 credits which satisfy the requirements below.\nCourse List\nCode\nTitle\nCredits\nRequirements\n1, 2, 3\n3 credits MATH 400–699\n3\n9 credits from MATH 307–699\n9\nTotal Credits\n12\nFootnotes\n1\nExcluding\nMATH/CURRIC 471\n.\n2\nAt most one (1)\ncourse each from these groups may apply:\nLinear Algebra:\nMATH 320\n,\nMATH 340\n,\nMATH 341\n,\nMATH 345\n,\nMATH 375\nDifferential Equations:\nMATH 319\n,\nMATH 320\n,\nMATH 376\nProbability:\nMATH/STAT 309\n,\nMATH 331\nMATH/STAT 431\n3\nMATH 390\nwill only count once toward the certificate requirements.\nResidence & Quality of Work\nAt least 9 certificate credits must be completed in residence.\nMinimum 2.000 GPA on all certificate courses.\nUndergraduate/Special Student Certificate\nThis certificate is intended to be completed in the context of an undergraduate degree and for those seeking this certificate that is preferred. For students who have substantially completed this certificate at UW–Madison and may need one or two courses to complete the certificate, they may do so immediately after completion of the bachelor’s degree by enrolling in the course as a University Special (nondegree) student. The certificate must be completed within a year of completion of the bachelor’s degree. Students should keep in mind that University Special students have the last registration priority and that may limit availability of desired courses. Financial aid is not available when enrolled as a University Special student to complete an undergraduate certificate.\n"
+}

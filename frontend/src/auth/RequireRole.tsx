@@ -1,15 +1,17 @@
 // The route guard (docs/spec.md → Frontend structure → Guard, Remembered page).
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { Role } from "../api/types";
 import { ErrorState, Loading } from "../components/PageState";
+import { getAccountCheck, subscribeAccountCheck } from "./accountCheck";
 import { shouldRememberPage } from "./session";
 import { useMe } from "./useMe";
 
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const location = useLocation();
   const me = useMe();
+  const check = useSyncExternalStore(subscribeAccountCheck, getAccountCheck);
 
   // Only until ["me"] first has data: a background refetch never hides the page.
   if (me.isPending) return <Loading />;
@@ -24,6 +26,9 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     const state = shouldRememberPage() ? { from: location } : undefined;
     return <Navigate to="/signin" replace state={state} />;
   }
+  // An account check is running or failed (Signed-in state → Expected user): nothing of a possibly
+  // wrong account on screen. Rendering nothing unmounts the layout and its page, local state too.
+  if (check.phase !== "idle") return null;
   if (me.data.role !== role) {
     return (
       <main className="page-state">

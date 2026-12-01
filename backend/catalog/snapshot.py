@@ -88,9 +88,12 @@ class Course(_Strict):
         return next(c.code for c in self.codes if c.is_primary)
 
 
+Source = Literal["enroll", "guide", "manual"]
+
+
 class Snapshot(_Strict):
     schema_version: Literal[1]
-    source: Literal["enroll", "manual"]
+    source: Source
     fetched_at: str | None
     subjects: dict[str, str]
     courses: list[Course]
@@ -103,8 +106,9 @@ class Snapshot(_Strict):
         for c in self.courses:
             if self.source == "enroll" and not _ENROLL_ID.match(c.course_id):
                 raise ValueError(f"{c.course_id!r}: enroll course_ids are 6 digits")
-            if self.source == "manual" and c.course_id != f"manual:{c.primary}":
-                raise ValueError(f"{c.course_id!r}: a manual course_id is 'manual:<primary code>'")
+            if self.source in ("guide", "manual") and c.course_id != f"{self.source}:{c.primary}":
+                raise ValueError(f"{c.course_id!r}: a {self.source} course_id is "
+                                 f"'{self.source}:<primary code>'")
         owner: dict[str, str] = {}
         for c in self.courses:
             if not c.active:
@@ -117,14 +121,16 @@ class Snapshot(_Strict):
         return self
 
 
-def empty_snapshot(source: Literal["enroll", "manual"] = "enroll") -> Snapshot:
+def empty_snapshot(source: Source = "enroll") -> Snapshot:
     return Snapshot(schema_version=1, source=source, fetched_at=None, subjects={}, courses=[])
 
 
-def read_snapshot(path: Path, source: Literal["enroll", "manual"]) -> Snapshot:
+def read_snapshot(path: Path, source: Source | tuple[Source, ...]) -> Snapshot:
+    """`source` is the one allowed value, or several (snapshot.json may be enroll or guide)."""
+    allowed = (source,) if isinstance(source, str) else source
     snap = Snapshot.model_validate(json.loads(path.read_text(encoding="utf-8")))
-    if snap.source != source:
-        raise ValueError(f"{path.name}: source must be {source!r}")
+    if snap.source not in allowed:
+        raise ValueError(f"{path.name}: source must be one of {allowed}")
     return snap
 
 

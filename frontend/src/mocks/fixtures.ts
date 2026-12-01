@@ -141,6 +141,7 @@ export const MOCK_COURSES = [
 
 export function courseDetail(course: CourseSearchResult): CourseDetail {
   return {
+    course_id: course.course_id,
     code: course.code,
     all_codes: [course.code],
     title: course.title,
@@ -149,6 +150,7 @@ export function courseDetail(course: CourseSearchResult): CourseDetail {
     credits_max: course.credits_max,
     description: `${MOCK_MARKER}: a synthetic course for mock mode.`,
     requisites_text: null,
+    requisites_note: `${MOCK_MARKER}: requisites are not checked in mock mode.`,
     typically_offered: course.typically_offered,
     breadths: [],
     level: null,

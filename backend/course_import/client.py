@@ -88,7 +88,11 @@ class UWClient:
     def post(self, url: str, body: Any) -> Any:
         return self.request("POST", url, body)
 
-    def request(self, method: str, url: str, body: Any) -> Any:
+    def get_text(self, url: str) -> str:
+        """A Guide page: 200, `text/html`, UTF-8. Cached as the HTML string."""
+        return self.request("GET", url, None, html=True)
+
+    def request(self, method: str, url: str, body: Any, *, html: bool = False) -> Any:
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS or parts.port:
             raise FetchError(f"refusing a request to {url}: only https://{sorted(ALLOWED_HOSTS)}")
@@ -99,7 +103,7 @@ class UWClient:
 
         for attempt in range(1 + len(RETRY_WAITS_S)):
             try:
-                data = self._attempt(method, url, body)
+                data = self._attempt(method, url, body, html=html)
             except _Retry as exc:
                 if attempt == len(RETRY_WAITS_S):
                     raise FetchError(f"{method} {url} failed after 3 attempts: {exc.reason}") \
@@ -113,7 +117,7 @@ class UWClient:
 
     # --- one attempt ----------------------------------------------------------------------
 
-    def _attempt(self, method: str, url: str, body: Any) -> Any:
+    def _attempt(self, method: str, url: str, body: Any, *, html: bool = False) -> Any:
         if self.attempts >= self.max_requests:
             raise BudgetExceeded(f"budget of {self.max_requests} attempts used up")
         if self._last_end is not None:
@@ -143,6 +147,13 @@ class UWClient:
             raise FetchError(f"{method} {url}: HTTP {status}")  # other 4xx, any 3xx
         if len(response.content) > MAX_BYTES:
             raise FetchError(f"{url}: response is over 5 MB")
+        if html:
+            if not response.headers.get("content-type", "").startswith("text/html"):
+                raise FetchError(f"{url}: not an HTML page")
+            try:
+                return response.content.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise FetchError(f"{url}: the body is not UTF-8") from exc
         try:
             data = response.json()
         except ValueError as exc:

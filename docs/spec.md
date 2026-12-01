@@ -295,11 +295,29 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
   | 400 | Malformed JSON or query |
   | 401 / 403 | Not signed in / wrong role or missing `X-Compass-Client` |
   | 404 | Not found, or another user's row |
-  | 409 | Conflicts with current state (duplicate, name taken, plan limit, not a draft, older version) |
+  | 409 | Conflicts with current state (duplicate, name taken, plan limit, not a draft, older version), or `user_mismatch` (below) |
   | 422 | Fails a validation rule; `fields` names each bad field |
   | 429 | A rate limit or the import-job limit |
   | 503 | `GET /api/health` before start-up finished, or the database is down |
 
+- **Expected user (`X-Compass-User`).** The session cookie is shared by every tab, so a tab can
+  still show one account after another tab signs in as someone else. A signed-in request may carry
+  `X-Compass-User: <id of the user the tab shows>`. If it does and the id differs from the
+  session's user, the API answers **409 `user_mismatch`** (*"You're signed in as a different
+  account in another tab."*) and does nothing.
+  - **Where:** inside `current_user`, so every signed-in route gets it. Order: no valid session →
+    401 first, then `user_mismatch`, then the role check (403). A tab showing a student while an
+    admin signed in elsewhere therefore sees "account changed", not "forbidden".
+  - **Exempt:** `GET /api/me` (how a tab learns who is signed in) and `POST /api/auth/signout`
+    (ends whatever session this browser has). Anonymous routes never see the header.
+  - **Optional:** a request without the header is allowed, so curl, tests and the eval keep
+    working. The frontend's `api.ts` adds it to every signed-in request, and tells this 409 from a
+    conflict by `code`.
+- **Response models.** Routes that build their JSON by hand (engine pass-through, planner,
+  courses, advisor, admin) declare it in `responses=` from `backend/app/schemas/responses.py`, so
+  the OpenAPI schema covers every route and the frontend can generate types. The bodies are
+  unchanged. A test validates real responses against these models, which forbid unknown keys, so
+  the documented shape can't drift.
 - **Engine output is passed through.** The audit, discovery and prerequisite endpoints return the
   engine's `model_dump_json()` byte for byte, and the plan endpoints embed it unchanged
   ([Engine tests](#engine-tests) checks this).
@@ -517,7 +535,8 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** agreed design, not built yet. Owner: Runyu. Reviewer: Bilal.
+**Status:** steps 1–2 and 3a (API integration) built; later steps designed per screen as they
+start. Owner: Runyu. Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
 error format and pass-through of engine output are in [API → Conventions](#conventions). This
@@ -545,15 +564,37 @@ nothing and pass. `strict` is on. Check: put a deliberate type error in a file u
 | `pages/` | One file per screen in the [Screens](#screens) table, plus `NotFound` |
 | `styles/` | `global.css`: the color, spacing and type variables and base styles |
 
-**Types.** Written by hand in `api/types.ts` from this spec's tables ([Endpoints](#endpoints),
-[Engine interface](#engine-interface)), never from the mock-ups. The fixtures in `mocks/` are `.ts`
-files typed with these types (for example `satisfies Me`), so `tsc` checks them too. Credit fields
-follow [API → Conventions](#conventions): numbers, except the display string `credits` in course
-search and course detail. Generating types from `/api/openapi.json` with `openapi-typescript` (the
-script, and where the generated file lives) is decided in a later step, API integration. Today the
-OpenAPI document has no success schema for the endpoints that return engine output
-(`/api/audit/{slug}`, `/api/discovery`, `/api/prereqs`, `/api/plans/project`,
-`/api/plans/would-count`), so those stay hand-written until the backend declares one.
+**Types.** Generated from the API's OpenAPI document, never from the mock-ups (from step 3a; steps
+1–2 used hand-written types). One committed snapshot feeds both steps, so each CI check covers one:
+
+1. **Export.** `frontend/src/api/openapi.json` is the committed snapshot of `app.openapi()`, written
+   by the backend's export command (built without a server or database, so the dev-only
+   `/api/openapi.json` route isn't needed). Keys sorted, 2-space indent, a final newline, so a diff
+   shows only real API changes. **Backend CI** fails if `app.openapi()` differs from the snapshot
+   (Bilal's test). That test lands in the same MR as the snapshot file or after it, never before
+   (without the file it can only fail). **Open, for Bilal:** where the export command lives and who
+   adds it; until it is decided, 3a's MR names the command it used.
+2. **Generate.** `npm run gen:types` runs `openapi-typescript` (a devDependency, exact version
+   pinned so its output is stable) on that snapshot and writes `src/api/generated.ts`, also
+   committed. **Frontend CI** runs `npm run gen:types`, then `git diff --exit-code
+   src/api/generated.ts`, so a snapshot change without regenerated types fails.
+
+After an API change: export, `npm run gen:types`, commit both files. `api/types.ts` keeps the names
+the code imports (`Me`, `RecordEntry`, `RecordList`, `CourseDetail`, …) as aliases of the generated
+schemas (`CourseSearchResult` is the API's `CourseHit`, `RecordEntry` its `RecordOut`), so callers
+don't change. What stays hand-written there:
+
+- `GRADES`, a runtime list for the grade select. A type-level check ties it to the generated
+  `RecordIn` grade values both ways, so a grade added or removed on either side fails `tsc`.
+- `ErrorBody`, the [error format](#conventions), which the OpenAPI document doesn't describe.
+- **Until the API tightens it (open, step 3a):** `RecordOut.status` and `grade` are plain strings in
+  the API's response model, though only `RecordIn`'s values occur. `RecordEntry` narrows them to
+  `EntryStatus` and `Grade | null` by hand, with a comment naming this gap.
+
+The fixtures in `mocks/` are `.ts` files typed with these types (for example `satisfies Me`), so
+`tsc` checks them against the real API's shapes too. Credit fields follow
+[API → Conventions](#conventions): numbers, except the display string `credits` in course search
+and course detail.
 
 **`api.ts` errors.** Every failure is thrown as one `ApiError` with `status`, `code`, `message` and,
 for 422, `fields`:
@@ -634,6 +675,73 @@ for 422, `fields`:
 
   A 401 from any other request of the current session is also an expiry: the query client's global
   error handler (on queries and mutations) ends the session.
+- **Expected user** (from step 3a; the API side is `X-Compass-User` in
+  [API → Conventions](#conventions)).
+  - **Which requests carry it.** `api.ts` adds `X-Compass-User: <cached ["me"] id>` to a request
+    only when all of these hold: it is inside the session (not `outsideSession`, so never sign-in,
+    sign-up or sign-out); its route requires a signed-in user; and it isn't `GET /api/me`. So the
+    anonymous `GET /api/demo-accounts` (and `GET /api/health`) never carry it. The exceptions are one
+    list in `api.ts`, next to a comment naming the backend's own exempt list. With nothing in
+    `["me"]` yet (the first load), no header is sent; the server allows that.
+  - **On 409 `user_mismatch`** (from any request of the current session, read or write; a stale one
+    is dropped as usual), the global error handler starts an **account check**, at most one at a
+    time (another `user_mismatch` while one runs joins it):
+    1. At once, the protected route subtree stops rendering: no layout, no page, nothing of the
+       old account's private data on screen. In its place: the app-level notice *"You're signed in
+       to a different account in another tab. Checking which account…"* The cache is kept until
+       the outcome is known. **Unmounting discards the pages' local state**, including unsaved
+       form input (a half-filled *Add a course*, an unsaved declared-programs selection), in every
+       outcome below, the same user included. That is accepted: nothing of a possibly wrong
+       account may stay on screen.
+    2. **One `/api/me` request, with no automatic retry.** The check cancels a `["me"]` fetch in
+       flight, then sends `GET /api/me` once through `api.ts` directly (not through the query, so
+       no retry applies; `auth/accountCheck.ts`). Normal background revalidation (focus, reconnect,
+       guard mount) keeps the Retries rule below, unchanged. The result is judged against the
+       **checked user**: the user on screen when the first `user_mismatch` started the check. It is
+       kept across every *Retry*, even if background revalidation has meanwhile cached another
+       user (the pages are still hidden then), and dropped when the check ends or is cleared:
+
+       | `/api/me` answers | Does | Notice afterwards |
+       |---|---|---|
+       | A user with a different `id` | The account change (end the session, set the new user, stay on the URL if the new role may see it, else the role's home; if that user is already cached, it is kept as is) | *"Another tab signed in as <username>. This tab now shows that account."* |
+       | 401 | The expiry: end the session, `/signin`; then the check is cleared | None (the sign-in page explains itself) |
+       | The same `id` (another tab switched away and back) | If background revalidation cached another user meanwhile, the account change back to this one first; then the subtree renders again (fresh: its earlier local state is gone); pages refetch as usual | *"Your last action didn't go through because the account changed in another tab. Check and try again."* |
+       | Any other error (network, `timeout`, 5xx, `bad_response`) | The protected pages **stay hidden**: the account on screen is in doubt | *"Can't confirm which account is signed in."* with a *Retry* button |
+
+       *Retry* is the only way out of the last row, short of signing in or out: it runs the same
+       single fetch again (one request per click, no automatic retry) and applies the same table.
+       While it runs, the notice reads *"Checking which account…"* and *Retry* is disabled.
+       Background revalidation of `["me"]` meanwhile doesn't end the check: the pages come back only
+       through this table.
+
+       **Tied to the session generation.** Each attempt records the generation it started in and
+       gets its own token. Its answer is applied only if both still hold: an answer that arrives
+       after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it `stale`),
+       so it can never restore an old session. A sign-in, sign-up or explicit sign-out clears the
+       check and its notice. If the session changes during an attempt some other way: after an
+       expiry (no user left) the check simply ends; after an account change made by another
+       `/api/me` answer (for example the page's own revalidation on mount, cancelled by the check
+       but already on its way), that fresh answer names the account, so the attempt ends as the
+       *different `id`* row; anything else counts as failed. Once a check has failed no attempt
+       runs, so background revalidation never brings the pages back, whatever it answers: only
+       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation
+       or any request's 401) ends the session first and then clears the check, so a failed check
+       never outlives its session.
+
+    The notice sits above the layouts, outside the subtree that ending a session resets, so it
+    survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is
+    cleared by any sign-in or sign-out.
+  - **Nothing is retried automatically.** The rejected request changed nothing on the server, and
+    no code sends it again: mutations don't retry (above), queries don't retry a 4xx, and after an
+    account change the page that sent it is gone. The user repeats the action if they still want
+    it.
+  - **Shown only in the global notice.** The `user_mismatch` message never appears in a page's own
+    error spot (a form's error line, a page's error-and-*Retry* state, a field). Every page and
+    form error handler checks for `code === "user_mismatch"` right after `stale` and shows nothing
+    for it, leaving it to the global handler and the notice. Unlike `stale`, it still reaches the
+    global handler, which starts the account check.
+  - Declared programs keep their own generation and user checks (step 2): they catch an account
+    change seen through `/api/me` before the request is even sent.
 - A 401 from `POST /api/auth/signin` (`wrong_credentials`) or from sign-up is a form error: the
   form shows its message and the session doesn't change.
 - **Retries.** Queries don't retry an `ApiError` with a 4xx status or `code: "stale"`; other errors
@@ -761,8 +869,55 @@ with My record and Degree audit.
 
 **Remembered page.** Routes use `createBrowserRouter`. When the guard sends a signed-out user to
 `/signin`, it navigates with `replace` and router state `{ from: location }`. After sign-in the app
-goes to `from`'s pathname, search and hash if the new role may see it. Nothing is kept outside
-router state. React Router keeps router state in the browser's history entry, so it survives a
+goes to `from`'s pathname, search and hash only if the target passes the check below; otherwise to
+the role's home page. Nothing is kept outside router state.
+
+**Target check** (from step 3a; it closes React Router's open-redirect advisory, which applies
+because sign-in navigates to a remembered path). One function decides, and every place that asks
+"may this role see this URL" uses it: sign-in and sign-up, a signed-in user on `/signin`, and the
+account change's "stay on the URL". The pathname is accepted only if all of these hold:
+
+1. it starts with `/` and not with `//`;
+2. it contains no backslash, raw or percent-encoded (`%5C`, any case);
+3. it matches one of the app's own route patterns, **for that role**, with React Router's
+   `matchRoutes`. The patterns are one list per role in `src/routes.ts`, the same lists the router
+   is built from (`router.tsx` maps each pattern to its page, and `tsc` fails if one has none), so
+   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/discover`, `/advisor`,
+   `/planner`, `/planner/:id`. Admin: `/admin`, `/admin/versions/:id`, `/admin/imports/:id`. `/`,
+   `/signin` and the not-found catch-all are never targets.
+
+Today's prefix test (`canSee`: "is or starts with `/record`…") is replaced by this check, so
+`/record/anything` or `/admin/x/y` now go home instead of to *"Page not found."* If the pathname
+passes, `search` and `hash` are kept as they are when each is empty or starts with `?` or `#`
+respectively; one that doesn't is dropped and the rest is kept. They can't change the origin once
+the pathname is a known in-app route.
+
+Today the guard only remembers URLs that already matched a route, so the check is mostly a second
+line: it matters when router state comes from anywhere else (it lives in `history.state`, which
+any script on the page can write and a reload keeps) or when a later change remembers more.
+
+- **Check: remembered page** (`npm run dev:mock`). A URL reachable by opening it signed out:
+  `/discover?x=1#y` → sign in as `mock_student_a` → `/discover?x=1#y`; `/admin` → sign in as
+  `mock_student_a` → `/record` (wrong role). The rest can't be reached that way (an unknown path
+  renders *"Page not found."* and is never remembered, and a browser turns a typed backslash into
+  a slash), so the check writes the router state itself: on `/signin`, signed out, run
+  `history.replaceState({ usr: { from: { pathname: P, search: S, hash: H } }, key: "check", idx: 0 }, "", "/signin")`,
+  reload, sign in as `mock_student_a`, and expect:
+
+  | `P` | `S`, `H` | Expect |
+  |---|---|---|
+  | `/audit/cs-bs` | `?x=1`, `#y` | `/audit/cs-bs?x=1#y` |
+  | `//evil.example` | empty | `/record` |
+  | `/\evil.example` | empty | `/record` |
+  | `/record\evil` | empty | `/record` |
+  | `/%5cevil.example` | empty | `/record` |
+  | `/record/extra` | empty | `/record` |
+  | `/signin` | empty | `/record` |
+  | `/discover` | `x=1` (no `?`), `#y` | `/discover#y` (the bad search dropped) |
+
+  The same table also runs without a browser round trip through `__mock.targetFor(role, location)`
+  (mock mode only), which calls the check directly; and with `mock_admin`, `/admin/versions/7`
+  stays and `/discover` goes to `/admin`. React Router keeps router state in the browser's history entry, so it survives a
 reload of `/signin`. Only the URL is kept, never data: the page loads fresh for the user who
 signed in.
 
@@ -818,6 +973,9 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     <username>* button that signs in with that password through `signInWith()`, disabled like
     the submit buttons. If the request fails, the panel says *"Demo accounts aren't available
     right now."* and the forms still work; with an empty `accounts` list the panel is hidden.
+    `password` is `null` when the server has no demo seed file (step 3a, from the API's response
+    model): the panel then lists the usernames without buttons and says *"Demo password not
+    available."*
 - **My record** (`/record`, screen 2). Data and caching:
 
   | Query key | Request | Notes |
@@ -897,7 +1055,11 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   `Me` replaces `["me"]` and `["audit"]` and `["discovery"]` are invalidated; if it differs
   (another tab signed in as someone else and the write went to that account), it goes through
   the account change of Signed-in state instead.
-- **Open (for Bilal): reads and writes from a tab showing another account.** The session is a
+- **Decided (with Bilal): reads and writes from a tab showing another account.** The API now
+  refuses a request whose expected user doesn't match the session: see `X-Compass-User` in
+  [API → Conventions](#conventions). The frontend side (which requests carry the header, and the
+  account check on `user_mismatch`) is Expected user in Signed-in state, built in step 3a. The
+  problem it closes: the session is a
   cookie shared by every tab. If another tab signs in as a different user, this tab's requests
   carry the new user's cookie while it still shows the old one:
   - **Writes:** a record or declared-programs write changes the new user's data.
@@ -905,11 +1067,8 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     new user's data, which this tab shows under the old user's name until `/api/me` revalidates
     and the account change resets the page.
 
-  Revalidating `/api/me` (Signed-in state) shortens that window but can't guarantee that a
-  request goes to, or an answer comes from, the account on screen. Closing it would need an API
-  change, for example the server refusing a request whose expected user doesn't match the
-  session, so it stays open until it is agreed with the API's owner. Mock development continues
-  meanwhile.
+  Revalidating `/api/me` (Signed-in state) alone shortens that window but can't guarantee that a
+  request goes to, or an answer comes from, the account on screen; the header check does.
 - **Mocks for step 2.** Small: enough for each success and error state on screen, not a copy of
   the backend's validation.
   - **Courses:** a handful of synthetic courses under the made-up subject `MOCK` (so no one reads
@@ -942,7 +1101,96 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
   5. `__mock.release("GET /api/record")` (A's held response). Expect the table and the summary
      unchanged, and no A entry anywhere in `__mock.cache()`.
 
-**Build order.** Each part is one MR:
+**Step 3a: API integration.** One small MR, no new screen: it moves the built screens from mocks
+to the real API, now that the backend routes are on `main`. It adds generated types (Types),
+the expected-user header and account check (Signed-in state → Expected user), and the
+remembered-page target check (Remembered page). `npm run dev` already proxies to the API, so the
+switch itself needs no code.
+
+- **Mocks.** The mock transport applies the API's expected-user rule: on a route that needs a
+  signed-in user, other than `GET /api/me` and sign-out, a request whose `X-Compass-User` differs
+  from the mock session's user gets 409 `user_mismatch` and changes nothing. `__mock.switchUser`
+  (another tab signed in) is therefore enough to cause it. The fixtures pick up the fields the real
+  API has and the hand-written types lacked (course detail's `course_id`, `requisites_note`,
+  `note`, typed `breadths` and `level`; a nullable demo `password`).
+- **New mock controls:**
+
+  | Control | Does |
+  |---|---|
+  | `__mock.lastHeaders("GET /api/record")` | The request headers of the latest matching request, names lower-cased |
+  | `__mock.targetFor("student", {pathname, search, hash})` | Runs the remembered-page target check directly and returns the URL it would go to |
+
+- **Check: expected user** (one tab, `npm run dev:mock`; `mock_student_a` is A, `mock_student_b`
+  is B):
+  1. **Headers.** Sign in as A, open `/record`. `__mock.lastHeaders("GET /api/record")` has
+     `x-compass-user` equal to A's `id`; `GET /api/me` and `POST /api/auth/signin` have none. Sign
+     out: `POST /api/auth/signout` and the next `GET /api/demo-accounts` have none.
+  2. **A read.** Sign in as A, open `/discover`, wait until it settles (no request in flight: the
+     mock answers as its session is at delivery). `__mock.switchUser("mock_student_b")`,
+     `__mock.hold("GET /api/me")` twice, then open `/record`: its queries get 409. Expect at once: no
+     table, no A username, no A entry on the page, the *"Checking which account…"* notice, no
+     further private request of A's (the page's other queries never start), and a single
+     `GET /api/me` from the check (opening the page also revalidates `["me"]` once on mount, so
+     hold `GET /api/me` twice and expect two in `__mock.requests()`, not three).
+     `__mock.release()`: B's username, B's entries only, the *"Another tab signed in as
+     mock_student_b…"* notice, nothing of A's in `__mock.cache()`.
+  3. **A write.** Sign in as A, open `/record`, fill *Add a course*, run
+     `__mock.switchUser("mock_student_b")`, submit. Expect one `POST /api/record` in
+     `__mock.requests()` (not retried), B's record unchanged, no error line on the form (the
+     message is only in the notice), and the page then showing B with the notice.
+  4. **Same user.** As A on `/record`, `__mock.failNext("POST /api/record", {status: 409, code:
+     "user_mismatch", message: "You're signed in as a different account in another tab."})`, add a
+     course. Expect A's page back with the *"didn't go through"* notice, no new entry, one `POST`,
+     and an empty *Add a course* form (its unsaved input was discarded).
+  5. **Can't tell, then Retry.** As A on `/record`, fill *Add a course*,
+     `__mock.switchUser("mock_student_b")`, `__mock.failNext("GET /api/me", "network")`, submit
+     (a write, so the page's own revalidation on mount can't take the failure). Expect the page hidden with
+     *"Can't confirm which account is signed in."* and *Retry*, and exactly one `GET /api/me` since
+     the 409 in `__mock.requests()`; wait 10 seconds and expect still one (no automatic retry) and
+     the page still hidden. Switch to another browser tab and back (or `__mock.refetchMe()`):
+     background revalidation runs as usual, and the page stays hidden. `__mock.failNext("GET /api/me", "network")` again, click
+     *Retry*: one more `GET /api/me`, still hidden. `__mock.hold("GET /api/me")`, click *Retry*:
+     *"Checking which account…"* with *Retry* disabled; `__mock.release()`: B's page.
+  6. **A late answer after a new sign-in.** As A on `/record`, fill *Add a course*,
+     `__mock.switchUser("mock_student_b")`, `__mock.hold("GET /api/me")`, submit: the check's
+     request (answered as B) is held. `__mock.expireSession(); __mock.refetchMe()`: `/signin`, no
+     notice. Sign in as A, then `__mock.release()`. Expect A still shown, B's `id` not in the new
+     `__mock.meHistory()` entries, and no notice. Then a forced `user_mismatch` on a write shows
+     its notice, *Sign out* clears it, and the next sign-in shows none.
+  7. **Failed, then B cached in the background, then Retry.** As A on `/record`,
+     `__mock.switchUser("mock_student_b")`, `__mock.failNext("GET /api/me", "network")`, add a
+     course: the failed notice, pages hidden. `__mock.refetchMe()`: background revalidation caches
+     B (`__mock.me()` is B), and the pages stay hidden with the failed notice. Click *Retry*: B's
+     `/record` with *"Another tab signed in as mock_student_b…"* (the *changed* notice, not the
+     *same* one). Then, from a failed check again, `__mock.expireSession(); __mock.refetchMe()`:
+     `/signin`, no notice, and signing in as A shows A's pages with no notice.
+- **Check: real API** (`docker compose up`, `npm run dev`).
+  1. **One tab.** Sign in as a seeded demo student: the record shows the seeded entries; add, edit
+     and delete an entry; save declared programs; sign out.
+  2. **Two tabs, a read and a write refused.** Use two browser windows side by side, both
+     visible, with DevTools' Network panel open in window 1 (or two Playwright pages in one
+     browser context, logging responses). Window 1 must not lose and regain visibility during the
+     run: that would trigger focus revalidation, and an account switch reached that way does
+     **not** pass this check.
+     - **Read:** window 1 signs in as demo student A and opens `/record`. Window 2 (sharing the
+       cookie, so it signs out first) signs in as demo student B. In window 1, type into the course
+       picker: a read from a page already open (opening a page would also revalidate `["me"]` on
+       mount, which could see B first). Expect in window 1's log: `GET /api/courses/search` sent
+       with `X-Compass-User: <A's id>` and answered **409** with `code: "user_mismatch"`; no
+       `GET /api/me` between window 2's sign-in and that 409; then one `GET /api/me` (the account
+       check) answering B before B's first request (the new session's pages revalidate once more
+       after that, as usual); window 1 now shows B with the notice.
+     - **Write:** window 1 now shows B on `/record`. Window 2 signs out and signs in as A again. In window 1,
+       fill *Add a course* and submit. Expect: `POST /api/record` sent once with
+       `X-Compass-User: <B's id>` and answered **409** `user_mismatch`; no second `POST
+       /api/record` afterwards (not replayed); window 1 then shows A with the notice; and A's record
+       (reload window 2) doesn't contain the course.
+
+     If the log shows the switch arriving through a `GET /api/me` before the 409, the run proves
+     nothing about the header: repeat it without the visibility change.
+
+**Build order.** Each part is one small MR, holding its own spec additions and its code (spec
+commit first); a Goldfish test only where the spec for it is thin:
 
 1. **Scaffold:** everything in this section, a placeholder page per route, and a minimal sign-in
    form (username and password → `POST /api/auth/signin`). Mocks for the auth endpoints, `/api/me`
@@ -980,9 +1228,15 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
    - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
    - the earlier checks still pass, and so does Check: record data after an expiry;
    - `npx tsc --noEmit`, `npm run build` and the marker scan pass.
-3. **Degree audit and Explore programs.**
-4. **Advisor**, then **Planner**.
-5. **Admin: programs and rule review.**
+3. **Step 3, one MR per part:**
+   - **3a. API integration** (Step 3a, above). It is done when the Check: expected user, the
+     Check: remembered page and the Check: real API pass; the earlier checks still pass in mock
+     mode; `npm run gen:types` leaves `generated.ts` unchanged; and `npx tsc --noEmit`, `npm run
+     build` and the marker scan pass.
+   - **3b. Degree audit** (screen 3).
+   - **3c. Explore programs** (screen 4).
+4. **Advisor** (screen 5), then **Planner** (screen 6, including *Open in planner*), each its own MR.
+5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
 
 ### Changes from the mock-ups
 
@@ -1073,6 +1327,7 @@ In `backend/tests/auth/`:
 | Cross-user | Student A asking for student B's plan or record entry by id → 404; B's data unchanged |
 | Admin sees no student data | No admin route returns a `record_entries`, `plans` or `advisor_runs` row |
 | CSRF header | A `POST` without `X-Compass-Client` → 403 |
+| Expected user | With B's session, `X-Compass-User: <A's id>` on a read and on a write → 409 `user_mismatch` and nothing written; the right id or no header → normal; `GET /api/me` and sign-out are exempt; no session → 401 before the header is looked at; an admin session with a student's id → 409, not 403 |
 | Sessions | Expired token → 401; sign-out then reuse → 401; sign-in issues a different token each time |
 | Limits | The 11th failed sign-in for one username in 15 minutes → 429, even with the right password |
 
@@ -1313,7 +1568,9 @@ The admin review screen (row in [Screens](#screens)) shows:
 - **Validation errors**, which block approval, and **unsure items**, which don't.
 - The **test audit** results from [Validation](#validation) step 8, plus (program drafts only) each
   demo student's X/Y and status under the draft, from the seeded `is_demo` records. This is display
-  only; it never blocks approval.
+  only; it never blocks approval. `demo_audits` is `[{username, status, x_of_y: {x, y}}]` by
+  username (`[{username, error}]` for a draft the engine can't run), and `[]` for a prerequisite
+  draft. Only `is_demo` accounts appear, never a real student.
 - **Instruction-overlap warnings** (below).
 - The model's **raw output** for each call, collapsed, plus model id, prompt version, tokens and
   time.
@@ -1405,7 +1662,7 @@ the tool does not run. **No tool writes anything** to the database.
 | `search_courses` | as in [Advisor tools](#advisor-tools) | As there |
 | `get_course` | as in [Advisor tools](#advisor-tools) | As there |
 | `check_prereqs` | `code`, `term` | The engine's `PrereqResult` against the student's **real** record. `term` must parse with `parse_term` |
-| `simulate_plan` | `terms`: 1–6 items of `{term, codes}` with 1–8 codes each; `programs`: 1–3 slugs | The record plus the plan's courses as `planned` entries (credits = `credits_min`), then, for each program, the engine's projected `ProgramAudit`; for each planned course, its `PrereqResult` in its term; credits per term. Unknown codes → `{"error": "unknown_codes", "codes": [...]}`. Nothing is saved |
+| `simulate_plan` | `terms`: 1–6 items of `{term, codes}` with 1–8 codes each; `programs`: 1–3 slugs | The record plus the plan's courses as `planned` entries (credits = `credits_min`, or 1 when it is 0, which the engine can't take, as in would-count), then, for each program, the engine's projected `ProgramAudit`; for each planned course, its `PrereqResult` in its term; credits per term. Unknown codes → `{"error": "unknown_codes", "codes": [...]}`. Nothing is saved |
 | `submit_answer` | see below | Ends the loop |
 
 The `RunContext` keeps engine results in three **separate** stores, so a projected status can never
@@ -1487,7 +1744,8 @@ Otherwise it comes from `plan_rerun[slug]` and is labeled *"(projected, with the
 
 - any code fails `normalize_code` or `lookup_code` (unknown or inactive course)
 - any term fails `parse_term`, is not after the current term, or terms repeat or are out of order
-- it has more than 6 terms or 8 courses in a term
+- it has no terms, more than 6 terms, a term with no courses, or more than 8 courses in a term
+- a course is listed twice in one term (the planner can't save that)
 - it plans a course already completed or in progress on the record, unless the course is
   `repeatable`
 - `programs` names an unpublished slug
@@ -1530,9 +1788,14 @@ A tool call that returned an error gets *"(failed: {error})"*.
 }
 ```
 
-`status` is `answered`, `incomplete` or `unavailable`. When `plan` is set, it holds `terms`, the
-re-run's per-program `{slug, x, y, courses_remaining, status}`, per-course prerequisite results, and
-credits per term. The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your
+`status` is `answered`, `incomplete` or `unavailable`. For `incomplete` and `unavailable`,
+`sentences` holds the one message from [Failure behavior](#failure-behavior) (verified), and
+`citations`, `plan` and `catalog_years` are empty. When `plan` is set, it is
+`{terms: [{term, term_name, courses: [{course_id, code, credits, prereq, prereq_note, warning}]}],
+programs: [{slug, name, x, y, courses_remaining, status}], draft_programs, credits_by_term}`:
+`prereq` is the `PrereqResult.result`, `warning` is true for `not_met` and `needs_review`, and
+`programs` is the engine re-run. A projected citation's `label` ends with *"(projected, with the
+draft plan)."* The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your
 academic advisor."* is part of the screen, not the model's text.
 
 ### Failure behavior
@@ -1744,8 +2007,8 @@ The instructor confirmed verbally that we may read this data.
 
 | Source | Use | Notes |
 |---|---|---|
-| Course Search & Enroll public JSON API (`https://public.enroll.wisc.edu/api/search/v1`) | **Primary** | No login. Not officially documented, so the format can change; the importer fails loudly when it does. |
-| guide.wisc.edu course pages (`https://guide.wisc.edu/courses/<slug>/`) | **Fallback**, built only if the enroll API stops working | Allowed by robots.txt. HTML, one page per subject, no "typically offered" field. Its design is out of scope for this version of the spec. |
+| guide.wisc.edu course pages (`https://guide.wisc.edu/courses/<slug>/`) | **Primary** (`fetch --source guide`, the default) | Allowed by robots.txt (it disallows only admin and search paths). HTML, one page per subject, no "typically offered" field. See [Guide source](#guide-source). |
+| Course Search & Enroll public JSON API (`https://public.enroll.wisc.edu/api/search/v1`) | **Not used** while blocked; code kept behind `fetch --source enroll` | Since 2026-11-29 every scripted request gets a CloudFront *403 Request blocked* (from a laptop, the VM and Cloud Shell; a browser still loads it). The instructor said there is no approval route and that scraping the Guide is allowed. We never work around the block. Not officially documented, so the format can change; the importer fails loudly when it does. |
 | `backend/data/courses/manual_courses.json` | Hand-written courses | For the Nov 21 fallback, and for courses the API does not return (see [Known limitations](#known-limitations)). |
 
 **Enroll API calls used.** All of these were observed on 2026-11-19. These are the exact URLs, with
@@ -1885,12 +2148,15 @@ The importer is its own package, `backend/course_import/`, with two subcommands 
 on purpose:
 
 ```
-python -m course_import fetch [--subjects "COMP SCI,MATH"] [--no-extras] [--max-requests N]
-                              [--refresh] [--dry-run] [--allow-shrink]
+python -m course_import fetch [--source guide|enroll] [--subjects "COMP SCI,MATH"] [--no-extras]
+                              [--max-requests N] [--refresh] [--dry-run] [--allow-shrink]
 python -m course_import load
 ```
 
-**`fetch`** runs on a laptop only and needs network access.
+**`fetch`** runs on a laptop only and needs network access. `--source` defaults to `guide`; steps 2–4
+below are the enroll steps, and [Guide source](#guide-source) replaces them for the Guide. Steps 1
+and 5–8 are shared. If the existing `snapshot.json` has a different `source`, the run starts from an
+empty snapshot (no merge, no shrink guard).
 
 1. It reads `subjects.json`. A `--subjects` name that is not listed there is an error before any
    request is sent. With no `--subjects`, every listed subject is fetched.
@@ -1970,6 +2236,7 @@ Commands are run from `backend/`, for example `cd backend && python -m course_im
 | `backend/course_import/__main__.py` | The CLI. Imports `course_import.fetch` **inside** the `fetch` branch only | Only lazily, for `fetch` |
 | `backend/course_import/client.py` | `UWClient`: the only file that imports `httpx` for UW | **Yes** |
 | `backend/course_import/fetch.py` | Paging, grouping, merging | Yes, through `client` |
+| `backend/course_import/guide.py` | Guide index and page parsing ([Guide source](#guide-source)); BeautifulSoup is imported only here | Yes, through `client` |
 | `backend/course_import/load.py` | Files → MySQL | **No** |
 | `backend/app/courses.py` | `lookup_code`, `lookup_codes`, `search_courses`, `get_course`, used by the API and the advisor tools. `app` is the API package; its name is fixed in [Stack](#stack) | **No** UW access (the package may use the Vertex AI SDK) |
 | `backend/data/courses/` | `subjects.json`, `snapshot.json`, `manual_courses.json`, and `.cache/` | — |
@@ -2007,7 +2274,7 @@ may take up to 3 attempts.
 
 | Limit | Value | What happens when it is hit |
 |---|---|---|
-| Budget | `max_requests` **attempts** per run. Default: **1 + 8 × (subjects requested) + (extra codes requested)**: about 2× the pages a subject really needs, plus exactly one per extra code. With 3 subjects and 50 extras that is 75 | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
+| Budget | `max_requests` **attempts** per run. Enroll default (the Guide's is in [Guide source](#guide-source)): **1 + 8 × (subjects requested) + (extra codes requested)**: about 2× the pages a subject really needs, plus exactly one per extra code. With 3 subjects and 50 extras that is 75 | The attempt that would go over raises `BudgetExceeded` before sending; the run stops and writes nothing |
 | Concurrency | 1 attempt at a time | — |
 | Gap | ≥ 1.0 s from the end of one attempt to the start of the next, including retries | — |
 | Timeout | `httpx.Timeout(20.0)` (20 s per phase: connect, read, write, pool) | The attempt fails |
@@ -2015,7 +2282,7 @@ may take up to 3 attempts.
 | Retries | Up to 2 more attempts. The wait is 2 s, then 4 s. If a 429 or 503 has `Retry-After` as an integer number of seconds ≤ 60, that wait is used **instead**. A non-integer `Retry-After` (such as an HTTP date) is ignored and the normal wait is used. The actual wait is always at least the 1.0 s gap | — |
 | `Retry-After` > 60 s | — | The run stops at once |
 | A request that still fails after its retries | — | **The run stops.** There is no "N failed requests in a row" rule |
-| Any other 4xx, any 3xx, invalid JSON, `success: false` | — | The run stops at once; no retry |
+| Any other 4xx, any 3xx, invalid JSON or `success: false` (enroll), a non-HTML or non-UTF-8 body (Guide) | — | The run stops at once; no retry |
 | Response size | 5 MB | The run stops |
 | Hosts | Only `https://public.enroll.wisc.edu` and `https://guide.wisc.edu`; TLS verification on; redirects not followed | Any other URL raises before sending |
 | User-Agent | `CourseCompass/0.1 (UW-Madison student course project)` — no personal name, email or NetID | — |
@@ -2133,6 +2400,77 @@ A value that is too long is **truncated**: it keeps the first `cap − 1` charac
 the result is exactly `cap` long. It is counted in the summary. It is never a reason to skip the
 course, because a skipped course could be one a degree rule needs.
 
+### Guide source
+
+`fetch --source guide` (the default) replaces enroll steps 2–4 of [Commands](#commands). It lives in
+`backend/course_import/guide.py` and parses HTML with BeautifulSoup (`beautifulsoup4`, the stdlib
+`html.parser` backend). Every request still goes through `UWClient`. Observed 2026-11-30.
+
+**1. Index.** `GET https://guide.wisc.edu/courses/` lists every subject as a link
+`<a href="/courses/<slug>/">Name (SHORT)</a>` (376 subjects). Build a map `SHORT → (Name, slug)`
+from it, taking `SHORT` from the **last** parenthesized group; other links are ignored. For each
+requested subject, `short` must be in the map and `Name` must equal `formal` case-insensitively
+(`Computer Sciences` = `COMPUTER SCIENCES`); otherwise the run stops.
+
+**2. Subject pages.** `GET https://guide.wisc.edu/courses/<slug>/` once per requested subject. There
+is no paging. Then, unless `--no-extras` or `--subjects` is given, fetch once each **distinct
+subject** of the codes in `extra_courses.json`, and keep only entries that have one of those codes.
+An extra code whose subject is not in the index, or that no entry has, is reported *"not found"*; the
+run continues. Measured sizes: COMP SCI 138 entries, MATH 152, STAT 91 (each page under 1 MB).
+
+**3. Entries.** Each `div.courseblock` is one entry. A page with **zero** entries stops the run.
+Before parsing, non-breaking and zero-width spaces become plain spaces and `–` becomes `-` in every
+field. An **extra** is a `p.courseblockextra` in the entry: its label is the `.cbextra-label` text
+without the trailing `:` (observed: `Requisites`, `Course Designation`, `Repeatable for Credit`,
+`Last Taught`, `Learning Outcomes`) and its value is the `.cbextra-data` text. *Course Designation*
+holds one line per `<br>`, verbatim for COMP SCI/MATH 240:
+`Core GenEd - Mathematics & Quantitative Reasoning` / `Breadth - Natural Science` /
+`Level - Intermediate` / `L&S Credit - L&S Liberal Arts and Science`. The prefix is the text before
+the first ` - `.
+
+| Element | Field | Rule |
+|---|---|---|
+| `.courseblockcode`, e.g. `COMP SCI/MATH 240` | `codes` | Replace non-breaking and zero-width spaces with spaces, then split into `<subjects> <number>`; `<subjects>` splits on `/`. One code per subject, all sharing the number. Normalized and checked against `CODE_PATTERN` as in [Turning hits into courses](#turning-hits-into-courses) step 3 (invalid cross-listed code dropped and counted; invalid primary skips the entry). Primary = alphabetically first |
+| `.courseblocktitle` text after ` — ` | `title` | Cleaned; kept as the Guide writes it (upper case) |
+| `.courseblockcredits`: `3 credits.`, `1 credit.`, `1-3 credits.` | `credits_min`, `credits_max` | `^(\d+(\.\d)?)(-(\d+(\.\d)?))? credits?\.$`; one number sets both. Same bounds as the enroll hit check |
+| `.courseblockdesc` | `description` | Cleaned; null if empty |
+| Extra *Requisites:* | `requisites_text` | Its text with the step 3 space rules, then cleaned; `None` or empty → null |
+| Extra *Course Designation:* lines `<Prefix> - <Label>` | `breadths`, `level`, `gen_ed`, `ls_credit` | `Breadth` → one `breadths` item each; first `Level`, `Core GenEd` and `L&S Credit` → the single fields. Each value is `{"code": <Label>, "label": <Label>}` (the Guide gives no codes). Other prefixes ignored |
+| Extra *Repeatable for Credit:* | `repeatable` | `true` only if it starts with `Yes` (observed: `No`, `Yes, unlimited number of completions`, `Yes, for 3 number of completions`) |
+| Extra *Last Taught:* `Fall 2026` | `last_taught_term` | `make_term(season, year)` ([Term codes](#term-codes)); missing or unparsable → null (about 3% of entries have none) |
+| — | `typically_offered`, `source_term` | Always null |
+| — | `course_id` | `"guide:<primary code>"`, e.g. `"guide:COMP SCI 240"` |
+| — | `source` | `"guide"` |
+| Everything else (learning outcomes, links) | — | Dropped |
+
+Required: a valid primary code, a non-empty title and parsable credits. A failing entry is skipped and
+counted. The 5% skip threshold is **per page, over all its entries** (an extra subject's page too,
+not only the kept entries).
+
+**4. Grouping.** A cross-listed course appears on each of its subjects' pages (`COMP SCI/MATH 240`,
+`MATH/COMP SCI 240`); entries are grouped by `course_id`. The whole course (fields and codes) comes
+from one entry: the one on the primary code's subject page if that page was fetched, otherwise from
+the alphabetically first fetched slug; within a page, the first in page order. If two groups share a
+code, step 6's duplicate-code rule finds equal (null) `source_term`s, so the run stops and names
+both; for Guide data its message says to **re-run a full fetch** (see the ID note below).
+
+**Responses.** `UWClient.get_text(url) -> str` is the Guide's only call. It accepts a response only
+if the status is 200, `Content-Type` starts with `text/html` and the body decodes as UTF-8; the JSON
+and `success` checks apply to enroll only. The cache file is the same `<key>.json`, with
+`"response"` holding the HTML string.
+
+**Budget and dry run.** Pages = 1 (index) + requested subjects + distinct extra subjects, counted
+from the files before any request. Default budget: 3 × pages (12 for three subjects and no extras).
+`--dry-run` prints the index URL, then the subject shorts whose pages it would fetch (the slugs come
+from the index, so it cannot print their URLs).
+
+**Course IDs are derived from the primary code**, so a new cross-listing that sorts first gives the
+course a new ID. On a full run the old row becomes inactive (records keep pointing at it). On a
+`--subjects` run that did not fetch all of the old row's tracked subjects, the old row stays active
+and step 6 stops the run; a full fetch resolves it. Audits are
+unaffected, because the engine matches codes and the inactive row keeps them; the record screen
+labels the old row *"no longer in the catalog."* Accepted: we fetch once or twice before the expo.
+
 ### Snapshot format
 
 `backend/data/courses/snapshot.json`:
@@ -2176,6 +2514,8 @@ course, because a skipped course could be one a degree rule needs.
   shows only real changes.
 - Before any data exists, the file is
   `{"schema_version": 1, "source": "enroll", "fetched_at": null, "subjects": {}, "courses": []}`.
+- A Guide snapshot has the same shape with `"source": "guide"`, `guide:` IDs and null
+  `typically_offered` and `source_term` ([Guide source](#guide-source)).
 
 `backend/data/courses/manual_courses.json` has the same shape, except:
 
@@ -2188,10 +2528,10 @@ course, because a skipped course could be one a degree rule needs.
 `catalog/snapshot.py` defines one Pydantic model. `fetch` uses it before writing and `load` uses it
 before reading. A file fails if **any** of these is false:
 
-- `schema_version` is 1, and `source` matches the file (`enroll` for `snapshot.json`, `manual` for
-  `manual_courses.json`).
-- `course_id` matches `^\d{6}$` in `snapshot.json`, and `^manual:` followed by that course's primary
-  code in `manual_courses.json`.
+- `schema_version` is 1, and `source` matches the file (`enroll` or `guide` for `snapshot.json`,
+  `manual` for `manual_courses.json`).
+- `course_id` matches `^\d{6}$` when `source` is `enroll`, and is `guide:` or `manual:` followed by
+  that course's primary code when `source` is `guide` or `manual`.
 - `course_id` values are unique within the file.
 - Each course has ≥ 1 code, exactly one `is_primary`, and every code matches `CODE_PATTERN`.
 - `0 ≤ credits_min ≤ credits_max ≤ 99.9`, `credits_max > 0`, at most one decimal place.
@@ -2304,6 +2644,8 @@ Both lookups are in `app/courses.py`:
 
 #### Planner
 
+- When `typically_offered` is **null** (always, for Guide data) it shows nothing and gives no
+  warning; the rest of this list applies only to non-null values.
 - It shows *"Typically offered: Fall, Spring (per Course Search & Enroll — not a guarantee)."*
 - To parse `typically_offered`, it splits on commas and keeps the tokens `Fall`, `Spring` and `Summer`
   (case-insensitive).
@@ -2324,7 +2666,8 @@ Both tools are read-only. Course data is public, so the result does not depend o
     otherwise the result is `{"error": "invalid_argument"}`.
   - It searches **active** courses that are recent: `last_taught_term` ≥ a cutoff, **or**
     `source_term` ≥ the cutoff (a new course with only future terms has no `lastTaught`), **or**
-    `source = manual`.
+    `source = manual`. A Guide course with no *Last Taught* (both terms null) is **not** recent; the
+    record picker still finds it.
   - The function in `app/courses.py` takes `today: date` as a parameter. The tool passes
     `date.today()`, and tests pass a fixed date.
   - **Cutoff:** take the most recent Fall term that has started (Fall of this year if today is on or
@@ -2368,6 +2711,9 @@ courses they took in the past.
 - **Workaround:** if a seed student or a degree rule needs such a course, a developer adds it to
   `manual_courses.json`. Students can only record courses in the catalog; this is listed in the
   record screen's help text.
+- **The Guide lists only the current catalog.** A retired course is absent, with the same
+  workaround. Guide titles are upper case, there is no "typically offered" data, and IDs follow the
+  primary code ([Guide source](#guide-source)).
 
 ### Security summary
 
@@ -2376,7 +2722,7 @@ courses they took in the past.
 | Runaway requests to UW | The limits table, the paging stops and the tests below |
 | Injection through course text reaching the model | `instructorProvidedContent` dropped; text cleaned and length-capped; tool results marked as data; tools are read-only; the engine decides every status |
 | Stored XSS through course text | HTML removed at import; the frontend renders course text as plain text and never uses `dangerouslySetInnerHTML` for it |
-| Malformed or malicious API response | Required fields, patterns, length caps, the 5 MB limit, the 5% skip threshold |
+| Malformed or malicious API response or Guide page | Required fields, patterns, length caps, the 5 MB limit, the 5% skip threshold, the zero-entries stop; Guide HTML is parsed, never stored |
 | Server-side request forgery | Two hard-coded HTTPS hosts; no redirects; no user input reaches the client; no import endpoint |
 | A bad import corrupting the database | Reviewed snapshot diff in an MR, shrink guard, duplicate-code check, one transaction, no deleted courses, `schema_version` check |
 | Personal data | No section or instructor fields; the User-Agent names the project, not a person |
@@ -2439,12 +2785,20 @@ and locally against the `docker compose` MySQL.
 | `load` never deletes | A course in neither file becomes `active = false`; its row and codes stay |
 | `load` reactivates | An inactive course that is active in the file becomes active again |
 | `load` rejects a conflict | A code active in both files stops the load and changes nothing |
-| Import isolation | In a fresh interpreter, importing each of `catalog.*`, `course_import`, `course_import.load` and `app.courses` does not load `course_import.client` or `course_import.fetch` (checked in `sys.modules`) |
+| Import isolation | In a fresh interpreter, importing each of `catalog.*`, `course_import`, `course_import.load` and `app.courses` does not load `course_import.client`, `course_import.fetch` or `course_import.guide` (checked in `sys.modules`) |
 | App never calls UW | With the network guard on, the app starts. The test calls every route and every advisor tool, using the sample inputs in `backend/tests/smoke_inputs.py`, signed in as the role each route needs, and expects no connection outside the allowed pairs |
 | Smoke inputs are complete | Every route in `app.routes` and every tool in the advisor tool registry has an entry in `smoke_inputs.py`. Adding a route without one fails this test |
 | `search_courses` | With `today=2026-11-19`: a course last taught `1232` is found, `1222` is not, a new course with only `source_term` `1282` is found; `"50%"` matches literally |
 | `lookup_codes` | A code shared by an inactive and an active course returns both, active first; `lookup_code` returns only the active one |
 | Lint | `ruff check backend` fails if `httpx`, `requests` or `urllib.request` is imported outside the allowed files |
+| Guide full mocked run | Fixture pages in the Guide's markup (index, COMP SCI, MATH, STAT; illustrative courses) with an empty `extra_courses.json` give exactly the courses written out in the test, in 4 attempts; the default budget is 12 |
+| Guide new primary code | A course stored as `guide:MATH 300` comes back as `COMP SCI/MATH 300`: a full run deactivates the old row; a `--subjects "COMP SCI"` run stops, naming both and saying to re-run a full fetch |
+| Guide cross-listing | `COMP SCI/MATH 240` on the COMP SCI page and `MATH/COMP SCI 240` on the MATH page become one course `guide:COMP SCI 240` with both codes; non-breaking and zero-width spaces are handled |
+| Guide fields | Credits `1 credit.` → 1–1, `1-3 credits.` and `1–3 credits.` → 1–3, `three credits` → skipped; the verbatim designation block above gives all four fields; `Last Taught: Fall 2026` → `1272`, missing → null; `Requisites: None` → null; designation lines map as in the table |
+| Guide page checks | A page with zero entries stops the run; 6 bad entries out of 100 stops it; a subject whose index name differs from `formal` stops it before its page is fetched; a JSON body stops it |
+| Guide extras | An extra code is kept from its subject's page; a subject missing from the index or a code not on the page is reported "not found" and the run continues; each extra subject is fetched once |
+| Source switch | A Guide run over an `enroll` snapshot starts empty and writes `"source": "guide"` |
+| Guide recency | A Guide course with null `last_taught_term` is not returned by `search_courses` but is by the picker search |
 
 ### First live run
 
@@ -2453,6 +2807,10 @@ and locally against the `docker compose` MySQL.
    snapshot by hand against 3 courses on the website.
 3. Full `fetch`. Check that it used about 18 requests, commit `snapshot.json`, and open the MR with
    the summary in the description.
+
+For the Guide the steps are the same, except step 2 is 2 attempts (index and COMP SCI page) and
+step 3 is about 4 attempts plus one per extra subject. The MR description records the Guide's
+catalog year (shown on its pages, e.g. 2026–2027).
 
 ### Schedule and fallback
 
@@ -2473,6 +2831,10 @@ courses come from it.
 3. **Rebuild the database from the seed files.** At that point it holds only synthetic data, and the
    seeds name courses by code, so they resolve to the new IDs.
 
+**What happened.** The enroll API never answered a full run, and from 2026-11-29 it blocks scripted
+requests ([Sources](#sources)), so the Guide became the default source. The same three switching
+steps apply if the enroll API ever comes back (`guide:` IDs → six-digit IDs).
+
 ### Depends on other sections
 
 This section assumes the following, and each other section must confirm it or this one changes:
@@ -2492,7 +2854,8 @@ This section assumes the following, and each other section must confirm it or th
 
 The proposal said the app has no data on when courses are offered and would not guess. We now show
 the enroll API's `typicallyOffered` value as a labeled hint (see [Planner](#planner)). The engine
-does not use it. Runyu, as owner of the planner screen, approves this in the MR for this section.
+does not use it. With the Guide as source there is no such value, so the hint does not appear and
+the app is back to the proposal's position. Runyu, as owner of the planner screen, approves this in the MR for this section.
 
 ## Program rules
 
@@ -2804,8 +3167,11 @@ This makes "never guess satisfied" mechanical:
   - This follows `CLAUDE.md`: "when a rule is unclear, return Needs review." When the admin resolves
     the ambiguity, they set `unsure: false` and publish again.
 
-**The program's status** is computed the same way over all top-level requirements, constraints and
-notes.
+**The program's status** is computed the same way over all top-level requirements and constraints.
+**Notes are shown, each as *Needs review*, and set the *"Some lines need review"* flag, but they do
+not count toward the program's status.** A note is a rule about timing or process ("must be
+completed concurrently with the degree"), not about courses, so counting it would make every
+program that has one permanently *Needs review*, even for a student who has done everything.
 
 **Consequence for the CS BS:** its "39 total credits" requirement is `manual` (see the
 [worked example](#worked-example-cs-bs-abridged)). Until an admin rewrites it, **the CS BS can never
@@ -3513,6 +3879,20 @@ changed from your plan and why.
 
 - **API, Seed data:** added `GET /api/demo-accounts` (anonymous) so the sign-in page can show the
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
+- **Program rules → Statuses:** notes no longer count toward the program's status; they still show
+  as *Needs review* lines and set the flag. All three certificate pages carry a "completed
+  concurrently with the degree" note, which made every certificate permanently *Needs review*.
+- **AI pipeline → Checking the answer:** fixed the response for `incomplete` and `unavailable`
+  (the message is the one sentence), the plan card's exact keys, and the projected-citation label;
+  a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
+  review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
+  credit. Details the frontend needs that the first version left open.
+- **Course data import → Guide source:** guide.wisc.edu course pages are now the default source
+  (`fetch --source guide`), because since 2026-11-29 the enroll API blocks all scripted requests
+  and the instructor said there is no approval route. IDs are `guide:<primary code>`;
+  `typically_offered` and `source_term` are null, so the planner's offering hint disappears and a
+  course with no *Last Taught* is not "recent" for advisor search. The enroll code stays behind
+  `--source enroll`. New dependency: `beautifulsoup4`.
 - **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
   so the record form can pre-fill and check credits. All API credits are JSON numbers; the
   Projection example's `"15.0"` string was a mistake.
@@ -3569,3 +3949,30 @@ changed from your plan and why.
   `GET /api/demo-accounts`, `/api/courses/search` and `/api/courses/{course_id}` are not in the
   backend yet, so step 2 runs on mocks until they are. Cross-tab writes (another tab's sign-in redirects this
   tab's writes) are recorded as open, for the API's owner.
+- **API → Conventions:** new `X-Compass-User` header and 409 `user_mismatch`, agreed with Runyu, so
+  a tab showing one account can't read or write another account's data after a sign-in in another
+  tab (closes the open item in Frontend structure). Every hand-built response now has a documented
+  model, so the frontend can generate types.
+- **Acceptance → Program discovery:** `backend/tests/api/fixtures/demo_discovery.json` holds the
+  hand-worked discovery for the four demo students across the four seeded programs.
+- **Screens → Frontend structure, step 3a (API integration):** types are generated with
+  `openapi-typescript` from a committed snapshot of `app.openapi()` (`frontend/src/api/openapi.json`),
+  and backend and frontend CI each check one step (export, generate). `api.ts` sends
+  `X-Compass-User` on signed-in requests except the API's exemptions; a 409 `user_mismatch` hides
+  the protected pages at once, shows an app-level notice while `/api/me` confirms the account, and
+  never retries the refused request. The remembered page is accepted only if it matches one of the
+  role's own routes and has no leading `//` or backslash (React Router's open-redirect advisory,
+  agreed with Bilal); this replaces the prefix test. A `null` demo password hides the *Sign in as*
+  buttons. Build order: the rest of the frontend is split into small MRs (3a, 3b audit, 3c explore,
+  advisor, planner), each with its spec additions; the admin screens are Bilal's. After the
+  goldfish test: the account check's `/api/me` fetch has no automatic retry (background
+  revalidation unchanged), and a failed check keeps the pages hidden until a manual *Retry*; the
+  `user_mismatch` message appears only in the global notice, and unmounting discards unsaved form
+  input; the real-API check must see the 409 on the stale tab's read and write, with no replay,
+  and doesn't pass through a focus revalidation; the backend snapshot test lands with or after the
+  snapshot file, and the export command's owner stays open for Bilal.
+- **Screens → Frontend structure, step 3a follow-up:** the account check judges every attempt,
+  *Retry* included, against the user shown when the first `user_mismatch` started it, so a user
+  cached by background revalidation while the check had failed can't turn an account change into
+  the *same user* outcome. An expiry ends the session and then clears the check. Mock check 7
+  covers both.

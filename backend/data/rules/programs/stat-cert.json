@@ -1,0 +1,457 @@
+{
+  "format": 1,
+  "content_hash": "0c669805deac2e49d2ee37356976b2c4b56a6f2f36b61f99fb43ef60bec1441f",
+  "document": {
+    "schema_version": 1,
+    "kind": "program",
+    "program": {
+      "slug": "stat-cert",
+      "name": "Statistics certificate",
+      "declared_name": "Statistics certificate",
+      "type": "certificate",
+      "catalog_year": "2026-27",
+      "source_url": "https://guide.wisc.edu/undergraduate/letters-science/statistics/statistics-certificate/",
+      "scope_note": "Standard certificate. \"In residence\" is treated as \"taken at UW–Madison.\""
+    },
+    "eligibility": {
+      "not_with": [
+        "Statistics major",
+        "Data Science major"
+      ]
+    },
+    "letter_grades_only": false,
+    "max_shared_credits": null,
+    "count_repeats_once": [],
+    "course_sets": [
+      {
+        "id": "electives",
+        "label": "Statistics certificate electives",
+        "courses": [
+          "STAT 304",
+          "STAT 305",
+          "STAT 310",
+          "STAT 312",
+          "STAT 349",
+          "STAT 351",
+          "STAT 405",
+          "STAT 411",
+          "STAT 421",
+          "STAT 424",
+          "STAT 433",
+          "STAT 436",
+          "STAT 441",
+          "STAT 443",
+          "STAT 451",
+          "STAT 453",
+          "STAT 456",
+          "STAT 461",
+          "STAT 471",
+          "STAT 479",
+          "STAT 575",
+          "STAT 620",
+          "STAT 641",
+          "STAT 642"
+        ],
+        "source_quote": "Elective, complete at least 3 credits below"
+      },
+      {
+        "id": "cert",
+        "label": "Certificate courses",
+        "union": [
+          "assigned"
+        ],
+        "source_quote": "Minimum 2.000 GPA on all certificate courses"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "intro",
+        "parent": null,
+        "order": 1,
+        "type": "n_of",
+        "label": "Introductory Statistics (one)",
+        "n": 1,
+        "source_quote": "Introductory Statistics (complete one course):",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_b_m_e_325",
+        "parent": "intro",
+        "order": 1,
+        "type": "course",
+        "label": "B M E 325",
+        "code": "B M E 325",
+        "source_quote": "B M E 325 Applied Statistics for Biomedical Engineers",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_econ_310",
+        "parent": "intro",
+        "order": 2,
+        "type": "course",
+        "label": "ECON 310",
+        "code": "ECON 310",
+        "source_quote": "ECON 310 Statistics: Measurement in Economics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_i_sy_e_210",
+        "parent": "intro",
+        "order": 3,
+        "type": "course",
+        "label": "I SY E 210",
+        "code": "I SY E 210",
+        "source_quote": "I SY E 210 Introduction to Industrial Statistics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_stat_240",
+        "parent": "intro",
+        "order": 4,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240 Data Science Modeling I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_stat_301",
+        "parent": "intro",
+        "order": 5,
+        "type": "course",
+        "label": "STAT 301",
+        "code": "STAT 301",
+        "source_quote": "STAT 301 Introduction to Statistical Methods",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_stat_324",
+        "parent": "intro",
+        "order": 6,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 324 Introduction to Statistics for Science and Engineering",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "in_stat_371",
+        "parent": "intro",
+        "order": 7,
+        "type": "course",
+        "label": "STAT 371",
+        "code": "STAT 371",
+        "source_quote": "STAT 371 Introductory Applied Statistics for the Life Sciences",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "lang_stat_303",
+        "parent": null,
+        "order": 2,
+        "type": "course",
+        "label": "Statistical Language: STAT 303",
+        "code": "STAT 303",
+        "source_quote": "STAT 303 R for Statistics I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "regression",
+        "parent": null,
+        "order": 3,
+        "type": "n_of",
+        "label": "Regression Analysis (one)",
+        "n": 1,
+        "source_quote": "Regression Analysis (complete one course):",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "re_stat_333",
+        "parent": "regression",
+        "order": 1,
+        "type": "course",
+        "label": "STAT 333",
+        "code": "STAT 333",
+        "source_quote": "STAT 333 Applied Regression Analysis",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "re_stat_340",
+        "parent": "regression",
+        "order": 2,
+        "type": "course",
+        "label": "STAT 340",
+        "code": "STAT 340",
+        "source_quote": "STAT 340 Data Science Modeling II",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "probability",
+        "parent": null,
+        "order": 4,
+        "type": "n_of",
+        "label": "Probability (one)",
+        "n": 1,
+        "source_quote": "Probability (complete one course):",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_e_c_e_331",
+        "parent": "probability",
+        "order": 1,
+        "type": "course",
+        "label": "E C E 331",
+        "code": "E C E 331",
+        "source_quote": "E C E 331 Introduction to Random Signal Analysis and Statistics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_stat_309",
+        "parent": "probability",
+        "order": 2,
+        "type": "course",
+        "label": "STAT/MATH 309",
+        "code": "STAT 309",
+        "source_quote": "STAT/MATH 309 Introduction to Probability and Mathematical Statistics I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_stat_311",
+        "parent": "probability",
+        "order": 3,
+        "type": "course",
+        "label": "STAT 311",
+        "code": "STAT 311",
+        "source_quote": "STAT 311 Introduction to Theory and Methods of Mathematical Statistics I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_math_331",
+        "parent": "probability",
+        "order": 4,
+        "type": "course",
+        "label": "MATH 331",
+        "code": "MATH 331",
+        "source_quote": "MATH 331 Introductory Probability",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_stat_431",
+        "parent": "probability",
+        "order": 5,
+        "type": "course",
+        "label": "STAT/MATH 431",
+        "code": "STAT 431",
+        "source_quote": "STAT/MATH 431 Introduction to the Theory of Probability",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "pr_math_531",
+        "parent": "probability",
+        "order": 6,
+        "type": "course",
+        "label": "MATH 531",
+        "code": "MATH 531",
+        "source_quote": "MATH 531 Probability Theory",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "elective",
+        "parent": null,
+        "order": 5,
+        "type": "from_set",
+        "label": "Elective (at least 3 credits)",
+        "set": "electives",
+        "min_credits": 3,
+        "source_quote": "Elective, complete at least 3 credits below",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "to_declare": [
+      {
+        "id": "d_intro",
+        "parent": null,
+        "order": 1,
+        "type": "n_of",
+        "label": "One introductory statistics course",
+        "n": 1,
+        "source_quote": "Complete one introductory statistics course",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_b_m_e_325",
+        "parent": "d_intro",
+        "order": 1,
+        "type": "course",
+        "label": "B M E 325",
+        "code": "B M E 325",
+        "source_quote": "B M E 325 Applied Statistics for Biomedical Engineers",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_econ_310",
+        "parent": "d_intro",
+        "order": 2,
+        "type": "course",
+        "label": "ECON 310",
+        "code": "ECON 310",
+        "source_quote": "ECON 310 Statistics: Measurement in Economics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_i_sy_e_210",
+        "parent": "d_intro",
+        "order": 3,
+        "type": "course",
+        "label": "I SY E 210",
+        "code": "I SY E 210",
+        "source_quote": "I SY E 210 Introduction to Industrial Statistics",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_stat_240",
+        "parent": "d_intro",
+        "order": 4,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240 Data Science Modeling I",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_stat_301",
+        "parent": "d_intro",
+        "order": 5,
+        "type": "course",
+        "label": "STAT 301",
+        "code": "STAT 301",
+        "source_quote": "STAT 301 Introduction to Statistical Methods",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_stat_324",
+        "parent": "d_intro",
+        "order": 6,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 324 Introduction to Statistics for Science and Engineering",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "di_stat_371",
+        "parent": "d_intro",
+        "order": 7,
+        "type": "course",
+        "label": "STAT 371",
+        "code": "STAT 371",
+        "source_quote": "STAT 371 Introductory Applied Statistics for the Life Sciences",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "d_calc",
+        "parent": null,
+        "order": 2,
+        "type": "n_of",
+        "label": "One calculus course",
+        "n": 1,
+        "source_quote": "Complete one calculus course",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "dc_math_211",
+        "parent": "d_calc",
+        "order": 1,
+        "type": "course",
+        "label": "MATH 211",
+        "code": "MATH 211",
+        "source_quote": "MATH 211 Survey of Calculus 1",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "dc_math_221",
+        "parent": "d_calc",
+        "order": 2,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 221 Calculus and Analytic Geometry 1",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "id": "total13",
+        "type": "credits",
+        "label": "13 certificate credits",
+        "set": "cert",
+        "min_credits": 13,
+        "residence_only": false,
+        "source_quote": "The certificate requires a minimum of 13 credits.",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "residence7",
+        "type": "credits",
+        "label": "7 certificate credits at UW–Madison",
+        "set": "cert",
+        "min_credits": 7,
+        "residence_only": true,
+        "source_quote": "At least 7 certificate credits must be completed in residence",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "cert_gpa",
+        "type": "gpa",
+        "label": "2.000 GPA on certificate courses",
+        "set": "cert",
+        "min_gpa": 2.0,
+        "residence_only": false,
+        "min_credits": null,
+        "source_quote": "Minimum 2.000 GPA on all certificate courses",
+        "unsure": false,
+        "unsure_reason": null
+      }
+    ],
+    "notes": [
+      {
+        "id": "concurrent",
+        "text": "The certificate must be completed concurrently with the undergraduate degree.",
+        "source_quote": "This undergraduate certificate must be completed concurrently with the student’s undergraduate degree."
+      }
+    ]
+  },
+  "source_text": "How to Get in\nStudents must have credit for the following to declare the certificate:\nCourse List\nCode\nTitle\nCredits\nComplete one introductory statistics course\nB M E 325\nApplied Statistics for Biomedical Engineers\nECON 310\nStatistics: Measurement in Economics\nI SY E 210\nIntroduction to Industrial Statistics\nSTAT 240\nData Science Modeling I\nSTAT 301\nIntroduction to Statistical Methods\nSTAT 324\nIntroduction to Statistics for Science and Engineering\nSTAT 371\nIntroductory Applied Statistics for the Life Sciences\nComplete one calculus course\nMATH 211\nSurvey of Calculus 1\nMATH 221\nCalculus and Analytic Geometry 1\nInformation on how to declare the certificate is available\non our website\n. Students are encouraged to schedule a meeting with a Statistics advisor if they have questions.\nStudents declared in the Statistics major or Data Science major are not eligible to declare this certificate.\nRequirements\nThe certificate requires a minimum of 13 credits.\nCourse List\nCode\nTitle\nCredits\nIntroductory Statistics (complete one course):\n3-4\nB M E 325\nApplied Statistics for Biomedical Engineers\nECON 310\nStatistics: Measurement in Economics\nI SY E 210\nIntroduction to Industrial Statistics\nSTAT 240\nData Science Modeling I\nSTAT 301\nIntroduction to Statistical Methods\nSTAT 324\nIntroduction to Statistics for Science and Engineering\nSTAT 371\nIntroductory Applied Statistics for the Life Sciences\nStatistical Language\n1\nSTAT 303\nR for Statistics I\nRegression Analysis (complete one course):\n3-4\nSTAT 333\nApplied Regression Analysis\nSTAT 340\nData Science Modeling II\nProbability (complete one course):\n3\nE C E 331\nIntroduction to Random Signal Analysis and Statistics\nSTAT/MATH 309\nIntroduction to Probability and Mathematical Statistics I\nSTAT 311\nIntroduction to Theory and Methods of Mathematical Statistics I\nMATH 331\nIntroductory Probability\nSTAT/MATH 431\nIntroduction to the Theory of Probability\nMATH 531\nProbability Theory\nElective, complete at least 3 credits below\n3\nSTAT 304\nR for Statistics II\nSTAT 305\nR for Statistics III\nSTAT/MATH 310\nIntroduction to Probability and Mathematical Statistics II\nSTAT 312\nIntroduction to Theory and Methods of Mathematical Statistics II\nSTAT 349\nIntroduction to Time Series\nSTAT 351\nIntroductory Nonparametric Statistics\nSTAT 405\nData Science Computing Project\nSTAT 411\nAn Introduction to Sample Survey Theory and Methods\nSTAT 421\nApplied Categorical Data Analysis\nSTAT 424\nStatistical Experimental Design\nSTAT 433\nData Science with R\nSTAT 436\nStatistical Data Visualization\nSTAT 441\nAdvanced Sports Analytics\nSTAT 443\nClassification and Regression Trees\nSTAT 451\nIntroduction to Machine Learning and Statistical Pattern Classification\nSTAT 453\nIntroduction to Deep Learning and Generative Models\nSTAT 456\nApplied Multivariate Analysis\nSTAT 461\nFinancial Statistics\nSTAT/COMP SCI 471\nIntroduction to Computational Statistics\nSTAT 479\nSpecial Topics in Statistics\nSTAT 575\nStatistical Methods for Spatial Data\nSTAT/B M I 620\nStatistics in Human Genetics\nSTAT/B M I 641\nStatistical Methods for Clinical Trials\nSTAT/B M I 642\nStatistical Methods for Epidemiology\nTotal Credits\n13\nResidence and Quality of Work\nAt least 7 certificate credits must be completed in residence\nMinimum 2.000 GPA on all certificate courses\nCertificate Completion Requirement\nThis undergraduate certificate must be completed concurrently with the student’s undergraduate degree. Students cannot delay degree completion to complete the certificate.\n"
+}

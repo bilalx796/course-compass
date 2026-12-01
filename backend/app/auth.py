@@ -39,6 +39,17 @@ class Unauthorized(Exception):
     pass
 
 
+class UserMismatch(Exception):
+    """The tab expects another user than the session's (docs/spec.md, API → Conventions)."""
+
+
+# The tab sends the user it shows; another tab may have signed in as someone else since.
+EXPECTED_USER_HEADER = "X-Compass-User"
+# How a tab learns who is signed in, and ending whatever session the browser has.
+EXPECTED_USER_EXEMPT = {("GET", "/api/me"), ("POST", "/api/auth/signout")}
+USER_MISMATCH = "You're signed in as a different account in another tab."
+
+
 class Forbidden(Exception):
     pass
 
@@ -85,6 +96,10 @@ def current_user(request: Request, db: Annotated[Session, Depends(get_session)])
     ).scalar_one_or_none()
     if user is None:
         raise Unauthorized
+    expected = request.headers.get(EXPECTED_USER_HEADER)
+    if (expected is not None and expected != str(user.id)
+            and (request.method, request.url.path) not in EXPECTED_USER_EXEMPT):
+        raise UserMismatch
     return user
 
 
@@ -154,6 +169,10 @@ def install_auth(app: FastAPI) -> None:
     @app.exception_handler(Unauthorized)
     async def _unauthorized(_: Request, __: Unauthorized) -> JSONResponse:
         return error_response(401, "not_signed_in", "Please sign in.")
+
+    @app.exception_handler(UserMismatch)
+    async def _user_mismatch(_: Request, __: UserMismatch) -> JSONResponse:
+        return error_response(409, "user_mismatch", USER_MISMATCH)
 
     @app.exception_handler(Forbidden)
     async def _forbidden(_: Request, __: Forbidden) -> JSONResponse:

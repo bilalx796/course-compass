@@ -12,6 +12,8 @@ dependencies = [
     "pymysql>=1.1",
     # course_import/client.py only (fetch runs on a laptop; the TID251 rule bans it elsewhere).
     "httpx>=0.27",
+    # course_import/guide.py only: parses guide.wisc.edu course pages (docs/spec.md, Guide source).
+    "beautifulsoup4>=4.12,<5",
     # MySQL 8.4 authenticates with caching_sha2_password, which PyMySQL needs this for.
     "cryptography>=43",
     "alembic>=1.14",
