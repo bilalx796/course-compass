@@ -142,7 +142,8 @@ def test_ten_tool_calls_run_eight_then_force_submit(people: People) -> None:
     assert [c["result"] == {"error": "tool_limit_reached"} for c in run.tool_calls] == \
         [False] * 8 + [True] * 2
     assert [c["force_tool"] for c in model.calls] == [None, "submit_answer"]
-    assert out["status"] == "answered" and len(out["steps"]) == 8
+    assert out["status"] == "answered" and len(out["steps"]) == 10
+    assert out["steps"][-1] == "Read your record (failed: tool_limit_reached)"
 
 
 @needs_mysql
@@ -160,17 +161,89 @@ def test_text_without_a_tool_call_gets_one_forced_turn(people: People) -> None:
     assert [c["force_tool"] for c in model.calls] == [None, "submit_answer"]
 
 
-@pytest.mark.parametrize(("at", "force", "timeout", "retry"), [
-    (0, None, 20, True), (46, "submit_answer", 11, False), (49, "submit_answer", 8, False),
-    (50, "submit_answer", 7, False)])
+@pytest.mark.parametrize(("at", "force", "timeout"), [
+    (0, None, 20), (46, "submit_answer", 11), (49, "submit_answer", 8),
+    (50, "submit_answer", 7)])
 @needs_mysql
-def test_deadline(people: People, at: float, force: str | None, timeout: float,
-                  retry: bool) -> None:
-    clock = Clock(at)
-    out, model = ask([turn(submit())], started=0.0, clock=clock)
+def test_deadline(people: People, at: float, force: str | None, timeout: float) -> None:
+    out, model = ask([turn(submit())], started=0.0, clock=Clock(at))
     assert out["status"] == "answered"
     [call] = model.calls
-    assert (call["force_tool"], call["timeout_s"], call["retry"]) == (force, timeout, retry)
+    assert (call["force_tool"], call["timeout_s"], call["retry"]) == (force, timeout, False)
+
+
+class SlowModel(MockModel):
+    """Each call moves the fake clock forward by the next delay before answering."""
+
+    def __init__(self, script: list, clock: Clock, delays: list[float]):
+        super().__init__(script)
+        self.clock, self.delays = clock, delays
+
+    def chat(self, **kw: Any) -> ChatTurn:
+        self.clock.t += self.delays.pop(0)
+        return super().chat(**kw)
+
+
+def ask_slow(script: list, clock: Clock, delays: list[float]) -> tuple[dict, SlowModel]:
+    model = SlowModel(script, clock, delays)
+
+    def sleep(s: float) -> None:
+        clock.t += s
+
+    with Session(get_engine()) as s:
+        out = advisor.ask(s, user(s), "Am I on track?", model, today=TODAY, started=0.0,
+                          clock=clock, sleep=sleep)
+    return out, model
+
+
+@needs_mysql
+def test_a_503_is_retried_once_after_two_seconds(people: People) -> None:
+    clock = Clock(0)
+    out, model = ask_slow([ModelUnavailable("server_error"), turn(submit())], clock, [1, 1])
+    assert out["status"] == "answered" and len(model.calls) == 2
+    assert clock.t == 4  # 1 s call, 2 s wait, 1 s call
+
+
+@needs_mysql
+def test_a_slow_503_retry_never_passes_the_deadline(people: People) -> None:
+    clock = Clock(26)  # 34 s left: a forced-free normal turn with a 20 s timeout
+    out, model = ask_slow([ModelUnavailable("server_error"), turn(submit())], clock, [19, 1])
+    assert out["status"] == "answered"
+    first, second = model.calls
+    assert first["timeout_s"] == 20
+    assert second["timeout_s"] == 60 - 47 - 3  # re-computed after the 19 s failure and 2 s wait
+    assert clock.t <= 60
+
+
+@needs_mysql
+def test_no_retry_when_too_little_time_is_left(people: People) -> None:
+    out, model = ask_slow([ModelUnavailable("rate_limited")], Clock(49), [0])
+    assert out["status"] == "unavailable" and len(model.calls) == 1
+
+
+@needs_mysql
+def test_a_failing_tool_returns_an_error_and_the_run_goes_on(people: People,
+                                                              monkeypatch) -> None:
+    def broken(ctx: Any, args: Any) -> Any:
+        raise RuntimeError("bug")
+
+    monkeypatch.setitem(tools.TOOLS, "get_record",
+                        tools.Tool(tools.NoArgs, broken, "broken for the test"))
+    out, _ = ask([turn(("get_record", {})), turn(submit())])
+    assert out["status"] == "answered"
+    assert out["steps"] == ["Read your record (failed: internal_error)"]
+
+
+@needs_mysql
+def test_an_unexpected_crash_is_stored_as_unavailable(people: People, monkeypatch) -> None:
+    def crash(*_: Any) -> Any:
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(advisor, "build_answer", crash)
+    out, _ = ask([turn(submit())])
+    assert out["status"] == "unavailable"
+    run = stored(out["run_id"])
+    assert (run.status, run.error) == ("unavailable", "internal: RuntimeError")
 
 
 @needs_mysql
@@ -181,7 +254,7 @@ def test_no_forced_turn_after_56_seconds(people: People) -> None:
 
 @needs_mysql
 def test_unavailable_model_is_stored(people: People) -> None:
-    out, _ = ask([ModelUnavailable("server_error")])
+    out, _ = ask([ModelUnavailable("server_error")] * 2)  # the retry fails too
     assert out["status"] == "unavailable"
     assert out["sentences"][0]["text"] == advisor.UNAVAILABLE_MESSAGE
     run = stored(out["run_id"])
@@ -258,6 +331,8 @@ def test_a_passing_plan_card_shows_engine_numbers(people: People) -> None:
      "more than 8 courses"),
     ({"terms": [{"term": "1274", "codes": ["COMP SCI 400"]}], "programs": [SLUG]},
      "already on your record"),
+    ({"terms": [{"term": "1274", "codes": ["COMP SCI 577", "cs 577"]}], "programs": [SLUG]},
+     "COMP SCI 577 is listed twice"),
     ({"terms": [{"term": "1274", "codes": ["COMP SCI 577"]}], "programs": ["nope"]},
      "not a published program"),
 ])

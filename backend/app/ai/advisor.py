@@ -142,6 +142,7 @@ class Loop:
     ctx: tools.RunContext
     started: float
     clock: Callable[[], float] = time.monotonic
+    sleep: Callable[[float], None] = time.sleep
     messages: list[Message] = field(default_factory=list)
     calls: list[dict[str, Any]] = field(default_factory=list)  # [{name, args, result}]
     steps: list[str] = field(default_factory=list)
@@ -154,15 +155,23 @@ class Loop:
     def remaining(self) -> float:
         return DEADLINE_S - (self.clock() - self.started)
 
-    def chat(self, force_tool: str | None) -> ChatTurn:
-        remaining = self.remaining()
-        timeout = min(TURN_TIMEOUT_S, remaining - 3.0)
-        # A retry happens only after a fast 429/5xx; allow it only if, after the 2 s wait, at
-        # least 12 s would be left even had the first attempt used its whole timeout.
-        retry = remaining - timeout - RETRY_WAIT_S >= MIN_AFTER_RETRY_WAIT_S
-        turn = self.client.chat(system=SYSTEM_PROMPT, messages=list(self.messages),
+    def _call(self, force_tool: str | None) -> ChatTurn:
+        return self.client.chat(system=SYSTEM_PROMPT, messages=list(self.messages),
                                 tools=tools.declarations(), force_tool=force_tool,
-                                timeout_s=timeout, temperature=TEMPERATURE, retry=retry)
+                                timeout_s=min(TURN_TIMEOUT_S, self.remaining() - 3.0),
+                                temperature=TEMPERATURE, retry=False)
+
+    def chat(self, force_tool: str | None) -> ChatTurn:
+        """One model turn. The retry is decided here, after the failure, so it never runs past
+        the deadline: only if ≥ 12 s are left after the 2 s wait, with a fresh timeout."""
+        try:
+            turn = self._call(force_tool)
+        except ModelUnavailable as exc:
+            if exc.reason not in ("rate_limited", "server_error") or \
+                    self.remaining() - RETRY_WAIT_S < MIN_AFTER_RETRY_WAIT_S:
+                raise
+            self.sleep(RETRY_WAIT_S)
+            turn = self._call(force_tool)
         self.tokens_in += turn.input_tokens or 0
         self.tokens_out += turn.output_tokens or 0
         self.latency_ms += turn.latency_ms
@@ -191,7 +200,7 @@ class Loop:
                 result = {"error": "tool_limit_reached"}
             else:
                 result = tools.run_tool(self.ctx, call.name, call.args)
-                self.steps.append(tools.step_line(self.ctx, call.name, call.args, result))
+            self.steps.append(tools.step_line(self.ctx, call.name, call.args, result))
             self.calls.append({"name": call.name, "args": call.args, "result": _cut(result)})
             results.append(ToolResult(call.name, result))
         if results:
@@ -247,6 +256,11 @@ def check_plan(ctx: tools.RunContext, plan: tools.DraftPlan) -> str | None:
             return f"{format_term(t.term)} has more than 8 courses"
         if not t.codes:
             return f"{format_term(t.term)} has no courses"
+        planned_here, _ = tools.planned_courses(ctx.db, [t])
+        ids = [p.course_id for p in planned_here]
+        if len(set(ids)) != len(ids):
+            dup = next(i for i in ids if ids.count(i) > 1)
+            return f"{codes_of(ctx.db, dup)[0]} is listed twice in {format_term(t.term)}"
     if len(plan.programs) > 3:
         return "it names more than 3 programs"
     for slug in plan.programs:
@@ -344,14 +358,15 @@ def _message_response(status: str, message: str, steps: list[str]) -> dict[str, 
 
 def ask(db: Session, user: User, question: str, client: ModelClient, *, today: date,
         started: float | None = None, clock: Callable[[], float] = time.monotonic,
-        model_id: str = "unknown") -> dict[str, Any]:
+        sleep: Callable[[float], None] = time.sleep, model_id: str = "unknown"
+        ) -> dict[str, Any]:
     """Steps 1–7. Raises `QuestionRefused` (not stored) for a bad question or a limit; every
     other outcome is stored and returned with its status."""
     started = clock() if started is None else started
     q = clean_question(question)
     run = start_run(db, user, q, model_id)
     ctx = tools.RunContext(db=db, user=user, today=today)
-    loop = Loop(client=client, ctx=ctx, started=started, clock=clock)
+    loop = Loop(client=client, ctx=ctx, started=started, clock=clock, sleep=sleep)
     loop.messages.append(Message(role="user", text=context_message(db, user, q, today)))
     final, error = None, None
     try:
@@ -365,6 +380,12 @@ def ask(db: Session, user: User, question: str, client: ModelClient, *, today: d
         error = exc.reason if not exc.detail else f"{exc.reason}: {exc.detail}"
         message = BLOCKED_MESSAGE if exc.reason == "blocked" else UNAVAILABLE_MESSAGE
         response, status = _message_response("unavailable", message, loop.steps), "unavailable"
+    except Exception as exc:  # a bug must not leave the run `running` (it counts toward limits)
+        log.exception("advisor run %s failed", run.id)
+        db.rollback()
+        final, error = None, f"internal: {type(exc).__name__}"
+        response, status = (_message_response("unavailable", UNAVAILABLE_MESSAGE, loop.steps),
+                            "unavailable")
     run.status = status
     run.tool_calls = loop.calls
     run.final_output = final.model_dump(mode="json") if final is not None else None

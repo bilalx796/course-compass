@@ -7,6 +7,7 @@ argument returns `{"error": "invalid_argument"}` without running the tool. **No 
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
@@ -24,6 +25,8 @@ from app.rules_store import published_programs
 from audit_engine.models import ProgramAudit
 from catalog.codes import normalize_code
 from catalog.terms import format_term, is_term
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -260,7 +263,19 @@ def run_tool(ctx: RunContext, name: str, args: dict[str, Any]) -> Any:
         parsed = tool.args.model_validate(args)
     except ValidationError:
         return {"error": "invalid_argument"}
-    return tool.run(ctx, parsed)
+    try:
+        return tool.run(ctx, parsed)
+    except Exception:  # one failing tool doesn't end the run; the model sees an error
+        log.exception("advisor tool %s failed", name)
+        ctx.db.rollback()
+        return {"error": "internal_error"}
+
+
+def _short(value: Any, limit: int = 100) -> str:
+    """Model-written argument text shown in a step line: capped (the search limit), never
+    rendered as anything but plain text."""
+    text = str(value)
+    return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
 def step_line(ctx: RunContext, name: str, args: dict[str, Any], result: Any) -> str:
@@ -274,9 +289,9 @@ def step_line(ctx: RunContext, name: str, args: dict[str, Any], result: Any) -> 
     elif name == "run_discovery":
         line = "Checked nearby programs"
     elif name == "search_courses":
-        line = f'Searched courses for "{a.get("query")}"'
+        line = f'Searched courses for "{_short(a.get("query"))}"'
     elif name == "get_course":
-        line = f"Looked up {a.get('code')}"
+        line = f"Looked up {_short(a.get('code'))}"
     elif name == "check_prereqs":
         term = str(a.get("term"))
         line = (f"Checked prerequisites for {a.get('code')} in "

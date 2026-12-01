@@ -1317,6 +1317,7 @@ Otherwise it comes from `plan_rerun[slug]` and is labeled *"(projected, with the
 - any code fails `normalize_code` or `lookup_code` (unknown or inactive course)
 - any term fails `parse_term`, is not after the current term, or terms repeat or are out of order
 - it has no terms, more than 6 terms, a term with no courses, or more than 8 courses in a term
+- a course is listed twice in one term (the planner can't save that)
 - it plans a course already completed or in progress on the record, unless the course is
   `repeatable`
 - `programs` names an unpublished slug
@@ -3349,7 +3350,8 @@ changed from your plan and why.
   demo accounts without hard-coding the seed's password. 37 → 38 endpoints.
 - **AI pipeline → Checking the answer:** fixed the response for `incomplete` and `unavailable`
   (the message is the one sentence), the plan card's exact keys, and the projected-citation label;
-  a draft plan with no terms or an empty term is dropped; a 0-credit minimum is planned as 1
+  a draft plan with no terms, an empty term or a course twice in one term is dropped (a mean
+  review found the last one would open in the planner unsaveable); a 0-credit minimum is planned as 1
   credit. Details the frontend needs that the first version left open.
 - **API, Courses:** course search and course detail also return `credits_min` and `credits_max`,
   so the record form can pre-fill and check credits. All API credits are JSON numbers; the
