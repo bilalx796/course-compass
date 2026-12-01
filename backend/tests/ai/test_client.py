@@ -169,11 +169,11 @@ def response(*parts: types.Part, finish: str = "STOP") -> types.GenerateContentR
     )
 
 
-def vertex(*outcomes) -> tuple[VertexModel, FakeClient, list[float]]:
+def vertex(*outcomes, thinking: str = "low") -> tuple[VertexModel, FakeClient, list[float]]:
     slept: list[float] = []
     fake = FakeClient(*outcomes)
-    return VertexModel("p", "global", "gemini-3.8-flash", client=fake, sleep=slept.append), \
-        fake, slept
+    return VertexModel("p", "global", "gemini-3.8-flash", thinking, client=fake,
+                       sleep=slept.append), fake, slept
 
 
 def api_error(code: int) -> errors.APIError:
@@ -195,6 +195,7 @@ def test_vertex_json_result_and_request_settings():
     assert config.max_output_tokens == 16_384 and config.temperature == 0
     assert config.response_mime_type == "application/json"
     assert config.http_options.timeout == 120_000  # milliseconds
+    assert config.thinking_config is None  # the importer keeps the default thinking
 
 
 def test_vertex_retries_a_503_once():
@@ -205,6 +206,13 @@ def test_vertex_retries_a_503_once():
 
 def test_vertex_timeout_is_not_retried():
     model, fake, slept = vertex(TimeoutException("read timed out"), "never")
+    with pytest.raises(ModelUnavailable) as exc:
+        gen(model)
+    assert (exc.value.reason, len(fake.models.requests), slept) == ("timeout", 1, [])
+
+
+def test_vertex_504_deadline_is_a_timeout_not_retried():
+    model, fake, slept = vertex(api_error(504), "never")
     with pytest.raises(ModelUnavailable) as exc:
         gen(model)
     assert (exc.value.reason, len(fake.models.requests), slept) == ("timeout", 1, [])
@@ -231,6 +239,7 @@ def test_vertex_chat_tool_calls_force_tool_and_raw_replay():
     assert cfg.tool_config.function_calling_config.mode == types.FunctionCallingConfigMode.ANY
     assert cfg.tool_config.function_calling_config.allowed_function_names == ["lookup"]
     assert cfg.max_output_tokens == 8_192
+    assert cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW
 
     history = [Message(role="user", text="q"), Message.from_turn(first),
                Message(role="tool", tool_results=[ToolResult(name="lookup", result={"c": 3})])]
@@ -248,3 +257,31 @@ def test_to_contents_rebuilds_a_model_turn_without_raw():
                     output_tokens=None, latency_ms=0, model_id="m")
     content = to_contents([Message.from_turn(turn)])[0]
     assert content.role == "model" and content.parts[1].function_call.name == "t"
+
+
+# --- Advisor thinking level -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("level", ["minimal", "low", "medium", "high"])
+def test_vertex_chat_sends_the_configured_thinking_level(level):
+    model, fake, _ = vertex(response(types.Part(text="ok")), thinking=level)
+    model.chat(system="s", messages=[Message(role="user", text="q")], tools=[], force_tool=None,
+               timeout_s=20, temperature=0.2)
+    assert fake.models.requests[0]["config"].thinking_config.thinking_level == level.upper()
+
+
+def test_vertex_chat_default_thinking_sends_no_setting():
+    model, fake, _ = vertex(response(types.Part(text="ok")), thinking="default")
+    model.chat(system="s", messages=[Message(role="user", text="q")], tools=[], force_tool=None,
+               timeout_s=20, temperature=0.2)
+    assert fake.models.requests[0]["config"].thinking_config is None
+
+
+def test_thinking_level_setting(monkeypatch):
+    monkeypatch.delenv("ADVISOR_THINKING_LEVEL", raising=False)
+    assert Settings.from_env().advisor_thinking_level == "low"
+    monkeypatch.setenv("ADVISOR_THINKING_LEVEL", " Medium ")
+    assert Settings.from_env().advisor_thinking_level == "medium"
+    monkeypatch.setenv("ADVISOR_THINKING_LEVEL", "mediun")
+    with pytest.raises(ValueError, match="ADVISOR_THINKING_LEVEL"):
+        Settings.from_env()
