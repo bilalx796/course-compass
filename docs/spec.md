@@ -1904,7 +1904,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 |---|---|---|
 | `MODEL_PROVIDER` | `mock` | `mock` or `vertex` |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Exact ID, never an alias |
-| `GEMINI_LOCATION` | `global` | Fallback `us-central1` if the [first live run](#first-live-model-run) shows `global` is not allowed for our project |
+| `GEMINI_LOCATION` | `global` | The only location we use. `us-central1` returns `404 NOT_FOUND` for this model in our project (tested on the VM, 2026-12-02), so it is not a fallback |
 | `GOOGLE_CLOUD_PROJECT` | none | Required when `vertex` |
 | `ADVISOR_THINKING_LEVEL` | `low` | The advisor's thinking level: `default` (send none, so the model's own), `minimal`, `low`, `medium` or `high`. Any other value stops start-up. Chosen by the [thinking-level comparison](#thinking-level-comparison) |
 
@@ -2467,7 +2467,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Import: program block from the form | Model output with a different `program.slug` → the draft's slug is the form's |
 | Import: repair | Bad JSON then good → 2 calls, draft from the second; validation errors → the second call's prompt contains them; bad twice → `failed`, no draft, exactly 2 calls |
 | Import: fewer errors wins | A repair with more errors than the first → first kept |
-| Import: prerequisites | Empty `requisites_text` refused; batch creates one import per eligible course and skips courses with a draft; for 577, the COMP SCI 367 node becomes a `manual` notice with `assume_unmet`, and the draft has no validation errors; a missing course in another subject, or under `all_of`, gets `assume_unmet: false`; a code that is not in the text stays an error |
+| Import: prerequisites | Empty `requisites_text` refused; batch creates one import per eligible course and skips courses with a draft; for 577, the COMP SCI 367 node becomes a `manual` notice with `assume_unmet`, and the draft has no validation errors; a missing course in another subject, under `all_of`, or with no other alternative, gets `assume_unmet: false`; a code that is not in the text stays an error |
 | Import: interrupted | `queued` and `running` rows of any age → `failed` at start-up; `succeeded` rows untouched |
 | Import: concurrency | With 2 single imports and 1 batch of 5 active, a fourth job is refused; after one finishes, it is accepted |
 | Overlap warning | A node quoting the flagged sentence → warning; approve without the key refused; with it, published and the key stored |
@@ -2622,7 +2622,7 @@ output goes in the MR:
    without `MAX_TOKENS`?
 5. Latency of each, and the model id reported.
 
-If `global` is refused for our project, set `GEMINI_LOCATION=us-central1` and run again. Function
+`global` works for our project; `us-central1` does not have this model (404, 2026-12-02). Function
 calling and structured output were confirmed on the Vertex page for the 3.6 Flash model; step 1 and 2
 confirm them for `gemini-3.8-flash`.
 
@@ -4047,7 +4047,7 @@ catalog's shorthand. A subject applies to the numbers after it until the next su
 
 | The code | Result |
 |---|---|
-| In official prerequisite text, and its subject was imported in full (a key of `subjects` in `snapshot.json`) | Notice: *"COMP SCI 367 (not in the current catalog)"* |
+| In official prerequisite text, and its subject was imported in full (listed in `subjects.json`) | Notice: *"COMP SCI 367 (not in the current catalog)"* |
 | In official prerequisite text, any other subject | Notice: *"E C E 203 (not in our course data)"* |
 | Not in official prerequisite text | An error, as before: it may be invented |
 
@@ -4061,8 +4061,10 @@ a code becomes a `manual` node:
 - `id`, `parent`, `order`, `label`, `source_quote`, `unsure` and `unsure_reason` stay; `code`,
   `min_grade` and `allow_concurrent` are dropped.
 - `text` is the notice above, so the admin sees it in the draft and the student in the result.
-- `assume_unmet` is true only for a *"not in the current catalog"* course whose parent is an `n_of`:
-  577 then comes down to COMP SCI 400. Otherwise it is false, so the result can be *Needs review*.
+- `assume_unmet` is true only for a *"not in the current catalog"* course whose parent is an `n_of`
+  with another child that is not such a notice: 577 then comes down to COMP SCI 400. Otherwise it is
+  false, so the result can be *Needs review*. (If every alternative were assumed unmet, nobody could
+  meet the prerequisite.)
   The admin can change it before approving.
 
 Program documents and drafts edited by hand are not converted: there, a code that isn't in the

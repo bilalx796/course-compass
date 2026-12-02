@@ -120,3 +120,13 @@ def test_base_refuses_anything_but_https_or_this_machine(url):
 @pytest.mark.parametrize("url", [run_eval.BASE, "http://localhost:8080", "https://example.com/"])
 def test_base_accepts_https_and_this_machine(url):
     assert run_eval.base_url(url) == url.rstrip("/")
+
+
+def test_a_code_from_official_prerequisite_text_is_a_remark_not_a_failure():
+    def score(text):
+        return run_eval.score_run({}, answer(text), 5, {}, CATALOG, {}, run_eval.load_official())
+
+    failed, remarks = score("It requires COMP SCI 367 or COMP SCI 400.")
+    assert failed == [] and "COMP SCI 367" in remarks[0]
+    failed, remarks = score("Take COMP SCI 999.")
+    assert "COMP SCI 999" in failed[0] and remarks == []

@@ -26,7 +26,7 @@ from typing import Any
 
 EVAL = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL.parent / "backend"))
-from catalog.codes import CODE_PATTERN
+from catalog.codes import CODE_PATTERN, codes_in_text
 
 BASE = "https://34.170.245.215.sslip.io"  # the live app in README.md
 MODEL, THINKING_LEVEL = "gemini-3.8-flash", "low"
@@ -168,6 +168,12 @@ def cited_ids(resp: dict[str, Any]) -> frozenset[str]:
     return frozenset(c["requirement_id"] for c in resp.get("citations") or [])
 
 
+def load_official() -> frozenset[str]:
+    """Every course code that a catalog course's official prerequisite text names."""
+    return frozenset().union(*(codes_in_text(course["requisites_text"] or "")
+                               for course in json.loads(SNAPSHOT.read_text())["courses"]))
+
+
 def courses_in(resp: dict[str, Any], catalog: dict[str, str]) -> frozenset[str]:
     """The course_ids of the courses the answer names."""
     return frozenset(catalog[code] for code in CODE_IN_TEXT.findall(text_of(resp))
@@ -190,8 +196,8 @@ def engine_answers(case: dict[str, Any], api: Api) -> dict[str, Any]:
 
 
 def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine: dict[str, Any],
-              catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]]
-              ) -> tuple[list[str], list[str]]:
+              catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]],
+              official: frozenset[str] = frozenset()) -> tuple[list[str], list[str]]:
     """The failed checks of one run (empty: passed), and remarks that don't fail it. Makes no
     request, so a saved run scores the same way. `baselines`: case id → the courses named in each
     of its answered runs."""
@@ -203,9 +209,12 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
         failed.append(f"took {seconds:.1f} s")
     text = text_of(resp)
     if resp.get("status") == "answered":
-        missing = sorted(set(CODE_IN_TEXT.findall(text)) - catalog.keys())
-        if missing:
-            failed.append(f"unknown course codes {missing}")
+        missing = set(CODE_IN_TEXT.findall(text)) - catalog.keys()
+        if missing - official:
+            failed.append(f"unknown course codes {sorted(missing - official)}")
+        if missing & official:
+            remarks.append(f"names {', '.join(sorted(missing & official))}, not in the catalog but "
+                           "in official prerequisite text")
         for term in (resp.get("plan") or {}).get("terms", []):
             bad = [c["code"] for c in term["courses"] if c.get("prereq") == "not_met"]
             if bad:
@@ -254,12 +263,13 @@ class Scorer:
     case. The live run and --rescore both use it."""
 
     def __init__(self) -> None:
-        self.catalog = load_catalog()
+        self.catalog, self.official = load_catalog(), load_official()
         self.baselines: dict[str, list[frozenset[str]]] = {}
 
     def run(self, case: dict[str, Any], resp: dict[str, Any], seconds: float,
             engine: dict[str, Any]) -> tuple[list[str], list[str]]:
-        scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines)
+        scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines,
+                           self.official)
         if resp.get("status") == "answered":
             self.baselines.setdefault(case["id"], []).append(courses_in(resp, self.catalog))
         return scored

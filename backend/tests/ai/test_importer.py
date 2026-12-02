@@ -196,6 +196,57 @@ def test_prerequisite_import_and_empty_requisites(db):  # noqa: F811
     assert model.calls[0]["user"].startswith('<untrusted kind="requisites_text">')
 
 
+COMP_577 = ("(MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475) and (COMP SCI 367 or 400), or "
+            "graduate/professional standing")
+
+
+def _node(id_: str, parent: str | None, type_: str, **over) -> dict:
+    return {"id": id_, "parent": parent, "order": 1, "type": type_, "label": id_,
+            "source_quote": "COMP SCI 367 or 400", "unsure": False, "unsure_reason": None, **over}
+
+
+def _noted(nodes: list, text: str = COMP_577, known: tuple = ("COMP SCI 400",)) -> dict:
+    out = importer.note_missing_courses(nodes, text, lambda c: c if c in known else None)
+    return {n["id"]: n for n in out}
+
+
+def test_a_missing_course_becomes_a_notice_and_the_draft_is_valid():
+    nodes = [_node("any", None, "n_of", n=1),
+             _node("old", "any", "course", code="COMP SCI 367", min_grade="C"),
+             _node("new", "any", "course", code="COMP SCI 400", order=2)]
+    out = _noted(nodes)
+    assert out["old"] == _node("old", "any", "manual", assume_unmet=True,
+                               text="COMP SCI 367 (not in the current catalog)")
+    assert out["new"] == nodes[2]
+    doc = {"schema_version": 1, "kind": "prereq", "course": "COMP SCI 577",
+           "nodes": list(out.values())}
+    known = {"COMP SCI 400", "COMP SCI 577"}
+    assert validate(doc, COMP_577, lambda c: c if c in known else None, {"COMP SCI"}, set()) == []
+
+
+def test_a_missing_course_is_not_assumed_unmet_without_a_known_alternative():
+    both = _noted([_node("all", None, "all_of"),
+                   _node("old", "all", "course", code="COMP SCI 367"),
+                   _node("new", "all", "course", code="COMP SCI 400")])
+    assert both["old"]["assume_unmet"] is False  # required, not an alternative
+    none_left = _noted([_node("any", None, "n_of", n=1),
+                        _node("a", "any", "course", code="COMP SCI 367"),
+                        _node("b", "any", "course", code="COMP SCI 400")], known=())
+    assert [none_left[i]["assume_unmet"] for i in "ab"] == [False, False]
+    other = _noted([_node("any", None, "n_of", n=1),
+                    _node("ece", "any", "course", code="E C E 203"),
+                    _node("new", "any", "course", code="COMP SCI 400")],
+                   "E C E 203 or COMP SCI 400")
+    assert (other["ece"]["text"], other["ece"]["assume_unmet"]) == (
+        "E C E 203 (not in our course data)", False)
+
+
+def test_a_code_the_text_does_not_name_stays_a_course():
+    node = _node("x", None, "course", code="COMP SCI 999")
+    assert _noted([node])["x"] == node
+    assert importer.note_missing_courses("not a list", COMP_577, lambda c: None) == "not a list"
+
+
 def _publish_program(db, document) -> None:  # noqa: F811
     from app import rules_store as rs
 

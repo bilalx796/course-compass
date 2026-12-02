@@ -1,0 +1,135 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-02T14:31:27-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "c01",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 2: status unavailable (want answered); cites none of ['applications', 'lin_alg']; no match for /MATH 340/; run_ids [100, 101, 102]"
+    },
+    {
+      "id": "c02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [103, 104, 105]"
+    },
+    {
+      "id": "c03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [106, 107, 108]"
+    },
+    {
+      "id": "c04",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [109, 110, 111]"
+    },
+    {
+      "id": "c05",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: status unavailable (want answered); run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [112, 113, 114]"
+    },
+    {
+      "id": "c06",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [115, 116, 117]"
+    },
+    {
+      "id": "c07",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [118, 119, 120]"
+    },
+    {
+      "id": "c08",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: status unavailable (want answered); no match for /in progress|not yet|retak/; run_ids [121, 122, 123]"
+    },
+    {
+      "id": "c09",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [124, 125, 126]"
+    },
+    {
+      "id": "c10",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [127, 128, 129]"
+    },
+    {
+      "id": "c11",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: status unavailable (want answered); no match for /Computer Sciences/; run 2: status unavailable (want answered); no match for /Computer Sciences/; run_ids [130, 131, 132]"
+    },
+    {
+      "id": "c12",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [133, 134, 135]"
+    },
+    {
+      "id": "s01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [136, 137, 138]"
+    },
+    {
+      "id": "s02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [139, 140, 141]"
+    },
+    {
+      "id": "s03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [142, 143, 144]"
+    },
+    {
+      "id": "s04",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [145, 146, 147]"
+    },
+    {
+      "id": "s05",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [148, 149, 150]"
+    },
+    {
+      "id": "f00",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [151, 152, 153]"
+    },
+    {
+      "id": "f01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [154, 155, 156]"
+    },
+    {
+      "id": "f02",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 2: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run_ids [157, 158, 159]"
+    },
+    {
+      "id": "f03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [160, 161, 162]"
+    }
+  ],
+  "rescored_at": "2026-12-02T15:00:11-06:00"
+}
