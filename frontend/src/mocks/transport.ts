@@ -17,7 +17,9 @@ import {
   MOCK_PROGRAM_NAMES,
   MOCK_RECORDS,
   MOCK_USERS,
+  mockAdvisorAnswer,
   toMe,
+  type AdvisorVariant,
   type MockUser,
 } from "./fixtures";
 
@@ -90,6 +92,11 @@ function error(
   fields?: Record<string, string>,
 ): Response {
   return json(status, { error: { code, message, ...(fields ? { fields } : {}) } } satisfies ErrorBody);
+}
+
+function gatewayTimeout(): Response {
+  const page = "<html><head><title>504 Gateway Time-out</title></head><body>504 Gateway Time-out</body></html>";
+  return new Response(page, { status: 504, headers: { "Content-Type": "text/html", "X-Mock": MOCK_MARKER } });
 }
 
 function noContent(): Response {
@@ -175,6 +182,16 @@ function entryIn(body: Record<string, unknown>): RecordEntryIn {
   };
 }
 
+// ---- the advisor (Step 4 → Mocks) -----------------------------------------------------------------
+
+let nextAdvisorVariant: AdvisorVariant | null = null;
+let nextRunId = 1;
+
+/** The next POST /api/advisor/ask answers with this variant (one use). Default: unavailable. */
+export function advisorNext(variant: AdvisorVariant): void {
+  nextAdvisorVariant = variant;
+}
+
 const DUPLICATE = "That course is already on your record for that term.";
 
 /** Step 3b → Mocks: mock-cert's eligibility follows the user's declarations at request time. */
@@ -191,6 +208,11 @@ function answerAudit(user: MockUser, slug: string): Response {
 function answerPrivate(user: MockUser, method: string, path: string, init: RequestInit): Response {
   if (path === "/api/program-names" && method === "GET") return json(200, MOCK_PROGRAM_NAMES);
   if (path === "/api/programs" && method === "GET") return json(200, MOCK_PROGRAMS);
+  if (path === "/api/advisor/ask" && method === "POST") {
+    const variant = nextAdvisorVariant ?? "unavailable"; // like MODEL_PROVIDER=mock with no script
+    nextAdvisorVariant = null;
+    return json(200, mockAdvisorAnswer(variant, nextRunId++));
+  }
   const auditMatch = /^\/api\/audit\/([^/]+)$/.exec(path);
   if (auditMatch && method === "GET") return answerAudit(user, decodeURIComponent(auditMatch[1]));
   const courseMatch = /^\/api\/courses\/([^/]+)$/.exec(path);
@@ -263,6 +285,7 @@ function answer(name: string, init: RequestInit, url: URL): Response {
     path === "/api/program-names" ||
     path === "/api/programs" ||
     path.startsWith("/api/audit/") ||
+    path === "/api/advisor/ask" ||
     path.startsWith("/api/courses/") ||
     path === "/api/me/declared-programs" ||
     path === "/api/record" ||
@@ -365,6 +388,7 @@ export function release(name?: string): void {
 
 export type Failure =
   | "network"
+  | "gateway" // a 504 with an HTML body, as Nginx sends after its 75 s proxy timeout
   | { status: number; code: string; message: string; fields?: Record<string, string> };
 
 const failures: { name: string; failure: Failure }[] = [];
@@ -397,6 +421,7 @@ export const mockTransport: Transport = (path, init) => {
     return new Promise((resolve, reject) =>
       setTimeout(() => {
         if (failure === "network") reject(new TypeError("Failed to fetch (mock)"));
+        else if (failure === "gateway") resolve(gatewayTimeout());
         else resolve(error(failure.status, failure.code, failure.message, failure.fields));
       }, LATENCY_MS),
     );
