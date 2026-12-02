@@ -22,6 +22,8 @@ import {
   MOCK_CERT_AUDIT,
   MOCK_CERT_NOT_WITH,
   MOCK_COURSES,
+  MOCK_DISCOVERY_A,
+  MOCK_DISCOVERY_B,
   MOCK_MAJOR_AUDIT,
   MOCK_MARKER,
   MOCK_PROGRAMS,
@@ -421,6 +423,9 @@ function answerPrivate(user: MockUser, method: string, path: string, init: Reque
     nextAdvisorVariant = null;
     return json(200, mockAdvisorAnswer(variant, nextRunId++));
   }
+  if (path === "/api/discovery" && method === "GET") {
+    return json(200, user.username === "mock_student_b" ? MOCK_DISCOVERY_B : MOCK_DISCOVERY_A);
+  }
   const auditMatch = /^\/api\/audit\/([^/]+)$/.exec(path);
   if (auditMatch && method === "GET") return answerAudit(user, decodeURIComponent(auditMatch[1]));
   const courseMatch = /^\/api\/courses\/([^/]+)$/.exec(path);
@@ -494,6 +499,7 @@ function answer(name: string, init: RequestInit, url: URL): Response {
     path === "/api/program-names" ||
     path === "/api/programs" ||
     path.startsWith("/api/audit/") ||
+    path === "/api/discovery" ||
     path === "/api/advisor/ask" ||
     path.startsWith("/api/plans") ||
     path.startsWith("/api/courses/") ||
