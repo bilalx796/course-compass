@@ -4,6 +4,7 @@
 import type {
   AdvisorAnswer,
   CourseDetail,
+  Discovery,
   CourseSearchResult,
   DemoAccounts,
   Me,
@@ -285,6 +286,75 @@ export const MOCK_CERT_AUDIT = {
   flags: ["sharing_disclaimer"],
 } satisfies ProgramAudit;
 
+// ---- step 7a: admin programs and imports (docs/spec.md → Frontend structure → Step 7a → Mocks) ----
+// Mock rule versions, not real program rules.
+
+export interface MockVersion {
+  id: number;
+  kind: "program" | "prereq";
+  program_slug: string | null;
+  course_id: string | null;
+  version: number;
+  status: "draft" | "published" | "superseded" | "discarded";
+  created_at: string;
+  created_from_import_id: number | null;
+  error_count: number;
+  document: Record<string, unknown>;
+  source_text: string;
+}
+
+export const MOCK_ADMIN_PROGRAMS = [
+  { slug: "mock-major", name: "Mock Major (illustrative)", type: "major" as const },
+  { slug: "mock-cert", name: "Mock Certificate (illustrative)", type: "certificate" as const },
+  { slug: "mock-third", name: "Mock Third Program (illustrative)", type: null },
+];
+
+const mockProgramBlock = (slug: string, name: string, type: string, declared: string) => ({
+  slug, name, declared_name: declared, type, catalog_year: "2026-27",
+  source_url: `https://guide.wisc.edu/mock/${slug}/`, scope_note: "Mock program for mock mode.",
+});
+
+export function mockStartingVersions(): MockVersion[] {
+  const at = "2026-11-30T12:00:00";
+  const major = mockProgramBlock("mock-major", "Mock Major (illustrative)", "major", "Computer Sciences major");
+  const cert = mockProgramBlock("mock-cert", "Mock Certificate (illustrative)", "certificate", "Statistics certificate");
+  return [
+    { id: 1, kind: "program", program_slug: "mock-major", course_id: null, version: 1, status: "published", created_at: at,
+      created_from_import_id: null, error_count: 0, document: { schema_version: 1, kind: "program", program: major },
+      source_text: "Mock Guide text for the mock major." },
+    { id: 2, kind: "program", program_slug: "mock-major", course_id: null, version: 2, status: "draft", created_at: "2026-12-01T09:30:00",
+      created_from_import_id: null, error_count: 1, document: { schema_version: 1, kind: "program", program: major },
+      source_text: "Mock Guide text for the mock major, edited." },
+    { id: 3, kind: "program", program_slug: "mock-cert", course_id: null, version: 1, status: "draft", created_at: "2026-12-01T10:00:00",
+      created_from_import_id: null, error_count: 0, document: { schema_version: 1, kind: "program", program: cert },
+      source_text: "Mock Guide text for the mock certificate." },
+  ];
+}
+
+/** The courses a mock prerequisite batch drafts. */
+export const MOCK_BATCH_COURSES = ["mock-100", "mock-120", "mock-400-new"];
+
+// ---- step 6: discovery (docs/spec.md → Frontend structure → Step 6 → Mocks) --------------------
+
+/** B's cards, in the order the engine would send them (X/Y descending). */
+export const MOCK_DISCOVERY_B = {
+  cards: [
+    { ...MOCK_MAJOR_AUDIT, x_of_y: { x: 4, y: 5 }, courses_remaining: 1 },
+    { ...MOCK_CERT_AUDIT, status: "in_progress", x_of_y: { x: 1, y: 1 }, courses_remaining: 0,
+      requirements: [{ ...MOCK_CERT_AUDIT.requirements[0], status: "in_progress", missing: [],
+        assigned: [{ course_id: "mock-120", code: "MOCK 120", term: "1264", state: "completed" }] }],
+      to_declare: [{ id: "cert_declare", parent: null, label: "Mock certificate declaration course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] }],
+      to_declare_status: "not_yet" },
+  ],
+  hidden: [],
+} satisfies Discovery;
+
+/** A declares Statistics major, so the mock certificate is hidden (Step 3b's not_with). */
+export const MOCK_DISCOVERY_A = {
+  cards: [],
+  hidden: [{ name: "Mock Certificate (illustrative)", because: ["Statistics major"] }],
+} satisfies Discovery;
+
 // ---- step 4: advisor answers (docs/spec.md → Frontend structure → Step 4 → Mocks) --------------
 // Hand-written mock answers, picked with __mock.advisorNext. Not model output and not UW rules.
 
@@ -329,7 +399,7 @@ export function mockAdvisorAnswer(variant: AdvisorVariant, runId: number): Advis
         {
           term: "1274", term_name: "Spring 2027",
           courses: [
-            { course_id: "mock-305", code: "MOCK 305", credits: 3, prereq: "met", prereq_note: "", warning: false },
+            { course_id: "mock-210", code: "MOCK 210", credits: 3, prereq: "met", prereq_note: "", warning: false },
             { course_id: "mock-400-new", code: "MOCK 400", credits: 4, prereq: "not_met", prereq_note: "", warning: true },
           ],
         },

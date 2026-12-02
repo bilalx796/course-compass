@@ -228,6 +228,26 @@ fieldset.field legend { margin-bottom: 4px; }
 .req-row .btn.small { margin-top: 6px; padding: 3px 8px; font-size: 13px; }
 .picker-list { margin: 0; padding-left: 18px; }
 
+/* ---- Explore programs (step 6) ------------------------------------------------------------------ */
+.discover-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.discover-card h2 { font-size: 18px; margin: 2px 0 6px; }
+.discover-card h3 { font-size: 13px; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; }
+.card-meta { margin: 0; }
+.compact-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hidden-programs summary { cursor: pointer; }
+.hidden-programs ul { margin: 8px 0 0; padding-left: 18px; }
+
+/* ---- Admin programs and imports (step 7a) ------------------------------------------------------- */
+.admin-page { max-width: 1100px; }
+.admin-page .card { margin-bottom: 16px; }
+.admin-programs { list-style: none; margin: 0; padding: 0; }
+.admin-program h2 { font-size: 18px; margin: 0; }
+.draft-list, .batch-list { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+.admin-form { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 16px; }
+.admin-form textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+
 /* ---- Advisor (step 4) -------------------------------------------------------------------------- */
 .advisor-page .card { margin-bottom: 16px; }
 .advisor-page h3 { font-size: 15px; margin: 12px 0 6px; }
@@ -248,3 +268,27 @@ fieldset.field legend { margin-bottom: 4px; }
 .steps { margin-top: 12px; }
 .steps summary { cursor: pointer; font-weight: 600; }
 .disclaimer { margin-top: 12px; font-size: 13px; }
+
+/* ---- Planner (step 5) -------------------------------------------------------------------------- */
+.planner-page .card { margin-bottom: 16px; }
+.planner-page h2 { font-size: 17px; margin: 0 0 10px; }
+.planner-page h3 { font-size: 14px; margin: 0 0 6px; }
+.small { font-size: 13px; }
+.plan-name { font: inherit; font-size: 22px; font-weight: 700; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
+.plan-name:hover, .plan-name:focus { border-color: var(--border); }
+.leave-prompt { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.program-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.impact-rows.dimmed { opacity: 0.55; }
+.impact-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.impact-row:last-child { border-bottom: 0; }
+.impact-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.impact-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+.terms-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.term-columns { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.term-column { min-width: 210px; max-width: 260px; background: var(--gray-soft); border-radius: 10px; padding: 10px; }
+.course-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.course-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.add-course input[type="search"] { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
+.add-results { list-style: none; margin: 0; padding: 0; }
+.add-result { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.add-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }

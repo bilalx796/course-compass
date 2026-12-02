@@ -22,11 +22,13 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 | `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 / `user_mismatch` handling, sign-out state), `signOut.ts` (the sign-out flow), `accountCheck.ts` + `AccountNotice` (the check after a 409 `user_mismatch`), `useMe`, `RequireRole`, `SessionBoundary` |
 | `src/mocks/` | Mock mode only: transport, fixtures, `window.__mock` controls. Loaded by a dynamic import in `main.tsx`; never imported elsewhere |
 | `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen (placeholders until their step) |
+| `src/components/admin/` | Admin programs and imports (step 7a): `ProgramFormView` (the program form and Guide text), `BatchList` (a prerequisite batch, polled), `importInputs.ts` (what a failed import's *Retry* and *Write rules by hand* reuse: never empty or made-up text), `queries.ts` (polling every 2 s while queued or running; the published id through the version list) |
 | `src/components/advisor/` | The advisor's answer as sent (`AnswerView`: plain-text sentences, sources, plan card, *Open in planner* hand-off) and `lastAnswer.ts` (the last question and answer in the session's cache, written only if the session generation hasn't changed) |
-| `src/components/audit/` | Degree audit's pieces, reused by later screens: `StatusBadge` (the four engine statuses, shown as sent), `RequirementTree` (rows in the order sent, indented by `parent`), `ProgramChoice` (picker and switcher, each with its own error and *Retry*; `SourceLink`, the header's *Source ↗* to the program's `source_url`, shown only for `https://` and not while the list is loading or failed), `queries.ts` |
+| `src/components/audit/` | Degree audit's pieces, reused by later screens: `StatusBadge` (the four engine statuses, shown as sent), `RequirementTree` (rows in the order sent, indented by `parent`), `ProgramChoice` (picker and switcher, each with its own error and *Retry*; `SourceLink`, the header's *Source ↗* to the program's `source_url`, shown only for `https://` and not while the list is loading or failed), `flags.ts` (the text for each audit flag, shared by Audit and Explore), `queries.ts` |
+| `src/components/planner/` | The planner: `draft.ts` (the plan being edited as plain data: hand-off start, default names, unsaved comparison, request bodies), `PlanEditor` (save, discard, delete, the leave prompt), `ImpactPanel`, `AddCourse` (catalog search and would-count; every result is a candidate, and one with a `problem` shows it in place of *Add*), `queries.ts` (the projection keyed by the plan's content) |
 | `src/components/record/` | My record's pieces: table, record form, course picker, declared programs; `queries.ts` (query keys, invalidation after writes), `saveDeclaredPrograms.ts` (session checks before sending and on success) |
 | `src/routes.ts` | The route patterns per role (the router is built from them) and the remembered-page target check (`canSee`, `targetFor`) |
-| `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list), `handoff.ts` (router-state hand-offs to the advisor and planner, including the advisor's draft `entries` and `from_advisor_run_id`, and their readers: the state is optional) |
+| `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list, upcoming terms), `offering.ts` (the typically-offered hint), `handoff.ts` (router-state hand-offs to the advisor and planner, including the advisor's draft `entries` and `from_advisor_run_id`, and their readers: the state is optional) |
 | `src/styles/global.css` | Variables re-typed from the mock-ups; nothing imported from `docs/mockups/` |
 
 ## Rules that are easy to break
@@ -36,6 +38,8 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
   means the empty screen. The advisor pre-fills the question and never sends it on its own.
 - Advisor text is shown as plain text only (never `dangerouslySetInnerHTML` or Markdown), and an
   ask is never retried automatically.
+- In the planner only *Save* creates or updates a plan; the projection is keyed by the plan's
+  content, so never show a projection fetched for another body.
 - Every request goes through `api.ts`. Sign-in, sign-up and sign-out pass `outsideSession: true`.
 - Sign out only through `auth/signOut.ts`: it hides the user before asking the server, and blocks
   `/api/me` until the server confirms. Calling `api/auth.ts`'s `signOut()` directly skips both.

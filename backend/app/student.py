@@ -208,15 +208,30 @@ def _assigned(audit_: ProgramAudit) -> dict[str, set[str]]:
     return {n.id: {a.course_id for a in n.assigned} for n in audit_.requirements}
 
 
+def candidate_problem(db: Session, user_id: int, programs: list[str],
+                      entries: list[PlannedCourse], cand: PlannedCourse,
+                      today: date) -> str | None:
+    """The first plan save rule that the plan plus this one candidate breaks, or None. The plan
+    itself must already pass, so any problem found is the candidate's."""
+    fields = plan_problems(db, user_id, programs, [*entries, cand], today, allow_started=True)
+    return next(iter(fields.values()), None)
+
+
 def would_count(db: Session, user: User, programs: list[str], entries: list[PlannedCourse],
-                candidates: list[PlannedCourse]) -> dict[str, Any]:
-    """Projects the plan once without the candidates, then once per candidate with it added. A
-    candidate counts toward a requirement when its course_id is in that requirement's `assigned`
-    with the candidate but was not before."""
+                candidates: list[PlannedCourse], today: date) -> dict[str, Any]:
+    """Checks each candidate on its own against the plan (docs/spec.md, API → Projection and
+    would-count-toward); one that fails gets `problem` and is not projected. Projects the plan once
+    without the candidates, then once per remaining candidate with it added. A candidate counts
+    toward a requirement when its course_id is in that requirement's `assigned` with the candidate
+    but was not before. The plan itself must already pass the save rules."""
     slugs = projected_slugs(db, user, programs)
     base = {s: a for s in slugs if (a := audit(db, user, s, entries)) is not None}
-    results = []
+    results: list[dict[str, Any]] = []
     for cand in candidates:
+        if problem := candidate_problem(db, user.id, programs, entries, cand, today):
+            results.append({"course_id": cand.course_id, "problem": problem,
+                            "counts_toward": [], "prereq": None})
+            continue
         counts = []
         for slug, before in base.items():
             after = audit(db, user, slug, [*entries, cand])
@@ -226,7 +241,7 @@ def would_count(db: Session, user: User, programs: list[str], entries: list[Plan
                 if cand.course_id in courses and cand.course_id not in old.get(node_id, set()):
                     counts.append({"slug": slug, "requirement_id": node_id,
                                    "label": labels[node_id]})
-        results.append({"course_id": cand.course_id, "counts_toward": counts,
+        results.append({"course_id": cand.course_id, "problem": None, "counts_toward": counts,
                         "prereq": prereqs(db, user, cand.course_id, cand.term,
                                           [*entries, cand])})
     return {"results": results}

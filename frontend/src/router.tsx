@@ -7,6 +7,7 @@ import { RequireRole } from "./auth/RequireRole";
 import { SessionBoundary } from "./auth/SessionBoundary";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { StudentLayout } from "./layouts/StudentLayout";
+import { AdminImportPage } from "./pages/AdminImportPage";
 import { AdminProgramsPage } from "./pages/AdminProgramsPage";
 import { AdminReviewPage } from "./pages/AdminReviewPage";
 import { AdvisorPage } from "./pages/AdvisorPage";
@@ -34,7 +35,7 @@ const STUDENT_PAGES: Record<StudentPath, ReactElement> = {
 const ADMIN_PAGES: Record<AdminPath, ReactElement> = {
   "/admin": <AdminProgramsPage />,
   "/admin/versions/:id": <AdminReviewPage />,
-  "/admin/imports/:id": <AdminReviewPage />,
+  "/admin/imports/:id": <AdminImportPage />,
 };
 
 export function createRouter() {

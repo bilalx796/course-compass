@@ -27,6 +27,7 @@ export function invalidateAfterRecordWrite(): void {
 export function invalidateProgramViews(): void {
   void queryClient.invalidateQueries({ queryKey: ["audit"] });
   void queryClient.invalidateQueries({ queryKey: ["discovery"] });
+  void queryClient.invalidateQueries({ queryKey: ["plans", "project"] }); // the planner's projection
 }
 
 export function messageOf(error: unknown): string {

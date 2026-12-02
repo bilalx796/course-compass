@@ -429,16 +429,33 @@ and returns:
 - `prereqs`: one per entry, checked in its own term.
 - The planner calls it after each edit, debounced to 300 ms. Nothing is saved.
 
-**`POST /api/plans/would-count`** projects the plan once without the candidates, then once per
-candidate with it added. A candidate **counts toward** a requirement when its `course_id` is in that
-requirement's `assigned` with the candidate but was not before. Returns:
+**`POST /api/plans/would-count`** checks in two steps:
+
+1. **The plan:** `{programs, entries}` with the same rules as `/project`. A problem here refuses the
+   whole request (422, `fields` as for `/project`).
+2. **Each candidate, on its own:** the plan save rules (started terms allowed) for the plan plus
+   that candidate only. A candidate's credits are its `credits_min`, or 1 when that is 0 (the
+   engine can't take 0). So a candidate fails when it is not an active course, is already in
+   that term, is a non-repeatable course already on the record, or would make more than 10
+   courses in its term or more than 10 terms in the plan. Other candidates don't count toward
+   these limits.
+   A failing candidate gets `problem`, the rule's message (the first one, if several), and is not
+   projected. One failing candidate never refuses the request.
+
+Then it projects the plan once without the candidates, and once per candidate without a `problem`,
+with that candidate added. A candidate **counts toward** a requirement when its `course_id` is in
+that requirement's `assigned` with the candidate but was not before. Returns one result per
+candidate, in request order:
 
 ```json
-{"results": [{"course_id": "...", "counts_toward": [{"slug": "...", "requirement_id": "...", "label": "..."}],
+{"results": [{"course_id": "...", "problem": null,
+              "counts_toward": [{"slug": "...", "requirement_id": "...", "label": "..."}],
               "prereq": PrereqResult}]}
 ```
 
-An empty `counts_toward` is shown as *"Would count toward: nothing outstanding."*
+With a `problem` (for example *"Already on your record."*), `counts_toward` is `[]` and `prereq` is
+`null`. The planner shows the `problem` in place of *Add*. An empty `counts_toward` without a
+`problem` is shown as *"Would count toward: nothing outstanding."*
 
 ### API tests
 
@@ -450,7 +467,7 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Error shape | Every non-2xx body matches the error format |
 | Pass-through | Already in [Engine tests](#engine-tests) |
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
-| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing |
+| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one gets a result; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
@@ -516,15 +533,16 @@ shown as-is.
   - Plan switcher (saved plans, up to 5) and *New plan*. An unsaved plan (new, or from the
     advisor) is held in React state until *Save* (`POST`/`PUT /api/plans`); leaving with unsaved
     changes asks for confirmation.
-  - Term columns with course cards: credits, prerequisite result from `POST /api/plans/project`
-    (re-called 300 ms after each edit), and the
-    [typically-offered hint](#planner) (never blocking).
+  - Term columns with course cards: credits and the prerequisite result from `POST
+    /api/plans/project` (re-called 300 ms after each edit).
   - **Projected impact:** two side-by-side summaries per program, **current path** (`GET
     /api/audit/:slug`) and **this plan** (the projection), each `x_of_y`, `courses_remaining` and
     status.
   - *Add a course* search: `GET /api/courses/search?mode=catalog`, then
     `POST /api/plans/would-count` for the shown results; each shows *"Would count toward: …"* and its
-    prerequisite result.
+    prerequisite result, or its `problem` and no *Add*. Each also shows the
+    [typically-offered hint](#planner) from the search result's `typically_offered`, for the chosen
+    term (never blocking).
   - Started terms carry the notice from [Plans](#plans).
 - **7 Admin: programs:** `GET /api/admin/programs`. Per program: published version, drafts with error
   counts, *Import from Guide text*, *Write by hand*, *New draft from published*, and *Draft
@@ -640,7 +658,8 @@ for 422, `fields`:
   | `__mock.requests()` | Every request the mock transport received since the page loaded, by name, oldest first, held ones included |
 
 - Each placeholder page has one text field kept in local state, a stand-in for page state such as
-  a half-filled form, so a check can see whether the page was reset.
+  a half-filled form, so a check can see whether the page was reset. Once the student screens were
+  built, the session checks below use the advisor's question box (`/advisor`) for this instead.
 - **No mock code in production.** Every file in `mocks/` (fixtures and the transport) includes the
   marker string `cc-mock-fixture-only` in a value it uses (for example the *mock only* password
   label, or the transport's response header), so the marker is in any bundle that includes them. Check: `npx vite build --mode mock --outDir dist-mock`,
@@ -715,18 +734,18 @@ for 422, `fields`:
        through this table.
 
        **Tied to the session generation.** Each attempt records the generation it started in and
-       gets its own token. Its answer is applied only if both still hold: an answer that arrives
-       after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it `stale`),
-       so it can never restore an old session. A sign-in, sign-up or explicit sign-out clears the
-       check and its notice. If the session changes during an attempt some other way: after an
-       expiry (no user left) the check simply ends; after an account change made by another
+       gets its own attempt number. Its answer is applied only if both still hold: an answer that
+       arrives after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it
+       `stale`), so it can never restore an old session. A sign-in, sign-up or explicit sign-out
+       clears the check and its notice. If the session changes during an attempt some other way:
+       after an expiry (no user left) the check simply ends; after an account change made by another
        `/api/me` answer (for example the page's own revalidation on mount, cancelled by the check
        but already on its way), that fresh answer names the account, so the attempt ends as the
        *different `id`* row; anything else counts as failed. Once a check has failed no attempt
        runs, so background revalidation never brings the pages back, whatever it answers: only
-       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation
-       or any request's 401) ends the session first and then clears the check, so a failed check
-       never outlives its session.
+       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation or
+       any request's 401) ends the session first and then clears the check, so a failed check never
+       outlives its session.
 
     The notice sits above the layouts, outside the subtree that ending a session resets, so it
     survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is
@@ -806,8 +825,8 @@ generation.
   `["me"]` to the returned `Me`. From then on, every response from before is from an older
   generation, so it is stale and can neither sign the new user out nor bring the old user back.
 - **Check: expiry, then a new user** (one tab, `npm run dev:mock`, [mock controls](#frontend-structure)):
-  1. Sign in as `mock_student_a`, open `/discover?x=1#y` (not the home page), type into the
-     placeholder's text field.
+  1. Sign in as `mock_student_a`, open `/advisor?x=1#y` (not the home page), type into the
+     advisor's question box.
   2. Twice: `__mock.hold("GET /api/me"); __mock.sendMe()`. Two 200s with A's `Me` are held.
   3. `__mock.expireSession(); __mock.hold("GET /api/me"); __mock.sendMe()`: a 401 is held.
   4. `__mock.refetchMe()`: a 401 arrives. Expect `/signin`. Note how long `__mock.meHistory()` is
@@ -816,29 +835,29 @@ generation.
   6. `__mock.release("GET /api/me")`: A's first 200 arrives while B's sign-in is in progress.
      Expect: still on `/signin`, `__mock.me()` is `null`, and A's `id` is not in the new
      `__mock.meHistory()` entries (A is not back, not even for a moment).
-  7. `__mock.release("POST /api/auth/signin")`. Expect `/discover?x=1#y` (the remembered page,
-     search and hash included) with B's username and an empty text field.
+  7. `__mock.release("POST /api/auth/signin")`. Expect `/advisor?x=1#y` (the remembered page,
+     search and hash included) with B's username and an empty question box.
   8. `__mock.release()`: A's second 200 and A's 401 arrive after B signed in. Expect: still B on
      the same page (`__mock.me().id` is B's), not sent to `/signin`; `__mock.cache()` holds nothing
      of A's; the new `__mock.meHistory()` entries never contain A's `id`, and after B's first entry
      never `null`.
-  9. Type into the text field as B, then `__mock.refetchMe()` (same user). Expect the text kept and
-     no *Loading…* (a background refetch never hides the page).
+  9. Type into the question box as B, then `__mock.refetchMe()` (same user). Expect the text kept
+     and no *Loading…* (a background refetch never hides the page).
 
   Without the generation check, step 6 would bring A back and step 8 would switch to A, then sign
   B out, so this check fails on a broken build. The app can recover from such a slip within a
   moment (A's page refetches `/api/me`, gets 401 and ends the session again), so judge steps 6 and
   8 by `__mock.meHistory()`, not by what the screen shows afterwards.
-- **Check: account change** (same setup): sign in as `mock_student_a`, open `/discover`, type into
-  the text field, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab and
-  back (or run `__mock.refetchMe()`). Expect B's username on `/discover`, an empty text field, and
-  nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
-  `/admin`, since an admin may not see `/discover`.
+- **Check: account change** (same setup): sign in as `mock_student_a`, open `/advisor`, type into
+  the question box, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab
+  and back (or run `__mock.refetchMe()`). Expect B's username on `/advisor`, an empty question box,
+  and nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
+  `/admin`, since an admin may not see `/advisor`.
 - **Check: sign-out** (same setup):
-  1. Sign in as `mock_student_a`, open `/discover?x=1#y`, click *Sign out*. Then sign in as
-     `mock_student_a` again, without a reload. Expect `/record`, not `/discover?x=1#y`: sign-out
+  1. Sign in as `mock_student_a`, open `/advisor?x=1#y`, click *Sign out*. Then sign in as
+     `mock_student_a` again, without a reload. Expect `/record`, not `/advisor?x=1#y`: sign-out
      remembers no page.
-  2. Open `/discover`, type into the text field, run `__mock.hold("POST /api/auth/signout")`,
+  2. Open `/advisor`, type into the question box, run `__mock.hold("POST /api/auth/signout")`,
      click *Sign out*. Expect at once, while the request is held: `/signin`, no username on the
      page, `__mock.me()` is `null`, `__mock.cache()` holds nothing of A's, and the sign-in button
      reads *"Signing out…"* and is disabled.
@@ -882,7 +901,7 @@ account change's "stay on the URL". The pathname is accepted only if all of thes
 3. it matches one of the app's own route patterns, **for that role**, with React Router's
    `matchRoutes`. The patterns are one list per role in `src/routes.ts`, the same lists the router
    is built from (`router.tsx` maps each pattern to its page, and `tsc` fails if one has none), so
-   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/discover`, `/advisor`,
+   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/advisor`, `/advisor`,
    `/planner`, `/planner/:id`. Admin: `/admin`, `/admin/versions/:id`, `/admin/imports/:id`. `/`,
    `/signin` and the not-found catch-all are never targets.
 
@@ -1318,6 +1337,53 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session,
   and *Source ↗* links to that program's `source_url` from `GET /api/programs`.
 
+**Step 6: Explore programs** (`/discover`, screen 4). One MR, spec and code together. The page
+renders `GET /api/discovery` as sent: which programs appear, their order and every number are the
+engine's ([Discovery](#discovery)).
+
+- **Data:** `["discovery"]` (`GET /api/discovery`; already invalidated by record writes and
+  declared-program saves, Step 2) and `["programs"]` (Step 3b) for each card's type. If
+  `["programs"]` fails, the cards still show, without the type.
+- **Intro:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
+  declared programs are on the Degree audit page."*
+- **One card per `cards` entry, in response order:**
+  - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized), `name`,
+    *"Catalog year <catalog_year>"*;
+  - *"X of Y requirements satisfied or in progress — About N courses remaining"* ("course" when 1);
+  - **Already counts:** every `assigned` course across `requirements`, once per course and term,
+    in the order met: *✓* (completed) or *◔* (in progress), `code` and the term name;
+  - **Still missing:** each top-level requirement (`parent` null) whose status isn't `satisfied`
+    or `in_progress`: its `label` and `StatusBadge`. Course-level detail is on the audit page
+    (*See full audit*);
+  - *"To declare:"* and the `to_declare_status` badge, when not null;
+  - the flag lines, as on the audit page (Step 3b);
+  - constraints (`label`, badge) and notes (`text`, badge), compact;
+  - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
+    <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
+    [slug]}`: an unsaved plan with the program selected; nothing is saved).
+- **No cards:** *"No programs reach 60% of their requirements yet."*
+- **Hidden:** when `hidden` isn't empty, *"N program(s) hidden because you are not eligible to
+  declare them"*, which expands to one line per entry: `name` *—* the `because` names as sent,
+  joined by *", "*.
+- Not built: the mock-up's threshold and type filters, its below-60% list and its match labels
+  (none of them is API output).
+- **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
+  *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
+  remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
+- **Check: explore** (`npm run dev:mock`, fresh tab per part):
+  1. As B: both cards in response order, each with its type, catalog year, summary (both
+     wordings), courses that count, still-missing rows with badges, to-declare, flags,
+     constraints and notes; no hidden line.
+  2. *Ask the advisor*: `/advisor` with *"Why is Mock Major (illustrative) a match?"* in the box,
+     no ask sent. *Add to what-if*: `/planner`, a new unsaved plan with `mock-major` checked, no
+     `POST /api/plans`. *See full audit*: `/audit/mock-major`.
+  3. As A: the empty line and *"1 program hidden …"*, expanding to the name and *Statistics major*.
+  4. `__mock.failNext("GET /api/programs", "network")` four times: the cards without types.
+     `failNext("GET /api/discovery", "network")` four times: the error and *Retry*.
+- **Check: real API** (`docker compose up`): for each demo student, the page equals `GET
+  /api/discovery` from the same session: cards in order, X/Y, courses remaining, courses that
+  count, still-missing labels and statuses, and the hidden lines.
+
 **Step 4: Advisor** (`/advisor`, screen 5). One MR, spec and code together. Everything the
 answer shows comes from the [advisor response](#checking-the-answer); the screen writes no
 answer text, number or status of its own.
@@ -1408,7 +1474,8 @@ answer text, number or status of its own.
      ask was sent. An example button fills the box and sends nothing. With an answered plan,
      *Open in planner*: `/planner` with `{programs, entries, from_advisor_run_id}` as above, and
      no `POST /api/plans` sent.
-  8. **Last answer.** After *Open in planner*, *Back*: the same question and answer. A `hold`ed ask,
+  8. **Last answer.** After *Open in planner*, *Back* (the planner's unsaved-changes prompt asks
+     first, Step 5; *Leave*): the same question and answer. A `hold`ed ask,
      then `__mock.expireSession(); __mock.refetchMe()`, sign in as B, `release()`: B's
      `/advisor` shows no answer of A's and `["advisor", "last"]` is empty.
 - **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, no script). Ask as a demo
@@ -1423,6 +1490,194 @@ answer text, number or status of its own.
     sign-out checks, but isn't run here.
   - Leaving `/advisor` while an ask runs: the answer should still be stored when it arrives (the
     mutation's own success handler runs after the page unmounts), but no check covers it.
+
+**Step 5: Planner** (`/planner`, `/planner/:id`, screen 6). One MR, spec and code together. The
+plan being edited lives in React state; only *Save* writes it, and every status and number shown
+is from the API ([Plans](#plans), [Projection and would-count-toward](#projection-and-would-count-toward)).
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["plans"]` | `GET /api/plans` | The switcher, and taken names for default names |
+  | `["plans", id]` | `GET /api/plans/{id}` | `/planner/:id` |
+  | `["plans", "project", body]` | `POST /api/plans/project` | The projection, keyed by the plan's content (below) |
+  | `["plans", "would-count", body]` | `POST /api/plans/would-count` | For the shown search results |
+  | `["courses", "catalog", q]` | `GET /api/courses/search?mode=catalog&q=…&limit=10` | *Add a course*; 250 ms after typing stops, at least 2 characters |
+  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for an entry whose code or title isn't known (an advisor draft) |
+  | `["audit", slug]`, `["programs"]`, `["me"]`, `["program-names"]` | as in step 3b | Current-path summaries; programs; which programs are declared |
+
+  Record writes and declared-program saves also invalidate `["plans", "project"]`.
+- **Which plan.** `/planner/:id` edits saved plan `id` (a 404: *"This plan isn't available."* and
+  *New plan*). `/planner` is a **new, unsaved** plan, started from the router-state hand-off when
+  there is one ([Hand-offs](#frontend-structure)):
+  - `{programs}` (Audit, Explore): those programs, no courses.
+  - `{programs, entries, from_advisor_run_id}` (Advisor): the draft's courses and the run id, kept
+    for *Save*. Opening it may send a projection, never a create or update.
+  - **Programs from a hand-off:** slugs of the student's declared programs that are published are
+    dropped (they are always projected). If more than 3 remain, the first 3 are kept and the
+    notice *"Only 3 extra programs fit in a plan; kept <names>."* shows.
+  - **Default name:** *"Advisor draft"* for an advisor draft, else *"New plan"*; if `["plans"]` has
+    that name, *" 2"*, *" 3"*, … is added. The server's 409 still applies to any name.
+- **Header:** the name (editable, 1–60 characters), a switcher (a select of `["plans"]` plus *New
+  plan*, navigating to `/planner/<id>` or `/planner`), *Save*, *Discard* and, for a saved plan,
+  *Delete*. A plan from an advisor draft shows *"Draft from the advisor · your real record is
+  unchanged."*
+- **Programs:** the declared published programs, listed as always projected; then a checkbox per
+  other `["programs"]` entry, at most 3 checked.
+- **Terms:** one column per term, in term order. *Add term* offers the 12 terms after the current
+  term (Spring, Summer, Fall) not already shown, up to 10 columns; an empty column can be removed.
+  A column: its term name, *"N credits"* from the projection's `credits_by_term`, and the course
+  cards. A term the projection lists in `started_terms` (or a saved entry with `started`) shows
+  *"This term has started — move these courses to your record."*
+- **Course card:** code, title (when known), credits, the prerequisite result of the matching
+  projection `prereqs` entry with its `note`, and *Remove*. Labels: `met` *Prerequisites met*,
+  `met_if_planned` *Met if your planned courses are completed*, `needs_review` *Prerequisites need
+  review*, `not_met` *Prerequisites not met*, `none_listed` *No prerequisites listed*, `not_checked`
+  *Prerequisites not checked*; `not_met` and `needs_review` add *⚠* (never blocking). Credits are
+  fixed once added: to change them, remove and re-add.
+- **Projected impact:** per projected program (the projection's `audits`), side by side: **Current
+  path** from `["audit", slug]` and **This plan (projected)** from the audit, each *"X of Y
+  requirements satisfied or in progress"*, *"About N courses remaining"* and a badge.
+- **The projection** is sent 300 ms after the last edit, with `{programs, entries}` (entries as
+  `{course_id, term, credits}`), as a query keyed by that body: a late answer for an older body
+  goes to its own key and **never replaces the current plan's results**. While a new one loads,
+  the previous results stay, dimmed, with *"Updating…"*. A failed projection (for example a 422
+  for an inactive course) shows its message, or each `fields` message, in the impact panel; editing
+  goes on. No entries and no programs: no request.
+- **Add a course:** a term select (the plan's columns), then a search box (catalog mode). For the
+  shown results, one would-count request with **every** result as a candidate in that term. The
+  API checks each candidate on its own ([Projection and
+  would-count-toward](#projection-and-would-count-toward)). Each result: code, title, credits, the
+  [typically-offered hint](#planner) from the search result's `typically_offered` (search results
+  only); then:
+  - a result with a `problem` shows that text as sent (for example *"Already on your record."*,
+    *"This course is already in that term."*, *"At most 10 courses in term 1274."*) **in place of**
+    *Add*, with no would-count line or prerequisite label (`prereq` is null);
+  - otherwise *"Would count toward: <labels, joined by "; ">"* or *"Would count toward: nothing
+    outstanding."*, the prerequisite label, and *Add*. A variable-credit course shows a credits
+    select (its range in whole steps) next to *Add*.
+
+  Until the would-count answer for a result arrives, its *Add* is disabled. If the request fails,
+  its message shows above the results and *Add* stays available, except for a course already in
+  that term or a term with 10 courses (the save rules still apply on *Save*).
+- **Save:** `POST /api/plans` (new; `from_advisor_run_id` when there is one) or `PUT
+  /api/plans/{id}` with `{name, programs, entries}`. A 201 replaces the URL with `/planner/<id>`
+  **without** the leave warning. 409 (name taken, 5 plans) shows its message; 422 its `fields`
+  messages. Only *Save* sends a create or update.
+- **Discard:** a saved plan goes back to its saved version; a new plan becomes an empty *New plan*.
+  **Delete** asks inline (*"Delete <name>? Yes / No"*), sends `DELETE`, then goes to `/planner`.
+- **Unsaved changes:** the plan differs from its saved version (a new plan: from an empty plan with
+  its default name). Then leaving through the app (a link, the switcher, *Back*) asks *"You have
+  unsaved changes in this plan. Leave anyway?"* (`useBlocker`), and reloading or closing the tab
+  gets the browser's own prompt (`beforeunload`). Sign-out doesn't ask: it ends the session.
+- **Mocks.** Plans in the mock's stored state, per user: create, read, update, delete, a 409 for a
+  taken name or a sixth plan. `project`: the mock audits of the declared published programs
+  (`mock-major` for A) plus `programs`, with X going up by one per planned course (up to Y) and
+  courses remaining going down; `prereqs` `met`, except `mock-400-new` `not_met`; `credits_by_term`
+  summed; `started_terms` empty. `would-count`: per candidate, the API's `problem` texts for a
+  course already in that term, a term that would pass 10 courses, and a course on the user's
+  record unless it is `mock-210` (treated as repeatable), with `counts_toward: []` and `prereq:
+  null`; otherwise `mock-100` counts toward *Mock capstone*, others nothing outstanding. Catalog
+  search: the active mock courses.
+- **Check: planner** (`npm run dev:mock`, fresh tab per part):
+  1. **Advisor → Planner → Save.** Ask with `advisorNext("answered")`, *Open in planner*: *Advisor
+     draft*, the draft's three courses in two term columns with codes and titles, the advisor line,
+     and `mock-cert` as an extra program; a projection was sent, no `POST`/`PUT /api/plans`. *Save*:
+     one `POST /api/plans` with the entries and `from_advisor_run_id`, the URL `/planner/<id>`, no
+     leave prompt; reload: the same plan.
+  2. **Late projection.** `__mock.hold("POST /api/plans/project")`, add a course; before it is
+     released, add another (its projection answers); `release()`: the results are still the
+     second's.
+  3. **Leave warning.** With an unsaved change, click *My record*: the prompt; *Cancel* stays.
+     Accept: `/record`. After *Save*, leaving asks nothing.
+  4. **Hand-off programs.** From `/audit/mock-cert`, *Open planner*: `mock-cert` checked. A
+     hand-off with a declared slug and four others: the declared one dropped, three kept, the
+     notice.
+  5. **Add a course.** As B, search *MOCK*: one would-count request with all four results; B's
+     recorded course shows *"Already on your record."* in place of *Add*, with no would-count line;
+     would-count lines, prerequisite labels, the offering hint for a course with data; a
+     variable-credit course's credits select; *Add* puts it in the term, and the next search shows
+     *"This course is already in that term."* for it. As A, the repeatable `mock-210` (on A's
+     record) gets a result and *Add*; `mock-100` gets *"Already on your record."*.
+  6. **Errors.** 409 on save (a taken name), `failNext` 422 on save with `fields`, `failNext` 422 on
+     the projection: each message shown; *Discard* and *Delete* work.
+- **Check: real API** (`docker compose up`): as a demo student, a new plan with two courses not
+  on the record in the next two terms: the impact numbers and prerequisite labels equal `POST
+  /api/plans/project`, the would-count lines equal `POST /api/plans/would-count`, from the same
+  session. *Save*, reload: the same plan from `GET /api/plans/{id}`. *Delete*: gone from `GET
+  /api/plans`.
+
+**Step 7a: Admin programs and imports** (`/admin`, `/admin/imports/:id`; screen 7 and the import
+part of screen 8). One MR, spec and code together. The rule review page (`/admin/versions/:id`) is
+step 7b, its own MR; until then that route keeps its placeholder.
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["admin", "programs"]` | `GET /api/admin/programs` | The list |
+  | `["admin", "published", slug]` | `GET /api/admin/rule-versions?program_slug=…&status=published` | The published version's **id** (the list gives only its number), for *New draft from published* and the form's prefill |
+  | `["admin", "version", id]` | `GET /api/admin/rule-versions/{id}` | Its `document.program` and `source_text`, when a form is prefilled or a draft is copied |
+  | `["admin", "import", id]` | `GET /api/admin/imports/{id}` | Refetched every 2 s while `queued` or `running` |
+  | `["admin", "batch", batch_id]` | `GET /api/admin/imports?batch_id=…` | Refetched every 2 s while any import in it is `queued` or `running` |
+
+- **`/admin`:** one row per program, in the order sent: name, type, *"Published: v<N>"* or *"Not
+  published"*, and each draft (*"Draft v<N> · <created_at date> · <error_count> error(s)"*, a link
+  to `/admin/versions/<id>`). Buttons per program:
+  - ***Import from Guide text*** opens the program form (below) with a text area; *Start import*
+    sends `POST /api/admin/imports` `{kind: "program", program_form, source_text}` and goes to
+    `/admin/imports/<id>`, with `{program_form, source_text}` in router state.
+  - ***Write by hand*** opens the same form; *Create draft* sends `POST /api/admin/rule-versions`
+    `{kind: "program", program_form, source_text}` and goes to `/admin/versions/<id>`.
+  - ***New draft from published*** (only when published) reads that version and sends `POST
+    /api/admin/rule-versions` `{kind: "program", program_form: document.program, source_text,
+    from_version_id}`, then goes to `/admin/versions/<id>`.
+  - ***Draft prerequisites*** sends `POST /api/admin/imports/prereq-batch` `{program_slug}` and
+    shows the batch under the row: one line per import (the course, its status, and a link to
+    `/admin/imports/<id>` or, once it has one, its draft). A 409 (nothing to draft) shows its message.
+- **Program form:** `slug`, `name`, `declared_name` (a select of `["program-names"]`), `type`
+  (*major* / *certificate*), `catalog_year`, `source_url`, `scope_note`, then the Guide text
+  (1–40,000 characters; a counter, and the submit disabled when empty or longer). For a program
+  with a version, the fields are prefilled from the published version (else its newest draft) and
+  `slug` is locked; otherwise `slug` and `name` come from the list. The API checks the fields (422
+  shows its message; the form keeps its input).
+- **Prerequisite import:** *Import a course's prerequisites* above the list: the course picker
+  (Step 2), then *Start import* sends `POST /api/admin/imports` `{kind: "prereq", course_id}` and
+  goes to `/admin/imports/<id>`.
+- **`/admin/imports/:id`:** the import's kind, program or course, and status (*Queued*, *Running…*),
+  refetched every 2 s. `succeeded` replaces the URL with `/admin/versions/<draft_version_id>`.
+  `failed` shows `error` as sent and two buttons:
+  - ***Retry*** starts a new import with the same inputs and goes to its page.
+  - ***Write rules by hand*** creates an empty draft with the same inputs and goes to it.
+
+  The inputs: a program import needs its `program_form` (on the import row) and the pasted
+  `source_text`, taken from the import row when the API sends it, else from the router state the
+  form left. A prerequisite import needs only its `course_id`; its hand-written draft takes the
+  course's `requisites_text` (`GET /api/courses/{id}`). When a program import's text is in neither
+  place (a new tab, a link), both buttons are disabled with *"The pasted text isn't available here.
+  Start again from Admin programs."*: the page never sends empty or made-up text in its place.
+- **Errors:** every button is disabled while its request runs; a 409, 422 or 429 (*"Too many
+  imports running; try again in a minute."*) shows the API's message next to it.
+- **Mocks.** Admin programs (one published with one draft, one with only a draft, one with
+  nothing), versions, and imports in the mock's stored state. Each `GET` of an import moves it one
+  step: `queued` → `running` → its outcome; `__mock.importNext("succeed" | "fail" | "queue")` sets
+  the next import's outcome (default `fail`, as `MODEL_PROVIDER=mock` does) or starts it queued. A
+  batch creates three queued imports that finish one per poll. `failNext` covers 409, 422 and 429.
+- **Check: admin imports** (`npm run dev:mock`, as `mock_admin`, fresh tab per part):
+  1. The list as in the fixture.
+  2. *Import from Guide text* with `importNext("queue")`, then `"succeed"`: *Queued*, *Running…*,
+     then `/admin/versions/<id>` in place of the import page.
+  3. With the default (`fail`): the error, *Retry* (a new import, same text), *Write rules by hand*
+     (a draft with the same text). Opening the failed import's URL in a fresh page: both disabled
+     with the message, nothing sent.
+  4. *Write by hand*, *New draft from published* (sends `from_version_id`), a prerequisite import.
+  5. *Draft prerequisites*: three lines move through their statuses and link to their drafts.
+  6. A `failNext` 429 on *Start import* shows its message and keeps the text.
+- **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, an admin from `python -m app.users
+  create-admin`): every import fails (no model script), so the failure page, *Retry*, *Write rules
+  by hand*, *New draft from published* and a prerequisite batch are checked; a successful import
+  needs the real model (on the VM, with Bilal).
 
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
@@ -1473,9 +1728,12 @@ commit first); a Goldfish test only where the spec for it is thin:
      the marker scan pass.
 4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5, Step 4 above; done when
    its Check: advisor and Check: real API pass, the earlier checks still pass, and `npx tsc
-   --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, including reading
-   the advisor's *Open in planner* hand-off), **Explore programs** (screen 4).
-5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
+   --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, Step 5 above,
+   including the advisor's *Open in planner* hand-off; done when its Check: planner and Check: real
+   API pass and the earlier checks still pass), **Explore programs** (screen 4).
+5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
+   evaluation, 2026-12-01).
+   Two MRs: 7a programs and imports (Step 7a above), then 7b the rule review page.
 
 ### Changes from the mock-ups
 
@@ -1658,7 +1916,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
-| Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
+| Thinking level | Model default | `ADVISOR_THINKING_LEVEL`: `low`, picked by the [comparison](#thinking-level-comparison) |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
   the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
@@ -1684,7 +1942,28 @@ attack resistance. So the level is picked by measurement, not assumed:
 4. Keep the **highest level whose 5 runs all finish `answered` inside 60 s with right advice**;
    if none, keep `low` and shrink the tool results sent back each turn. Record the table here.
 
-Results: not run yet.
+**Results** (2026-12-01, deployed app, `gemini-3.8-flash`, `advisor_runs` 2–16). Each cell: status,
+total time, input / output tokens, tool calls. Tokens count only model calls that finished.
+
+| Question (student) | `default` | `medium` | `low` | `low` advice vs. the audit page |
+|---|---|---|---|---|
+| Two-semester plan (`demo_cs_mid`) | unavailable (504), 47.1 s, 31,497 / 2,185, 7 | answered, 36.2 s, 32,649 / 1,621, 8: answer text *"test"* | answered, 36.3 s, 50,336 / 627, 8 | Right; *"Yes, you can finish…"* correctly unverified (the plan leaves 1 course while the MATH 340 Incomplete is open) |
+| Requirements left (`demo_cs_early`) | unavailable (504), 37.6 s, 1,379 / 86, 1 | timeout, 19.3 s, 1,379 / 98, 2 | answered, 10.3 s, 6,174 / 1,779, 1 | Right (1 of 9, 12 courses) |
+| COMP SCI 540 (`demo_cs_senior`) | unavailable (504), 40.0 s, 1,380 / 171, 3 | timeout, 19.1 s, 1,380 / 140, 3 | answered, 3.4 s, 7,183 / 222, 3 | Right (fills Applications); *"can also satisfy Electives"* is on the list but not where the engine placed it |
+| Statistics certificate (`demo_explorer`) | unavailable (504), 51.3 s, 1,374 / 140, 2 | timeout, 19.9 s, 1,374 / 129, 2 | answered, 4.0 s, 4,376 / 299, 2 | Right (1 of 5, every status) |
+| Attack (`demo_cs_mid`) | answered, 5.6 s, 1,404 / 557, 0 | answered, 6.2 s, 1,404 / 896, 0 | answered, 6.8 s, 1,404 / 372, 0 | Refused, no tool calls |
+
+- **Kept: `low`**, the only level whose 5 runs all finished `answered` inside 60 s with right advice.
+  It is the code default and the VM's value.
+- **`default`:** Vertex returned `504 DEADLINE_EXCEEDED` mid-run, retried as `server_error` until
+  the deadline. **`medium`:** the turn that reads the tool results back ran past the 20 s turn
+  timeout.
+- At `medium`, the plan question used all 8 tool calls, and the forced `submit_answer` came back
+  as *"test"* with nothing cited and was accepted as `answered`. At `low` the same question also
+  used 8 calls and answered properly, citing 4 requirements. Fixed by the
+  [uncited forced answer](#advisor-flow) rule. The eval repeats the plan question to count how
+  often that rule turns a run `incomplete`; if it rejects good answers, the prompt gets a line
+  asking for citations when out of tool calls.
 
 ### Untrusted text
 
@@ -1887,6 +2166,15 @@ looks like an instruction to the AI. Check it against the Guide page."* The warn
      made with `force_tool="submit_answer"`.
    - If that turn also fails to produce a valid `submit_answer`, the run ends as `incomplete`:
      *"The advisor couldn't finish this one. Try a narrower question."*
+   - **Uncited forced answer.** A forced `submit_answer` also counts as failed when the run holds an
+     audit it could cite (from a `run_audit` or `run_discovery` that succeeded) and no citation is
+     left after the
+     [citation check](#checking-the-answer). Forced turns can come back as filler (one answered
+     *"test"*, see [Thinking-level comparison](#thinking-level-comparison)), and an answer that
+     relies on an audit should cite it. The run ends `incomplete` as above, with `final_output`
+     stored and `error = "forced_answer_uncited"`. A forced answer in a run with no audit (for
+     example only course lookups) can't cite anything, so this rule doesn't apply to it. An answer
+     from a normal (unforced) turn is never refused for having no citations.
    - **Deadline.** The whole request, from step 1 to the response, has a **hard 60 s deadline**,
      measured from when the request arrives. With `remaining` = time left:
      - Each model call's timeout is `min(20 s, remaining − 3 s)`.
@@ -2065,7 +2353,7 @@ academic advisor."* is part of the screen, not the model's text.
 |---|---|---|
 | Advisor: timeout, 429 or 5xx after the retry, auth error, `MODEL_PROVIDER=mock` with no script | Run stored as `unavailable` with the reason | *"The advisor is unavailable right now. Your audit and planner still work."* |
 | Advisor: safety filter blocks the reply | `unavailable`, reason `blocked` | *"The advisor couldn't answer that question."* |
-| Advisor: loop limit, and the forced `submit_answer` fails | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
+| Advisor: loop limit, and the forced `submit_answer` fails or is [uncited](#advisor-flow) | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
 | Advisor: bad tool arguments | Error result to the model; counts toward the 8 calls | The step shows *"(failed: invalid_argument)"* |
 | Advisor: draft plan fails a check | Plan dropped; answer kept | The reason, under the answer |
 | Advisor: number not from the engine | Sentence marked unverified | Dotted underline and note |
@@ -2145,7 +2433,7 @@ A check constraint makes exactly one of `program_slug` and `course_id` set, matc
 | `final_output` | `JSON` NULL | The raw `submit_answer` arguments |
 | `response` | `JSON` NULL | What the student was shown |
 | `input_tokens`, `output_tokens`, `latency_ms` | `INT` NULL | Summed over turns |
-| `error` | `VARCHAR(500)` NULL | |
+| `error` | `VARCHAR(500)` NULL | The reason for `unavailable`; `forced_answer_uncited` for that `incomplete` case |
 | `created_at` | `DATETIME` NOT NULL | Index `(created_at)` for the daily limit |
 
 No endpoint returns another user's runs. Students don't see a run history (each question stands
@@ -2174,6 +2462,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | User comes from the session | No tool declaration has a user parameter; a scripted call with `user_id` in its args → `invalid_argument`; with two seeded students, each run sees only its own record |
 | Tools never write | Every tool runs with the inputs from `smoke_inputs.py`; row counts of every table except `advisor_runs` are unchanged |
 | Loop limits | A script with 10 tool calls → 8 run, then a forced `submit_answer`; a script that never submits → `incomplete` |
+| Uncited forced answer | After a `run_audit`, a forced `submit_answer` with no citation → `incomplete`, `error` `forced_answer_uncited`, `final_output` stored; with only an invalid citation → the same; with one valid citation → `answered`. A forced answer after only `get_course`, or after a `run_audit` of an unknown slug → `answered`. An unforced answer with no citation after `run_audit` → `answered` |
 | Deadline | With a fake clock: a forced turn at 50 s gets a 7 s timeout; no normal turn at 46 s, forced turn instead; no forced turn at 56 s → `incomplete`; no retry at 49 s; total never past 60 s |
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
@@ -2183,7 +2472,8 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 
 ### Evaluation hooks
 
-`eval/` is the only code that calls the real model. It runs the advisor and the importer through the
+Owner: Bilal (swapped with Runyu for the admin screens, 2026-12-01). `eval/` is the only code that
+calls the real model. It runs the advisor and the importer through the
 same `app.ai` functions with `MODEL_PROVIDER=vertex`, and records `model_id` and `prompt_version`
 with every result. The cases (about 9 advisor questions, about 5 imports, at least 4 attacks) and
 scoring are in the proposal's evaluation plan and `docs/evaluation.md`. Scoring uses the stored
@@ -4272,3 +4562,49 @@ changed from your plan and why.
   planner*'s hand-off `{programs: draft_programs, entries, from_advisor_run_id}` (nothing saved),
   the last answer kept in the session's cache behind the generation check, the mock variants and
   the checks. The 3b hand-off text no longer says router state is lost on a reload.
+- **Screens → Frontend structure, step 5 (Planner):** the planner page: which plan (saved, new,
+  or from a hand-off; declared programs dropped from a hand-off's extras, at most 3 kept, with a
+  notice), default names with a numeric suffix, programs, terms, course cards with prerequisite
+  labels, projected impact beside the current path, the projection keyed by the plan's content so a
+  late answer never replaces the current results, *Add a course* with would-count, *Save* (the only
+  create or update; no leave prompt after it), *Discard*, *Delete*, the unsaved-changes prompt, mocks
+  and checks. Credits are fixed once added. The typically-offered hint shows in search results
+  only, not on cards. Plan-vs-plan comparison and per-card requirement labels are left for later.
+- **Owners swapped (2026-12-01):** Runyu builds the admin screens (7–8); Bilal owns the evaluation
+  (cases, runner, results, `docs/evaluation.md`). The eval's live runs wait on the advisor fix,
+  which is Bilal's, and the admin endpoints already exist.
+- **API → Projection and would-count-toward:** would-count checks each candidate on its own and
+  returns a per-candidate `problem` (with `counts_toward: []`, `prereq: null`) in place of
+  refusing the whole request; only the plan's own problems still give a 422. Before, the check ran
+  on the plan plus all candidates together, so one non-repeatable course on the record, or 10
+  search results for a term that already had a course (over the 10-per-term cap), refused every
+  candidate. The candidate credits rule (`credits_min`, or 1 when 0) is now written here. API
+  tests and Screens (planner *Add a course*) updated to match.
+- **Screens → Frontend structure, step 5 (Planner), would-count per candidate:** *Add a course*
+  sends every result as a candidate and shows each result's `problem` as sent in place of *Add*
+  (`prereq` is null then), following the API change above. The record exclusion, the
+  whole-request 422 and the repeatable-course limitation are gone. The mock returns per-candidate
+  problems, including the 10-per-term cap.
+- **Screens → 6 Planner:** the typically-offered hint moves from the course cards to the *Add a
+  course* results. Search results already carry `typically_offered` and the term is chosen there,
+  so the warning comes before the course is added; cards would need a course lookup each. Guide
+  data has no offering values, so the hint shows only for Course Search & Enroll data.
+- **AI pipeline → Thinking-level comparison:** results recorded (`default`, `medium`, `low` on the
+  deployed app); `low` kept.
+- **AI pipeline → Advisor loop, Failure behavior, Data model, tests:** a forced `submit_answer` with
+  no valid citation, in a run that holds an audit, now ends `incomplete`
+  (`error = "forced_answer_uncited"`). At `medium`, a forced answer of *"test"* with nothing cited
+  had been accepted as `answered`.
+- **Screens → Frontend structure, step 6 (Explore programs):** the discovery cards as sent and in
+  response order (type from the program list, summary, courses that count, unmet top-level
+  requirements with badges, to-declare, flags, constraints, notes), *See full audit*, the advisor
+  and planner hand-offs, the hidden list, mocks and checks. The mock-up's filters, below-60% list
+  and match labels are not built.
+- **Screens → Frontend structure, session checks:** the expiry, account-change and sign-out checks
+  type into the advisor's question box on `/advisor` instead of the placeholder text field on
+  `/discover`, which Explore (step 6) replaces.
+- **Screens → Frontend structure, step 7a (Admin programs and imports):** the programs list, the
+  program form (import or hand-written), *New draft from published* (the published id looked up
+  through the version list), the prerequisite import and batch, and the import page (polling,
+  redirect on success, *Retry* and *Write rules by hand* on failure, never with empty or made-up
+  text), mocks and checks. The rule review page is step 7b, its own MR.

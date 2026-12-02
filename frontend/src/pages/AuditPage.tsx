@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getProgramNames } from "../api/auth";
 import { isApiError } from "../api/errors";
-import type { AuditFlag, NodeResult, ProgramAudit } from "../api/types";
+import type { NodeResult, ProgramAudit } from "../api/types";
+import { FLAG_LINES } from "../components/audit/flags";
 import { useMe } from "../auth/useMe";
 import {
   auditPath,
@@ -78,15 +79,6 @@ function Audit({ slug }: { slug: string }) {
   }
   return <AuditView slug={slug} audit={audit.data} />;
 }
-
-const FLAG_LINES: Record<AuditFlag, string> = {
-  needs_review: "Some lines need review.",
-  degree_requirements_not_checked:
-    "University and L&S degree requirements are not checked by Course Compass; see DARS.",
-  // Program rules → Double counting and sharing.
-  sharing_disclaimer:
-    "Assumes courses can also count toward your major; this certificate's Guide page sets no limit. Confirm with an advisor.",
-};
 
 function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
   const navigate = useNavigate();

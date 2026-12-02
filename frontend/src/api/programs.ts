@@ -2,7 +2,7 @@
 // segment, encoded, like a course_id (Frontend structure → Step 2).
 
 import { api } from "./api";
-import type { ProgramAudit, ProgramSummary } from "./types";
+import type { Discovery, ProgramAudit, ProgramSummary } from "./types";
 
 export function getPrograms(): Promise<ProgramSummary[]> {
   return api<ProgramSummary[]>("/api/programs");
@@ -10,4 +10,8 @@ export function getPrograms(): Promise<ProgramSummary[]> {
 
 export function getAudit(slug: string): Promise<ProgramAudit> {
   return api<ProgramAudit>(`/api/audit/${encodeURIComponent(slug)}`);
+}
+
+export function getDiscovery(): Promise<Discovery> {
+  return api<Discovery>("/api/discovery");
 }

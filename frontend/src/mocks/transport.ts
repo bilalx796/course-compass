@@ -3,14 +3,31 @@
 // validation rules; those are tested against the real API.
 
 import type { Transport } from "../api/api";
-import type { ErrorBody, RecordEntry, RecordEntryIn, RecordList } from "../api/types";
-import { formatTerm } from "../lib/terms";
+import type {
+  ErrorBody,
+  ImportRow,
+  VersionSummary,
+  PlanEntryIn,
+  PlanOut,
+  PlanSummary,
+  ProgramAudit,
+  Projection,
+  RecordEntry,
+  RecordEntryIn,
+  RecordList,
+  WouldCount,
+} from "../api/types";
+import { currentTerm, formatTerm } from "../lib/terms";
 import {
   courseDetail,
   demoAccounts,
   MOCK_CERT_AUDIT,
   MOCK_CERT_NOT_WITH,
   MOCK_COURSES,
+  MOCK_ADMIN_PROGRAMS,
+  MOCK_BATCH_COURSES,
+  MOCK_DISCOVERY_A,
+  MOCK_DISCOVERY_B,
   MOCK_MAJOR_AUDIT,
   MOCK_MARKER,
   MOCK_PROGRAMS,
@@ -18,6 +35,8 @@ import {
   MOCK_RECORDS,
   MOCK_USERS,
   mockAdvisorAnswer,
+  mockStartingVersions,
+  type MockVersion,
   toMe,
   type AdvisorVariant,
   type MockUser,
@@ -195,23 +214,394 @@ export function advisorNext(variant: AdvisorVariant): void {
 const DUPLICATE = "That course is already on your record for that term.";
 
 /** Step 3b → Mocks: mock-cert's eligibility follows the user's declarations at request time. */
-function answerAudit(user: MockUser, slug: string): Response {
-  if (slug === MOCK_MAJOR_AUDIT.slug) return json(200, MOCK_MAJOR_AUDIT);
+function auditFor(user: MockUser, slug: string): ProgramAudit | null {
+  if (slug === MOCK_MAJOR_AUDIT.slug) return MOCK_MAJOR_AUDIT;
   if (slug === MOCK_CERT_AUDIT.slug) {
     const excluded = user.declared_programs.filter((name) => name === MOCK_CERT_NOT_WITH);
-    return json(200, { ...MOCK_CERT_AUDIT, eligible: excluded.length === 0, ineligible_because: excluded });
+    return { ...MOCK_CERT_AUDIT, eligible: excluded.length === 0, ineligible_because: excluded };
   }
-  return error(404, "not_found", "Not found.");
+  return null;
+}
+
+function answerAudit(user: MockUser, slug: string): Response {
+  const audit = auditFor(user, slug);
+  return audit ? json(200, audit) : error(404, "not_found", "Not found.");
+}
+
+// ---- admin (Step 7a → Mocks): versions and imports in stored state; imports move one step per poll
+
+const ADMIN_KEY = "cc-mock-admin";
+
+interface MockImport {
+  row: ImportRow;
+  outcome: "succeed" | "fail";
+  source_text: string; // kept for the draft; not in the row, like the API's import detail today
+}
+
+interface AdminStore {
+  nextVersionId: number;
+  nextImportId: number;
+  versions: MockVersion[];
+  imports: MockImport[];
+}
+
+function loadAdmin(): AdminStore {
+  const saved = sessionStorage.getItem(ADMIN_KEY);
+  if (saved) return JSON.parse(saved) as AdminStore;
+  return { nextVersionId: 4, nextImportId: 1, versions: mockStartingVersions(), imports: [] };
+}
+
+function saveAdmin(store: AdminStore): void {
+  sessionStorage.setItem(ADMIN_KEY, JSON.stringify(store));
+}
+
+let nextImportOutcome: "succeed" | "fail" | null = null;
+let nextImportQueued = false;
+
+/** The next import's outcome ("succeed" or "fail", default fail), or "queue" to start it queued. */
+export function importNext(what: "succeed" | "fail" | "queue"): void {
+  if (what === "queue") nextImportQueued = true;
+  else nextImportOutcome = what;
+}
+
+function summary(v: MockVersion): VersionSummary {
+  return {
+    id: v.id, kind: v.kind, program_slug: v.program_slug, course_id: v.course_id, version: v.version,
+    status: v.status, created_at: v.created_at, created_by: 201, approved_by: v.status === "published" ? 201 : null,
+    approved_at: v.status === "published" ? v.created_at : null, created_from_import_id: v.created_from_import_id,
+  };
+}
+
+function newVersion(store: AdminStore, base: Omit<MockVersion, "id" | "version" | "status" | "created_at">): MockVersion {
+  const same = store.versions.filter((v) =>
+    base.kind === "program" ? v.program_slug === base.program_slug : v.course_id === base.course_id);
+  const version: MockVersion = {
+    ...base, id: store.nextVersionId++, version: 1 + Math.max(0, ...same.map((v) => v.version)),
+    status: "draft", created_at: new Date().toISOString().slice(0, 19),
+  };
+  store.versions.push(version);
+  return version;
+}
+
+/** One step: queued → running → succeeded (with a draft) or failed. */
+function advance(store: AdminStore, item: MockImport): void {
+  const row = item.row;
+  if (row.status === "queued") row.status = "running";
+  else if (row.status === "running") {
+    row.finished_at = new Date().toISOString().slice(0, 19);
+    if (item.outcome === "fail") {
+      row.status = "failed";
+      row.error = "The model is unavailable (auth).";
+    } else {
+      const draft = newVersion(store, {
+        kind: row.kind, program_slug: row.program_slug, course_id: row.course_id, created_from_import_id: row.id,
+        error_count: 0, source_text: item.source_text,
+        document: row.kind === "program"
+          ? { schema_version: 1, kind: "program", program: row.program_form }
+          : { schema_version: 1, kind: "prereq", course: row.course_id, nodes: [] },
+      });
+      row.status = "succeeded";
+      row.draft_version_id = draft.id;
+    }
+  }
+}
+
+function newImport(store: AdminStore, fields: Partial<ImportRow> & Pick<ImportRow, "kind">, outcome: MockImport["outcome"],
+  sourceText: string, status: ImportRow["status"]): MockImport {
+  const row: ImportRow = {
+    id: store.nextImportId++, kind: fields.kind, program_slug: fields.program_slug ?? null, course_id: fields.course_id ?? null,
+    program_form: fields.program_form ?? null, batch_id: fields.batch_id ?? null, status, model_id: "mock",
+    prompt_version: "rule_import.v1", raw_outputs: [], instruction_flags: [], error: null, draft_version_id: null,
+    input_tokens: null, output_tokens: null, latency_ms: null, created_at: new Date().toISOString().slice(0, 19), finished_at: null,
+  };
+  const item = { row, outcome, source_text: sourceText };
+  store.imports.push(item);
+  return item;
+}
+
+function answerAdmin(method: string, path: string, url: URL, init: RequestInit): Response | null {
+  const store = loadAdmin();
+  const body = readBody(init);
+  const done = (response: Response) => { saveAdmin(store); return response; };
+
+  if (path === "/api/admin/programs" && method === "GET") {
+    return json(200, MOCK_ADMIN_PROGRAMS.map((p) => {
+      const mine = store.versions.filter((v) => v.kind === "program" && v.program_slug === p.slug);
+      const published = mine.find((v) => v.status === "published");
+      return {
+        ...p, published_version: published?.version ?? null,
+        drafts: mine.filter((v) => v.status === "draft").map((v) => ({ id: v.id, version: v.version, created_at: v.created_at, error_count: v.error_count })),
+      };
+    }));
+  }
+  if (path === "/api/admin/rule-versions" && method === "GET") {
+    const q = url.searchParams;
+    return json(200, store.versions.filter((v) =>
+      (!q.get("kind") || v.kind === q.get("kind")) && (!q.get("program_slug") || v.program_slug === q.get("program_slug")) &&
+      (!q.get("course_id") || v.course_id === q.get("course_id")) && (!q.get("status") || v.status === q.get("status")))
+      .map(summary));
+  }
+  const versionMatch = /^\/api\/admin\/rule-versions\/(\d+)$/.exec(path);
+  if (versionMatch && method === "GET") {
+    const v = store.versions.find((x) => x.id === Number(versionMatch[1]));
+    if (!v) return error(404, "not_found", "Not found.");
+    return json(200, {
+      row: summary(v), document: v.document, source_text: v.source_text,
+      validation: { errors: [], unsure: [], warnings: [] }, test_audit: null, demo_audits: [],
+      import: store.imports.find((i) => i.row.id === v.created_from_import_id)?.row ?? null,
+    });
+  }
+  if (path === "/api/admin/rule-versions" && method === "POST") {
+    const kind = body.kind === "prereq" ? "prereq" : "program";
+    const form = (body.program_form ?? {}) as Record<string, unknown>;
+    const from = store.versions.find((v) => v.id === body.from_version_id);
+    const draft = newVersion(store, {
+      kind, program_slug: kind === "program" ? String(form.slug ?? "") : null,
+      course_id: kind === "prereq" ? String(body.course_id ?? "") : null, created_from_import_id: null, error_count: 0,
+      source_text: String(body.source_text ?? ""),
+      document: from ? { ...from.document } : kind === "program"
+        ? { schema_version: 1, kind: "program", program: form } : { schema_version: 1, kind: "prereq", course: body.course_id, nodes: [] },
+    });
+    return done(json(201, summary(draft)));
+  }
+  if (path === "/api/admin/imports" && method === "POST") {
+    const kind = body.kind === "prereq" ? "prereq" : "program";
+    const form = (body.program_form ?? null) as Record<string, unknown> | null;
+    const item = newImport(store, {
+      kind, program_slug: kind === "program" ? String(form?.slug ?? "") : null,
+      course_id: kind === "prereq" ? String(body.course_id ?? "") : null, program_form: form,
+    }, nextImportOutcome ?? "fail", String(body.source_text ?? ""), nextImportQueued ? "queued" : "running");
+    nextImportOutcome = null;
+    nextImportQueued = false;
+    return done(json(202, { id: item.row.id }));
+  }
+  if (path === "/api/admin/imports/prereq-batch" && method === "POST") {
+    const batchId = `mock-batch-${store.nextImportId}`;
+    for (const courseId of MOCK_BATCH_COURSES) {
+      newImport(store, { kind: "prereq", course_id: courseId, batch_id: batchId }, "succeed", `Mock requisites of ${courseId}.`, "queued");
+    }
+    return done(json(202, { batch_id: batchId, count: MOCK_BATCH_COURSES.length }));
+  }
+  if (path === "/api/admin/imports" && method === "GET") {
+    const batch = store.imports.filter((i) => i.row.batch_id === url.searchParams.get("batch_id"));
+    const next = batch.find((i) => i.row.status === "queued" || i.row.status === "running");
+    if (next) advance(store, next); // one at a time, like the API's batch job
+    return done(json(200, batch.map((i) => i.row)));
+  }
+  const importMatch = /^\/api\/admin\/imports\/(\d+)$/.exec(path);
+  if (importMatch && method === "GET") {
+    const item = store.imports.find((i) => i.row.id === Number(importMatch[1]));
+    if (!item) return error(404, "not_found", "Not found.");
+    const row = { ...item.row }; // this poll sees the state before the step
+    advance(store, item);
+    return done(json(200, row));
+  }
+  return null;
+}
+
+// ---- plans (Step 5 → Mocks): stored per user; projection and would-count are mock rules ---------
+
+const PLANS_KEY = "cc-mock-plans";
+const MAX_PLANS = 5;
+const MAX_COURSES_PER_TERM = 10;
+/** Mock courses treated as repeatable (the API reads `courses.repeatable`). */
+const MOCK_REPEATABLE = new Set(["mock-210"]);
+
+interface PlanStore {
+  nextId: number;
+  byUser: Record<string, PlanOut[]>;
+}
+
+function loadPlans(): PlanStore {
+  const saved = sessionStorage.getItem(PLANS_KEY);
+  return saved ? (JSON.parse(saved) as PlanStore) : { nextId: 1, byUser: {} };
+}
+
+function savePlans(store: PlanStore): void {
+  sessionStorage.setItem(PLANS_KEY, JSON.stringify(store));
+}
+
+function planEntriesIn(body: Record<string, unknown>): PlanEntryIn[] {
+  return Array.isArray(body.entries)
+    ? body.entries.map((e: Record<string, unknown>) => ({
+        course_id: String(e.course_id), term: String(e.term), credits: Number(e.credits),
+      }))
+    : [];
+}
+
+function planProgramsIn(body: Record<string, unknown>): string[] {
+  return Array.isArray(body.programs) ? body.programs.map(String) : [];
+}
+
+/** The declared programs with a published mock document, plus the plan's own, deduplicated. */
+function projectedSlugs(user: MockUser, programs: string[]): string[] {
+  const declared = user.declared_programs
+    .map((name) => MOCK_PROGRAM_NAMES.find((n) => n.name === name)?.slug ?? null)
+    .filter((slug): slug is string => slug !== null);
+  return [...new Set([...declared, ...programs])];
+}
+
+/** A 422 for an unknown or inactive course, or an unknown program, as the API would. */
+function planProblems(entries: PlanEntryIn[], programs: string[]): Record<string, string> | null {
+  for (const entry of entries) {
+    const course = MOCK_COURSES.find((c) => c.course_id === entry.course_id);
+    if (!course || !course.active) return { entries: `${entry.course_id} isn't in the catalog.` };
+  }
+  for (const slug of programs) {
+    if (!MOCK_PROGRAMS.some((p) => p.slug === slug)) return { programs: `${slug} isn't a published program.` };
+  }
+  return null;
+}
+
+function prereqFor(courseId: string, term: string) {
+  const notMet = courseId === "mock-400-new";
+  return { course_id: courseId, term, result: notMet ? ("not_met" as const) : ("met" as const), nodes: [], note: "" };
+}
+
+function project(user: MockUser, programs: string[], entries: PlanEntryIn[]): Projection {
+  const n = entries.length;
+  const audits = projectedSlugs(user, programs)
+    .map((slug) => auditFor(user, slug))
+    .filter((audit): audit is ProgramAudit => audit !== null)
+    .map((audit) => ({
+      ...audit,
+      x_of_y: { x: Math.min(audit.x_of_y.y, audit.x_of_y.x + n), y: audit.x_of_y.y },
+      courses_remaining: Math.max(0, audit.courses_remaining - n),
+    }));
+  const credits: Record<string, number> = {};
+  for (const e of entries) credits[e.term] = Math.round(((credits[e.term] ?? 0) + e.credits) * 10) / 10;
+  return {
+    audits,
+    prereqs: entries.map((e) => ({ course_id: e.course_id, term: e.term, result: prereqFor(e.course_id, e.term) })),
+    credits_by_term: credits,
+    started_terms: [...new Set(entries.map((e) => e.term).filter((t) => t <= currentTerm()))],
+  };
+}
+
+function toPlanOut(id: number, body: Record<string, unknown>, created: string, fromRun: number | null): PlanOut {
+  const now = new Date().toISOString();
+  return {
+    id,
+    name: String(body.name ?? "").trim(),
+    programs: planProgramsIn(body),
+    from_advisor_run_id: fromRun,
+    created_at: created,
+    updated_at: now,
+    entries: planEntriesIn(body).map((e) => {
+      const course = MOCK_COURSES.find((c) => c.course_id === e.course_id);
+      return { ...e, code: course?.code ?? e.course_id, title: course?.title ?? "", started: e.term <= currentTerm() };
+    }),
+  };
+}
+
+function answerPlans(user: MockUser, method: string, path: string, init: RequestInit): Response | null {
+  const body = readBody(init);
+  if (path === "/api/plans/project" && method === "POST") {
+    const entries = planEntriesIn(body);
+    const programs = planProgramsIn(body);
+    const problems = planProblems(entries, programs);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    return json(200, project(user, programs, entries));
+  }
+  if (path === "/api/plans/would-count" && method === "POST") {
+    const entries = planEntriesIn(body);
+    const programs = planProgramsIn(body);
+    // Only the plan's own problems refuse the request (Step 5 → Mocks); each candidate on its own.
+    const problems = planProblems(entries, programs);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    const candidates = Array.isArray(body.candidates) ? (body.candidates as { course_id: string; term: string }[]) : [];
+    const recorded = new Set((loadRecords().byUser[user.id] ?? []).map((e) => e.course_id));
+    const problemOf = (c: { course_id: string; term: string }): string | null => {
+      const inTerm = entries.filter((e) => e.term === c.term);
+      if (inTerm.some((e) => e.course_id === c.course_id)) return "This course is already in that term.";
+      const course = MOCK_COURSES.find((m) => m.course_id === c.course_id);
+      if (!course || !course.active) return "Not a course in the current catalog.";
+      if (recorded.has(c.course_id) && !MOCK_REPEATABLE.has(c.course_id)) return "Already on your record.";
+      if (inTerm.length + 1 > MAX_COURSES_PER_TERM) return `At most 10 courses in term ${c.term}.`;
+      return null;
+    };
+    const results: WouldCount = {
+      results: candidates.map((c) => {
+        const problem = problemOf(c);
+        if (problem !== null) return { course_id: c.course_id, problem, counts_toward: [], prereq: null };
+        return {
+          course_id: c.course_id,
+          problem: null,
+          counts_toward:
+            c.course_id === "mock-100" && !entries.some((e) => e.course_id === "mock-100")
+              ? [{ slug: "mock-major", requirement_id: "capstone", label: "Mock capstone" }]
+              : [],
+          prereq: prereqFor(c.course_id, c.term),
+        };
+      }),
+    };
+    return json(200, results);
+  }
+
+  const store = loadPlans();
+  const mine = (store.byUser[user.id] ??= []);
+  const nameTaken = (name: string, exceptId: number | null) =>
+    mine.some((p) => p.name === name.trim() && p.id !== exceptId);
+  const invalid = (b: Record<string, unknown>) => {
+    const name = String(b.name ?? "").trim();
+    if (name.length < 1 || name.length > 60) return { name: "Use 1–60 characters." };
+    return planProblems(planEntriesIn(b), planProgramsIn(b));
+  };
+
+  if (path === "/api/plans" && method === "GET") {
+    const summaries: PlanSummary[] = mine.map((p) => ({
+      id: p.id, name: p.name, programs: p.programs, from_advisor_run_id: p.from_advisor_run_id,
+      updated_at: p.updated_at, term_count: new Set(p.entries.map((e) => e.term)).size, course_count: p.entries.length,
+    }));
+    return json(200, summaries);
+  }
+  if (path === "/api/plans" && method === "POST") {
+    const problems = invalid(body);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    if (nameTaken(String(body.name), null)) return error(409, "conflict", "You already have a plan with that name.");
+    if (mine.length >= MAX_PLANS) return error(409, "conflict", "You already have 5 plans; delete one first.");
+    const fromRun = typeof body.from_advisor_run_id === "number" ? body.from_advisor_run_id : null;
+    const plan = toPlanOut(store.nextId++, body, new Date().toISOString(), fromRun);
+    mine.push(plan);
+    savePlans(store);
+    return json(201, plan);
+  }
+  const match = /^\/api\/plans\/(\d+)$/.exec(path);
+  if (!match) return null;
+  const index = mine.findIndex((p) => p.id === Number(match[1]));
+  if (index < 0) return error(404, "not_found", "Not found.");
+  if (method === "GET") return json(200, mine[index]);
+  if (method === "DELETE") {
+    mine.splice(index, 1);
+    savePlans(store);
+    return noContent();
+  }
+  if (method === "PUT") {
+    const problems = invalid(body);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    if (nameTaken(String(body.name), mine[index].id)) return error(409, "conflict", "You already have a plan with that name.");
+    mine[index] = toPlanOut(mine[index].id, body, mine[index].created_at, mine[index].from_advisor_run_id);
+    savePlans(store);
+    return json(200, mine[index]);
+  }
+  return null;
 }
 
 /** Record, courses and profile routes: signed-in students only. */
 function answerPrivate(user: MockUser, method: string, path: string, init: RequestInit): Response {
   if (path === "/api/program-names" && method === "GET") return json(200, MOCK_PROGRAM_NAMES);
   if (path === "/api/programs" && method === "GET") return json(200, MOCK_PROGRAMS);
+  if (path.startsWith("/api/plans")) {
+    const planned = answerPlans(user, method, path, init);
+    if (planned) return planned;
+  }
   if (path === "/api/advisor/ask" && method === "POST") {
     const variant = nextAdvisorVariant ?? "unavailable"; // like MODEL_PROVIDER=mock with no script
     nextAdvisorVariant = null;
     return json(200, mockAdvisorAnswer(variant, nextRunId++));
+  }
+  if (path === "/api/discovery" && method === "GET") {
+    return json(200, user.username === "mock_student_b" ? MOCK_DISCOVERY_B : MOCK_DISCOVERY_A);
   }
   const auditMatch = /^\/api\/audit\/([^/]+)$/.exec(path);
   if (auditMatch && method === "GET") return answerAudit(user, decodeURIComponent(auditMatch[1]));
@@ -272,8 +662,9 @@ function searchCourses(url: URL): Response {
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
   const limit = Number(url.searchParams.get("limit") ?? 10);
   const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+  const catalog = url.searchParams.get("mode") === "catalog"; // Step 5: active courses only
   const hits = MOCK_COURSES.filter(
-    (c) => compact(c.code).includes(compact(q)) || c.title.toLowerCase().includes(q),
+    (c) => (!catalog || c.active) && (compact(c.code).includes(compact(q)) || c.title.toLowerCase().includes(q)),
   );
   return json(200, hits.slice(0, limit));
 }
@@ -285,7 +676,10 @@ function answer(name: string, init: RequestInit, url: URL): Response {
     path === "/api/program-names" ||
     path === "/api/programs" ||
     path.startsWith("/api/audit/") ||
+    path === "/api/discovery" ||
     path === "/api/advisor/ask" ||
+    path.startsWith("/api/plans") ||
+    path.startsWith("/api/admin/") ||
     path.startsWith("/api/courses/") ||
     path === "/api/me/declared-programs" ||
     path === "/api/record" ||
@@ -299,6 +693,10 @@ function answer(name: string, init: RequestInit, url: URL): Response {
       return error(409, "user_mismatch", "You're signed in as a different account in another tab.");
     }
     if (path === "/api/courses/search" && method === "GET") return searchCourses(url);
+    if (path.startsWith("/api/admin/")) {
+      const admin = answerAdmin(method, path, url, init);
+      if (admin) return admin;
+    }
     return answerPrivate(user, method, path, init);
   }
   switch (name) {
