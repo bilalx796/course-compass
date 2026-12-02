@@ -429,16 +429,33 @@ and returns:
 - `prereqs`: one per entry, checked in its own term.
 - The planner calls it after each edit, debounced to 300 ms. Nothing is saved.
 
-**`POST /api/plans/would-count`** projects the plan once without the candidates, then once per
-candidate with it added. A candidate **counts toward** a requirement when its `course_id` is in that
-requirement's `assigned` with the candidate but was not before. Returns:
+**`POST /api/plans/would-count`** checks in two steps:
+
+1. **The plan:** `{programs, entries}` with the same rules as `/project`. A problem here refuses the
+   whole request (422, `fields` as for `/project`).
+2. **Each candidate, on its own:** the plan save rules (started terms allowed) for the plan plus
+   that candidate only. A candidate's credits are its `credits_min`, or 1 when that is 0 (the
+   engine can't take 0). So a candidate fails when it is not an active course, is already in
+   that term, is a non-repeatable course already on the record, or would make more than 10
+   courses in its term or more than 10 terms in the plan. Other candidates don't count toward
+   these limits.
+   A failing candidate gets `problem`, the rule's message (the first one, if several), and is not
+   projected. One failing candidate never refuses the request.
+
+Then it projects the plan once without the candidates, and once per candidate without a `problem`,
+with that candidate added. A candidate **counts toward** a requirement when its `course_id` is in
+that requirement's `assigned` with the candidate but was not before. Returns one result per
+candidate, in request order:
 
 ```json
-{"results": [{"course_id": "...", "counts_toward": [{"slug": "...", "requirement_id": "...", "label": "..."}],
+{"results": [{"course_id": "...", "problem": null,
+              "counts_toward": [{"slug": "...", "requirement_id": "...", "label": "..."}],
               "prereq": PrereqResult}]}
 ```
 
-An empty `counts_toward` is shown as *"Would count toward: nothing outstanding."*
+With a `problem` (for example *"Already on your record."*), `counts_toward` is `[]` and `prereq` is
+`null`. The planner shows the `problem` in place of *Add*. An empty `counts_toward` without a
+`problem` is shown as *"Would count toward: nothing outstanding."*
 
 ### API tests
 
@@ -450,7 +467,7 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Error shape | Every non-2xx body matches the error format |
 | Pass-through | Already in [Engine tests](#engine-tests) |
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
-| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing |
+| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one gets a result. Two candidates in a term with 9 courses each get a result; in a term with 10, each gets a `problem`. An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
@@ -524,7 +541,7 @@ shown as-is.
     status.
   - *Add a course* search: `GET /api/courses/search?mode=catalog`, then
     `POST /api/plans/would-count` for the shown results; each shows *"Would count toward: …"* and its
-    prerequisite result.
+    prerequisite result, or its `problem` and no *Add*.
   - Started terms carry the notice from [Plans](#plans).
 - **7 Admin: programs:** `GET /api/admin/programs`. Per program: published version, drafts with error
   counts, *Import from Guide text*, *Write by hand*, *New draft from published*, and *Draft
@@ -4398,3 +4415,10 @@ changed from your plan and why.
 - **Owners swapped (2026-12-01):** Runyu builds the admin screens (7–8); Bilal owns the evaluation
   (cases, runner, results, `docs/evaluation.md`). The eval's live runs wait on the advisor fix,
   which is Bilal's, and the admin endpoints already exist.
+- **API → Projection and would-count-toward:** would-count checks each candidate on its own and
+  returns a per-candidate `problem` (with `counts_toward: []`, `prereq: null`) in place of
+  refusing the whole request; only the plan's own problems still give a 422. Before, the check ran
+  on the plan plus all candidates together, so one non-repeatable course on the record, or 10
+  search results for a term that already had a course (over the 10-per-term cap), refused every
+  candidate. The candidate credits rule (`credits_min`, or 1 when 0) is now written here. API
+  tests and Screens (planner *Add a course*) updated to match.
