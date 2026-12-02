@@ -3,8 +3,19 @@
 // validation rules; those are tested against the real API.
 
 import type { Transport } from "../api/api";
-import type { ErrorBody, RecordEntry, RecordEntryIn, RecordList } from "../api/types";
-import { formatTerm } from "../lib/terms";
+import type {
+  ErrorBody,
+  PlanEntryIn,
+  PlanOut,
+  PlanSummary,
+  ProgramAudit,
+  Projection,
+  RecordEntry,
+  RecordEntryIn,
+  RecordList,
+  WouldCount,
+} from "../api/types";
+import { currentTerm, formatTerm } from "../lib/terms";
 import {
   courseDetail,
   demoAccounts,
@@ -195,19 +206,202 @@ export function advisorNext(variant: AdvisorVariant): void {
 const DUPLICATE = "That course is already on your record for that term.";
 
 /** Step 3b → Mocks: mock-cert's eligibility follows the user's declarations at request time. */
-function answerAudit(user: MockUser, slug: string): Response {
-  if (slug === MOCK_MAJOR_AUDIT.slug) return json(200, MOCK_MAJOR_AUDIT);
+function auditFor(user: MockUser, slug: string): ProgramAudit | null {
+  if (slug === MOCK_MAJOR_AUDIT.slug) return MOCK_MAJOR_AUDIT;
   if (slug === MOCK_CERT_AUDIT.slug) {
     const excluded = user.declared_programs.filter((name) => name === MOCK_CERT_NOT_WITH);
-    return json(200, { ...MOCK_CERT_AUDIT, eligible: excluded.length === 0, ineligible_because: excluded });
+    return { ...MOCK_CERT_AUDIT, eligible: excluded.length === 0, ineligible_because: excluded };
   }
-  return error(404, "not_found", "Not found.");
+  return null;
+}
+
+function answerAudit(user: MockUser, slug: string): Response {
+  const audit = auditFor(user, slug);
+  return audit ? json(200, audit) : error(404, "not_found", "Not found.");
+}
+
+// ---- plans (Step 5 → Mocks): stored per user; projection and would-count are mock rules ---------
+
+const PLANS_KEY = "cc-mock-plans";
+const MAX_PLANS = 5;
+
+interface PlanStore {
+  nextId: number;
+  byUser: Record<string, PlanOut[]>;
+}
+
+function loadPlans(): PlanStore {
+  const saved = sessionStorage.getItem(PLANS_KEY);
+  return saved ? (JSON.parse(saved) as PlanStore) : { nextId: 1, byUser: {} };
+}
+
+function savePlans(store: PlanStore): void {
+  sessionStorage.setItem(PLANS_KEY, JSON.stringify(store));
+}
+
+function planEntriesIn(body: Record<string, unknown>): PlanEntryIn[] {
+  return Array.isArray(body.entries)
+    ? body.entries.map((e: Record<string, unknown>) => ({
+        course_id: String(e.course_id), term: String(e.term), credits: Number(e.credits),
+      }))
+    : [];
+}
+
+function planProgramsIn(body: Record<string, unknown>): string[] {
+  return Array.isArray(body.programs) ? body.programs.map(String) : [];
+}
+
+/** The declared programs with a published mock document, plus the plan's own, deduplicated. */
+function projectedSlugs(user: MockUser, programs: string[]): string[] {
+  const declared = user.declared_programs
+    .map((name) => MOCK_PROGRAM_NAMES.find((n) => n.name === name)?.slug ?? null)
+    .filter((slug): slug is string => slug !== null);
+  return [...new Set([...declared, ...programs])];
+}
+
+/** A 422 for an unknown or inactive course, or an unknown program, as the API would. */
+function planProblems(entries: PlanEntryIn[], programs: string[]): Record<string, string> | null {
+  for (const entry of entries) {
+    const course = MOCK_COURSES.find((c) => c.course_id === entry.course_id);
+    if (!course || !course.active) return { entries: `${entry.course_id} isn't in the catalog.` };
+  }
+  for (const slug of programs) {
+    if (!MOCK_PROGRAMS.some((p) => p.slug === slug)) return { programs: `${slug} isn't a published program.` };
+  }
+  return null;
+}
+
+function prereqFor(courseId: string, term: string) {
+  const notMet = courseId === "mock-400-new";
+  return { course_id: courseId, term, result: notMet ? ("not_met" as const) : ("met" as const), nodes: [], note: "" };
+}
+
+function project(user: MockUser, programs: string[], entries: PlanEntryIn[]): Projection {
+  const n = entries.length;
+  const audits = projectedSlugs(user, programs)
+    .map((slug) => auditFor(user, slug))
+    .filter((audit): audit is ProgramAudit => audit !== null)
+    .map((audit) => ({
+      ...audit,
+      x_of_y: { x: Math.min(audit.x_of_y.y, audit.x_of_y.x + n), y: audit.x_of_y.y },
+      courses_remaining: Math.max(0, audit.courses_remaining - n),
+    }));
+  const credits: Record<string, number> = {};
+  for (const e of entries) credits[e.term] = Math.round(((credits[e.term] ?? 0) + e.credits) * 10) / 10;
+  return {
+    audits,
+    prereqs: entries.map((e) => ({ course_id: e.course_id, term: e.term, result: prereqFor(e.course_id, e.term) })),
+    credits_by_term: credits,
+    started_terms: [...new Set(entries.map((e) => e.term).filter((t) => t <= currentTerm()))],
+  };
+}
+
+function toPlanOut(id: number, body: Record<string, unknown>, created: string, fromRun: number | null): PlanOut {
+  const now = new Date().toISOString();
+  return {
+    id,
+    name: String(body.name ?? "").trim(),
+    programs: planProgramsIn(body),
+    from_advisor_run_id: fromRun,
+    created_at: created,
+    updated_at: now,
+    entries: planEntriesIn(body).map((e) => {
+      const course = MOCK_COURSES.find((c) => c.course_id === e.course_id);
+      return { ...e, code: course?.code ?? e.course_id, title: course?.title ?? "", started: e.term <= currentTerm() };
+    }),
+  };
+}
+
+function answerPlans(user: MockUser, method: string, path: string, init: RequestInit): Response | null {
+  const body = readBody(init);
+  if (path === "/api/plans/project" && method === "POST") {
+    const entries = planEntriesIn(body);
+    const programs = planProgramsIn(body);
+    const problems = planProblems(entries, programs);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    return json(200, project(user, programs, entries));
+  }
+  if (path === "/api/plans/would-count" && method === "POST") {
+    const entries = planEntriesIn(body);
+    const candidates = Array.isArray(body.candidates) ? (body.candidates as { course_id: string; term: string }[]) : [];
+    // Like the API: one candidate on the record refuses the whole request.
+    const recorded = new Set((loadRecords().byUser[user.id] ?? []).map((e) => e.course_id));
+    const clash = candidates.findIndex((c) => recorded.has(c.course_id));
+    if (clash >= 0) {
+      return error(422, "validation_error", "Some fields are not valid.", {
+        [`entries[${entries.length + clash}].course_id`]: "Already on your record.",
+      });
+    }
+    const results: WouldCount = {
+      results: candidates.map((c) => ({
+        course_id: c.course_id,
+        counts_toward:
+          c.course_id === "mock-100" && !entries.some((e) => e.course_id === "mock-100")
+            ? [{ slug: "mock-major", requirement_id: "capstone", label: "Mock capstone" }]
+            : [],
+        prereq: prereqFor(c.course_id, c.term),
+      })),
+    };
+    return json(200, results);
+  }
+
+  const store = loadPlans();
+  const mine = (store.byUser[user.id] ??= []);
+  const nameTaken = (name: string, exceptId: number | null) =>
+    mine.some((p) => p.name === name.trim() && p.id !== exceptId);
+  const invalid = (b: Record<string, unknown>) => {
+    const name = String(b.name ?? "").trim();
+    if (name.length < 1 || name.length > 60) return { name: "Use 1–60 characters." };
+    return planProblems(planEntriesIn(b), planProgramsIn(b));
+  };
+
+  if (path === "/api/plans" && method === "GET") {
+    const summaries: PlanSummary[] = mine.map((p) => ({
+      id: p.id, name: p.name, programs: p.programs, from_advisor_run_id: p.from_advisor_run_id,
+      updated_at: p.updated_at, term_count: new Set(p.entries.map((e) => e.term)).size, course_count: p.entries.length,
+    }));
+    return json(200, summaries);
+  }
+  if (path === "/api/plans" && method === "POST") {
+    const problems = invalid(body);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    if (nameTaken(String(body.name), null)) return error(409, "conflict", "You already have a plan with that name.");
+    if (mine.length >= MAX_PLANS) return error(409, "conflict", "You already have 5 plans; delete one first.");
+    const fromRun = typeof body.from_advisor_run_id === "number" ? body.from_advisor_run_id : null;
+    const plan = toPlanOut(store.nextId++, body, new Date().toISOString(), fromRun);
+    mine.push(plan);
+    savePlans(store);
+    return json(201, plan);
+  }
+  const match = /^\/api\/plans\/(\d+)$/.exec(path);
+  if (!match) return null;
+  const index = mine.findIndex((p) => p.id === Number(match[1]));
+  if (index < 0) return error(404, "not_found", "Not found.");
+  if (method === "GET") return json(200, mine[index]);
+  if (method === "DELETE") {
+    mine.splice(index, 1);
+    savePlans(store);
+    return noContent();
+  }
+  if (method === "PUT") {
+    const problems = invalid(body);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
+    if (nameTaken(String(body.name), mine[index].id)) return error(409, "conflict", "You already have a plan with that name.");
+    mine[index] = toPlanOut(mine[index].id, body, mine[index].created_at, mine[index].from_advisor_run_id);
+    savePlans(store);
+    return json(200, mine[index]);
+  }
+  return null;
 }
 
 /** Record, courses and profile routes: signed-in students only. */
 function answerPrivate(user: MockUser, method: string, path: string, init: RequestInit): Response {
   if (path === "/api/program-names" && method === "GET") return json(200, MOCK_PROGRAM_NAMES);
   if (path === "/api/programs" && method === "GET") return json(200, MOCK_PROGRAMS);
+  if (path.startsWith("/api/plans")) {
+    const planned = answerPlans(user, method, path, init);
+    if (planned) return planned;
+  }
   if (path === "/api/advisor/ask" && method === "POST") {
     const variant = nextAdvisorVariant ?? "unavailable"; // like MODEL_PROVIDER=mock with no script
     nextAdvisorVariant = null;
@@ -272,8 +466,9 @@ function searchCourses(url: URL): Response {
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
   const limit = Number(url.searchParams.get("limit") ?? 10);
   const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+  const catalog = url.searchParams.get("mode") === "catalog"; // Step 5: active courses only
   const hits = MOCK_COURSES.filter(
-    (c) => compact(c.code).includes(compact(q)) || c.title.toLowerCase().includes(q),
+    (c) => (!catalog || c.active) && (compact(c.code).includes(compact(q)) || c.title.toLowerCase().includes(q)),
   );
   return json(200, hits.slice(0, limit));
 }
@@ -286,6 +481,7 @@ function answer(name: string, init: RequestInit, url: URL): Response {
     path === "/api/programs" ||
     path.startsWith("/api/audit/") ||
     path === "/api/advisor/ask" ||
+    path.startsWith("/api/plans") ||
     path.startsWith("/api/courses/") ||
     path === "/api/me/declared-programs" ||
     path === "/api/record" ||

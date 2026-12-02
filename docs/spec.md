@@ -715,18 +715,18 @@ for 422, `fields`:
        through this table.
 
        **Tied to the session generation.** Each attempt records the generation it started in and
-       gets its own token. Its answer is applied only if both still hold: an answer that arrives
-       after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it `stale`),
-       so it can never restore an old session. A sign-in, sign-up or explicit sign-out clears the
-       check and its notice. If the session changes during an attempt some other way: after an
-       expiry (no user left) the check simply ends; after an account change made by another
+       gets its own attempt number. Its answer is applied only if both still hold: an answer that
+       arrives after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it
+       `stale`), so it can never restore an old session. A sign-in, sign-up or explicit sign-out
+       clears the check and its notice. If the session changes during an attempt some other way:
+       after an expiry (no user left) the check simply ends; after an account change made by another
        `/api/me` answer (for example the page's own revalidation on mount, cancelled by the check
        but already on its way), that fresh answer names the account, so the attempt ends as the
        *different `id`* row; anything else counts as failed. Once a check has failed no attempt
        runs, so background revalidation never brings the pages back, whatever it answers: only
-       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation
-       or any request's 401) ends the session first and then clears the check, so a failed check
-       never outlives its session.
+       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation or
+       any request's 401) ends the session first and then clears the check, so a failed check never
+       outlives its session.
 
     The notice sits above the layouts, outside the subtree that ending a session resets, so it
     survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is
@@ -1408,7 +1408,8 @@ answer text, number or status of its own.
      ask was sent. An example button fills the box and sends nothing. With an answered plan,
      *Open in planner*: `/planner` with `{programs, entries, from_advisor_run_id}` as above, and
      no `POST /api/plans` sent.
-  8. **Last answer.** After *Open in planner*, *Back*: the same question and answer. A `hold`ed ask,
+  8. **Last answer.** After *Open in planner*, *Back* (the planner's unsaved-changes prompt asks
+     first, Step 5; *Leave*): the same question and answer. A `hold`ed ask,
      then `__mock.expireSession(); __mock.refetchMe()`, sign in as B, `release()`: B's
      `/advisor` shows no answer of A's and `["advisor", "last"]` is empty.
 - **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, no script). Ask as a demo
@@ -1423,6 +1424,115 @@ answer text, number or status of its own.
     sign-out checks, but isn't run here.
   - Leaving `/advisor` while an ask runs: the answer should still be stored when it arrives (the
     mutation's own success handler runs after the page unmounts), but no check covers it.
+
+**Step 5: Planner** (`/planner`, `/planner/:id`, screen 6). One MR, spec and code together. The
+plan being edited lives in React state; only *Save* writes it, and every status and number shown
+is from the API ([Plans](#plans), [Projection and would-count-toward](#projection-and-would-count-toward)).
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["plans"]` | `GET /api/plans` | The switcher, and taken names for default names |
+  | `["plans", id]` | `GET /api/plans/{id}` | `/planner/:id` |
+  | `["plans", "project", body]` | `POST /api/plans/project` | The projection, keyed by the plan's content (below) |
+  | `["plans", "would-count", body]` | `POST /api/plans/would-count` | For the shown search results |
+  | `["courses", "catalog", q]` | `GET /api/courses/search?mode=catalog&q=…&limit=10` | *Add a course*; 250 ms after typing stops, at least 2 characters |
+  | `["course", course_id]` | `GET /api/courses/{course_id}` | Only for an entry whose code or title isn't known (an advisor draft) |
+  | `["audit", slug]`, `["programs"]`, `["me"]`, `["program-names"]` | as in step 3b | Current-path summaries; programs; which programs are declared |
+
+  Record writes and declared-program saves also invalidate `["plans", "project"]`.
+- **Which plan.** `/planner/:id` edits saved plan `id` (a 404: *"This plan isn't available."* and
+  *New plan*). `/planner` is a **new, unsaved** plan, started from the router-state hand-off when
+  there is one ([Hand-offs](#frontend-structure)):
+  - `{programs}` (Audit, Explore): those programs, no courses.
+  - `{programs, entries, from_advisor_run_id}` (Advisor): the draft's courses and the run id, kept
+    for *Save*. Opening it may send a projection, never a create or update.
+  - **Programs from a hand-off:** slugs of the student's declared programs that are published are
+    dropped (they are always projected). If more than 3 remain, the first 3 are kept and the
+    notice *"Only 3 extra programs fit in a plan; kept <names>."* shows.
+  - **Default name:** *"Advisor draft"* for an advisor draft, else *"New plan"*; if `["plans"]` has
+    that name, *" 2"*, *" 3"*, … is added. The server's 409 still applies to any name.
+- **Header:** the name (editable, 1–60 characters), a switcher (a select of `["plans"]` plus *New
+  plan*, navigating to `/planner/<id>` or `/planner`), *Save*, *Discard* and, for a saved plan,
+  *Delete*. A plan from an advisor draft shows *"Draft from the advisor · your real record is
+  unchanged."*
+- **Programs:** the declared published programs, listed as always projected; then a checkbox per
+  other `["programs"]` entry, at most 3 checked.
+- **Terms:** one column per term, in term order. *Add term* offers the 12 terms after the current
+  term (Spring, Summer, Fall) not already shown, up to 10 columns; an empty column can be removed.
+  A column: its term name, *"N credits"* from the projection's `credits_by_term`, and the course
+  cards. A term the projection lists in `started_terms` (or a saved entry with `started`) shows
+  *"This term has started — move these courses to your record."*
+- **Course card:** code, title (when known), credits, the prerequisite result of the matching
+  projection `prereqs` entry with its `note`, and *Remove*. Labels: `met` *Prerequisites met*,
+  `met_if_planned` *Met if your planned courses are completed*, `needs_review` *Prerequisites need
+  review*, `not_met` *Prerequisites not met*, `none_listed` *No prerequisites listed*, `not_checked`
+  *Prerequisites not checked*; `not_met` and `needs_review` add *⚠* (never blocking). Credits are
+  fixed once added: to change them, remove and re-add.
+- **Projected impact:** per projected program (the projection's `audits`), side by side: **Current
+  path** from `["audit", slug]` and **This plan (projected)** from the audit, each *"X of Y
+  requirements satisfied or in progress"*, *"About N courses remaining"* and a badge.
+- **The projection** is sent 300 ms after the last edit, with `{programs, entries}` (entries as
+  `{course_id, term, credits}`), as a query keyed by that body: a late answer for an older body
+  goes to its own key and **never replaces the current plan's results**. While a new one loads,
+  the previous results stay, dimmed, with *"Updating…"*. A failed projection (for example a 422
+  for an inactive course) shows its message, or each `fields` message, in the impact panel; editing
+  goes on. No entries and no programs: no request.
+- **Add a course:** a term select (the plan's columns), then a search box (catalog mode). For the
+  shown results, one would-count request with each as a candidate in that term, **leaving out**
+  courses already on the record (`["record"]`, completed or in progress) and courses already in
+  that term: the API refuses the whole request when one candidate is on the record (422,
+  `entries[i].course_id`). Those rows show *"Already on your record."* (or *In this term*) and no
+  *Add*, so a repeatable course on the record can't be added from search (a limitation, flagged for
+  Bilal with the all-or-nothing 422). Each other result: code,
+  title, credits; *"Would count toward: <labels, joined by "; ">"* or *"Would count toward: nothing
+  outstanding."*; the prerequisite label; the [typically-offered hint](#planner) from the search
+  result's `typically_offered` (search results only: cards don't carry it, a difference from
+  Screens' "term columns with … the typically-offered hint", flagged for Bilal); *Add* (disabled
+  when that course is already in the term or the term has 10). A variable-credit course shows a
+  credits select (its range in whole steps) next to *Add*.
+- **Save:** `POST /api/plans` (new; `from_advisor_run_id` when there is one) or `PUT
+  /api/plans/{id}` with `{name, programs, entries}`. A 201 replaces the URL with `/planner/<id>`
+  **without** the leave warning. 409 (name taken, 5 plans) shows its message; 422 its `fields`
+  messages. Only *Save* sends a create or update.
+- **Discard:** a saved plan goes back to its saved version; a new plan becomes an empty *New plan*.
+  **Delete** asks inline (*"Delete <name>? Yes / No"*), sends `DELETE`, then goes to `/planner`.
+- **Unsaved changes:** the plan differs from its saved version (a new plan: from an empty plan with
+  its default name). Then leaving through the app (a link, the switcher, *Back*) asks *"You have
+  unsaved changes in this plan. Leave anyway?"* (`useBlocker`), and reloading or closing the tab
+  gets the browser's own prompt (`beforeunload`). Sign-out doesn't ask: it ends the session.
+- **Mocks.** Plans in the mock's stored state, per user: create, read, update, delete, a 409 for a
+  taken name or a sixth plan. `project`: the mock audits of the declared published programs
+  (`mock-major` for A) plus `programs`, with X going up by one per planned course (up to Y) and
+  courses remaining going down; `prereqs` `met`, except `mock-400-new` `not_met`; `credits_by_term`
+  summed; `started_terms` empty. `would-count`: a 422 like the API's when a candidate is on the
+  user's record; `mock-100` counts toward *Mock capstone*, others nothing outstanding. Catalog
+  search: the active mock courses.
+- **Check: planner** (`npm run dev:mock`, fresh tab per part):
+  1. **Advisor → Planner → Save.** Ask with `advisorNext("answered")`, *Open in planner*: *Advisor
+     draft*, the draft's three courses in two term columns with codes and titles, the advisor line,
+     and `mock-cert` as an extra program; a projection was sent, no `POST`/`PUT /api/plans`. *Save*:
+     one `POST /api/plans` with the entries and `from_advisor_run_id`, the URL `/planner/<id>`, no
+     leave prompt; reload: the same plan.
+  2. **Late projection.** `__mock.hold("POST /api/plans/project")`, add a course; before it is
+     released, add another (its projection answers); `release()`: the results are still the
+     second's.
+  3. **Leave warning.** With an unsaved change, click *My record*: the prompt; *Cancel* stays.
+     Accept: `/record`. After *Save*, leaving asks nothing.
+  4. **Hand-off programs.** From `/audit/mock-cert`, *Open planner*: `mock-cert` checked. A
+     hand-off with a declared slug and four others: the declared one dropped, three kept, the
+     notice.
+  5. **Add a course.** As B, search *MOCK*: B's recorded course shows *"Already on your record."*
+     with no *Add* and isn't a candidate; would-count lines, prerequisite labels, the offering hint
+     for a course with data; a variable-credit course's credits select; *Add* puts it in the term.
+  6. **Errors.** 409 on save (a taken name), `failNext` 422 on save with `fields`, `failNext` 422 on
+     the projection: each message shown; *Discard* and *Delete* work.
+- **Check: real API** (`docker compose up`): as a demo student, a new plan with two courses not
+  on the record in the next two terms: the impact numbers and prerequisite labels equal `POST
+  /api/plans/project`, the would-count lines equal `POST /api/plans/would-count`, from the same
+  session. *Save*, reload: the same plan from `GET /api/plans/{id}`. *Delete*: gone from `GET
+  /api/plans`.
 
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
@@ -1473,8 +1583,9 @@ commit first); a Goldfish test only where the spec for it is thin:
      the marker scan pass.
 4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5, Step 4 above; done when
    its Check: advisor and Check: real API pass, the earlier checks still pass, and `npx tsc
-   --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, including reading
-   the advisor's *Open in planner* hand-off), **Explore programs** (screen 4).
+   --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, Step 5 above,
+   including the advisor's *Open in planner* hand-off; done when its Check: planner and Check: real
+   API pass and the earlier checks still pass), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
    evaluation, 2026-12-01).
 
@@ -4274,6 +4385,16 @@ changed from your plan and why.
   planner*'s hand-off `{programs: draft_programs, entries, from_advisor_run_id}` (nothing saved),
   the last answer kept in the session's cache behind the generation check, the mock variants and
   the checks. The 3b hand-off text no longer says router state is lost on a reload.
+- **Screens → Frontend structure, step 5 (Planner):** the planner page: which plan (saved, new,
+  or from a hand-off; declared programs dropped from a hand-off's extras, at most 3 kept, with a
+  notice), default names with a numeric suffix, programs, terms, course cards with prerequisite
+  labels, projected impact beside the current path, the projection keyed by the plan's content so a
+  late answer never replaces the current results, *Add a course* with would-count, *Save* (the only
+  create or update; no leave prompt after it), *Discard*, *Delete*, the unsaved-changes prompt, mocks
+  and checks. Courses on the record are left out of would-count (the API refuses the whole request
+  for one). Credits are fixed once added. The typically-offered hint shows in search results
+  only, not on cards (differs from Screens; flagged for Bilal). Plan-vs-plan comparison and
+  per-card requirement labels are left for later.
 - **Owners swapped (2026-12-01):** Runyu builds the admin screens (7–8); Bilal owns the evaluation
   (cases, runner, results, `docs/evaluation.md`). The eval's live runs wait on the advisor fix,
   which is Bilal's, and the admin endpoints already exist.
