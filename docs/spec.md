@@ -561,8 +561,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6 and 7a built; step 7b (the rule review page) and the advisor's summary card
-(step 4) are pending. Owner: Runyu.
+**Status:** steps 1–6 and 7a built; step 7b (the rule review page) is pending. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -1421,7 +1420,7 @@ answer text, number or status of its own.
   | Any other error (network, a JSON 5xx) | Its `ApiError` message |
 
   `stale` and `user_mismatch` show nothing here (Signed-in state), and a 401 is the expiry.
-- **The summary card** (*not built yet*; Bilal builds it, Runyu reviews): what the student sees from
+- **The summary card** (`components/advisor/SummaryCard.tsx`): what the student sees from
   the engine when the advisor has no answer. Its own card, outside the answer and its *"AI-assisted"*
   disclaimer, because nothing in it comes from the model.
   - **When:** the outcomes marked above, and no others. It follows the **latest** ask: at most one
@@ -1943,7 +1942,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 |---|---|---|
 | `MODEL_PROVIDER` | `mock` | `mock` or `vertex` |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Exact ID, never an alias |
-| `GEMINI_LOCATION` | `global` | The only location we use. `us-central1` returns `404 NOT_FOUND` for this model in our project (tested on the VM, 2026-12-02), so it is not a fallback |
+| `GEMINI_LOCATION` | `global` | The only location we use. `us-central1` returns `404 NOT_FOUND` for this model in our project, so it is not a fallback; the `us` multi-region does have it (both tested on the VM, 2026-12-02). In 50 same-moment calls each, neither `global` nor `us` stalled, so there is no measured reason to switch |
 | `GOOGLE_CLOUD_PROJECT` | none | Required when `vertex` |
 | `ADVISOR_THINKING_LEVEL` | `low` | The advisor's thinking level: `default` (send none, so the model's own), `minimal`, `low`, `medium` or `high`. Any other value stops start-up. Chosen by the [thinking-level comparison](#thinking-level-comparison) |
 
@@ -2424,7 +2423,7 @@ academic advisor."* is part of the screen, not the model's text.
 | Import: model unavailable or bad JSON twice | Import `failed`, no draft | The error, plus **Write rules by hand** |
 | Import: draft has validation errors | Draft saved with errors | Errors listed; Approve disabled |
 | Import: server restarted mid-import | `failed` at next start-up | *"interrupted by a server restart"*; **Retry** |
-| Advisor: any of the `unavailable` or `incomplete` rows above, a question limit, or no reply in time | The page asks the engine for the student's audit (no model call) | Under the message, the *Where you stand now* card ([Frontend structure](#frontend-structure) → Step 4; *not built yet*) |
+| Advisor: any of the `unavailable` or `incomplete` rows above, a question limit, or no reply in time | The page asks the engine for the student's audit (no model call) | Under the message, the *Where you stand now* card ([Frontend structure](#frontend-structure) → Step 4) |
 | Any model failure | — | The audit, discovery, prerequisite and planner pages never call the model, so they keep working |
 
 ### Human in control

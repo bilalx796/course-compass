@@ -1,24 +1,20 @@
 // Screen 3, Degree audit (docs/spec.md → Screens → What each screen shows; Frontend structure →
 // Step 3b). It renders ProgramAudit as sent: no status, count or text of its own.
 
-import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { getProgramNames } from "../api/auth";
 import { isApiError } from "../api/errors";
 import type { NodeResult, ProgramAudit } from "../api/types";
-import { FLAG_LINES } from "../components/audit/flags";
-import { useMe } from "../auth/useMe";
+import { IneligibleNotice, SummaryLines } from "../components/audit/AuditSummary";
 import {
   auditPath,
   ProgramPicker,
   ProgramSwitcher,
   SourceLink,
 } from "../components/audit/ProgramChoice";
-import { useAudit } from "../components/audit/queries";
+import { useAudit, useDeclaredSlug } from "../components/audit/queries";
 import { RequirementTree } from "../components/audit/RequirementTree";
 import { StatusBadge, StatusLegend } from "../components/audit/StatusBadge";
 import { ErrorState, Loading } from "../components/PageState";
-import { PROGRAM_NAMES_KEY } from "../components/record/queries";
 import { advisorQuestion, type AdvisorHandoff, type PlannerHandoff } from "../lib/handoff";
 
 export function AuditPage() {
@@ -32,21 +28,11 @@ export function AuditPage() {
  * never an empty result.
  */
 function BareAudit() {
-  const me = useMe();
-  const names = useQuery({
-    queryKey: PROGRAM_NAMES_KEY,
-    queryFn: getProgramNames,
-    staleTime: Infinity, // as on My record
-  });
+  const { slug, me, names } = useDeclaredSlug();
   if (me.isPending || names.isPending) return <Loading />;
   if (!names.data) return <ErrorState error={names.error} onRetry={() => void names.refetch()} />;
-  if (!me.data) return <Loading />; // the guard handles a signed-out user
-
-  const slugByName = new Map(names.data.map((entry) => [entry.name, entry.slug]));
-  const slug = me.data.declared_programs
-    .map((name) => slugByName.get(name) ?? null)
-    .find((candidate): candidate is string => candidate !== null);
-  if (slug !== undefined) return <Navigate to={auditPath(slug)} replace />;
+  if (slug === undefined) return <Loading />; // no user: the guard handles a signed-out user
+  if (slug !== null) return <Navigate to={auditPath(slug)} replace />;
 
   return (
     <main className="page audit-page">
@@ -82,8 +68,6 @@ function Audit({ slug }: { slug: string }) {
 
 function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
   const navigate = useNavigate();
-  const { x, y } = audit.x_of_y;
-  const remaining = audit.courses_remaining;
 
   const askAdvisor = (node: NodeResult) =>
     node.parent === null && node.status !== "satisfied" ? (
@@ -127,30 +111,10 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
         </div>
       </header>
 
-      {!audit.eligible && (
-        <p className="notice warn" role="status" data-testid="ineligible">
-          Not available with your declared program: {audit.ineligible_because.join(", ")}.
-        </p>
-      )}
+      <IneligibleNotice audit={audit} />
 
       <section className="card audit-summary" data-testid="audit-summary">
-        <p className="summary-line">
-          <b data-testid="x-of-y">
-            {x} of {y} requirements satisfied or in progress
-          </b>
-        </p>
-        <p data-testid="courses-remaining">
-          About {remaining} {remaining === 1 ? "course" : "courses"} remaining
-        </p>
-        {audit.flags.length > 0 && (
-          <ul className="flag-lines">
-            {audit.flags.map((flag) => (
-              <li key={flag} data-flag={flag}>
-                {FLAG_LINES[flag]}
-              </li>
-            ))}
-          </ul>
-        )}
+        <SummaryLines audit={audit} />
       </section>
 
       <section className="card">
