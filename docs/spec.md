@@ -467,7 +467,7 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Error shape | Every non-2xx body matches the error format |
 | Pass-through | Already in [Engine tests](#engine-tests) |
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
-| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one gets a result. Two candidates in a term with 9 courses each get a result; in a term with 10, each gets a `problem`. An invalid plan entry → 422 |
+| Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one gets a result; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
 
 Access rules are tested in [Access tests](#access-tests).

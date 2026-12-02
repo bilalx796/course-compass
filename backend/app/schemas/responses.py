@@ -84,9 +84,12 @@ class CountsToward(_Out):
 
 
 class WouldCountResult(_Out):
+    """With `problem` set, `counts_toward` is empty and `prereq` is null."""
+
     course_id: str
+    problem: str | None
     counts_toward: list[CountsToward]
-    prereq: PrereqResult
+    prereq: PrereqResult | None
 
 
 class WouldCount(_Out):

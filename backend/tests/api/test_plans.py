@@ -135,5 +135,55 @@ def test_would_count(people):
     by_id = {x["course_id"]: x for x in r.json()["results"]}
     assert [c["requirement_id"] for c in by_id["900400"]["counts_toward"]] == ["el_set"]
     assert by_id["900400"]["prereq"]["result"] == "none_listed"
+    assert by_id["900400"]["problem"] is None
     # COMP SCI 577 would only go to the electives set too: Theory is already filled.
     assert "theory" not in [c["requirement_id"] for c in by_id["900577"]["counts_toward"]]
+
+
+def would_count(c, entries, candidates):
+    return c.post("/api/plans/would-count", headers=WEB, json={
+        "programs": [SLUG], "entries": entries, "candidates": candidates})
+
+
+def test_would_count_gives_each_candidate_its_own_problem(people):
+    add(people.a, "900400", "1264")
+    add(people.a, "900390", "1262")
+    r = would_count(people.a, [{"course_id": "900577", "term": "1274", "credits": 3}], [
+        {"course_id": "900400", "term": "1274"},   # non-repeatable, on the record
+        {"course_id": "900390", "term": "1274"},   # repeatable, on the record
+        {"course_id": "900577", "term": "1274"},   # already in that term
+        {"course_id": "900300", "term": "1274"},   # inactive
+        {"course_id": "900520", "term": "1274"}])
+    assert r.status_code == 200
+    results = r.json()["results"]
+    assert [x["course_id"] for x in results] == ["900400", "900390", "900577", "900300", "900520"]
+    assert [x["problem"] for x in results] == [
+        "Already on your record.", None, "This course is already in that term.",
+        "Not a course in the current catalog.", None]
+    for x in results:
+        if x["problem"]:
+            assert (x["counts_toward"], x["prereq"]) == ([], None)
+        else:
+            assert x["prereq"]["result"]
+
+
+def test_would_count_limits_apply_per_candidate(people):
+    terms = ["1274", "1276", "1282", "1284", "1286", "1292", "1294", "1296", "1302", "1304",
+             "1306", "1312"]
+    plan = [{"course_id": "900577", "term": t, "credits": 3} for t in terms[:9]]
+    # Each candidate alone makes 10 terms; together they would make 11.
+    r = would_count(people.a, plan, [{"course_id": "900520", "term": terms[9]},
+                                     {"course_id": "900520", "term": terms[10]}])
+    assert [x["problem"] for x in r.json()["results"]] == [None, None]
+    plan.append({"course_id": "900577", "term": terms[9], "credits": 3})
+    r = would_count(people.a, plan, [{"course_id": "900520", "term": terms[10]},
+                                     {"course_id": "900520", "term": terms[0]}])
+    assert [x["problem"] for x in r.json()["results"]] == [
+        "A plan holds at most 10 terms.", None]
+
+
+def test_would_count_refuses_an_invalid_plan(people):
+    r = would_count(people.a, [{"course_id": "900300", "term": "1274", "credits": 3}],
+                    [{"course_id": "900520", "term": "1274"}])
+    assert r.status_code == 422
+    assert "entries[0].course_id" in r.json()["error"]["fields"]
