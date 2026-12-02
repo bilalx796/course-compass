@@ -224,6 +224,9 @@ function answerAudit(user: MockUser, slug: string): Response {
 
 const PLANS_KEY = "cc-mock-plans";
 const MAX_PLANS = 5;
+const MAX_COURSES_PER_TERM = 10;
+/** Mock courses treated as repeatable (the API reads `courses.repeatable`). */
+const MOCK_REPEATABLE = new Set(["mock-210"]);
 
 interface PlanStore {
   nextId: number;
@@ -323,24 +326,35 @@ function answerPlans(user: MockUser, method: string, path: string, init: Request
   }
   if (path === "/api/plans/would-count" && method === "POST") {
     const entries = planEntriesIn(body);
+    const programs = planProgramsIn(body);
+    // Only the plan's own problems refuse the request (Step 5 → Mocks); each candidate on its own.
+    const problems = planProblems(entries, programs);
+    if (problems) return error(422, "validation_error", "Some fields are not valid.", problems);
     const candidates = Array.isArray(body.candidates) ? (body.candidates as { course_id: string; term: string }[]) : [];
-    // Like the API: one candidate on the record refuses the whole request.
     const recorded = new Set((loadRecords().byUser[user.id] ?? []).map((e) => e.course_id));
-    const clash = candidates.findIndex((c) => recorded.has(c.course_id));
-    if (clash >= 0) {
-      return error(422, "validation_error", "Some fields are not valid.", {
-        [`entries[${entries.length + clash}].course_id`]: "Already on your record.",
-      });
-    }
+    const problemOf = (c: { course_id: string; term: string }): string | null => {
+      const inTerm = entries.filter((e) => e.term === c.term);
+      if (inTerm.some((e) => e.course_id === c.course_id)) return "This course is already in that term.";
+      const course = MOCK_COURSES.find((m) => m.course_id === c.course_id);
+      if (!course || !course.active) return "Not a course in the current catalog.";
+      if (recorded.has(c.course_id) && !MOCK_REPEATABLE.has(c.course_id)) return "Already on your record.";
+      if (inTerm.length + 1 > MAX_COURSES_PER_TERM) return `At most 10 courses in term ${c.term}.`;
+      return null;
+    };
     const results: WouldCount = {
-      results: candidates.map((c) => ({
-        course_id: c.course_id,
-        counts_toward:
-          c.course_id === "mock-100" && !entries.some((e) => e.course_id === "mock-100")
-            ? [{ slug: "mock-major", requirement_id: "capstone", label: "Mock capstone" }]
-            : [],
-        prereq: prereqFor(c.course_id, c.term),
-      })),
+      results: candidates.map((c) => {
+        const problem = problemOf(c);
+        if (problem !== null) return { course_id: c.course_id, problem, counts_toward: [], prereq: null };
+        return {
+          course_id: c.course_id,
+          problem: null,
+          counts_toward:
+            c.course_id === "mock-100" && !entries.some((e) => e.course_id === "mock-100")
+              ? [{ slug: "mock-major", requirement_id: "capstone", label: "Mock capstone" }]
+              : [],
+          prereq: prereqFor(c.course_id, c.term),
+        };
+      }),
     };
     return json(200, results);
   }
