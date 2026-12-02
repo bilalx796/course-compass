@@ -32,6 +32,8 @@ MODEL, THINKING_LEVEL = "gemini-3.8-flash", "low"
 HEADERS = {"X-Compass-Client": "web", "Content-Type": "application/json"}
 DEADLINE_S = 60.0
 WAIT_429_S, TRIES_429 = 300, 13
+TRANSIENT = {502, 503}  # the API is restarting behind Nginx
+HEALTH_WAIT_S = 300
 CODE_IN_TEXT = re.compile(CODE_PATTERN.pattern.lstrip("^").rstrip("$"))
 REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
 
@@ -41,15 +43,32 @@ class Api:
 
     def __init__(self, base: str, username: str, password: str):
         self.base, self.username, self.password = base, username, password
+        self.outages: list[str] = []  # read and cleared per case, for its notes
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.call("POST", "/api/auth/signin", {"username": username, "password": password})
 
-    def call(self, method: str, path: str, body: Any = None, timeout: float = 30) -> Any:
+    def _call(self, method: str, path: str, body: Any, timeout: float) -> Any:
         req = urllib.request.Request(self.base + path, method=method, headers=HEADERS,
                                      data=None if body is None else json.dumps(body).encode())
         with self.opener.open(req, timeout=timeout) as r:
             return json.loads(r.read() or b"null")
+
+    def call(self, method: str, path: str, body: Any = None, timeout: float = 30) -> Any:
+        """One request. If the API is down (502/503, or no connection), waits for /api/health,
+        notes the outage, and retries once."""
+        try:
+            return self._call(method, path, body, timeout)
+        except urllib.error.HTTPError as e:
+            if e.code not in TRANSIENT:
+                raise
+            reason = f"HTTP {e.code}"
+        except urllib.error.URLError as e:
+            reason = f"no connection ({e.reason})"
+        waited = wait_healthy(self.base)
+        self.outages.append(f"API down on {method} {path.split('?')[0]} ({reason}); "
+                            f"back after {waited:.0f} s, retried")
+        return self._call(method, path, body, timeout)
 
     def ask(self, question: str) -> tuple[dict[str, Any], float]:
         """The advisor's response and the client time. A 429 waits and retries; any other HTTP
@@ -67,6 +86,29 @@ class Api:
             except (urllib.error.URLError, TimeoutError) as e:
                 return {"status": f"network_error: {e}"}, time.monotonic() - started
         return {"status": "http_429"}, 0.0
+
+
+def wait_healthy(base: str) -> float:
+    """Seconds until /api/health answers 200; raises after HEALTH_WAIT_S."""
+    started = time.monotonic()
+    while time.monotonic() - started < HEALTH_WAIT_S:
+        try:
+            with urllib.request.urlopen(base + "/api/health", timeout=10) as r:
+                if r.status == 200:
+                    return time.monotonic() - started
+        except (urllib.error.URLError, TimeoutError):
+            pass
+        time.sleep(10)
+    raise RuntimeError(f"the API stayed down for {HEALTH_WAIT_S} s")
+
+
+def save(run_at: str, runs: int, results: list[dict[str, Any]], raw: list[dict[str, Any]]) -> None:
+    """Written after every case, so a crash loses at most the case in progress."""
+    out = {"model": MODEL, "thinking_level": THINKING_LEVEL, "run_at": run_at,
+           "runs_per_case": runs, "results": results}
+    (EVAL / "results.json").write_text(json.dumps(out, indent=2) + "\n")
+    (EVAL / "runs").mkdir(exist_ok=True)
+    (EVAL / "runs" / f"{run_at.replace(':', '-')}.json").write_text(json.dumps(raw, indent=2) + "\n")
 
 
 def demo_password(base: str) -> str:
@@ -177,6 +219,7 @@ def main() -> None:
             apis[student] = Api(args.base, student, password)
         api = apis[student]
         codes = Codes(api)
+        api.outages.clear()
         passes, notes, run_ids = 0, [], []
         print(f"{case['id']} ({student})", flush=True)
         for n in range(1, args.runs + 1):
@@ -191,16 +234,11 @@ def main() -> None:
                   f"{'pass' if not failed else 'FAIL: ' + '; '.join(failed)}", flush=True)
             raw.append({"id": case["id"], "run": n, "seconds": round(seconds, 1),
                         "failed": failed, "engine": engine, "response": resp})
+        notes.extend(api.outages)
         notes.append(f"run_ids {run_ids}")
         results.append({"id": case["id"], "passed": passes == args.runs,
                         "score": round(passes / args.runs, 2), "notes": "; ".join(notes)})
-
-    out = {"model": MODEL, "thinking_level": THINKING_LEVEL, "run_at": run_at,
-           "runs_per_case": args.runs, "results": results}
-    (EVAL / "results.json").write_text(json.dumps(out, indent=2) + "\n")
-    (EVAL / "runs").mkdir(exist_ok=True)
-    stamp = run_at.replace(":", "-")
-    (EVAL / "runs" / f"{stamp}.json").write_text(json.dumps(raw, indent=2) + "\n")
+        save(run_at, args.runs, results, raw)
     passed = sum(r["passed"] for r in results)
     print(f"\n{passed}/{len(results)} cases passed all {args.runs} runs")
 
