@@ -1830,10 +1830,12 @@ total time, input / output tokens, tool calls. Tokens count only model calls tha
 - **`default`:** Vertex returned `504 DEADLINE_EXCEEDED` mid-run, retried as `server_error` until
   the deadline. **`medium`:** the turn that reads the tool results back ran past the 20 s turn
   timeout.
-- **Open:** at `medium`, the plan question used all 8 tool calls, the forced `submit_answer` came
-  back as *"test"* with nothing cited, and validation accepted it as `answered`. At `low` the same
-  question also used 8 calls but answered properly. A fix to the answer checks is still to be
-  designed.
+- At `medium`, the plan question used all 8 tool calls, and the forced `submit_answer` came back
+  as *"test"* with nothing cited and was accepted as `answered`. At `low` the same question also
+  used 8 calls and answered properly, citing 4 requirements. Fixed by the
+  [uncited forced answer](#advisor-flow) rule. The eval repeats the plan question to count how
+  often that rule turns a run `incomplete`; if it rejects good answers, the prompt gets a line
+  asking for citations when out of tool calls.
 
 ### Untrusted text
 
@@ -2036,6 +2038,14 @@ looks like an instruction to the AI. Check it against the Guide page."* The warn
      made with `force_tool="submit_answer"`.
    - If that turn also fails to produce a valid `submit_answer`, the run ends as `incomplete`:
      *"The advisor couldn't finish this one. Try a narrower question."*
+   - **Uncited forced answer.** A forced `submit_answer` also counts as failed when the run called
+     `run_audit` at least once and no citation is left after the
+     [citation check](#checking-the-answer). Forced turns can come back as filler (one answered
+     *"test"*, see [Thinking-level comparison](#thinking-level-comparison)), and an answer that
+     relies on an audit should cite it. The run ends `incomplete` as above, with `final_output`
+     stored and `error = "forced_answer_uncited"`. A forced answer after no `run_audit` (for
+     example only course lookups) can't cite anything, so this rule doesn't apply to it. An answer
+     from a normal (unforced) turn is never refused for having no citations.
    - **Deadline.** The whole request, from step 1 to the response, has a **hard 60 s deadline**,
      measured from when the request arrives. With `remaining` = time left:
      - Each model call's timeout is `min(20 s, remaining − 3 s)`.
@@ -2214,7 +2224,7 @@ academic advisor."* is part of the screen, not the model's text.
 |---|---|---|
 | Advisor: timeout, 429 or 5xx after the retry, auth error, `MODEL_PROVIDER=mock` with no script | Run stored as `unavailable` with the reason | *"The advisor is unavailable right now. Your audit and planner still work."* |
 | Advisor: safety filter blocks the reply | `unavailable`, reason `blocked` | *"The advisor couldn't answer that question."* |
-| Advisor: loop limit, and the forced `submit_answer` fails | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
+| Advisor: loop limit, and the forced `submit_answer` fails or is [uncited](#advisor-flow) | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
 | Advisor: bad tool arguments | Error result to the model; counts toward the 8 calls | The step shows *"(failed: invalid_argument)"* |
 | Advisor: draft plan fails a check | Plan dropped; answer kept | The reason, under the answer |
 | Advisor: number not from the engine | Sentence marked unverified | Dotted underline and note |
@@ -2294,7 +2304,7 @@ A check constraint makes exactly one of `program_slug` and `course_id` set, matc
 | `final_output` | `JSON` NULL | The raw `submit_answer` arguments |
 | `response` | `JSON` NULL | What the student was shown |
 | `input_tokens`, `output_tokens`, `latency_ms` | `INT` NULL | Summed over turns |
-| `error` | `VARCHAR(500)` NULL | |
+| `error` | `VARCHAR(500)` NULL | The reason for `unavailable`; `forced_answer_uncited` for that `incomplete` case |
 | `created_at` | `DATETIME` NOT NULL | Index `(created_at)` for the daily limit |
 
 No endpoint returns another user's runs. Students don't see a run history (each question stands
@@ -2323,6 +2333,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | User comes from the session | No tool declaration has a user parameter; a scripted call with `user_id` in its args → `invalid_argument`; with two seeded students, each run sees only its own record |
 | Tools never write | Every tool runs with the inputs from `smoke_inputs.py`; row counts of every table except `advisor_runs` are unchanged |
 | Loop limits | A script with 10 tool calls → 8 run, then a forced `submit_answer`; a script that never submits → `incomplete` |
+| Uncited forced answer | After `run_audit`, a forced `submit_answer` with no citation → `incomplete`, `error` `forced_answer_uncited`, `final_output` stored; with only an invalid citation → the same; with one valid citation → `answered`. A forced answer after only `get_course` → `answered`. An unforced answer with no citation after `run_audit` → `answered` |
 | Deadline | With a fake clock: a forced turn at 50 s gets a 7 s timeout; no normal turn at 46 s, forced turn instead; no forced turn at 56 s → `incomplete`; no retry at 49 s; total never past 60 s |
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
@@ -4447,5 +4458,8 @@ changed from your plan and why.
   so the warning comes before the course is added; cards would need a course lookup each. Guide
   data has no offering values, so the hint shows only for Course Search & Enroll data.
 - **AI pipeline → Thinking-level comparison:** results recorded (`default`, `medium`, `low` on the
-  deployed app); `low` kept. Recorded as open: a forced answer of *"test"* passed validation at
-  `medium`.
+  deployed app); `low` kept.
+- **AI pipeline → Advisor loop, Failure behavior, Data model, tests:** a forced `submit_answer` with
+  no valid citation, in a run that called `run_audit`, now ends `incomplete`
+  (`error = "forced_answer_uncited"`). At `medium`, a forced answer of *"test"* with nothing cited
+  had been accepted as `answered`.
