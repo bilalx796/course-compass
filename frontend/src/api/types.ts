@@ -66,6 +66,9 @@ export type NodeResult = Schemas["NodeResult"];
 export type AuditStatus = ProgramAudit["status"];
 export type AuditFlag = ProgramAudit["flags"][number];
 
+/** GET /api/discovery: cards (≥ 60%, sorted by the engine) and hidden programs with reasons. */
+export type Discovery = Schemas["Discovery"];
+
 // ---- advisor (AI pipeline → Checking the answer) ----------------------------------------------
 
 /** POST /api/advisor/ask: 200 for answered, incomplete and unavailable alike. */

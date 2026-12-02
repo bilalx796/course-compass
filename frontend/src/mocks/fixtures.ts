@@ -4,6 +4,7 @@
 import type {
   AdvisorAnswer,
   CourseDetail,
+  Discovery,
   CourseSearchResult,
   DemoAccounts,
   Me,
@@ -284,6 +285,27 @@ export const MOCK_CERT_AUDIT = {
   courses_remaining: 1,
   flags: ["sharing_disclaimer"],
 } satisfies ProgramAudit;
+
+// ---- step 6: discovery (docs/spec.md → Frontend structure → Step 6 → Mocks) --------------------
+
+/** B's cards, in the order the engine would send them (X/Y descending). */
+export const MOCK_DISCOVERY_B = {
+  cards: [
+    { ...MOCK_MAJOR_AUDIT, x_of_y: { x: 4, y: 5 }, courses_remaining: 1 },
+    { ...MOCK_CERT_AUDIT, status: "in_progress", x_of_y: { x: 1, y: 1 }, courses_remaining: 0,
+      requirements: [{ ...MOCK_CERT_AUDIT.requirements[0], status: "in_progress", missing: [],
+        assigned: [{ course_id: "mock-120", code: "MOCK 120", term: "1264", state: "completed" }] }],
+      to_declare: [{ id: "cert_declare", parent: null, label: "Mock certificate declaration course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] }],
+      to_declare_status: "not_yet" },
+  ],
+  hidden: [],
+} satisfies Discovery;
+
+/** A declares Statistics major, so the mock certificate is hidden (Step 3b's not_with). */
+export const MOCK_DISCOVERY_A = {
+  cards: [],
+  hidden: [{ name: "Mock Certificate (illustrative)", because: ["Statistics major"] }],
+} satisfies Discovery;
 
 // ---- step 4: advisor answers (docs/spec.md → Frontend structure → Step 4 → Mocks) --------------
 // Hand-written mock answers, picked with __mock.advisorNext. Not model output and not UW rules.
