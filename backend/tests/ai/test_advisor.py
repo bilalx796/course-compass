@@ -261,6 +261,34 @@ def test_a_slow_503_retry_never_passes_the_deadline(people: People) -> None:
 
 
 @needs_mysql
+def test_a_timeout_is_retried_once_with_the_same_messages(people: People) -> None:
+    clock = Clock(0)
+    out, model = ask_slow([ModelUnavailable("timeout"), turn(submit())], clock, [17, 1])
+    assert out["status"] == "answered"
+    first, second = model.calls
+    assert first["messages"] == second["messages"]
+    assert second["timeout_s"] == 20  # fresh: 43 s were left
+    assert clock.t == 18  # no wait before a timeout retry
+
+
+@needs_mysql
+def test_no_timeout_retry_with_less_than_15_seconds_left(people: People) -> None:
+    clock = Clock(30)
+    out, model = ask_slow([ModelUnavailable("timeout")], clock, [16])  # 14 s left
+    assert out["status"] == "unavailable" and len(model.calls) == 1
+    assert stored(out["run_id"]).error.startswith("timeout")
+
+
+@needs_mysql
+def test_two_timeouts_in_a_row_are_unavailable(people: People) -> None:
+    clock = Clock(0)
+    out, model = ask_slow([ModelUnavailable("timeout"), ModelUnavailable("timeout")], clock,
+                          [17, 20])
+    assert out["status"] == "unavailable" and len(model.calls) == 2
+    assert clock.t <= 60
+
+
+@needs_mysql
 def test_no_retry_when_too_little_time_is_left(people: People) -> None:
     out, model = ask_slow([ModelUnavailable("rate_limited")], Clock(49), [0])
     assert out["status"] == "unavailable" and len(model.calls) == 1
