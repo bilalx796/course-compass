@@ -7,7 +7,12 @@ import { getProgramNames } from "../api/auth";
 import { isApiError } from "../api/errors";
 import type { AuditFlag, NodeResult, ProgramAudit } from "../api/types";
 import { useMe } from "../auth/useMe";
-import { auditPath, ProgramPicker, ProgramSwitcher } from "../components/audit/ProgramChoice";
+import {
+  auditPath,
+  ProgramPicker,
+  ProgramSwitcher,
+  SourceLink,
+} from "../components/audit/ProgramChoice";
 import { useAudit } from "../components/audit/queries";
 import { RequirementTree } from "../components/audit/RequirementTree";
 import { StatusBadge, StatusLegend } from "../components/audit/StatusBadge";
@@ -109,9 +114,9 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
       <header className="page-head">
         <div>
           <h1 data-testid="audit-name">{audit.name}</h1>
-          {/* The Guide source link waits for source_url in GET /api/programs (pending Bilal). */}
-          <p className="muted" data-testid="audit-catalog-year">
-            Catalog year {audit.catalog_year}
+          <p className="muted">
+            <span data-testid="audit-catalog-year">Catalog year {audit.catalog_year}</span>{" "}
+            <SourceLink slug={slug} />
           </p>
         </div>
         <div className="head-actions">

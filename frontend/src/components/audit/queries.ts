@@ -10,7 +10,10 @@ export function auditKey(slug: string) {
   return ["audit", slug] as const;
 }
 
-/** Published programs, for the switcher and the picker. Not refetched within a session. */
+/**
+ * Published programs, for the switcher, the picker and the header's *Source ↗* link (each
+ * program's `source_url`). Not refetched within a session.
+ */
 export function usePrograms() {
   return useQuery({ queryKey: PROGRAMS_KEY, queryFn: getPrograms, staleTime: Infinity });
 }

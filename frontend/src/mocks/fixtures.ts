@@ -193,7 +193,7 @@ export const MOCK_PROGRAM_NAMES = [
 // ---- step 3b: programs and audits (docs/spec.md → Frontend structure → Step 3b → Mocks) --------
 // Mock data, not UW rules: every label says "Mock".
 
-/** GET /api/programs, in this order. */
+/** GET /api/programs, in this order. The source URLs are placeholders, not Guide pages. */
 export const MOCK_PROGRAMS = [
   {
     slug: "mock-major",
@@ -201,6 +201,7 @@ export const MOCK_PROGRAMS = [
     type: "major",
     catalog_year: "2026-27",
     declared_name: "Computer Sciences major",
+    source_url: "https://example.com/mock-major",
   },
   {
     slug: "mock-cert",
@@ -208,6 +209,7 @@ export const MOCK_PROGRAMS = [
     type: "certificate",
     catalog_year: "2026-27",
     declared_name: "Statistics certificate",
+    source_url: "https://example.com/mock-cert",
   },
 ] satisfies ProgramSummary[];
 

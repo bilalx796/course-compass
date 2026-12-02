@@ -50,6 +50,21 @@ export function ProgramPicker() {
   );
 }
 
+/**
+ * *Source ↗*: the current program's Guide page from the program list, in a new tab. Nothing while
+ * the list loads or after it failed (the switcher shows that error), or for a non-https URL.
+ */
+export function SourceLink({ slug }: { slug: string }) {
+  const programs = usePrograms();
+  const url = programs.data?.find((program) => program.slug === slug)?.source_url;
+  if (!url || !url.startsWith("https://")) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" data-testid="source-link">
+      Source ↗
+    </a>
+  );
+}
+
 export function ProgramSwitcher({ current }: { current: string }) {
   const programs = usePrograms();
   const navigate = useNavigate();
