@@ -1847,7 +1847,9 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Thinking level | Model default | `ADVISOR_THINKING_LEVEL`: `low`, picked by the [comparison](#thinking-level-comparison) |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
-  the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
+  the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`.
+  The advisor, which passes `retry=False`, makes its own retries, including one on a timeout
+  ([Advisor flow](#advisor-flow), Deadline). A reply cut off by the token limit (finish reason
   `MAX_TOKENS`) raises `ModelUnavailable("bad_response")`.
 - Safety settings are the model's defaults. The importer keeps the default thinking level (it has
   120 s and no turn loop). The advisor's is a setting, because the first live advisor question
@@ -2111,6 +2113,11 @@ looks like an instruction to the AI. Check it against the Guide page."* The warn
      - The forced turn is not started if `remaining` < 5 s. The run ends as `incomplete`.
      - A retry (see [Model and client](#model-and-client)) is made only if `remaining` ≥ 12 s after
        the 2 s wait; otherwise the error is final.
+     - **A timed-out call** (`timeout`, including Vertex's 504 `DEADLINE_EXCEEDED`) is retried once,
+       at once, if `remaining` ≥ 15 s, with a fresh timeout as above; otherwise the error is final.
+       A failed call adds nothing to the conversation, so the retry sends the same messages and no
+       tool runs twice. The eval found single slow calls ending about 29% of questions at 17–28 s
+       with 30 s or more left ([Evaluation hooks](#evaluation-hooks)). Each retry is logged.
      - Checks and storage take well under 1 s, so the response is sent within about 60 s, inside
        Nginx's 75 s proxy timeout (see
        [AI dependencies](#ai-dependencies-on-other-sections)).
@@ -2279,7 +2286,7 @@ academic advisor."* is part of the screen, not the model's text.
 
 | Situation | What happens | What the person sees |
 |---|---|---|
-| Advisor: timeout, 429 or 5xx after the retry, auth error, `MODEL_PROVIDER=mock` with no script | Run stored as `unavailable` with the reason | *"The advisor is unavailable right now. Your audit and planner still work."* |
+| Advisor: timeout, 429 or 5xx after its retry (or with no time left to retry), auth error, `MODEL_PROVIDER=mock` with no script | Run stored as `unavailable` with the reason | *"The advisor is unavailable right now. Your audit and planner still work."* |
 | Advisor: safety filter blocks the reply | `unavailable`, reason `blocked` | *"The advisor couldn't answer that question."* |
 | Advisor: loop limit, and the forced `submit_answer` fails or is [uncited](#advisor-flow) | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
 | Advisor: bad tool arguments | Error result to the model; counts toward the 8 calls | The step shows *"(failed: invalid_argument)"* |
@@ -2392,6 +2399,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Loop limits | A script with 10 tool calls → 8 run, then a forced `submit_answer`; a script that never submits → `incomplete` |
 | Uncited forced answer | After a `run_audit`, a forced `submit_answer` with no citation → `incomplete`, `error` `forced_answer_uncited`, `final_output` stored; with only an invalid citation → the same; with one valid citation → `answered`. A forced answer after only `get_course`, or after a `run_audit` of an unknown slug → `answered`. An unforced answer with no citation after `run_audit` → `answered` |
 | Deadline | With a fake clock: a forced turn at 50 s gets a 7 s timeout; no normal turn at 46 s, forced turn instead; no forced turn at 56 s → `incomplete`; no retry at 49 s; total never past 60 s |
+| Timeout retry | A first call that times out at 17 s is retried once and the run is `answered`; a call that times out with 14 s left → not retried, `unavailable`; two timeouts in a row → `unavailable`, total never past 60 s; the retry's messages equal the first try's |
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
 | Plan checks | Each drop rule in step 3 drops the plan with its reason; a passing plan's card numbers equal the engine's, even when the model's text claims others |
@@ -4608,3 +4616,6 @@ changed from your plan and why.
 - **AI pipeline → Evaluation hooks, AI changes from the proposal:** the evaluation design. 21 advisor
   cases (5 `security`, 4 `fairness`), each run 3 times over HTTPS against the deployed app and scored
   by code only. The rule-import cases are cut, and the fairness test drops the tone comparison.
+- **AI pipeline → Advisor flow (Deadline), Model and client, Failure behavior, tests:** the advisor
+  retries a timed-out model call once when at least 15 s are left. The first full eval run had
+  about 29% of questions `unavailable` after one slow call, with time to spare.
