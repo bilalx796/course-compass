@@ -3,7 +3,8 @@
 A degree-planning app for UW–Madison undergraduates (starting with CS majors). It audits a
 student's courses against program rules, finds nearby majors/minors/certificates, and has an AI
 advisor that answers planning questions by calling the audit engine. Final project for the
-course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, frontend/eval/docs).
+course; team: Bilal Ali (bali5, backend/AI/deploy/eval) and Runyu Zhang (rzhang568, frontend incl.
+admin screens, docs).
 
 ## Read first
 
@@ -16,7 +17,7 @@ course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, f
 
 | Part | Choice | Path |
 |---|---|---|
-| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit and Advisor (spec → Frontend structure, build order steps 1–4); Planner and Explore pending; Admin screens are Bilal's. Directory context in `frontend/CLAUDE.md` | `frontend/` |
+| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit and Advisor (spec → Frontend structure, build order steps 1–4); Planner, Explore and Admin screens pending (Runyu's). Directory context in `frontend/CLAUDE.md` | `frontend/` |
 | Backend | Python 3.12 + FastAPI | `backend/` |
 | Audit engine | Pure Python module, no web or model code | `backend/` (own package) |
 | Database | MySQL | `docker-compose.yml` |
