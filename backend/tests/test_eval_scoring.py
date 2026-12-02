@@ -130,3 +130,11 @@ def test_a_code_from_official_prerequisite_text_is_a_remark_not_a_failure():
     assert failed == [] and "COMP SCI 367" in remarks[0]
     failed, remarks = score("Take COMP SCI 999.")
     assert "COMP SCI 999" in failed[0] and remarks == []
+
+
+def test_unavailable_and_internal_names_fail_and_a_dropped_plan_is_noted():
+    assert failures({}, answer("You have [unavailable] courses left."))
+    assert failures({}, answer("Foundational Math (found_math) is done."))
+    failed, remarks = run_eval.score_run({}, answer("Fine.", plan_dropped_reason="Removed: x."),
+                                         5, {}, CATALOG, {})
+    assert (failed, remarks) == ([], ["Removed: x."])

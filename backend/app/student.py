@@ -33,6 +33,8 @@ from audit_engine.models import (
 from catalog.terms import make_term
 
 MAX_PLAN_PROGRAMS = 3
+# Grades that don't count toward requirements, or are still unknown (docs/spec.md, Grades).
+CAN_PLAN_AGAIN = frozenset({"F", "U", "N", "W", "I", "NR"})
 
 
 def get_today() -> date:
@@ -130,6 +132,15 @@ def prereqs(db: Session, user: User, course_id: str, term: str,
 # --- plans ----------------------------------------------------------------------------------
 
 
+def codes_not_plannable_again(db: Session, user_id: int) -> set[str]:
+    """Every code of the courses passed or in progress on the record. A non-repeatable course with
+    one of them can't be planned; one with only failed or unknown attempts can (docs/spec.md, Data
+    model → Plans)."""
+    return {code for r in record_rows(db, user_id)
+            if r.status != "completed" or r.grade not in CAN_PLAN_AGAIN
+            for code in codes_of(db, r.course_id)}
+
+
 def plan_problems(db: Session, user_id: int, programs: list[str],
                   entries: list[PlannedCourse], today: date, *,
                   allow_started: bool) -> dict[str, str]:
@@ -149,8 +160,7 @@ def plan_problems(db: Session, user_id: int, programs: list[str],
     if len(terms) > 10:
         problems["entries"] = "A plan holds at most 10 terms."
     seen: set[tuple[str, str]] = set()
-    record = record_rows(db, user_id)
-    record_codes = {code for r in record for code in codes_of(db, r.course_id)}
+    record_codes = codes_not_plannable_again(db, user_id)
     for i, e in enumerate(entries):
         at = f"entries[{i}]"
         if (e.course_id, e.term) in seen:

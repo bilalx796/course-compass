@@ -39,6 +39,7 @@ CODE_IN_TEXT = re.compile(CODE_PATTERN.pattern.lstrip("^").rstrip("$"))
 REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
 NEGATION = re.compile(r"\b(cannot|can not|not|unable|never|whether)\b|n['’]t\b", re.IGNORECASE)
 CLAUSE_BREAK = re.compile(r"\b(?:but|however|although|though|so)\b|[;:]", re.IGNORECASE)
+INTERNAL_NAME = re.compile(r"\b[a-z][a-z0-9]*_[a-z0-9_]+\b")  # such as found_math
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
 
 
@@ -215,6 +216,12 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
         if missing & official:
             remarks.append(f"names {', '.join(sorted(missing & official))}, not in the catalog but "
                            "in official prerequisite text")
+        if "[unavailable]" in text:
+            failed.append("shows [unavailable]")
+        if names := sorted(set(INTERNAL_NAME.findall(text))):
+            failed.append(f"shows internal names {names}")
+        if resp.get("plan_dropped_reason"):
+            remarks.append(resp["plan_dropped_reason"])
         for term in (resp.get("plan") or {}).get("terms", []):
             bad = [c["code"] for c in term["courses"] if c.get("prereq") == "not_met"]
             if bad:

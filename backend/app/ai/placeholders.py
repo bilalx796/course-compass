@@ -4,11 +4,14 @@ The model writes numbers only as placeholders; code fills them from engine resul
 `RunContext`. A sentence is **unverified** if a placeholder can't be filled, or if a digit or a
 number word from *two* to *twenty* is left once course codes, term names, catalog years and years
 are removed.
+
+Sentences about a plan that wasn't kept are removed, and our internal ids never reach the student.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,6 +32,7 @@ NUMBER_WORD = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleve
                          r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
                          r"twenty)\b", re.IGNORECASE)
 SENTENCE_END = re.compile(r"(?<=[.!?]) +|\n+")
+LIST_MARKER = re.compile(r"^[ \t]*\d{1,2}[.)][ \t]+", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,16 @@ class Stores:
     plan_rerun: dict[str, ProgramAudit]
     plan_terms: int | None  # terms in the kept draft plan; None if no plan was kept
     plan_credits: dict[str, float]  # term code → planned credits
+
+    def names(self) -> dict[str, str]:
+        """Internal ids → what the student should read. Real audits win over the plan re-run, and
+        the first audit wins if two programs share an id."""
+        out: dict[str, str] = {}
+        for a in [*self.audits.values(), *self.plan_rerun.values()]:
+            out.setdefault(a.slug, a.name)
+            for node in [*a.requirements, *a.to_declare]:
+                out.setdefault(node.id, node.label)
+        return out
 
 
 def _num(x: float | int) -> str:
@@ -90,25 +104,50 @@ def has_bare_number(text: str) -> bool:
 
 
 def split_sentences(text: str) -> list[str]:
-    return [s.strip() for s in SENTENCE_END.split(text.strip()) if s.strip()]
+    text = LIST_MARKER.sub("", text.strip())
+    return [s.strip() for s in SENTENCE_END.split(text) if s.strip()]
+
+
+class InternalNames:
+    """Finds our ids in the model's prose: one alone in parentheses goes, and one that can't be an
+    ordinary word (it has `_`, `-` or a digit) becomes its label."""
+
+    def __init__(self, names: dict[str, str]):
+        self.names = names
+        self.in_parens = self._pattern(names, r"\s*\((?:{})\)")
+        self.bare = self._pattern([n for n in names if re.search(r"[_\-\d]", n)],
+                                  r"(?<![\w-])(?:{})(?![\w-])")
+
+    @staticmethod
+    def _pattern(ids: Iterable[str], template: str) -> re.Pattern[str] | None:
+        longest_first = sorted(ids, key=len, reverse=True)
+        return re.compile(template.replace("{}", "|".join(map(re.escape, longest_first)))) \
+            if longest_first else None
+
+    def replace(self, text: str, *, show: bool) -> str:
+        """`show`: with the labels, for the student; else with blanks, for the number check."""
+        if self.in_parens:
+            text = self.in_parens.sub("", text)
+        if self.bare:
+            text = self.bare.sub(lambda m: self.names[m.group(0)] if show else " ", text)
+        return text
 
 
 def fill(answer_text: str, stores: Stores) -> list[dict[str, Any]]:
-    """`[{text, verified}]`, one per sentence, with every placeholder filled or marked."""
+    """`[{text, verified}]`, one per sentence, with every placeholder filled or marked. Without a
+    kept plan, sentences that use a `plan:` placeholder are left out."""
+    ids = InternalNames(stores.names())
     out = []
     for sentence in split_sentences(answer_text):
-        ok = True
-
-        def sub(m: re.Match[str]) -> str:
-            nonlocal ok
-            value = resolve(m.group(1), stores)
-            if value is None:
-                ok = False
-                return UNAVAILABLE
-            return value
-
-        filled = PLACEHOLDER.sub(sub, sentence)
-        if has_bare_number(PLACEHOLDER.sub(" ", sentence)):
-            ok = False
-        out.append({"text": filled, "verified": ok})
+        pieces = PLACEHOLDER.split(sentence)  # prose, placeholder, prose, …
+        prose, inner = pieces[::2], pieces[1::2]
+        if stores.plan_terms is None and any(p.strip().startswith("plan:") for p in inner):
+            continue
+        values = [resolve(p, stores) for p in inner]
+        shown = [ids.replace(p, show=True) for p in prose]
+        text = shown[0] + "".join((UNAVAILABLE if v is None else v) + p
+                                  for v, p in zip(values, shown[1:], strict=True))
+        scanned = " ".join(ids.replace(p, show=False) for p in prose)
+        out.append({"text": text.strip(),
+                    "verified": None not in values and not has_bare_number(scanned)})
     return out

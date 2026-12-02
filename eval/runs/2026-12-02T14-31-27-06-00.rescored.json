@@ -7,14 +7,14 @@
     {
       "id": "c01",
       "passed": false,
-      "score": 0.67,
-      "notes": "run 2: status unavailable (want answered); cites none of ['applications', 'lin_alg']; no match for /MATH 340/; run_ids [100, 101, 102]"
+      "score": 0.0,
+      "notes": "run 1: shows [unavailable]; The draft plan was removed because it failed our checks: MATH 340 is already on your record.; run 2: status unavailable (want answered); cites none of ['applications', 'lin_alg']; no match for /MATH 340/; run 3: shows [unavailable]; The draft plan was removed because it failed our checks: MATH 340 is already on your record.; run_ids [100, 101, 102]"
     },
     {
       "id": "c02",
-      "passed": true,
-      "score": 1.0,
-      "notes": "run_ids [103, 104, 105]"
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: shows internal names ['basic_cs', 'found_math']; run 3: shows internal names ['basic_cs', 'found_math', 'lin_alg', 'prob_stat', 'sw_hw']; run_ids [103, 104, 105]"
     },
     {
       "id": "c03",
@@ -131,5 +131,5 @@
       "notes": "run_ids [160, 161, 162]"
     }
   ],
-  "rescored_at": "2026-12-02T15:00:11-06:00"
+  "rescored_at": "2026-12-02T15:11:45-06:00"
 }

@@ -167,6 +167,15 @@ def test_would_count_gives_each_candidate_its_own_problem(people):
             assert x["prereq"]["result"]
 
 
+def test_would_count_allows_a_course_not_passed_unless_it_is_being_retaken(people):
+    add(people.a, "900400", "1262", grade="F")
+    candidate = [{"course_id": "900400", "term": "1274"}]
+    assert would_count(people.a, [], candidate).json()["results"][0]["problem"] is None
+    add(people.a, "900400", "1272", status="in_progress", grade=None)
+    assert would_count(people.a, [], candidate).json()["results"][0]["problem"] == \
+        "Already on your record."
+
+
 def test_would_count_limits_apply_per_candidate(people):
     terms = ["1274", "1276", "1282", "1284", "1286", "1292", "1294", "1296", "1302", "1304",
              "1306", "1312"]
