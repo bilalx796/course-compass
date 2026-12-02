@@ -229,6 +229,22 @@ class DemoAudit(_Out):
     error: str | None = None
 
 
+class Span(_Out):
+    start: int
+    end: int
+
+
+class QuoteSpan(Span):
+    id: str
+
+
+class Highlights(_Out):
+    """Offsets into `source`, the normalized source text (Frontend structure → Step 7b)."""
+    source: str
+    flags: list[Span]
+    quotes: list[QuoteSpan]
+
+
 class VersionDetail(_Out):
     row: VersionSummary
     document: dict[str, Any]
@@ -237,6 +253,7 @@ class VersionDetail(_Out):
     test_audit: dict[str, Any] | None
     demo_audits: list[DemoAudit]
     import_: ImportRow | None = None
+    highlights: Highlights
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True,
                               alias_generator=lambda name: "import" if name == "import_"

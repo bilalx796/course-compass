@@ -481,7 +481,7 @@ Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, except the rule review page (screen 8, step 7b). Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -560,7 +560,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6 and 7a built; step 7b (the rule review page) is pending. Owner: Runyu.
+**Status:** steps 1–6, 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -1755,10 +1755,12 @@ step 7b, its own MR; until then that route keeps its placeholder.
 - **Errors:** every button is disabled while its request runs; messages show next to it.
   *Known limitation:* two admins saving the same draft: the last save wins (the PUT has no version
   check).
-- **Mocks.** Stored versions carry `validation`, `test_audit`, `demo_audits` and `highlights`. The
-  mock's PUT recomputes them with a fake check, mock-only: an empty `requirements` gives one `tree`
-  error; a `source_quote` containing *"ignore previous"* gives an overlap warning; highlights use
-  whitespace collapsing and flag sentences containing *"ignore previous"*. Approve and discard
+- **Mocks.** The mock derives `validation`, `test_audit`, `demo_audits` and `highlights` from each
+  stored version's document and source on every read, with a fake check, mock-only: an empty
+  `requirements` gives one `tree` error; a `source_quote` not in the source gives a `quotes` error;
+  a `source_quote` containing *"ignore previous"* gives an overlap warning; highlights use
+  whitespace collapsing and flag sentences containing *"ignore previous"*. The programs list's
+  `error_count` comes from the same check. Approve and discard
   follow the API's 409 and 422 rules; approve supersedes the old published version. The fixture
   adds a draft with one error, one unsure item and one warning, and a prerequisite draft.
 - **Check: rule review** (`npm run dev:mock`, as `mock_admin`, fresh tab per part):
@@ -1930,7 +1932,7 @@ In `backend/tests/auth/`:
 
 ## AI pipeline
 
-**Status:** built; the review screen that approves imported drafts is pending (step 7b). Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including the review screen that approves imported drafts (step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 - **What the model does in the main workflow:** two jobs, and neither decides a status.
   1. **Rule import.** It turns pasted Guide text into a draft program document, or a course's
