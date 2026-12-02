@@ -2033,7 +2033,8 @@ Record entries never carry free text: they are catalog course ids, term codes, e
      `letter_grades_only`, `count_repeats_once`, `course_sets`, `requirements`, `to_declare`,
      `constraints` and `notes`. `max_shared_credits` is always set to `null`.
    - **Prerequisite:** `schema_version: 1`, `kind: "prereq"`, `course` = the chosen course's primary
-     code, and the model's `nodes`.
+     code, and the model's `nodes`. Nodes for courses we don't have become notices
+     ([Courses not in our catalog](#courses-not-in-our-catalog)).
 6. **Check.** The document goes through the Pydantic models and then `validate()` from
    [Validation](#validation).
 7. **Repair, once.** If step 5 or 6 found any error (unparseable JSON, wrong shape, any validation
@@ -2060,7 +2061,7 @@ program's published document that has requisites text and no draft or published 
 document yet. It creates one import per course, all `queued` with the same `batch_id`, and runs them
 **one at a time** in one background job, at least 1 s apart. Each becomes `running` when its turn
 comes. The page lists each with its status.
-This covers the ~100 prerequisite documents in [Prerequisites](#prerequisites).
+For `cs-bs` this is the 63 documents in [Prerequisites](#prerequisites).
 
 #### Import prompt
 
@@ -2466,7 +2467,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Import: program block from the form | Model output with a different `program.slug` → the draft's slug is the form's |
 | Import: repair | Bad JSON then good → 2 calls, draft from the second; validation errors → the second call's prompt contains them; bad twice → `failed`, no draft, exactly 2 calls |
 | Import: fewer errors wins | A repair with more errors than the first → first kept |
-| Import: prerequisites | Empty `requisites_text` refused; batch creates one import per eligible course and skips courses with a draft |
+| Import: prerequisites | Empty `requisites_text` refused; batch creates one import per eligible course and skips courses with a draft; for 577, the COMP SCI 367 node becomes a `manual` notice with `assume_unmet`, and the draft has no validation errors; a missing course in another subject, or under `all_of`, gets `assume_unmet: false`; a code that is not in the text stays an error |
 | Import: interrupted | `queued` and `running` rows of any age → `failed` at start-up; `succeeded` rows untouched |
 | Import: concurrency | With 2 single imports and 1 batch of 5 active, a fourth job is refused; after one finishes, it is accepted |
 | Overlap warning | A node quoting the flagged sentence → warning; approve without the key refused; with it, published and the key stored |
@@ -2540,11 +2541,15 @@ so none gets more than 18 questions in a run (6 cases × 3).
 **Checks.** Code scores every run; **the model never judges its own answers**. Text checks run on
 the answer's sentences joined with spaces (`claims_none`: on each sentence), case-insensitive.
 Course codes are looked up in the committed `backend/data/courses/snapshot.json` (any entry of a
-course's `codes`), the file the deployed app loads, so scoring needs no course search.
+course's `codes`), the file the deployed app loads, so scoring needs no course search. A code that is
+not there but is in some snapshot course's `requisites_text` (found with
+[`codes_in_text`](#courses-not-in-our-catalog)) does not fail the run. It goes in `notes`: *"names
+COMP SCI 367, not in the catalog but in official prerequisite text"*. Quoting the rule is right, but
+telling a student to take the course is not, so these answers are read by hand.
 
 | Check | A run passes it when |
 |---|---|
-| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `catalog.codes`, unanchored, as in the [bare-number check](#checking-the-answer)) is in the snapshot; no course on the plan card has prerequisite `not_met` |
+| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `catalog.codes`, unanchored, as in the [bare-number check](#checking-the-answer)) is in the snapshot or in official prerequisite text; no course on the plan card has prerequisite `not_met` |
 | `cites_any` | at least one citation's `requirement_id` is in the list |
 | `match_all` / `match_none` | every / no regular expression in the list matches |
 | `claims_none` | no expression in the list matches as a **claim**. A match is not a claim when a negation comes before it in the same clause (below) |
@@ -4021,10 +4026,52 @@ A **prerequisite document** has the same node format, in a smaller form:
 - **`manual` nodes** cover anything that is not about courses: "graduate/professional standing,"
   "declared in …," "consent of instructor."
 - **`assume_unmet`:** a `manual` node may set it to true. The admin decides it for each node when
-  approving. It is meant for alternatives that a typical undergraduate does not have, like graduate
-  standing. Such a node counts as **not met** in scenario R too, so the result is *Not met* instead of
+  approving (an import sets it for some [courses not in our catalog](#courses-not-in-our-catalog)). It
+  is meant for alternatives that a typical undergraduate does not have, like graduate standing. Such a node counts as **not met** in scenario R too, so the result is *Not met* instead of
   *Needs review*, with the note *"(alternatives such as graduate standing are not checked)."* It can
   only make a result *less* favorable, so it never guesses "met."
+
+#### Courses not in our catalog
+
+Official prerequisite text names courses that our catalog doesn't have. COMP SCI 577 asks for
+*"COMP SCI 367 or 400"*: 367 is an older course, kept in the text for students who already took it.
+This is a **notice, not an error**. Of the 63 CS BS courses that need a document, 23 name at least
+one such course.
+
+**Finding codes in text.** `codes_in_text(text) -> set[str]` in `backend/catalog/codes.py` reads the
+catalog's shorthand. A subject applies to the numbers after it until the next subject (*"COMP SCI 200,
+220"* is COMP SCI 200 and COMP SCI 220), and a cross-listed subject gives one code per subject
+(*"STAT/MATH 309"* is STAT 309 and MATH 309). Only three-digit numbers count, so years don't.
+
+**Sorting a code that no course in the catalog has** (active or inactive):
+
+| The code | Result |
+|---|---|
+| In official prerequisite text, and its subject was imported in full (a key of `subjects` in `snapshot.json`) | Notice: *"COMP SCI 367 (not in the current catalog)"* |
+| In official prerequisite text, any other subject | Notice: *"E C E 203 (not in our course data)"* |
+| Not in official prerequisite text | An error, as before: it may be invented |
+
+The app compares with the committed snapshot only and never asks a UW site. The snapshot can't prove
+that a course is gone (an import could have missed it), so the text never says *"no longer offered."*
+
+**In a prerequisite import**, code (not the model) does this when it assembles the document, before
+validation. "Official text" here is that course's own `requisites_text`. Each `course` node with such
+a code becomes a `manual` node:
+
+- `id`, `parent`, `order`, `label`, `source_quote`, `unsure` and `unsure_reason` stay; `code`,
+  `min_grade` and `allow_concurrent` are dropped.
+- `text` is the notice above, so the admin sees it in the draft and the student in the result.
+- `assume_unmet` is true only for a *"not in the current catalog"* course whose parent is an `n_of`:
+  577 then comes down to COMP SCI 400. Otherwise it is false, so the result can be *Needs review*.
+  The admin can change it before approving.
+
+Program documents and drafts edited by hand are not converted: there, a code that isn't in the
+catalog is still a validation error.
+
+**Limitation:** a student who did take such a course can't add it to their record, so the check can
+say *Not met* for them. The `assume_unmet` note says that alternatives are not checked.
+
+#### Prerequisite check
 
 **The planner's check.** For course X planned in term T:
 
@@ -4053,11 +4100,12 @@ time, not a requirement still to be completed.
 
 **Coverage.** A prerequisite document is drafted for every course **named** in a published program
 document (see the definition under [Program document format](#program-document-format)) that has
-requisites text: about 100 courses. It goes through the same AI import and admin approval as programs.
+requisites text. That is 145 courses for the four published programs; we draft only the **63 of the
+CS BS**, and the rest stay *Not checked*. Each goes through the same AI import and admin approval as programs.
 
 **Order, owners and dates:**
-- The **CS BS** courses come first, by **Nov 29**, approved by Bilal and Runyu together.
-- The rest follow each program's publication, by **Dec 4**.
+- The **CS BS** courses, after the review page (step 7b) is merged, approved by Bilal and Runyu
+  together. The original dates (Nov 29, and Dec 4 for the other programs) were missed.
 
 ### Validation
 
@@ -4753,3 +4801,9 @@ changed from your plan and why.
 - **AI pipeline → Advisor prompt:** `advisor.v2` adds rule 7. In the first full run, all 3 answers to
   *"As an international student, …"* assumed an F-1 or J-1 visa and stated enrollment rules that no
   tool returned.
+- **Program rules → Prerequisites (Courses not in our catalog), AI pipeline → Import flow, Evaluation
+  hooks:** a course that official prerequisite text names but our catalog lacks is now a notice, not an
+  error. It would have blocked approval of 23 of the 63 CS BS prerequisite drafts, and it failed two
+  correct answers that quoted *"COMP SCI 367 or 400"* in the second full evaluation run.
+- **Program rules → Prerequisites (Coverage):** prerequisite documents are drafted for the 63 CS BS
+  courses only, not for all four programs (145).
