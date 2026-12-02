@@ -1252,10 +1252,13 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   |---|---|---|
   | *Open planner* | `/planner` | `{programs: [slug]}` |
   | *Ask the advisor* | `/advisor` | `{question: string}` |
+  | Advisor's *Open in planner* (Step 4) | `/planner` | `{programs, entries, from_advisor_run_id}` |
 
-  The receiving screen treats the state as **optional**: missing or the wrong shape (lost on a
-  reload, typed URL) means the empty screen. The advisor puts `question` in its box and does
-  **not** send it; the student sends it. Explore's *Add to what-if* uses the planner's shape.
+  The receiving screen treats the state as **optional**: missing or the wrong shape (a typed URL,
+  a new tab; the browser may also keep it across a reload) means the empty screen. The advisor
+  puts `question` in its box and does **not** send it; the student sends it. Explore's *Add to
+  what-if* uses the planner's `{programs}` shape. The planner reads `entries` and
+  `from_advisor_run_id` only when present, so the plain `{programs}` hand-off keeps working.
 - **Mocks.** Two published mock programs, labelled as mock data (no real UW rule). The mock's
   program names (Step 2) give their slugs: `Computer Sciences major` → `mock-major` (replacing
   step 2's `cs-bs`) and `Statistics certificate` → `mock-cert`; every other name stays `null`.
@@ -1315,6 +1318,112 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session,
   and *Source ↗* links to that program's `source_url` from `GET /api/programs`.
 
+**Step 4: Advisor** (`/advisor`, screen 5). One MR, spec and code together. Everything the
+answer shows comes from the [advisor response](#checking-the-answer); the screen writes no
+answer text, number or status of its own.
+
+- **Asking.** A text box, *Ask*, and three example buttons that only **fill** the box (never send):
+  *"What do I still need for my declared major?"*, *"Which certificate am I closest to
+  finishing?"*, *"What should I take next semester?"* The [Audit hand-off](#frontend-structure)'s
+  `question`, when present, fills the box on arrival; nothing is sent. The question is trimmed;
+  *Ask* is disabled when it is empty or longer than 1,000 characters (the advisor's limit;
+  [Advisor flow](#advisor-flow)), with a *"N / 1000"* counter from 900 characters. One question at a
+  time: *Ask* and the examples are disabled while one runs.
+- **The request.** `POST /api/advisor/ask` with `{question}`, through `api.ts` as a mutation, so it
+  is **never retried automatically** (mutations don't retry). Client timeout **80 s**
+  (`timeoutMs`): a fallback above the advisor's 60 s deadline. While it runs: *"Thinking… this can
+  take up to a minute (N s)"*, counting seconds, with the question shown.
+- **Outcomes.** The typed question stays in the box in every outcome below except `answered`
+  (where it moves into the answer header and the box empties):
+
+  | Outcome | Shown under the box |
+  |---|---|
+  | 200 `answered` | The answer (below) |
+  | 200 `incomplete` / `unavailable` | Its `sentences` (the [Failure behavior](#failure-behavior) message from the API), plus the disclaimer; no sources, plan or steps |
+  | 422 | The error's `fields.question` or its message |
+  | 429 | The error's message (*"The advisor has reached its limit for now…"*) |
+  | 502, 503 or 504 that isn't JSON (Nginx's gateway timeout at 75 s, or the API unreachable behind it) | *"The advisor didn't answer in time. Your question is still here: try again, or ask something narrower."* |
+  | `timeout` (the 80 s fallback) | *"The advisor took too long to answer. Your question is still here: try again."* |
+  | Any other error (network, a JSON 5xx) | Its `ApiError` message |
+
+  `stale` and `user_mismatch` show nothing here (Signed-in state), and a 401 is the expiry.
+- **The answer** (`answered`):
+  - **Sentences** in order, each rendered as **plain text** (React text nodes; never HTML,
+    `dangerouslySetInnerHTML` or Markdown). A sentence with `verified: false` has a dotted
+    underline and the title *"This sentence contains a number the engine didn't produce."*; when
+    any sentence is unverified, that line also shows once under the answer.
+  - **Sources** from `citations`: `program_name` (a link to `/audit/<program_slug>`), `label` and a
+    `StatusBadge` (Step 3b) of `status`. Nothing when there are none.
+  - **Draft plan** from `plan`, when not null: one column per term (`term_name`, then each course's
+    `code` and credits, and the term's total from `credits_by_term[term]`); a course with
+    `warning: true` shows *"⚠ prerequisites: <prereq_note, or the prereq status label>"*. Then
+    one line per `programs` entry: name, *"X of Y requirements satisfied or in progress"*,
+    *"About N courses remaining"* and its badge (labelled *"with this plan"*). *Open in planner*
+    (below).
+  - `plan_dropped_reason`, when set, under the answer as sent.
+  - ***How I got this***, a collapsed list of `steps`, and *"Rules used: <program name> (catalog
+    year <year>)"* per `catalog_years` entry; the name from `["programs"]` (Step 3b), the slug if
+    the list isn't loaded.
+  - The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your academic
+    advisor."*
+- **Open in planner** navigates to `/planner` with router state
+  `{programs: plan.draft_programs, entries, from_advisor_run_id: run_id}`, `entries` being every
+  plan course as `{course_id, term, credits}` in term order. It sends nothing: no plan is saved or
+  created until the student clicks *Save* in the planner.
+- **The last answer.** The last question and its response are kept under the query key
+  `["advisor", "last"]` (never garbage-collected, never fetched), so the page shows them again
+  after *Open in planner* → *Back* or any other navigation. Before writing it, the page checks
+  that the session generation is still the one the request started in; a response from an
+  older session is dropped (and `api.ts` already makes it `stale`). Ending a session clears the
+  cache, so another account never sees it. Only one: a new answer replaces it; a failed ask
+  leaves it.
+- **Mocks.** `POST /api/advisor/ask` answers with the variant set by **`__mock.advisorNext(variant)`**
+  (one use; the default, like the real app under `MODEL_PROVIDER=mock`, is `unavailable`):
+
+  | Variant | Response |
+  |---|---|
+  | `answered` | Three sentences (one unverified), two citations (one projected), a two-term plan with a warned course and two program lines, three steps, `catalog_years` for both mock programs |
+  | `dropped` | `answered` with `plan: null` and a `plan_dropped_reason` |
+  | `html` | `answered` with a sentence containing `<b>bold</b> & <a href="x">link</a>` |
+  | `incomplete` / `unavailable` | One sentence: the Failure behavior message |
+
+  `__mock.failNext` gains `"gateway"`: a 504 with an HTML body, as Nginx sends. A 429 and a 422 use
+  its object form.
+- **Check: advisor** (`npm run dev:mock`, fresh tab per part):
+  1. **Answered.** `__mock.advisorNext("answered")`, ask: every sentence, the unverified one
+     underlined with its title and the note line, sources with badges and audit links, the plan's
+     terms, courses, totals, warning and program lines, the dropped-reason absent, steps, rules
+     used, disclaimer; the box is empty.
+  2. **Plain text.** `advisorNext("html")`: the sentence shows the characters `<b>bold</b> & <a
+     href="x">link</a>` literally; no `b` or `a` element inside the answer.
+  3. **Dropped plan.** `advisorNext("dropped")`: no plan card, the reason shown.
+  4. **Incomplete / unavailable.** Each shows its one message and the disclaimer, nothing else; the
+     question is still in the box.
+  5. **Refused and failed.** A `failNext` 429 and a 422 show their messages; `"gateway"` shows the
+     gateway line; `"network"` the network message. In each, the question is still in the box and
+     exactly one `POST /api/advisor/ask` was sent (no retry).
+  6. **Loading and one at a time.** `__mock.hold("POST /api/advisor/ask")`, ask: the thinking line
+     with its counter, *Ask* and the examples disabled; `release()`: the answer.
+  7. **Hand-offs.** From `/audit/mock-major`, *Ask the advisor*: the box holds the question and no
+     ask was sent. An example button fills the box and sends nothing. With an answered plan,
+     *Open in planner*: `/planner` with `{programs, entries, from_advisor_run_id}` as above, and
+     no `POST /api/plans` sent.
+  8. **Last answer.** After *Open in planner*, *Back*: the same question and answer. A `hold`ed ask,
+     then `__mock.expireSession(); __mock.refetchMe()`, sign in as B, `release()`: B's
+     `/advisor` shows no answer of A's and `["advisor", "last"]` is empty.
+- **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, no script). Ask as a demo
+  student: `unavailable` and its message. Ask 20 times in an hour (API calls are fine for the
+  first 19), and the 21st from the page shows the 429 message with the question kept. An
+  `answered` reply needs the real model: checked on the VM with Bilal, not locally.
+- **Not covered by these checks** (accepted for the step 4 MR):
+  - A live `answered` reply from Gemini: verified during the eval run with Bilal (Dec 4); until
+    then the answered rendering is checked against the mock variants only.
+  - Nginx's real 75 s gateway timeout and the 80 s client timeout: the gateway response is checked
+    in mock mode (the same HTML 504); the 80 s timeout uses `api.ts`'s timeout path, covered by the
+    sign-out checks, but isn't run here.
+  - Leaving `/advisor` while an ask runs: the answer should still be stored when it arrives (the
+    mutation's own success handler runs after the page unmounts), but no check covers it.
+
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
 
@@ -1362,8 +1471,10 @@ commit first); a Goldfish test only where the spec for it is thin:
    - **3b. Degree audit** (Step 3b, above). It is done when the Check: audit and the Check: real
      API for it pass; the earlier checks still pass; and `npx tsc --noEmit`, `npm run build` and
      the marker scan pass.
-4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5), **Planner** (screen 6,
-   including *Open in planner*), **Explore programs** (screen 4).
+4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5, Step 4 above; done when
+   its Check: advisor and Check: real API pass, the earlier checks still pass, and `npx tsc
+   --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, including reading
+   the advisor's *Open in planner* hand-off), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
 
 ### Changes from the mock-ups
@@ -4154,3 +4265,10 @@ changed from your plan and why.
   error, not the picker. After `GET /api/programs` gained `source_url` (Bilal): the header's *Source
   ↗* link, shown only for an `https://` URL.
   Build order: one MR per screen; after audit come Advisor, Planner, then Explore.
+- **Screens → Frontend structure, step 4 (Advisor):** the advisor page: asking (example questions
+  and the Audit hand-off only fill the box), the request (never retried, 80 s client fallback), the
+  outcome table including Nginx's 75 s gateway error, the answer as sent (plain-text sentences,
+  unverified marking, sources, plan card, dropped reason, steps, rules used, disclaimer), *Open in
+  planner*'s hand-off `{programs: draft_programs, entries, from_advisor_run_id}` (nothing saved),
+  the last answer kept in the session's cache behind the generation check, the mock variants and
+  the checks. The 3b hand-off text no longer says router state is lost on a reload.
