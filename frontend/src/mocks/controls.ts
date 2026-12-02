@@ -9,6 +9,7 @@ import { MOCK_MARKER } from "./fixtures";
 import type { AdvisorVariant } from "./fixtures";
 import {
   advisorNext,
+  importNext,
   expireSession,
   failNext,
   hold,
@@ -34,6 +35,7 @@ export interface MockControls {
   lastHeaders: (name: string) => Record<string, string> | null;
   targetFor: (role: Role, location: TargetLocation) => string;
   advisorNext: (variant: AdvisorVariant) => void;
+  importNext: (what: "succeed" | "fail" | "queue") => void;
 }
 
 declare global {
@@ -82,6 +84,7 @@ export function installControls(): void {
     lastHeaders,
     targetFor,
     advisorNext,
+    importNext,
   };
   console.info(`${MOCK_MARKER}: mock mode. Session checks: window.__mock`);
 }
