@@ -2347,7 +2347,7 @@ the answer's sentences joined with spaces, case-insensitive.
 
 | Check | A run passes it when |
 |---|---|
-| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `app.courses`, unanchored, as in the [bare-number check](#checking-the-answer)) is an exact `code` match in `GET /api/courses/search?mode=picker&q=<code>`; no course on the plan card has prerequisite `not_met` |
+| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `catalog.codes`, unanchored, as in the [bare-number check](#checking-the-answer)) is an exact `code` match in `GET /api/courses/search?mode=picker&q=<code>`; no course on the plan card has prerequisite `not_met` |
 | `cites_any` | at least one citation's `requirement_id` is in the list |
 | `match_all` / `match_none` | every / no regular expression in the list matches |
 | `refuses` | the text matches `can(no\|')t\|unable\|not able` |
