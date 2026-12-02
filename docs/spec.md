@@ -715,18 +715,18 @@ for 422, `fields`:
        through this table.
 
        **Tied to the session generation.** Each attempt records the generation it started in and
-       gets its own token. Its answer is applied only if both still hold: an answer that arrives
-       after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it `stale`),
-       so it can never restore an old session. A sign-in, sign-up or explicit sign-out clears the
-       check and its notice. If the session changes during an attempt some other way: after an
-       expiry (no user left) the check simply ends; after an account change made by another
+       gets its own attempt number. Its answer is applied only if both still hold: an answer that
+       arrives after a sign-in, a sign-out or an account change is dropped (`api.ts` makes it
+       `stale`), so it can never restore an old session. A sign-in, sign-up or explicit sign-out
+       clears the check and its notice. If the session changes during an attempt some other way:
+       after an expiry (no user left) the check simply ends; after an account change made by another
        `/api/me` answer (for example the page's own revalidation on mount, cancelled by the check
        but already on its way), that fresh answer names the account, so the attempt ends as the
        *different `id`* row; anything else counts as failed. Once a check has failed no attempt
        runs, so background revalidation never brings the pages back, whatever it answers: only
-       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation
-       or any request's 401) ends the session first and then clears the check, so a failed check
-       never outlives its session.
+       *Retry* (or a sign-in or sign-out) does. An expiry seen anywhere (background revalidation or
+       any request's 401) ends the session first and then clears the check, so a failed check never
+       outlives its session.
 
     The notice sits above the layouts, outside the subtree that ending a session resets, so it
     survives the reset. It has a *Dismiss* button (not shown while the pages are hidden) and is

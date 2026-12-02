@@ -16,8 +16,8 @@ export function offeringHint(typicallyOffered: string | null, term: string, code
   if (typicallyOffered === null) return null;
   const seasons = typicallyOffered
     .split(",")
-    .map((token) => token.trim().toLowerCase())
-    .map((token) => SEASONS.find((season) => season.toLowerCase() === token))
+    .map((part) => part.trim().toLowerCase())
+    .map((part) => SEASONS.find((season) => season.toLowerCase() === part))
     .filter((season): season is Season => season !== undefined);
   if (seasons.length === 0) {
     return { text: typicallyOffered.trim() === "" ? "No offering data" : typicallyOffered, warning: null };

@@ -4,8 +4,9 @@
 // Another tab signed in as someone else, so this tab's requests went to that account. At once the
 // protected pages stop rendering; one /api/me request (no automatic retry) then says who is signed
 // in. Every attempt, *Retry* included, is judged against the checked user: the one on screen when
-// the first mismatch started the check. Each attempt is tied to the session generation it started in and to its own token, so a late
-// answer can't restore an old session after a sign-in, a sign-out or an account change.
+// the first mismatch started the check. Each attempt is tied to the session generation it started
+// in and to its own attempt number, so a late answer can't restore an old session after a sign-in,
+// a sign-out or an account change.
 
 import { getMe } from "../api/auth";
 import { isApiError, isStale, isUserMismatch } from "../api/errors";
@@ -37,7 +38,7 @@ const IDLE: AccountCheckState = { phase: "idle", notice: null };
 let state: AccountCheckState = IDLE;
 const listeners = new Set<() => void>();
 /** Bumped by every attempt and by clearAccountCheck(): an older attempt's answer is ignored. */
-let token = 0;
+let attempt = 0;
 /**
  * The user on screen when the first `user_mismatch` started the check. Kept across *Retry*: while
  * the check has failed, background revalidation may cache another user, and judging a retry against
@@ -70,7 +71,7 @@ export function pagesHidden(): boolean {
  * check was doing no longer matters.
  */
 export function clearAccountCheck(): void {
-  token += 1;
+  attempt += 1;
   checkedUser = null;
   if (state !== IDLE) set(IDLE);
 }
@@ -97,7 +98,7 @@ export function retryAccountCheck(): void {
 
 /** One attempt, judged against `shown` (the checked user). */
 async function run(shown: Me): Promise<void> {
-  const mine = ++token;
+  const mine = ++attempt;
   const generation = currentGeneration();
   set({ phase: "checking", notice: { kind: "checking", retry: state.phase === "failed" } });
 
@@ -107,7 +108,7 @@ async function run(shown: Me): Promise<void> {
   try {
     me = await getMe(); // through api.ts, not the query: no retry, and late answers are stale
   } catch (error) {
-    if (mine !== token) return; // cleared by a sign-in or sign-out, or superseded
+    if (mine !== attempt) return; // cleared by a sign-in or sign-out, or superseded
     if (isStale(error) || currentGeneration() !== generation) return sessionMoved(shown);
     if (isApiError(error) && error.status === 401) {
       expireSession(); // ends the session (the guard sends to /signin), then clears the check
@@ -116,7 +117,7 @@ async function run(shown: Me): Promise<void> {
     set({ phase: "failed", notice: { kind: "failed" } }); // can't tell: stay hidden
     return;
   }
-  if (mine !== token) return;
+  if (mine !== attempt) return;
   if (currentGeneration() !== generation) return sessionMoved(shown);
 
   // Background revalidation may have cached another user while the check had failed: the session
