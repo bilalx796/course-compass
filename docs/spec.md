@@ -1586,7 +1586,8 @@ commit first); a Goldfish test only where the spec for it is thin:
    --noEmit`, `npm run build` and the marker scan pass), **Planner** (screen 6, Step 5 above,
    including the advisor's *Open in planner* hand-off; done when its Check: planner and Check: real
    API pass and the earlier checks still pass), **Explore programs** (screen 4).
-5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
+5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
+   evaluation, 2026-12-01).
 
 ### Changes from the mock-ups
 
@@ -2294,7 +2295,8 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 
 ### Evaluation hooks
 
-`eval/` is the only code that calls the real model. It runs the advisor and the importer through the
+Owner: Bilal (swapped with Runyu for the admin screens, 2026-12-01). `eval/` is the only code that
+calls the real model. It runs the advisor and the importer through the
 same `app.ai` functions with `MODEL_PROVIDER=vertex`, and records `model_id` and `prompt_version`
 with every result. The cases (about 9 advisor questions, about 5 imports, at least 4 attacks) and
 scoring are in the proposal's evaluation plan and `docs/evaluation.md`. Scoring uses the stored
@@ -4393,3 +4395,6 @@ changed from your plan and why.
   for one). Credits are fixed once added. The typically-offered hint shows in search results
   only, not on cards (differs from Screens; flagged for Bilal). Plan-vs-plan comparison and
   per-card requirement labels are left for later.
+- **Owners swapped (2026-12-01):** Runyu builds the admin screens (7–8); Bilal owns the evaluation
+  (cases, runner, results, `docs/evaluation.md`). The eval's live runs wait on the advisor fix,
+  which is Bilal's, and the admin endpoints already exist.

@@ -10,10 +10,12 @@ See requirements.md (T2) and rubric.md (R1-R5).
 
 | Name | NetID | Main area of responsibility |
 |---|---|---|
-| Bilal Ali | bali5 | Backend: degree-audit engine, API, database, AI pipeline (advisor agent and rule import), CI/CD and deployment |
-| Runyu Zhang | rzhang568 | Frontend: React screens, mock-ups, evaluation set and scoring script, documentation and video |
+| Bilal Ali | bali5 | Backend: degree-audit engine, API, database, AI pipeline (advisor agent and rule import), evaluation set and scoring script, CI/CD and deployment |
+| Runyu Zhang | rzhang568 | Frontend: React screens (including the admin screens), mock-ups, documentation and video |
 
 Both of us review each other's merge requests, and both of us can demo the whole application.
+(Updated Dec 1: Bilal took the evaluation and Runyu the admin screens, because the evaluation's
+live runs depend on Bilal's advisor work.)
 
 ## Problem and user
 
@@ -350,6 +352,6 @@ importer all use the same engine.
 | Nov 25 | Optional first version of docs/spec.md; sign-in and record screens working | Bilal, Runyu |
 | Nov 29 | Audit and discovery screens on real engine output; rule importer with admin review | Runyu (screens), Bilal (importer) |
 | Dec 1 | Core workflow works from start to end, including the advisor agent and the planner; proposal-feedback changes merged | Bilal (agent), Runyu (planner UI) |
-| Dec 4 | Evaluation set (≥ 15 cases) and scoring script run; results committed | Runyu |
+| Dec 4 | Evaluation set (≥ 15 cases) and scoring script run; results committed | Bilal |
 | Dec 6 | Threat model, fairness test and guardrail fixes done; feature freeze | Bilal, Runyu |
 | Dec 8 | Final spec, README, member docs and video submitted | Runyu (video), Bilal (README, spec) |
