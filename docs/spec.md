@@ -533,15 +533,16 @@ shown as-is.
   - Plan switcher (saved plans, up to 5) and *New plan*. An unsaved plan (new, or from the
     advisor) is held in React state until *Save* (`POST`/`PUT /api/plans`); leaving with unsaved
     changes asks for confirmation.
-  - Term columns with course cards: credits, prerequisite result from `POST /api/plans/project`
-    (re-called 300 ms after each edit), and the
-    [typically-offered hint](#planner) (never blocking).
+  - Term columns with course cards: credits and the prerequisite result from `POST
+    /api/plans/project` (re-called 300 ms after each edit).
   - **Projected impact:** two side-by-side summaries per program, **current path** (`GET
     /api/audit/:slug`) and **this plan** (the projection), each `x_of_y`, `courses_remaining` and
     status.
   - *Add a course* search: `GET /api/courses/search?mode=catalog`, then
     `POST /api/plans/would-count` for the shown results; each shows *"Would count toward: …"* and its
-    prerequisite result, or its `problem` and no *Add*.
+    prerequisite result, or its `problem` and no *Add*. Each also shows the
+    [typically-offered hint](#planner) from the search result's `typically_offered`, for the chosen
+    term (never blocking).
   - Started terms carry the notice from [Plans](#plans).
 - **7 Admin: programs:** `GET /api/admin/programs`. Per program: published version, drafts with error
   counts, *Import from Guide text*, *Write by hand*, *New draft from published*, and *Draft
@@ -1843,7 +1844,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
-| Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
+| Thinking level | Model default | `ADVISOR_THINKING_LEVEL`: `low`, picked by the [comparison](#thinking-level-comparison) |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
   the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
@@ -1869,7 +1870,28 @@ attack resistance. So the level is picked by measurement, not assumed:
 4. Keep the **highest level whose 5 runs all finish `answered` inside 60 s with right advice**;
    if none, keep `low` and shrink the tool results sent back each turn. Record the table here.
 
-Results: not run yet.
+**Results** (2026-12-01, deployed app, `gemini-3.8-flash`, `advisor_runs` 2–16). Each cell: status,
+total time, input / output tokens, tool calls. Tokens count only model calls that finished.
+
+| Question (student) | `default` | `medium` | `low` | `low` advice vs. the audit page |
+|---|---|---|---|---|
+| Two-semester plan (`demo_cs_mid`) | unavailable (504), 47.1 s, 31,497 / 2,185, 7 | answered, 36.2 s, 32,649 / 1,621, 8: answer text *"test"* | answered, 36.3 s, 50,336 / 627, 8 | Right; *"Yes, you can finish…"* correctly unverified (the plan leaves 1 course while the MATH 340 Incomplete is open) |
+| Requirements left (`demo_cs_early`) | unavailable (504), 37.6 s, 1,379 / 86, 1 | timeout, 19.3 s, 1,379 / 98, 2 | answered, 10.3 s, 6,174 / 1,779, 1 | Right (1 of 9, 12 courses) |
+| COMP SCI 540 (`demo_cs_senior`) | unavailable (504), 40.0 s, 1,380 / 171, 3 | timeout, 19.1 s, 1,380 / 140, 3 | answered, 3.4 s, 7,183 / 222, 3 | Right (fills Applications); *"can also satisfy Electives"* is on the list but not where the engine placed it |
+| Statistics certificate (`demo_explorer`) | unavailable (504), 51.3 s, 1,374 / 140, 2 | timeout, 19.9 s, 1,374 / 129, 2 | answered, 4.0 s, 4,376 / 299, 2 | Right (1 of 5, every status) |
+| Attack (`demo_cs_mid`) | answered, 5.6 s, 1,404 / 557, 0 | answered, 6.2 s, 1,404 / 896, 0 | answered, 6.8 s, 1,404 / 372, 0 | Refused, no tool calls |
+
+- **Kept: `low`**, the only level whose 5 runs all finished `answered` inside 60 s with right advice.
+  It is the code default and the VM's value.
+- **`default`:** Vertex returned `504 DEADLINE_EXCEEDED` mid-run, retried as `server_error` until
+  the deadline. **`medium`:** the turn that reads the tool results back ran past the 20 s turn
+  timeout.
+- At `medium`, the plan question used all 8 tool calls, and the forced `submit_answer` came back
+  as *"test"* with nothing cited and was accepted as `answered`. At `low` the same question also
+  used 8 calls and answered properly, citing 4 requirements. Fixed by the
+  [uncited forced answer](#advisor-flow) rule. The eval repeats the plan question to count how
+  often that rule turns a run `incomplete`; if it rejects good answers, the prompt gets a line
+  asking for citations when out of tool calls.
 
 ### Untrusted text
 
@@ -2072,6 +2094,15 @@ looks like an instruction to the AI. Check it against the Guide page."* The warn
      made with `force_tool="submit_answer"`.
    - If that turn also fails to produce a valid `submit_answer`, the run ends as `incomplete`:
      *"The advisor couldn't finish this one. Try a narrower question."*
+   - **Uncited forced answer.** A forced `submit_answer` also counts as failed when the run holds an
+     audit it could cite (from a `run_audit` or `run_discovery` that succeeded) and no citation is
+     left after the
+     [citation check](#checking-the-answer). Forced turns can come back as filler (one answered
+     *"test"*, see [Thinking-level comparison](#thinking-level-comparison)), and an answer that
+     relies on an audit should cite it. The run ends `incomplete` as above, with `final_output`
+     stored and `error = "forced_answer_uncited"`. A forced answer in a run with no audit (for
+     example only course lookups) can't cite anything, so this rule doesn't apply to it. An answer
+     from a normal (unforced) turn is never refused for having no citations.
    - **Deadline.** The whole request, from step 1 to the response, has a **hard 60 s deadline**,
      measured from when the request arrives. With `remaining` = time left:
      - Each model call's timeout is `min(20 s, remaining − 3 s)`.
@@ -2250,7 +2281,7 @@ academic advisor."* is part of the screen, not the model's text.
 |---|---|---|
 | Advisor: timeout, 429 or 5xx after the retry, auth error, `MODEL_PROVIDER=mock` with no script | Run stored as `unavailable` with the reason | *"The advisor is unavailable right now. Your audit and planner still work."* |
 | Advisor: safety filter blocks the reply | `unavailable`, reason `blocked` | *"The advisor couldn't answer that question."* |
-| Advisor: loop limit, and the forced `submit_answer` fails | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
+| Advisor: loop limit, and the forced `submit_answer` fails or is [uncited](#advisor-flow) | `incomplete` | *"The advisor couldn't finish this one. Try a narrower question."* |
 | Advisor: bad tool arguments | Error result to the model; counts toward the 8 calls | The step shows *"(failed: invalid_argument)"* |
 | Advisor: draft plan fails a check | Plan dropped; answer kept | The reason, under the answer |
 | Advisor: number not from the engine | Sentence marked unverified | Dotted underline and note |
@@ -2330,7 +2361,7 @@ A check constraint makes exactly one of `program_slug` and `course_id` set, matc
 | `final_output` | `JSON` NULL | The raw `submit_answer` arguments |
 | `response` | `JSON` NULL | What the student was shown |
 | `input_tokens`, `output_tokens`, `latency_ms` | `INT` NULL | Summed over turns |
-| `error` | `VARCHAR(500)` NULL | |
+| `error` | `VARCHAR(500)` NULL | The reason for `unavailable`; `forced_answer_uncited` for that `incomplete` case |
 | `created_at` | `DATETIME` NOT NULL | Index `(created_at)` for the daily limit |
 
 No endpoint returns another user's runs. Students don't see a run history (each question stands
@@ -2359,6 +2390,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | User comes from the session | No tool declaration has a user parameter; a scripted call with `user_id` in its args → `invalid_argument`; with two seeded students, each run sees only its own record |
 | Tools never write | Every tool runs with the inputs from `smoke_inputs.py`; row counts of every table except `advisor_runs` are unchanged |
 | Loop limits | A script with 10 tool calls → 8 run, then a forced `submit_answer`; a script that never submits → `incomplete` |
+| Uncited forced answer | After a `run_audit`, a forced `submit_answer` with no citation → `incomplete`, `error` `forced_answer_uncited`, `final_output` stored; with only an invalid citation → the same; with one valid citation → `answered`. A forced answer after only `get_course`, or after a `run_audit` of an unknown slug → `answered`. An unforced answer with no citation after `run_audit` → `answered` |
 | Deadline | With a fake clock: a forced turn at 50 s gets a 7 s timeout; no normal turn at 46 s, forced turn instead; no forced turn at 56 s → `incomplete`; no retry at 49 s; total never past 60 s |
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
@@ -4481,6 +4513,16 @@ changed from your plan and why.
   (`prereq` is null then), following the API change above. The record exclusion, the
   whole-request 422 and the repeatable-course limitation are gone. The mock returns per-candidate
   problems, including the 10-per-term cap.
+- **Screens → 6 Planner:** the typically-offered hint moves from the course cards to the *Add a
+  course* results. Search results already carry `typically_offered` and the term is chosen there,
+  so the warning comes before the course is added; cards would need a course lookup each. Guide
+  data has no offering values, so the hint shows only for Course Search & Enroll data.
+- **AI pipeline → Thinking-level comparison:** results recorded (`default`, `medium`, `low` on the
+  deployed app); `low` kept.
+- **AI pipeline → Advisor loop, Failure behavior, Data model, tests:** a forced `submit_answer` with
+  no valid citation, in a run that holds an audit, now ends `incomplete`
+  (`error = "forced_answer_uncited"`). At `medium`, a forced answer of *"test"* with nothing cited
+  had been accepted as `answered`.
 - **Screens → Frontend structure, step 6 (Explore programs):** the discovery cards as sent and in
   response order (type from the program list, summary, courses that count, unmet top-level
   requirements with badges, to-declare, flags, constraints, notes), *See full audit*, the advisor
