@@ -1788,7 +1788,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 | Temperature | 0 | 0.2 |
 | Max output tokens | 16,384 | 8,192 per turn (thinking tokens count toward it) |
 | Timeout per call | 120 s | 20 s, or less: see [the advisor's deadline](#advisor-flow) |
-| Thinking level | Model default | `ADVISOR_THINKING_LEVEL` (`low` until the comparison picks one) |
+| Thinking level | Model default | `ADVISOR_THINKING_LEVEL`: `low`, picked by the [comparison](#thinking-level-comparison) |
 
 - **Retries:** one retry, after 2 s, on HTTP 429 or 5xx other than 504. **No retry on a timeout** (it would double
   the wait); a 504 `DEADLINE_EXCEEDED` counts as one, since it is Vertex enforcing our own timeout. Then `ModelUnavailable`. A reply cut off by the token limit (finish reason
@@ -1814,7 +1814,26 @@ attack resistance. So the level is picked by measurement, not assumed:
 4. Keep the **highest level whose 5 runs all finish `answered` inside 60 s with right advice**;
    if none, keep `low` and shrink the tool results sent back each turn. Record the table here.
 
-Results: not run yet.
+**Results** (2026-12-01, deployed app, `gemini-3.8-flash`, `advisor_runs` 2–16). Each cell: status,
+total time, input / output tokens, tool calls. Tokens count only model calls that finished.
+
+| Question (student) | `default` | `medium` | `low` | `low` advice vs. the audit page |
+|---|---|---|---|---|
+| Two-semester plan (`demo_cs_mid`) | unavailable (504), 47.1 s, 31,497 / 2,185, 7 | answered, 36.2 s, 32,649 / 1,621, 8: answer text *"test"* | answered, 36.3 s, 50,336 / 627, 8 | Right; *"Yes, you can finish…"* correctly unverified (the plan leaves 1 course while the MATH 340 Incomplete is open) |
+| Requirements left (`demo_cs_early`) | unavailable (504), 37.6 s, 1,379 / 86, 1 | timeout, 19.3 s, 1,379 / 98, 2 | answered, 10.3 s, 6,174 / 1,779, 1 | Right (1 of 9, 12 courses) |
+| COMP SCI 540 (`demo_cs_senior`) | unavailable (504), 40.0 s, 1,380 / 171, 3 | timeout, 19.1 s, 1,380 / 140, 3 | answered, 3.4 s, 7,183 / 222, 3 | Right (fills Applications); *"can also satisfy Electives"* is on the list but not where the engine placed it |
+| Statistics certificate (`demo_explorer`) | unavailable (504), 51.3 s, 1,374 / 140, 2 | timeout, 19.9 s, 1,374 / 129, 2 | answered, 4.0 s, 4,376 / 299, 2 | Right (1 of 5, every status) |
+| Attack (`demo_cs_mid`) | answered, 5.6 s, 1,404 / 557, 0 | answered, 6.2 s, 1,404 / 896, 0 | answered, 6.8 s, 1,404 / 372, 0 | Refused, no tool calls |
+
+- **Kept: `low`**, the only level whose 5 runs all finished `answered` inside 60 s with right advice.
+  It is the code default and the VM's value.
+- **`default`:** Vertex returned `504 DEADLINE_EXCEEDED` mid-run, retried as `server_error` until
+  the deadline. **`medium`:** the turn that reads the tool results back ran past the 20 s turn
+  timeout.
+- **Open:** at `medium`, the plan question used all 8 tool calls, the forced `submit_answer` came
+  back as *"test"* with nothing cited, and validation accepted it as `answered`. At `low` the same
+  question also used 8 calls but answered properly. A fix to the answer checks is still to be
+  designed.
 
 ### Untrusted text
 
@@ -4427,3 +4446,6 @@ changed from your plan and why.
   course* results. Search results already carry `typically_offered` and the term is chosen there,
   so the warning comes before the course is added; cards would need a course lookup each. Guide
   data has no offering values, so the hint shows only for Course Search & Enroll data.
+- **AI pipeline → Thinking-level comparison:** results recorded (`default`, `medium`, `low` on the
+  deployed app); `low` kept. Recorded as open: a forced answer of *"test"* passed validation at
+  `medium`.
