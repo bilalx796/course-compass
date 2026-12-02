@@ -89,6 +89,31 @@ export type PrereqStatus = PrereqResult["result"];
 export type WouldCountIn = Schemas["WouldCountIn"];
 export type WouldCount = Schemas["WouldCount"];
 
+// ---- admin: rules and imports (API → Admin: rules; AI pipeline → Import flow) ------------------
+
+export type AdminProgram = Schemas["AdminProgram"];
+export type VersionSummary = Schemas["VersionSummary"];
+export type VersionDetail = Schemas["VersionDetail"];
+export type ImportRow = Schemas["ImportRow"];
+export type ImportIn = Schemas["ImportIn"];
+export type DraftIn = Schemas["DraftIn"];
+export type BatchStarted = Schemas["BatchStarted"];
+export type ImportStarted = Schemas["ImportStarted"];
+
+/**
+ * The import form's program block (Program rules → Program document format). The API types it as
+ * a plain object (`program_form`), so the fields are written out here.
+ */
+export interface ProgramForm {
+  slug: string;
+  name: string;
+  declared_name: string;
+  type: "major" | "certificate";
+  catalog_year: string;
+  source_url: string;
+  scope_note: string;
+}
+
 /** The error format (API → Conventions); the OpenAPI document doesn't describe it. */
 export interface ErrorBody {
   error: {

@@ -286,6 +286,54 @@ export const MOCK_CERT_AUDIT = {
   flags: ["sharing_disclaimer"],
 } satisfies ProgramAudit;
 
+// ---- step 7a: admin programs and imports (docs/spec.md → Frontend structure → Step 7a → Mocks) ----
+// Mock rule versions, not real program rules.
+
+export interface MockVersion {
+  id: number;
+  kind: "program" | "prereq";
+  program_slug: string | null;
+  course_id: string | null;
+  version: number;
+  status: "draft" | "published" | "superseded" | "discarded";
+  created_at: string;
+  created_from_import_id: number | null;
+  error_count: number;
+  document: Record<string, unknown>;
+  source_text: string;
+}
+
+export const MOCK_ADMIN_PROGRAMS = [
+  { slug: "mock-major", name: "Mock Major (illustrative)", type: "major" as const },
+  { slug: "mock-cert", name: "Mock Certificate (illustrative)", type: "certificate" as const },
+  { slug: "mock-third", name: "Mock Third Program (illustrative)", type: null },
+];
+
+const mockProgramBlock = (slug: string, name: string, type: string, declared: string) => ({
+  slug, name, declared_name: declared, type, catalog_year: "2026-27",
+  source_url: `https://guide.wisc.edu/mock/${slug}/`, scope_note: "Mock program for mock mode.",
+});
+
+export function mockStartingVersions(): MockVersion[] {
+  const at = "2026-11-30T12:00:00";
+  const major = mockProgramBlock("mock-major", "Mock Major (illustrative)", "major", "Computer Sciences major");
+  const cert = mockProgramBlock("mock-cert", "Mock Certificate (illustrative)", "certificate", "Statistics certificate");
+  return [
+    { id: 1, kind: "program", program_slug: "mock-major", course_id: null, version: 1, status: "published", created_at: at,
+      created_from_import_id: null, error_count: 0, document: { schema_version: 1, kind: "program", program: major },
+      source_text: "Mock Guide text for the mock major." },
+    { id: 2, kind: "program", program_slug: "mock-major", course_id: null, version: 2, status: "draft", created_at: "2026-12-01T09:30:00",
+      created_from_import_id: null, error_count: 1, document: { schema_version: 1, kind: "program", program: major },
+      source_text: "Mock Guide text for the mock major, edited." },
+    { id: 3, kind: "program", program_slug: "mock-cert", course_id: null, version: 1, status: "draft", created_at: "2026-12-01T10:00:00",
+      created_from_import_id: null, error_count: 0, document: { schema_version: 1, kind: "program", program: cert },
+      source_text: "Mock Guide text for the mock certificate." },
+  ];
+}
+
+/** The courses a mock prerequisite batch drafts. */
+export const MOCK_BATCH_COURSES = ["mock-100", "mock-120", "mock-400-new"];
+
 // ---- step 6: discovery (docs/spec.md → Frontend structure → Step 6 → Mocks) --------------------
 
 /** B's cards, in the order the engine would send them (X/Y descending). */

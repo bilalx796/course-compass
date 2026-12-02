@@ -238,6 +238,16 @@ fieldset.field legend { margin-bottom: 4px; }
 .hidden-programs summary { cursor: pointer; }
 .hidden-programs ul { margin: 8px 0 0; padding-left: 18px; }
 
+/* ---- Admin programs and imports (step 7a) ------------------------------------------------------- */
+.admin-page { max-width: 1100px; }
+.admin-page .card { margin-bottom: 16px; }
+.admin-programs { list-style: none; margin: 0; padding: 0; }
+.admin-program h2 { font-size: 18px; margin: 0; }
+.draft-list, .batch-list { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+.admin-form { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 16px; }
+.admin-form textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+
 /* ---- Advisor (step 4) -------------------------------------------------------------------------- */
 .advisor-page .card { margin-bottom: 16px; }
 .advisor-page h3 { font-size: 15px; margin: 12px 0 6px; }
