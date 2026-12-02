@@ -151,6 +151,7 @@ class Loop:
     latency_ms: int = 0
     model_id: str | None = None
     tool_count: int = 0  # not counting submit_answer
+    forced: bool = False  # the answer came from the forced submit_answer turn
 
     def remaining(self) -> float:
         return DEADLINE_S - (self.clock() - self.started)
@@ -223,6 +224,7 @@ class Loop:
                 break
         if self.remaining() < MIN_FOR_FORCED_S:
             return None
+        self.forced = True
         return self.handle(self.chat(tools.SUBMIT))
 
 
@@ -347,6 +349,12 @@ def build_answer(ctx: tools.RunContext, final: tools.SubmitArgs, steps: list[str
             "catalog_years": dict(sorted(years.items()))}
 
 
+def uncited_forced(loop: Loop, final: tools.SubmitArgs) -> bool:
+    """A forced answer with no valid citation in a run that holds an audit it could cite
+    (docs/spec.md, AI pipeline → Advisor flow, step 5). Forced turns can come back as filler."""
+    return loop.forced and bool(loop.ctx.audits) and not citations(loop.ctx, final.cited)
+
+
 def _message_response(status: str, message: str, steps: list[str]) -> dict[str, Any]:
     return {"status": status, "sentences": [{"text": message, "verified": True}],
             "citations": [], "plan": None, "plan_dropped_reason": None, "steps": steps,
@@ -371,7 +379,10 @@ def ask(db: Session, user: User, question: str, client: ModelClient, *, today: d
     final, error = None, None
     try:
         final = loop.run()
-        if final is None:
+        if final is None or uncited_forced(loop, final):
+            if final is not None:
+                error = "forced_answer_uncited"
+                log.info("advisor run %s: forced answer with no valid citation", run.id)
             response, status = _message_response("incomplete", INCOMPLETE_MESSAGE,
                                                  loop.steps), "incomplete"
         else:
