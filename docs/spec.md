@@ -533,15 +533,16 @@ shown as-is.
   - Plan switcher (saved plans, up to 5) and *New plan*. An unsaved plan (new, or from the
     advisor) is held in React state until *Save* (`POST`/`PUT /api/plans`); leaving with unsaved
     changes asks for confirmation.
-  - Term columns with course cards: credits, prerequisite result from `POST /api/plans/project`
-    (re-called 300 ms after each edit), and the
-    [typically-offered hint](#planner) (never blocking).
+  - Term columns with course cards: credits and the prerequisite result from `POST
+    /api/plans/project` (re-called 300 ms after each edit).
   - **Projected impact:** two side-by-side summaries per program, **current path** (`GET
     /api/audit/:slug`) and **this plan** (the projection), each `x_of_y`, `courses_remaining` and
     status.
   - *Add a course* search: `GET /api/courses/search?mode=catalog`, then
     `POST /api/plans/would-count` for the shown results; each shows *"Would count toward: …"* and its
-    prerequisite result, or its `problem` and no *Add*.
+    prerequisite result, or its `problem` and no *Add*. Each also shows the
+    [typically-offered hint](#planner) from the search result's `typically_offered`, for the chosen
+    term (never blocking).
   - Started terms carry the notice from [Plans](#plans).
 - **7 Admin: programs:** `GET /api/admin/programs`. Per program: published version, drafts with error
   counts, *Import from Guide text*, *Write by hand*, *New draft from published*, and *Draft
@@ -4422,3 +4423,7 @@ changed from your plan and why.
   search results for a term that already had a course (over the 10-per-term cap), refused every
   candidate. The candidate credits rule (`credits_min`, or 1 when 0) is now written here. API
   tests and Screens (planner *Add a course*) updated to match.
+- **Screens → 6 Planner:** the typically-offered hint moves from the course cards to the *Add a
+  course* results. Search results already carry `typically_offered` and the term is chosen there,
+  so the warning comes before the course is added; cards would need a course lookup each. Guide
+  data has no offering values, so the hint shows only for Course Search & Enroll data.
