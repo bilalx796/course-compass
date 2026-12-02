@@ -101,7 +101,7 @@ as they are.
 
 ## Data model
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built. Owner: Bilal. Reviewer: Runyu.
 
 MySQL 8.4, one database. 11 tables. The first six are specified in their own sections; the last five
 are specified here.
@@ -279,7 +279,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built. Owner: Bilal. Reviewer: Runyu.
 
 ### Conventions
 
@@ -474,7 +474,7 @@ Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, except the rule review page (screen 8, step 7b). Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -553,8 +553,8 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–2 and 3a (API integration) built; later steps designed per screen as they
-start. Owner: Runyu. Reviewer: Bilal.
+**Status:** steps 1–6 and 7a built; step 7b (the rule review page) is pending. Owner: Runyu.
+Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
 error format and pass-through of engine output are in [API → Conventions](#conventions). This
@@ -969,10 +969,9 @@ in [What each screen shows](#what-each-screen-shows).
 imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
 
 **Step 2: sign-in screen and My record.** One MR, built in this order: the sign-in screen first,
-then My record. It uses the API contracts in [Endpoints](#endpoints) unchanged. Three routes it
-calls are in the API table but not yet in the backend: `GET /api/demo-accounts`,
-`GET /api/courses/search` and `GET /api/courses/{course_id}`. Until they exist, step 2 runs on
-mocks (Mocks for step 2, below); it is checked against the real API when they land.
+then My record. It uses the API contracts in [Endpoints](#endpoints) unchanged. It was
+built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-accounts`,
+`GET /api/courses/search` and `GET /api/courses/{course_id}`; all three now exist.
 
 - **Sign-in screen** (`/signin`, screen 1). Two tabs on the one route: *Sign in* (the scaffold's
   form) and *Create account*. The tab is local state, not a navigation, so switching tabs keeps
@@ -1313,8 +1312,8 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
      no DARS line. As B, `mock-cert` has no banner; after B declares `Statistics major` on
      `/record`, it has.
   3. As B, open `/audit`: the picker; `/audit/nope`: *"This program isn't available."*
-  4. *Ask the advisor* on a requirement: `/advisor` with the question in router state (checked
-     from the advisor page once built; until then from `history.state`). *Open planner*: `/planner`
+  4. *Ask the advisor* on a requirement: `/advisor` with the question in router state (it
+     fills the advisor's question box). *Open planner*: `/planner`
      with `{programs: ["mock-major"]}`.
   5. Add a course on `/record`, then open the audit: `GET /api/audit/mock-major` is sent again.
   6. **Retry.** The audit query keeps the global retry policy (Signed-in state → Retries: a
@@ -1751,7 +1750,7 @@ commit first); a Goldfish test only where the spec for it is thin:
 
 ## Roles and access control
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built. Owner: Bilal. Reviewer: Runyu.
 
 ### Roles
 
@@ -1830,7 +1829,7 @@ In `backend/tests/auth/`:
 
 ## AI pipeline
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built; the review screen that approves imported drafts is pending (step 7b). Owner: Bilal. Reviewer: Runyu.
 
 - **What the model does in the main workflow:** two jobs, and neither decides a status.
   1. **Rule import.** It turns pasted Guide text into a draft program document, or a course's
@@ -2616,7 +2615,7 @@ Runyu approves these in the MR for this section.
 
 ## Course data import
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** built. Owner: Bilal. Reviewer: Runyu.
 
 ### What it does and why
 
@@ -3492,7 +3491,8 @@ the app is back to the proposal's position. Runyu, as owner of the planner scree
 
 ## Program rules
 
-**Status:** agreed design, not built yet. Owner: Bilal. Reviewer: Runyu.
+**Status:** format, engine and rules store built; programs 1–4 in [Scope](#scope) are published. Not
+published yet: `math-bs`, `stat-bs` and the prerequisite documents. Owner: Bilal. Reviewer: Runyu.
 
 ### What it is
 
@@ -4484,7 +4484,7 @@ For each must-have feature, a testable statement of "done".
 | Program rules and audit engine | Every test in [Engine tests](#engine-tests) passes in CI, including "Engine shows no model output." `backend/data/rules/programs/` holds documents for the first four programs in the build order, and the "Seeding" test publishes them into a fresh database without errors. The CS BS file gives exactly the expected output for the three fixture students. |
 | Prerequisite checks | The test `test_cs_bs_prereq_coverage` in `backend/tests/rules_store/` passes. It loads the committed `snapshot.json`, seeds `backend/data/rules/`, and asserts that for every course **named** in the CS BS document, `check_prereqs` returns something other than `not_checked`: either a published document or `none_listed`. |
 | Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
-| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. The eval's rule-import cases run against `gemini-3.8-flash` and their results file is committed in `eval/`. |
+| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
 | Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
@@ -4696,3 +4696,5 @@ changed from your plan and why.
 - **AI pipeline → Advisor flow (Deadline), Model and client, Failure behavior, tests:** the advisor
   retries a timed-out model call once when at least 15 s are left. The first full eval run had
   about 29% of questions `unavailable` after one slow call, with time to spare.
+- **Status lines, Screens → Frontend structure (steps 2 and 3b), Acceptance criteria:** updated to
+  what is built. The AI rule import criterion no longer asks for the cut rule-import eval cases.
