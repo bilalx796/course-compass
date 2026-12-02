@@ -657,7 +657,8 @@ for 422, `fields`:
   | `__mock.requests()` | Every request the mock transport received since the page loaded, by name, oldest first, held ones included |
 
 - Each placeholder page has one text field kept in local state, a stand-in for page state such as
-  a half-filled form, so a check can see whether the page was reset.
+  a half-filled form, so a check can see whether the page was reset. Once the student screens were
+  built, the session checks below use the advisor's question box (`/advisor`) for this instead.
 - **No mock code in production.** Every file in `mocks/` (fixtures and the transport) includes the
   marker string `cc-mock-fixture-only` in a value it uses (for example the *mock only* password
   label, or the transport's response header), so the marker is in any bundle that includes them. Check: `npx vite build --mode mock --outDir dist-mock`,
@@ -823,8 +824,8 @@ generation.
   `["me"]` to the returned `Me`. From then on, every response from before is from an older
   generation, so it is stale and can neither sign the new user out nor bring the old user back.
 - **Check: expiry, then a new user** (one tab, `npm run dev:mock`, [mock controls](#frontend-structure)):
-  1. Sign in as `mock_student_a`, open `/discover?x=1#y` (not the home page), type into the
-     placeholder's text field.
+  1. Sign in as `mock_student_a`, open `/advisor?x=1#y` (not the home page), type into the
+     advisor's question box.
   2. Twice: `__mock.hold("GET /api/me"); __mock.sendMe()`. Two 200s with A's `Me` are held.
   3. `__mock.expireSession(); __mock.hold("GET /api/me"); __mock.sendMe()`: a 401 is held.
   4. `__mock.refetchMe()`: a 401 arrives. Expect `/signin`. Note how long `__mock.meHistory()` is
@@ -833,29 +834,29 @@ generation.
   6. `__mock.release("GET /api/me")`: A's first 200 arrives while B's sign-in is in progress.
      Expect: still on `/signin`, `__mock.me()` is `null`, and A's `id` is not in the new
      `__mock.meHistory()` entries (A is not back, not even for a moment).
-  7. `__mock.release("POST /api/auth/signin")`. Expect `/discover?x=1#y` (the remembered page,
-     search and hash included) with B's username and an empty text field.
+  7. `__mock.release("POST /api/auth/signin")`. Expect `/advisor?x=1#y` (the remembered page,
+     search and hash included) with B's username and an empty question box.
   8. `__mock.release()`: A's second 200 and A's 401 arrive after B signed in. Expect: still B on
      the same page (`__mock.me().id` is B's), not sent to `/signin`; `__mock.cache()` holds nothing
      of A's; the new `__mock.meHistory()` entries never contain A's `id`, and after B's first entry
      never `null`.
-  9. Type into the text field as B, then `__mock.refetchMe()` (same user). Expect the text kept and
-     no *Loading…* (a background refetch never hides the page).
+  9. Type into the question box as B, then `__mock.refetchMe()` (same user). Expect the text kept
+     and no *Loading…* (a background refetch never hides the page).
 
   Without the generation check, step 6 would bring A back and step 8 would switch to A, then sign
   B out, so this check fails on a broken build. The app can recover from such a slip within a
   moment (A's page refetches `/api/me`, gets 401 and ends the session again), so judge steps 6 and
   8 by `__mock.meHistory()`, not by what the screen shows afterwards.
-- **Check: account change** (same setup): sign in as `mock_student_a`, open `/discover`, type into
-  the text field, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab and
-  back (or run `__mock.refetchMe()`). Expect B's username on `/discover`, an empty text field, and
-  nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
-  `/admin`, since an admin may not see `/discover`.
+- **Check: account change** (same setup): sign in as `mock_student_a`, open `/advisor`, type into
+  the question box, run `__mock.switchUser("mock_student_b")`, then switch to another browser tab
+  and back (or run `__mock.refetchMe()`). Expect B's username on `/advisor`, an empty question box,
+  and nothing of A's in `__mock.cache()`. Then `__mock.switchUser("mock_admin")` and refetch: expect
+  `/admin`, since an admin may not see `/advisor`.
 - **Check: sign-out** (same setup):
-  1. Sign in as `mock_student_a`, open `/discover?x=1#y`, click *Sign out*. Then sign in as
-     `mock_student_a` again, without a reload. Expect `/record`, not `/discover?x=1#y`: sign-out
+  1. Sign in as `mock_student_a`, open `/advisor?x=1#y`, click *Sign out*. Then sign in as
+     `mock_student_a` again, without a reload. Expect `/record`, not `/advisor?x=1#y`: sign-out
      remembers no page.
-  2. Open `/discover`, type into the text field, run `__mock.hold("POST /api/auth/signout")`,
+  2. Open `/advisor`, type into the question box, run `__mock.hold("POST /api/auth/signout")`,
      click *Sign out*. Expect at once, while the request is held: `/signin`, no username on the
      page, `__mock.me()` is `null`, `__mock.cache()` holds nothing of A's, and the sign-in button
      reads *"Signing out…"* and is disabled.
@@ -899,7 +900,7 @@ account change's "stay on the URL". The pathname is accepted only if all of thes
 3. it matches one of the app's own route patterns, **for that role**, with React Router's
    `matchRoutes`. The patterns are one list per role in `src/routes.ts`, the same lists the router
    is built from (`router.tsx` maps each pattern to its page, and `tsc` fails if one has none), so
-   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/discover`, `/advisor`,
+   the two can't drift. Student: `/record`, `/audit`, `/audit/:slug`, `/advisor`, `/advisor`,
    `/planner`, `/planner/:id`. Admin: `/admin`, `/admin/versions/:id`, `/admin/imports/:id`. `/`,
    `/signin` and the not-found catch-all are never targets.
 
@@ -1334,6 +1335,53 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   published program; everything the page shows (X of Y, courses remaining, flags, and each row's
   label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session,
   and *Source ↗* links to that program's `source_url` from `GET /api/programs`.
+
+**Step 6: Explore programs** (`/discover`, screen 4). One MR, spec and code together. The page
+renders `GET /api/discovery` as sent: which programs appear, their order and every number are the
+engine's ([Discovery](#discovery)).
+
+- **Data:** `["discovery"]` (`GET /api/discovery`; already invalidated by record writes and
+  declared-program saves, Step 2) and `["programs"]` (Step 3b) for each card's type. If
+  `["programs"]` fails, the cards still show, without the type.
+- **Intro:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
+  declared programs are on the Degree audit page."*
+- **One card per `cards` entry, in response order:**
+  - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized), `name`,
+    *"Catalog year <catalog_year>"*;
+  - *"X of Y requirements satisfied or in progress — About N courses remaining"* ("course" when 1);
+  - **Already counts:** every `assigned` course across `requirements`, once per course and term,
+    in the order met: *✓* (completed) or *◔* (in progress), `code` and the term name;
+  - **Still missing:** each top-level requirement (`parent` null) whose status isn't `satisfied`
+    or `in_progress`: its `label` and `StatusBadge`. Course-level detail is on the audit page
+    (*See full audit*);
+  - *"To declare:"* and the `to_declare_status` badge, when not null;
+  - the flag lines, as on the audit page (Step 3b);
+  - constraints (`label`, badge) and notes (`text`, badge), compact;
+  - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
+    <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
+    [slug]}`: an unsaved plan with the program selected; nothing is saved).
+- **No cards:** *"No programs reach 60% of their requirements yet."*
+- **Hidden:** when `hidden` isn't empty, *"N program(s) hidden because you are not eligible to
+  declare them"*, which expands to one line per entry: `name` *—* the `because` names as sent,
+  joined by *", "*.
+- Not built: the mock-up's threshold and type filters, its below-60% list and its match labels
+  (none of them is API output).
+- **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
+  *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
+  remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
+- **Check: explore** (`npm run dev:mock`, fresh tab per part):
+  1. As B: both cards in response order, each with its type, catalog year, summary (both
+     wordings), courses that count, still-missing rows with badges, to-declare, flags,
+     constraints and notes; no hidden line.
+  2. *Ask the advisor*: `/advisor` with *"Why is Mock Major (illustrative) a match?"* in the box,
+     no ask sent. *Add to what-if*: `/planner`, a new unsaved plan with `mock-major` checked, no
+     `POST /api/plans`. *See full audit*: `/audit/mock-major`.
+  3. As A: the empty line and *"1 program hidden …"*, expanding to the name and *Statistics major*.
+  4. `__mock.failNext("GET /api/programs", "network")` four times: the cards without types.
+     `failNext("GET /api/discovery", "network")` four times: the error and *Retry*.
+- **Check: real API** (`docker compose up`): for each demo student, the page equals `GET
+  /api/discovery` from the same session: cards in order, X/Y, courses remaining, courses that
+  count, still-missing labels and statuses, and the hidden lines.
 
 **Step 4: Advisor** (`/advisor`, screen 5). One MR, spec and code together. Everything the
 answer shows comes from the [advisor response](#checking-the-answer); the screen writes no
@@ -4433,3 +4481,11 @@ changed from your plan and why.
   (`prereq` is null then), following the API change above. The record exclusion, the
   whole-request 422 and the repeatable-course limitation are gone. The mock returns per-candidate
   problems, including the 10-per-term cap.
+- **Screens → Frontend structure, step 6 (Explore programs):** the discovery cards as sent and in
+  response order (type from the program list, summary, courses that count, unmet top-level
+  requirements with badges, to-declare, flags, constraints, notes), *See full audit*, the advisor
+  and planner hand-offs, the hidden list, mocks and checks. The mock-up's filters, below-60% list
+  and match labels are not built.
+- **Screens → Frontend structure, session checks:** the expiry, account-change and sign-out checks
+  type into the advisor's question box on `/advisor` instead of the placeholder text field on
+  `/discover`, which Explore (step 6) replaces.
