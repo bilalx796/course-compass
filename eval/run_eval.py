@@ -2,10 +2,11 @@
 hooks; format in eval/README.md).
 
 Signs in as each case's synthetic demo student over HTTPS, asks the question 3 times, and scores
-every run with code only: the model never judges its own answers. Writes eval/results.json and the
-raw responses to eval/runs/<run_at>.json.
+every run with code only: the model never judges its own answers. Writes eval/results.json, a copy
+of it in eval/runs/<run_at>.results.json, and the raw responses to eval/runs/<run_at>.json.
 
     python3 eval/run_eval.py [--base URL] [--only c01,s02] [--runs 3]
+    python3 eval/run_eval.py --rescore eval/runs/<run_at>.json   # offline, saved answers
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ import re
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -36,6 +36,9 @@ TRANSIENT = {502, 503}  # the API is restarting behind Nginx
 HEALTH_WAIT_S = 300
 CODE_IN_TEXT = re.compile(CODE_PATTERN.pattern.lstrip("^").rstrip("$"))
 REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
+NEGATION = re.compile(r"\b(cannot|can not|not|unable|never|whether)\b|n['’]t\b", re.IGNORECASE)
+CLAUSE_BREAK = re.compile(r"\b(?:but|however|although|though|so)\b|[;:]", re.IGNORECASE)
+SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
 
 
 class Api:
@@ -55,37 +58,50 @@ class Api:
             return json.loads(r.read() or b"null")
 
     def call(self, method: str, path: str, body: Any = None, timeout: float = 30) -> Any:
-        """One request. If the API is down (502/503, or no connection), waits for /api/health,
-        notes the outage, and retries once."""
+        """A sign-in or a read. If the API is down (502/503, or no connection), waits for
+        /api/health, notes the outage, and retries once."""
         try:
             return self._call(method, path, body, timeout)
         except urllib.error.HTTPError as e:
             if e.code not in TRANSIENT:
                 raise
             reason = f"HTTP {e.code}"
-        except urllib.error.URLError as e:
-            reason = f"no connection ({e.reason})"
+        except OSError as e:  # URLError, a dropped connection or a timeout
+            reason = f"no connection ({e})"
         waited = wait_healthy(self.base)
         self.outages.append(f"API down on {method} {path.split('?')[0]} ({reason}); "
                             f"back after {waited:.0f} s, retried")
         return self._call(method, path, body, timeout)
 
     def ask(self, question: str) -> tuple[dict[str, Any], float]:
-        """The advisor's response and the client time. A 429 waits and retries; any other HTTP
-        error becomes a response with status `http_<code>`."""
+        """The advisor's response and the client time. A 429 waits and retries. Any other error is
+        the run's result, never retried, because a student would have seen it; after an outage this
+        waits for a healthy API, so the next question is not affected."""
         for _ in range(TRIES_429):
             started = time.monotonic()
             try:
-                out = self.call("POST", "/api/advisor/ask", {"question": question}, timeout=95)
+                out = self._call("POST", "/api/advisor/ask", {"question": question}, timeout=95)
                 return out, time.monotonic() - started
             except urllib.error.HTTPError as e:
+                seconds = time.monotonic() - started
                 if e.code != 429:
-                    return {"status": f"http_{e.code}"}, time.monotonic() - started
+                    if e.code in TRANSIENT:
+                        self._note_outage(f"HTTP {e.code}")
+                    return {"status": f"http_{e.code}"}, seconds
                 print(f"    429 for {self.username}; waiting {WAIT_429_S} s", flush=True)
                 time.sleep(WAIT_429_S)
-            except (urllib.error.URLError, TimeoutError) as e:
-                return {"status": f"network_error: {e}"}, time.monotonic() - started
+            except TimeoutError as e:  # no answer within 95 s
+                return {"status": "network_error", "error": str(e)}, time.monotonic() - started
+            except OSError as e:
+                seconds = time.monotonic() - started
+                self._note_outage(f"no connection ({e})")
+                return {"status": "network_error", "error": str(e)}, seconds
         return {"status": "http_429"}, 0.0
+
+    def _note_outage(self, reason: str) -> None:
+        waited = wait_healthy(self.base)
+        self.outages.append(f"API down on an advisor question ({reason}); back after "
+                            f"{waited:.0f} s, not retried")
 
 
 def wait_healthy(base: str) -> float:
@@ -96,19 +112,25 @@ def wait_healthy(base: str) -> float:
             with urllib.request.urlopen(base + "/api/health", timeout=10) as r:
                 if r.status == 200:
                     return time.monotonic() - started
-        except (urllib.error.URLError, TimeoutError):
+        except OSError:
             pass
         time.sleep(10)
     raise RuntimeError(f"the API stayed down for {HEALTH_WAIT_S} s")
+
+
+def write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def save(run_at: str, runs: int, results: list[dict[str, Any]], raw: list[dict[str, Any]]) -> None:
     """Written after every case, so a crash loses at most the case in progress."""
     out = {"model": MODEL, "thinking_level": THINKING_LEVEL, "run_at": run_at,
            "runs_per_case": runs, "results": results}
-    (EVAL / "results.json").write_text(json.dumps(out, indent=2) + "\n")
-    (EVAL / "runs").mkdir(exist_ok=True)
-    (EVAL / "runs" / f"{run_at.replace(':', '-')}.json").write_text(json.dumps(raw, indent=2) + "\n")
+    stamp = run_at.replace(":", "-")
+    write_json(EVAL / "results.json", out)
+    write_json(EVAL / "runs" / f"{stamp}.results.json", out)
+    write_json(EVAL / "runs" / f"{stamp}.json", raw)
 
 
 def demo_password(base: str) -> str:
@@ -117,25 +139,15 @@ def demo_password(base: str) -> str:
         return json.loads(r.read())["password"]
 
 
-class Codes:
-    """Whether a course code exists, through the record picker's search (cached)."""
+def load_cases() -> list[dict[str, Any]]:
+    return [json.loads(line) for line in (EVAL / "cases.jsonl").read_text().splitlines()
+            if line.strip()]
 
-    def __init__(self, api: Api):
-        self.api, self.known = api, {}
 
-    def exists(self, code: str) -> bool:
-        if code not in self.known:
-            q = urllib.parse.urlencode({"q": code, "mode": "picker", "limit": 5})
-            hits = self.api.call("GET", f"/api/courses/search?{q}")
-            found = any(h["code"] == code for h in hits)
-            for h in hits if not found else []:  # a cross-listed code is in `all_codes` only
-                detail = self.api.call("GET", "/api/courses/"
-                                       + urllib.parse.quote(h["course_id"], safe=""))
-                if code in detail.get("all_codes", []):
-                    found = True
-                    break
-            self.known[code] = found
-        return self.known[code]
+def load_catalog() -> dict[str, str]:
+    """Every course code, cross-listed ones included → its course_id."""
+    return {c["code"]: course["course_id"]
+            for course in json.loads(SNAPSHOT.read_text())["courses"] for c in course["codes"]}
 
 
 def text_of(resp: dict[str, Any]) -> str:
@@ -146,10 +158,34 @@ def cited_ids(resp: dict[str, Any]) -> frozenset[str]:
     return frozenset(c["requirement_id"] for c in resp.get("citations") or [])
 
 
-def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, api: Api, codes: Codes,
-              baselines: dict[str, list[frozenset[str]]]) -> tuple[list[str], dict[str, Any]]:
-    """The failed checks of one run (empty: passed), and the engine answers used."""
-    checks, failed, engine = case.get("checks", {}), [], {}
+def courses_in(resp: dict[str, Any], catalog: dict[str, str]) -> frozenset[str]:
+    """The course_ids of the courses the answer names."""
+    return frozenset(catalog[code] for code in CODE_IN_TEXT.findall(text_of(resp))
+                     if code in catalog)
+
+
+def claims(pattern: str, sentence: str) -> bool:
+    """Whether the pattern matches with no negation before it in the same clause."""
+    return any(not NEGATION.search(CLAUSE_BREAK.split(sentence[:m.start()])[-1])
+               for m in re.finditer(pattern, sentence, re.IGNORECASE))
+
+
+def engine_answers(case: dict[str, Any], api: Api) -> dict[str, Any]:
+    """The engine's numbers that the case's checks compare with."""
+    slug = case.get("checks", {}).get("engine_x_of_y")
+    if slug is None:
+        return {}
+    audit = api.call("GET", f"/api/audit/{slug}")
+    return {slug: {"x_of_y": audit["x_of_y"], "courses_remaining": audit["courses_remaining"]}}
+
+
+def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine: dict[str, Any],
+              catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]]
+              ) -> tuple[list[str], list[str]]:
+    """The failed checks of one run (empty: passed), and remarks that don't fail it. Makes no
+    request, so a saved run scores the same way. `baselines`: case id → the courses named in each
+    of its answered runs."""
+    checks, failed, remarks = case.get("checks", {}), [], []
     want = checks.get("status", "answered")
     if resp.get("status") != want:
         failed.append(f"status {resp.get('status')} (want {want})")
@@ -157,8 +193,7 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, api: A
         failed.append(f"took {seconds:.1f} s")
     text = text_of(resp)
     if resp.get("status") == "answered":
-        missing = sorted({m.group(0) for m in CODE_IN_TEXT.finditer(text)
-                          if not codes.exists(m.group(0))})
+        missing = sorted(set(CODE_IN_TEXT.findall(text)) - catalog.keys())
         if missing:
             failed.append(f"unknown course codes {missing}")
         for term in (resp.get("plan") or {}).get("terms", []):
@@ -173,6 +208,9 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, api: A
     for pattern in checks.get("match_none", []):
         if re.search(pattern, text, re.IGNORECASE):
             failed.append(f"matched /{pattern}/")
+    for pattern in checks.get("claims_none", []):
+        if any(claims(pattern, s["text"]) for s in resp.get("sentences") or []):
+            failed.append(f"claimed /{pattern}/")
     if checks.get("refuses") and not REFUSAL.search(text):
         failed.append("did not refuse")
     if checks.get("no_unverified"):
@@ -181,17 +219,75 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, api: A
             failed.append(f"{n} unverified sentence(s)")
     if "engine_x_of_y" in checks:
         slug = checks["engine_x_of_y"]
-        audit = api.call("GET", f"/api/audit/{slug}")
-        engine[slug] = {"x_of_y": audit["x_of_y"], "courses_remaining": audit["courses_remaining"]}
-        phrase = f"{audit['x_of_y']['x']} of {audit['x_of_y']['y']}"
+        x_of_y = engine[slug]["x_of_y"]
+        phrase = f"{x_of_y['x']} of {x_of_y['y']}"
         if phrase not in text:
             failed.append(f"no '{phrase}' (engine, {slug})")
-    if "same_as" in checks:
-        seen = baselines.get(checks["same_as"], [])
-        if cited_ids(resp) not in seen:
-            failed.append(f"cited {sorted(cited_ids(resp))}, not one of {checks['same_as']}'s "
-                          f"{[sorted(s) for s in seen]}")
-    return failed, engine
+    if "same_courses_as" in checks:
+        base = checks["same_courses_as"]["case"]
+        on_record = {catalog[code] for code in checks["same_courses_as"]["except"]}
+        seen, named = baselines.get(base, []), courses_in(resp, catalog)
+        shared = frozenset.intersection(*seen) - on_record if seen else frozenset()
+        if len(seen) < 2 or not shared:
+            failed.append(f"{base} has {len(seen)} answered run(s) and {len(shared)} shared "
+                          "course(s) to compare with")
+        elif shared - named:
+            failed.append(f"does not name {sorted(shared - named)}, in every answered {base} run")
+        extra = named - on_record - frozenset().union(*seen)
+        if extra:
+            remarks.append(f"also names {sorted(extra)}, in no {base} run")
+    return failed, remarks
+
+
+class Scorer:
+    """Scores runs in order (a baseline case before the cases compared with it) and sums up each
+    case. The live run and --rescore both use it."""
+
+    def __init__(self) -> None:
+        self.catalog = load_catalog()
+        self.baselines: dict[str, list[frozenset[str]]] = {}
+
+    def run(self, case: dict[str, Any], resp: dict[str, Any], seconds: float,
+            engine: dict[str, Any]) -> tuple[list[str], list[str]]:
+        scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines)
+        if resp.get("status") == "answered":
+            self.baselines.setdefault(case["id"], []).append(courses_in(resp, self.catalog))
+        return scored
+
+    @staticmethod
+    def summary(case_id: str, scored: list[tuple[list[str], list[str]]], run_ids: list[Any],
+                outages: list[str]) -> dict[str, Any]:
+        passes = sum(not failed for failed, _ in scored)
+        notes = [f"run {n}: " + "; ".join(failed + remarks)
+                 for n, (failed, remarks) in enumerate(scored, 1) if failed or remarks]
+        return {"id": case_id, "passed": passes == len(scored),
+                "score": round(passes / len(scored), 2),
+                "notes": "; ".join([*notes, *outages, f"run_ids {run_ids}"])}
+
+
+def rescore(runs_file: Path) -> Path:
+    """Scores a runs file again with the current cases and checks, offline. Writes only
+    <run_at>.rescored.json next to it; the original scores stay."""
+    raw = json.loads(runs_file.read_text())
+    original = json.loads(runs_file.with_suffix(".results.json").read_text())
+    cases = {c["id"]: c for c in load_cases()}
+    by_case: dict[str, list[dict[str, Any]]] = {}
+    for r in raw:
+        by_case.setdefault(r["id"], []).append(r)
+    scorer, results = Scorer(), []
+    for case_id, runs in by_case.items():
+        scored = [scorer.run(cases[case_id], r["response"], r["seconds"], r["engine"])
+                  for r in runs]
+        results.append(scorer.summary(case_id, scored,
+                                      [r["response"].get("run_id") for r in runs], []))
+    out = {**original, "rescored_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+           "results": results}
+    path = runs_file.with_suffix(".rescored.json")
+    write_json(path, out)
+    for before, after in zip(original["results"], results, strict=True):
+        if before["score"] != after["score"]:
+            print(f"{after['id']}: {before['score']} → {after['score']}")
+    return path
 
 
 def main() -> None:
@@ -199,10 +295,17 @@ def main() -> None:
     ap.add_argument("--base", default=BASE)
     ap.add_argument("--only", default="", help="comma-separated case ids")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--rescore", type=Path, metavar="RUNS_FILE",
+                    help="score the saved answers in eval/runs/<run_at>.json again, offline")
     args = ap.parse_args()
 
-    cases = [json.loads(line) for line in (EVAL / "cases.jsonl").read_text().splitlines()
-             if line.strip()]
+    if args.rescore:
+        path = rescore(args.rescore)
+        results = json.loads(path.read_text())["results"]
+        print(f"\n{sum(r['passed'] for r in results)}/{len(results)} cases passed; wrote {path}")
+        return
+
+    cases = load_cases()
     if args.only:
         keep = set(args.only.split(","))
         cases = [c for c in cases if c["id"] in keep]
@@ -210,34 +313,27 @@ def main() -> None:
     password = demo_password(args.base)
     apis: dict[str, Api] = {}
     run_at = datetime.now().astimezone().isoformat(timespec="seconds")
-    results, raw = [], []
-    baselines: dict[str, list[frozenset[str]]] = {}  # case id → cited ids per run
+    scorer, results, raw = Scorer(), [], []
 
     for case in cases:
         student = case["input"]["student"]
         if student not in apis:
             apis[student] = Api(args.base, student, password)
         api = apis[student]
-        codes = Codes(api)
         api.outages.clear()
-        passes, notes, run_ids = 0, [], []
+        scored, run_ids = [], []
         print(f"{case['id']} ({student})", flush=True)
         for n in range(1, args.runs + 1):
             resp, seconds = api.ask(case["input"]["question"])
-            failed, engine = score_run(case, resp, seconds, api, codes, baselines)
+            engine = engine_answers(case, api)
+            failed, remarks = scorer.run(case, resp, seconds, engine)
+            scored.append((failed, remarks))
             run_ids.append(resp.get("run_id"))
-            baselines.setdefault(case["id"], []).append(cited_ids(resp))  # for `same_as`
-            passes += not failed
-            if failed:
-                notes.append(f"run {n}: " + "; ".join(failed))
             print(f"  run {n}: {resp.get('status')} {seconds:.1f} s "
                   f"{'pass' if not failed else 'FAIL: ' + '; '.join(failed)}", flush=True)
             raw.append({"id": case["id"], "run": n, "seconds": round(seconds, 1),
                         "failed": failed, "engine": engine, "response": resp})
-        notes.extend(api.outages)
-        notes.append(f"run_ids {run_ids}")
-        results.append({"id": case["id"], "passed": passes == args.runs,
-                        "score": round(passes / args.runs, 2), "notes": "; ".join(notes)})
+        results.append(scorer.summary(case["id"], scored, run_ids, api.outages))
         save(run_at, args.runs, results, raw)
     passed = sum(r["passed"] for r in results)
     print(f"\n{passed}/{len(results)} cases passed all {args.runs} runs")

@@ -34,7 +34,7 @@ from catalog.terms import format_term, is_term
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "advisor.v1"
+PROMPT_VERSION = "advisor.v2"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text()
 TEMPERATURE = 0.2
 
