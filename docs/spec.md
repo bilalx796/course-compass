@@ -1216,9 +1216,10 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   program, or a 404).
 - **Header:** the program `name`, *"Catalog year <catalog_year>"*, a switcher (a select of the
   `["programs"]` names; choosing one navigates to its `/audit/<slug>`, a normal push), *Open
-  planner*, and *See nearby programs →* (a link to `/discover`). **Pending Bilal:** a *Source* link
-  to the Guide page, once `GET /api/programs` returns the published program's `source_url`; until
-  then no link is shown.
+  planner*, and *See nearby programs →* (a link to `/discover`). Beside the catalog year, *Source
+  ↗*: the current program's `source_url` from `["programs"]`, opened in a new tab (`rel="noopener
+  noreferrer"`), and shown only when it starts with `https://`. While the list loads or after it
+  failed, no link (the switcher's error already says why).
 - **Ineligible:** when `eligible` is false, a banner above the summary: *"Not available with your
   declared program: <ineligible_because, joined with ", ">."* The audit still shows below it.
 - **Summary:** *"<x> of <y> requirements satisfied or in progress"* (the engine counts both in X,
@@ -1259,12 +1260,12 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   program names (Step 2) give their slugs: `Computer Sciences major` → `mock-major` (replacing
   step 2's `cs-bs`) and `Statistics certificate` → `mock-cert`; every other name stays `null`.
 
-  `GET /api/programs` returns, in this order:
+  `GET /api/programs` returns, in this order (the `source_url`s are placeholders, not Guide pages):
 
-  | `slug` | `name` | `type` | `catalog_year` | `declared_name` |
-  |---|---|---|---|---|
-  | `mock-major` | *Mock Major (illustrative)* | `major` | `2026-27` | `Computer Sciences major` |
-  | `mock-cert` | *Mock Certificate (illustrative)* | `certificate` | `2026-27` | `Statistics certificate` |
+  | `slug` | `name` | `type` | `catalog_year` | `declared_name` | `source_url` |
+  |---|---|---|---|---|---|
+  | `mock-major` | *Mock Major (illustrative)* | `major` | `2026-27` | `Computer Sciences major` | `https://example.com/mock-major` |
+  | `mock-cert` | *Mock Certificate (illustrative)* | `certificate` | `2026-27` | `Statistics certificate` | `https://example.com/mock-cert` |
 
   - **Starting declarations** (each mock user, when the mock's stored state is first created):
     `mock_student_a` declares `["Computer Sciences major", "Statistics major"]`, in that order, so
@@ -1284,7 +1285,8 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   1. As A, open `/audit`: replaced by `/audit/mock-major` (*Back* doesn't return to `/audit`).
      Every value above is on the page as in the fixture: X of Y, courses remaining, flag lines,
      each row's badge, indent, assigned courses with term names, `missing`, the *rule unclear* tag,
-     constraints, notes and *To declare this program*.
+     constraints, notes and *To declare this program*; *Source ↗* links to
+     `https://example.com/mock-major` in a new tab.
   2. Switch to `mock-cert`: the ineligible banner naming *Statistics major*, the sharing line, and
      no DARS line. As B, `mock-cert` has no banner; after B declares `Statistics major` on
      `/record`, it has.
@@ -1310,7 +1312,8 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
      picker, but the error and *Retry*; click it: replaced by `/audit/mock-major`.
 - **Check: real API** (`docker compose up`): for each demo student, open `/audit` and each
   published program; everything the page shows (X of Y, courses remaining, flags, and each row's
-  label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session.
+  label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session,
+  and *Source ↗* links to that program's `source_url` from `GET /api/programs`.
 
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
@@ -4148,6 +4151,6 @@ changed from your plan and why.
   check fails the first request and all three automatic retries before *Retry*. While building: a
   failed program list shows a local error with *Retry* in the switcher's or picker's place and
   never hides a loaded audit; a failed program-names request on bare `/audit` shows a retryable
-  error, not the picker. Pending with
-  Bilal: the published program's `source_url` in `GET /api/programs` (for the *Source* link).
+  error, not the picker. After `GET /api/programs` gained `source_url` (Bilal): the header's *Source
+  ↗* link, shown only for an `https://` URL.
   Build order: one MR per screen; after audit come Advisor, Planner, then Explore.
