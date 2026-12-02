@@ -159,18 +159,19 @@ def project(body: ProjectIn, user: CurrentUser, db: Db, today: Today):
 @router.post("/api/plans/would-count", response_model=None, responses=ok(WouldCount))
 def would_count(body: WouldCountIn, user: CurrentUser, db: Db, today: Today):
     entries = _planned(body.entries)
+    # Only the plan's own problems refuse the request; each candidate is checked on its own.
+    fields = student.plan_problems(db, user.id, body.programs, entries, today, allow_started=True)
+    if fields:
+        return _invalid(fields)
     candidates = []
     for c in body.candidates:
         course = db.get(Course, c.course_id)
         credits = float(course.credits_min) if course and course.credits_min > 0 else 1.0
         candidates.append(PlannedCourse(course_id=c.course_id, term=c.term, credits=credits))
-    fields = student.plan_problems(db, user.id, body.programs, [*entries, *candidates], today,
-                                   allow_started=True)
-    if fields:
-        return _invalid(fields)
-    result = student.would_count(db, user, body.programs, entries, candidates)
-    return JSONResponse({"results": [{**r, "prereq": _engine(r["prereq"])}
-                                     for r in result["results"]]})
+    result = student.would_count(db, user, body.programs, entries, candidates, today)
+    return JSONResponse({"results": [
+        {**r, "prereq": None if r["prereq"] is None else _engine(r["prereq"])}
+        for r in result["results"]]})
 
 
 @router.get("/api/plans/{plan_id}", response_model=PlanOut)
