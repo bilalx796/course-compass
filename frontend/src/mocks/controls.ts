@@ -6,7 +6,9 @@ import type { Me, Role } from "../api/types";
 import { cachedMe, handleSessionError, ME_KEY, queryClient } from "../auth/session";
 import { targetFor, type TargetLocation } from "../routes";
 import { MOCK_MARKER } from "./fixtures";
+import type { AdvisorVariant } from "./fixtures";
 import {
+  advisorNext,
   expireSession,
   failNext,
   hold,
@@ -31,6 +33,7 @@ export interface MockControls {
   failNext: (name: string, failure: Failure) => void;
   lastHeaders: (name: string) => Record<string, string> | null;
   targetFor: (role: Role, location: TargetLocation) => string;
+  advisorNext: (variant: AdvisorVariant) => void;
 }
 
 declare global {
@@ -78,6 +81,7 @@ export function installControls(): void {
     failNext,
     lastHeaders,
     targetFor,
+    advisorNext,
   };
   console.info(`${MOCK_MARKER}: mock mode. Session checks: window.__mock`);
 }

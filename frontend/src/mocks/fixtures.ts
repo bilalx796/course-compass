@@ -2,6 +2,7 @@
 // (docs/spec.md → Frontend structure → Types, Dev server and mock mode).
 
 import type {
+  AdvisorAnswer,
   CourseDetail,
   CourseSearchResult,
   DemoAccounts,
@@ -283,3 +284,83 @@ export const MOCK_CERT_AUDIT = {
   courses_remaining: 1,
   flags: ["sharing_disclaimer"],
 } satisfies ProgramAudit;
+
+// ---- step 4: advisor answers (docs/spec.md → Frontend structure → Step 4 → Mocks) --------------
+// Hand-written mock answers, picked with __mock.advisorNext. Not model output and not UW rules.
+
+export type AdvisorVariant = "answered" | "dropped" | "html" | "incomplete" | "unavailable";
+
+const DISCLAIMED = { citations: [], plan: null, plan_dropped_reason: null, steps: [], catalog_years: {} };
+
+export function mockAdvisorAnswer(variant: AdvisorVariant, runId: number): AdvisorAnswer {
+  if (variant === "unavailable") {
+    return {
+      run_id: runId,
+      status: "unavailable",
+      sentences: [{ text: "The advisor is unavailable right now. Your audit and planner still work.", verified: true }],
+      ...DISCLAIMED,
+    };
+  }
+  if (variant === "incomplete") {
+    return {
+      run_id: runId,
+      status: "incomplete",
+      sentences: [{ text: "The advisor couldn't finish this one. Try a narrower question.", verified: true }],
+      ...DISCLAIMED,
+    };
+  }
+  const answered: AdvisorAnswer = {
+    run_id: runId,
+    status: "answered",
+    sentences: [
+      { text: "Mock answer: you have 2 of 5 Mock Major requirements satisfied or in progress.", verified: true },
+      { text: "Mock answer: taking MOCK 305 next would leave about 7 courses.", verified: false },
+      { text: "Mock answer: the draft plan below adds the Mock Certificate.", verified: true },
+    ],
+    citations: [
+      { program_slug: "mock-major", program_name: "Mock Major (illustrative)", requirement_id: "capstone", label: "Mock capstone", status: "not_yet" },
+      {
+        program_slug: "mock-cert", program_name: "Mock Certificate (illustrative)", requirement_id: "cert_course",
+        label: "Mock certificate course (projected, with the draft plan)", status: "in_progress",
+      },
+    ],
+    plan: {
+      terms: [
+        {
+          term: "1274", term_name: "Spring 2027",
+          courses: [
+            { course_id: "mock-305", code: "MOCK 305", credits: 3, prereq: "met", prereq_note: "", warning: false },
+            { course_id: "mock-400-new", code: "MOCK 400", credits: 4, prereq: "not_met", prereq_note: "", warning: true },
+          ],
+        },
+        {
+          term: "1282", term_name: "Fall 2027",
+          courses: [{ course_id: "mock-120", code: "MOCK 120", credits: 4, prereq: "needs_review", prereq_note: "(alternatives such as graduate standing are not checked)", warning: true }],
+        },
+      ],
+      programs: [
+        { slug: "mock-major", name: "Mock Major (illustrative)", x: 3, y: 5, courses_remaining: 2, status: "not_yet" },
+        { slug: "mock-cert", name: "Mock Certificate (illustrative)", x: 1, y: 1, courses_remaining: 0, status: "in_progress" },
+      ],
+      draft_programs: ["mock-cert"],
+      credits_by_term: { "1274": 7, "1282": 4 },
+    },
+    plan_dropped_reason: null,
+    steps: ["Read your record", "Audited Mock Major (illustrative)", "Simulated a 2-term plan"],
+    catalog_years: { "mock-major": "2026-27", "mock-cert": "2026-27" },
+  };
+  if (variant === "dropped") {
+    return {
+      ...answered,
+      plan: null,
+      plan_dropped_reason: "The draft plan was removed because it failed our checks: MOCK 999 isn't in the catalog.",
+    };
+  }
+  if (variant === "html") {
+    return {
+      ...answered,
+      sentences: [{ text: 'Mock answer with markup: <b>bold</b> & <a href="x">link</a>', verified: true }],
+    };
+  }
+  return answered;
+}

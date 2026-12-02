@@ -227,3 +227,24 @@ fieldset.field legend { margin-bottom: 4px; }
 .req-missing { color: var(--muted); }
 .req-row .btn.small { margin-top: 6px; padding: 3px 8px; font-size: 13px; }
 .picker-list { margin: 0; padding-left: 18px; }
+
+/* ---- Advisor (step 4) -------------------------------------------------------------------------- */
+.advisor-page .card { margin-bottom: 16px; }
+.advisor-page h3 { font-size: 15px; margin: 12px 0 6px; }
+.ask-form textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+.ask-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.btn.example { font-size: 13px; color: var(--gray); }
+.answer-question { font-style: italic; }
+.answer-text { font-size: 16px; line-height: 1.6; }
+.sentence.unverified { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.sources ul, .plan-programs, .steps ul { margin: 0; padding-left: 18px; }
+.plan-card { background: var(--gray-soft); box-shadow: none; }
+.plan-terms { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
+.plan-term { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 200px; }
+.plan-term h4 { margin: 0 0 6px; font-size: 14px; }
+.plan-term ul { list-style: none; margin: 0 0 6px; padding: 0; font-size: 14px; }
+.prereq-warning { color: var(--amber); font-size: 13px; }
+.plan-programs { margin-bottom: 12px; font-size: 14px; }
+.steps { margin-top: 12px; }
+.steps summary { cursor: pointer; font-weight: 600; }
+.disclaimer { margin-top: 12px; font-size: 13px; }

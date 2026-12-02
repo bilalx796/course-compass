@@ -66,6 +66,13 @@ export type NodeResult = Schemas["NodeResult"];
 export type AuditStatus = ProgramAudit["status"];
 export type AuditFlag = ProgramAudit["flags"][number];
 
+// ---- advisor (AI pipeline → Checking the answer) ----------------------------------------------
+
+/** POST /api/advisor/ask: 200 for answered, incomplete and unavailable alike. */
+export type AdvisorAnswer = Schemas["AdvisorAnswer"];
+export type AdvisorPlan = Schemas["PlanCard"];
+export type AdvisorCitation = Schemas["AdvisorCitation"];
+
 /** The error format (API → Conventions); the OpenAPI document doesn't describe it. */
 export interface ErrorBody {
   error: {
