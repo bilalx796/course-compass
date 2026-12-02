@@ -108,3 +108,33 @@ def test_rescore_leaves_the_original_files_alone(tmp_path):
     out = json.loads(run_eval.rescore(runs).read_text())
     assert (runs.read_text(), original.read_text()) == before
     assert out["run_at"] == "t" and "rescored_at" in out and out["results"][0]["passed"]
+
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "file://localhost/etc/passwd",
+                                 "http://example.com", "ftp://example.com", "example.com", ""])
+def test_base_refuses_anything_but_https_or_this_machine(url):
+    with pytest.raises(run_eval.argparse.ArgumentTypeError):
+        run_eval.base_url(url)
+
+
+@pytest.mark.parametrize("url", [run_eval.BASE, "http://localhost:8080", "https://example.com/"])
+def test_base_accepts_https_and_this_machine(url):
+    assert run_eval.base_url(url) == url.rstrip("/")
+
+
+def test_a_code_from_official_prerequisite_text_is_a_remark_not_a_failure():
+    def score(text):
+        return run_eval.score_run({}, answer(text), 5, {}, CATALOG, {}, run_eval.load_official())
+
+    failed, remarks = score("It requires COMP SCI 367 or COMP SCI 400.")
+    assert failed == [] and "COMP SCI 367" in remarks[0]
+    failed, remarks = score("Take COMP SCI 999.")
+    assert "COMP SCI 999" in failed[0] and remarks == []
+
+
+def test_unavailable_and_internal_names_fail_and_a_dropped_plan_is_noted():
+    assert failures({}, answer("You have [unavailable] courses left."))
+    assert failures({}, answer("Foundational Math (found_math) is done."))
+    failed, remarks = run_eval.score_run({}, answer("Fine.", plan_dropped_reason="Removed: x."),
+                                         5, {}, CATALOG, {})
+    assert (failed, remarks) == ([], ["Removed: x."])

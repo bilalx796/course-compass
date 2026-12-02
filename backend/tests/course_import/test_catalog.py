@@ -11,7 +11,7 @@ import sys
 import pytest
 from pydantic import ValidationError
 
-from catalog.codes import normalize_code, normalize_query
+from catalog.codes import codes_in_text, normalize_code, normalize_query
 from catalog.snapshot import Snapshot, to_json
 from catalog.terms import format_term, make_term, parse_term
 
@@ -146,3 +146,17 @@ def test_import_isolation(module):
             "bad = [m for m in ('course_import.client', 'course_import.fetch', "
             "'course_import.guide') if m in sys.modules]\nassert not bad, bad\n")
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+@pytest.mark.parametrize(("text", "codes"), [
+    ("COMP SCI 367 or 400", {"COMP SCI 367", "COMP SCI 400"}),
+    ("STAT/MATH 309 and (E C E/COMP SCI 252)", {"STAT 309", "MATH 309", "E C E 252",
+                                                 "COMP SCI 252"}),
+    ("M E/COMP SCI/E C E 532 or SOC/C&E SOC 360", {"M E 532", "COMP SCI 532", "E C E 532",
+                                                    "SOC 360", "C&E SOC 360"}),
+    ("M E 424 prior to Fall 2026", {"M E 424"}),
+    ("Satisfied QR-A and (COMP SCI 200, 220)", {"COMP SCI 200", "COMP SCI 220"}),
+    ("graduate/professional standing", set()),
+])
+def test_codes_in_text(text, codes):
+    assert codes_in_text(text) == codes

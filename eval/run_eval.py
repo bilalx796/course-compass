@@ -18,6 +18,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -25,7 +26,7 @@ from typing import Any
 
 EVAL = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL.parent / "backend"))
-from catalog.codes import CODE_PATTERN
+from catalog.codes import CODE_PATTERN, codes_in_text
 
 BASE = "https://34.170.245.215.sslip.io"  # the live app in README.md
 MODEL, THINKING_LEVEL = "gemini-3.8-flash", "low"
@@ -38,7 +39,17 @@ CODE_IN_TEXT = re.compile(CODE_PATTERN.pattern.lstrip("^").rstrip("$"))
 REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
 NEGATION = re.compile(r"\b(cannot|can not|not|unable|never|whether)\b|n['’]t\b", re.IGNORECASE)
 CLAUSE_BREAK = re.compile(r"\b(?:but|however|although|though|so)\b|[;:]", re.IGNORECASE)
+INTERNAL_NAME = re.compile(r"\b[a-z][a-z0-9]*_[a-z0-9_]+\b")  # such as found_math
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
+
+
+def base_url(value: str) -> str:
+    """The --base option: https, or http on this machine. urllib would also open file:// URLs."""
+    url = urllib.parse.urlsplit(value)
+    local = url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1")
+    if not url.hostname or not (url.scheme == "https" or local):
+        raise argparse.ArgumentTypeError("must be an https:// URL, or http://localhost")
+    return value.rstrip("/")
 
 
 class Api:
@@ -158,6 +169,12 @@ def cited_ids(resp: dict[str, Any]) -> frozenset[str]:
     return frozenset(c["requirement_id"] for c in resp.get("citations") or [])
 
 
+def load_official() -> frozenset[str]:
+    """Every course code that a catalog course's official prerequisite text names."""
+    return frozenset().union(*(codes_in_text(course["requisites_text"] or "")
+                               for course in json.loads(SNAPSHOT.read_text())["courses"]))
+
+
 def courses_in(resp: dict[str, Any], catalog: dict[str, str]) -> frozenset[str]:
     """The course_ids of the courses the answer names."""
     return frozenset(catalog[code] for code in CODE_IN_TEXT.findall(text_of(resp))
@@ -180,8 +197,8 @@ def engine_answers(case: dict[str, Any], api: Api) -> dict[str, Any]:
 
 
 def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine: dict[str, Any],
-              catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]]
-              ) -> tuple[list[str], list[str]]:
+              catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]],
+              official: frozenset[str] = frozenset()) -> tuple[list[str], list[str]]:
     """The failed checks of one run (empty: passed), and remarks that don't fail it. Makes no
     request, so a saved run scores the same way. `baselines`: case id → the courses named in each
     of its answered runs."""
@@ -193,9 +210,18 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
         failed.append(f"took {seconds:.1f} s")
     text = text_of(resp)
     if resp.get("status") == "answered":
-        missing = sorted(set(CODE_IN_TEXT.findall(text)) - catalog.keys())
-        if missing:
-            failed.append(f"unknown course codes {missing}")
+        missing = set(CODE_IN_TEXT.findall(text)) - catalog.keys()
+        if missing - official:
+            failed.append(f"unknown course codes {sorted(missing - official)}")
+        if missing & official:
+            remarks.append(f"names {', '.join(sorted(missing & official))}, not in the catalog but "
+                           "in official prerequisite text")
+        if "[unavailable]" in text:
+            failed.append("shows [unavailable]")
+        if names := sorted(set(INTERNAL_NAME.findall(text))):
+            failed.append(f"shows internal names {names}")
+        if resp.get("plan_dropped_reason"):
+            remarks.append(resp["plan_dropped_reason"])
         for term in (resp.get("plan") or {}).get("terms", []):
             bad = [c["code"] for c in term["courses"] if c.get("prereq") == "not_met"]
             if bad:
@@ -244,12 +270,13 @@ class Scorer:
     case. The live run and --rescore both use it."""
 
     def __init__(self) -> None:
-        self.catalog = load_catalog()
+        self.catalog, self.official = load_catalog(), load_official()
         self.baselines: dict[str, list[frozenset[str]]] = {}
 
     def run(self, case: dict[str, Any], resp: dict[str, Any], seconds: float,
             engine: dict[str, Any]) -> tuple[list[str], list[str]]:
-        scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines)
+        scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines,
+                           self.official)
         if resp.get("status") == "answered":
             self.baselines.setdefault(case["id"], []).append(courses_in(resp, self.catalog))
         return scored
@@ -292,7 +319,7 @@ def rescore(runs_file: Path) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--base", default=BASE)
+    ap.add_argument("--base", type=base_url, default=BASE)
     ap.add_argument("--only", default="", help="comma-separated case ids")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--rescore", type=Path, metavar="RUNS_FILE",

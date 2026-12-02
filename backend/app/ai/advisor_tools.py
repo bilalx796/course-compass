@@ -185,6 +185,50 @@ def planned_courses(db: Session, terms: list[PlanTerm] | list[DraftTerm]
     return planned, unknown
 
 
+def check_plan(ctx: RunContext, plan: DraftPlan | SimulateArgs) -> str | None:
+    """The reason a draft plan is dropped, or None if it passes (docs/spec.md, Checking the answer,
+    step 3). `simulate_plan` uses it too, so the model hears the reason before it answers."""
+    published = set(ctx.program_names())
+    if len(plan.terms) > 6:
+        return "it has more than 6 terms"
+    if not plan.terms:
+        return "it has no terms"
+    now = student.current_term(ctx.today)
+    previous = ""
+    for t in plan.terms:
+        if not is_term(t.term):
+            return f"{t.term} is not a term"
+        if t.term <= now:
+            return f"{format_term(t.term)} has already started"
+        if t.term <= previous:
+            return "its terms repeat or are out of order"
+        previous = t.term
+        if len(t.codes) > 8:
+            return f"{format_term(t.term)} has more than 8 courses"
+        if not t.codes:
+            return f"{format_term(t.term)} has no courses"
+        planned_here, _ = planned_courses(ctx.db, [t])
+        ids = [p.course_id for p in planned_here]
+        if len(set(ids)) != len(ids):
+            dup = next(i for i in ids if ids.count(i) > 1)
+            return f"{codes_of(ctx.db, dup)[0]} is listed twice in {format_term(t.term)}"
+    if len(plan.programs) > 3:
+        return "it names more than 3 programs"
+    for slug in plan.programs:
+        if slug not in published:
+            return f"{slug} is not a published program"
+    planned, unknown = planned_courses(ctx.db, plan.terms)
+    if unknown:
+        return f"{unknown[0]} is not a course in the current catalog"
+    taken = student.codes_not_plannable_again(ctx.db, ctx.user.id)
+    for p in planned:
+        course = ctx.db.get(Course, p.course_id)
+        codes = set(codes_of(ctx.db, p.course_id))
+        if course is not None and not course.repeatable and codes & taken:
+            return f"{codes_of(ctx.db, p.course_id)[0]} is already on your record"
+    return None
+
+
 def simulate(ctx: RunContext, programs: list[str], planned: list[student.PlannedCourse]
              ) -> dict[str, Any]:
     """The engine on the record plus `planned`. Returns audits by slug, prerequisite results and
@@ -212,6 +256,8 @@ def simulate_plan(ctx: RunContext, a: SimulateArgs) -> Any:
     planned, unknown = planned_courses(ctx.db, a.terms)
     if unknown:
         return {"error": "unknown_codes", "codes": unknown}
+    if (reason := check_plan(ctx, a)) is not None:
+        return {"error": "plan_rejected", "reason": reason}
     sim = simulate(ctx, list(dict.fromkeys(a.programs)), planned)
     ctx.simulations.append(sim)
     return {"projected_audits": [_engine(x) for x in sim["audits"].values()],
