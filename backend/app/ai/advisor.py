@@ -34,7 +34,7 @@ from catalog.terms import format_term, is_term
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "advisor.v1"
+PROMPT_VERSION = "advisor.v2"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text()
 TEMPERATURE = 0.2
 
@@ -164,14 +164,20 @@ class Loop:
 
     def chat(self, force_tool: str | None) -> ChatTurn:
         """One model turn. The retry is decided here, after the failure, so it never runs past
-        the deadline: only if ≥ 12 s are left after the 2 s wait, with a fresh timeout."""
+        the deadline, and always gets a fresh timeout: a 429 or 5xx only if ≥ 12 s are left after
+        the 2 s wait; a timeout at once, only if ≥ 15 s are left. A failed call added nothing to
+        `messages`, so the retry sends the same conversation."""
         try:
             turn = self._call(force_tool)
         except ModelUnavailable as exc:
-            if exc.reason not in ("rate_limited", "server_error") or \
-                    self.remaining() - RETRY_WAIT_S < MIN_AFTER_RETRY_WAIT_S:
+            if exc.reason == "timeout" and self.remaining() >= MIN_FOR_TURN_S:
+                log.info("advisor: model call timed out with %.0f s left; retrying once",
+                         self.remaining())
+            elif exc.reason in ("rate_limited", "server_error") and \
+                    self.remaining() - RETRY_WAIT_S >= MIN_AFTER_RETRY_WAIT_S:
+                self.sleep(RETRY_WAIT_S)
+            else:
                 raise
-            self.sleep(RETRY_WAIT_S)
             turn = self._call(force_tool)
         self.tokens_in += turn.input_tokens or 0
         self.tokens_out += turn.output_tokens or 0
