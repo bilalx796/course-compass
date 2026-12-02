@@ -2617,6 +2617,7 @@
       },
       "WouldCountResult": {
         "additionalProperties": false,
+        "description": "With `problem` set, `counts_toward` is empty and `prereq` is null.",
         "properties": {
           "counts_toward": {
             "items": {
@@ -2630,11 +2631,30 @@
             "type": "string"
           },
           "prereq": {
-            "$ref": "#/components/schemas/PrereqResult"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrereqResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
           }
         },
         "required": [
           "course_id",
+          "problem",
           "counts_toward",
           "prereq"
         ],
