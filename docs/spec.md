@@ -2512,7 +2512,7 @@ for up to 300 s, then stops if it is still down. What happens next depends on th
   `network_error`, without the wait.
 
 Usage: `python3 eval/run_eval.py [--base URL] [--only ID,...]`; `--base` defaults to the
-URL in `README.md`.
+URL in `README.md`, and must be `https://`, or `http://` on `localhost` or `127.0.0.1`.
 
 **Outputs.**
 

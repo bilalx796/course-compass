@@ -18,6 +18,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -39,6 +40,15 @@ REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
 NEGATION = re.compile(r"\b(cannot|can not|not|unable|never|whether)\b|n['’]t\b", re.IGNORECASE)
 CLAUSE_BREAK = re.compile(r"\b(?:but|however|although|though|so)\b|[;:]", re.IGNORECASE)
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
+
+
+def base_url(value: str) -> str:
+    """The --base option: https, or http on this machine. urllib would also open file:// URLs."""
+    url = urllib.parse.urlsplit(value)
+    local = url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1")
+    if not url.hostname or not (url.scheme == "https" or local):
+        raise argparse.ArgumentTypeError("must be an https:// URL, or http://localhost")
+    return value.rstrip("/")
 
 
 class Api:
@@ -292,7 +302,7 @@ def rescore(runs_file: Path) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--base", default=BASE)
+    ap.add_argument("--base", type=base_url, default=BASE)
     ap.add_argument("--only", default="", help="comma-separated case ids")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--rescore", type=Path, metavar="RUNS_FILE",

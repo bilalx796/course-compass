@@ -108,3 +108,15 @@ def test_rescore_leaves_the_original_files_alone(tmp_path):
     out = json.loads(run_eval.rescore(runs).read_text())
     assert (runs.read_text(), original.read_text()) == before
     assert out["run_at"] == "t" and "rescored_at" in out and out["results"][0]["passed"]
+
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "file://localhost/etc/passwd",
+                                 "http://example.com", "ftp://example.com", "example.com", ""])
+def test_base_refuses_anything_but_https_or_this_machine(url):
+    with pytest.raises(run_eval.argparse.ArgumentTypeError):
+        run_eval.base_url(url)
+
+
+@pytest.mark.parametrize("url", [run_eval.BASE, "http://localhost:8080", "https://example.com/"])
+def test_base_accepts_https_and_this_machine(url):
+    assert run_eval.base_url(url) == url.rstrip("/")
