@@ -22,14 +22,17 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 | `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 / `user_mismatch` handling, sign-out state), `signOut.ts` (the sign-out flow), `accountCheck.ts` + `AccountNotice` (the check after a 409 `user_mismatch`), `useMe`, `RequireRole`, `SessionBoundary` |
 | `src/mocks/` | Mock mode only: transport, fixtures, `window.__mock` controls. Loaded by a dynamic import in `main.tsx`; never imported elsewhere |
 | `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen (placeholders until their step) |
+| `src/components/audit/` | Degree audit's pieces, reused by later screens: `StatusBadge` (the four engine statuses, shown as sent), `RequirementTree` (rows in the order sent, indented by `parent`), `ProgramChoice` (picker and switcher, each with its own error and *Retry*; `SourceLink`, the header's *Source ↗* to the program's `source_url`, shown only for `https://` and not while the list is loading or failed), `queries.ts` |
 | `src/components/record/` | My record's pieces: table, record form, course picker, declared programs; `queries.ts` (query keys, invalidation after writes), `saveDeclaredPrograms.ts` (session checks before sending and on success) |
 | `src/routes.ts` | The route patterns per role (the router is built from them) and the remembered-page target check (`canSee`, `targetFor`) |
-| `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list) |
+| `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list), `handoff.ts` (router-state hand-offs to the advisor and planner, and their readers: the state is optional) |
 | `src/styles/global.css` | Variables re-typed from the mock-ups; nothing imported from `docs/mockups/` |
 
 ## Rules that are easy to break
 
 - Never show a status or number the API didn't send; the audit engine decides, the UI only renders.
+- A screen reading a hand-off (`lib/handoff.ts`) treats it as optional: missing or malformed state
+  means the empty screen. The advisor pre-fills the question and never sends it on its own.
 - Every request goes through `api.ts`. Sign-in, sign-up and sign-out pass `outsideSession: true`.
 - Sign out only through `auth/signOut.ts`: it hides the user before asking the server, and blocks
   `/api/me` until the server confirms. Calling `api/auth.ts`'s `signOut()` directly skips both.

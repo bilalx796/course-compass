@@ -20,7 +20,7 @@ import { SignInPage } from "./pages/SignInPage";
 import { ADMIN_PATHS, STUDENT_PATHS, type AdminPath, type StudentPath } from "./routes";
 
 // One page per pattern in routes.ts; the Record types make tsc fail if a pattern has no page.
-// Bare /audit's redirect to a declared program comes with the audit screen (step 3b).
+// /audit and /audit/:slug share AuditPage (bare /audit redirects, Step 3b).
 const STUDENT_PAGES: Record<StudentPath, ReactElement> = {
   "/record": <RecordPage />,
   "/audit": <AuditPage />,

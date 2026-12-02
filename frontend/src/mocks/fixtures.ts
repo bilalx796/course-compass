@@ -6,7 +6,9 @@ import type {
   CourseSearchResult,
   DemoAccounts,
   Me,
+  ProgramAudit,
   ProgramName,
+  ProgramSummary,
   RecordEntryIn,
 } from "../api/types";
 
@@ -26,7 +28,8 @@ export const MOCK_USERS = [
     id: 101,
     username: "mock_student_a",
     role: "student",
-    declared_programs: [],
+    // Step 3b → Mocks: bare /audit opens mock-major, and mock-cert is ineligible from the start.
+    declared_programs: ["Computer Sciences major", "Statistics major"],
     is_demo: true,
     password: MOCK_PASSWORD,
     note: `${MOCK_MARKER}: synthetic student A`,
@@ -35,7 +38,7 @@ export const MOCK_USERS = [
     id: 102,
     username: "mock_student_b",
     role: "student",
-    declared_programs: [],
+    declared_programs: ["Other major"], // slug null: bare /audit shows the picker
     is_demo: true,
     password: MOCK_PASSWORD,
     note: `${MOCK_MARKER}: synthetic student B`,
@@ -170,7 +173,12 @@ export const MOCK_RECORDS: Record<number, RecordEntryIn[]> = {
   ],
 } satisfies Record<number, RecordEntryIn[]>;
 
-/** The 13 names of docs/spec.md → Eligibility; only the CS major has a published document. */
+/** The 13 names of docs/spec.md → Eligibility; two have a published mock document (Step 3b). */
+const MOCK_SLUG_BY_NAME: Record<string, string> = {
+  "Computer Sciences major": "mock-major",
+  "Statistics certificate": "mock-cert",
+};
+
 export const MOCK_PROGRAM_NAMES = [
   "Computer Sciences major", "Mathematics major", "Statistics major", "Data Science major",
   "Computer Engineering major", "Applied Mathematics, Engineering, and Physics (AMEP)",
@@ -179,5 +187,99 @@ export const MOCK_PROGRAM_NAMES = [
   "Other major", "Other certificate",
 ].map((name) => ({
   name,
-  slug: name === "Computer Sciences major" ? "cs-bs" : null,
+  slug: MOCK_SLUG_BY_NAME[name] ?? null,
 })) satisfies ProgramName[];
+
+// ---- step 3b: programs and audits (docs/spec.md → Frontend structure → Step 3b → Mocks) --------
+// Mock data, not UW rules: every label says "Mock".
+
+/** GET /api/programs, in this order. The source URLs are placeholders, not Guide pages. */
+export const MOCK_PROGRAMS = [
+  {
+    slug: "mock-major",
+    name: "Mock Major (illustrative)",
+    type: "major",
+    catalog_year: "2026-27",
+    declared_name: "Computer Sciences major",
+    source_url: "https://example.com/mock-major",
+  },
+  {
+    slug: "mock-cert",
+    name: "Mock Certificate (illustrative)",
+    type: "certificate",
+    catalog_year: "2026-27",
+    declared_name: "Statistics certificate",
+    source_url: "https://example.com/mock-cert",
+  },
+] satisfies ProgramSummary[];
+
+/** The declared name that makes mock-cert ineligible, like the API's `not_with`. */
+export const MOCK_CERT_NOT_WITH = "Statistics major";
+
+/** The same for both students: every status, an unsure row, a deep branch, every section. */
+export const MOCK_MAJOR_AUDIT = {
+  slug: "mock-major",
+  name: "Mock Major (illustrative)",
+  catalog_year: "2026-27",
+  status: "not_yet",
+  eligible: true,
+  ineligible_because: [],
+  requirements: [
+    { id: "core", parent: null, label: "Mock core (all of)", status: "in_progress", unsure: false, assigned: [], missing: [] },
+    {
+      id: "core_100", parent: "core", label: "MOCK 100", status: "satisfied", unsure: false,
+      assigned: [{ course_id: "mock-100", code: "MOCK 100", term: "1262", state: "completed" }], missing: [],
+    },
+    {
+      id: "core_210", parent: "core", label: "MOCK 210", status: "in_progress", unsure: false,
+      assigned: [{ course_id: "mock-210", code: "MOCK 210", term: "1272", state: "in_progress" }], missing: [],
+    },
+    { id: "electives", parent: null, label: "Mock electives", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    { id: "el_group", parent: "electives", label: "Mock elective group", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    { id: "el_sub", parent: "el_group", label: "Mock elective subgroup", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    {
+      id: "el_set", parent: "el_sub", label: "Mock elective set (depth 3)", status: "not_yet", unsure: false,
+      assigned: [], missing: [],
+    },
+    {
+      id: "el_deep", parent: "el_set", label: "Mock deepest line (depth 4)", status: "not_yet", unsure: false,
+      assigned: [], missing: ["6 more credits from Mock elective set"],
+    },
+    { id: "unclear", parent: null, label: "Mock rule unclear", status: "needs_review", unsure: true, assigned: [], missing: [] },
+    { id: "capstone", parent: null, label: "Mock capstone", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 305"] },
+  ],
+  constraints: [
+    { id: "gpa", label: "Mock 2.000 GPA", status: "satisfied", detail: "GPA 4.000 on 3 credits" },
+  ],
+  notes: [{ id: "concurrent", text: "Mock note: a timing rule shown for review.", status: "needs_review" }],
+  to_declare: [
+    {
+      id: "declare_100", parent: null, label: "Mock course to declare: MOCK 100", status: "satisfied", unsure: false,
+      assigned: [{ course_id: "mock-100", code: "MOCK 100", term: "1262", state: "completed" }], missing: [],
+    },
+  ],
+  to_declare_status: "satisfied",
+  x_of_y: { x: 2, y: 5 },
+  courses_remaining: 3,
+  flags: ["degree_requirements_not_checked", "needs_review"],
+} satisfies ProgramAudit;
+
+/** mock-cert; `eligible` and `ineligible_because` are set per request (transport.ts). */
+export const MOCK_CERT_AUDIT = {
+  slug: "mock-cert",
+  name: "Mock Certificate (illustrative)",
+  catalog_year: "2026-27",
+  status: "not_yet",
+  eligible: true,
+  ineligible_because: [],
+  requirements: [
+    { id: "cert_course", parent: null, label: "Mock certificate course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] },
+  ],
+  constraints: [],
+  notes: [],
+  to_declare: [],
+  to_declare_status: null,
+  x_of_y: { x: 0, y: 1 },
+  courses_remaining: 1,
+  flags: ["sharing_disclaimer"],
+} satisfies ProgramAudit;

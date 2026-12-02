@@ -1083,7 +1083,8 @@ mocks (Mocks for step 2, below); it is checked against the real API when they la
     with the same course and term and otherwise accept; `credits_entered` is summed from the
     entries. No other rule is checked: 422 states come from `__mock.failNext`.
   - **Program names:** the 13 names of [Eligibility](#eligibility), slugs `null` except
-    `Computer Sciences major` (`cs-bs`). `PUT /api/me/declared-programs` stores the names on the
+    `Computer Sciences major` (`cs-bs`; from step 3b `mock-major`, and `Statistics certificate`
+    `mock-cert`, Step 3b → Mocks). `PUT /api/me/declared-programs` stores the names on the
     mock user and returns `Me`; more than 3 names gets a 422 on `names`.
   - **New mock control:**
 
@@ -1189,6 +1190,131 @@ switch itself needs no code.
      If the log shows the switch arriving through a `GET /api/me` before the 409, the run proves
      nothing about the header: repeat it without the visibility change.
 
+**Step 3b: Degree audit** (`/audit`, `/audit/:slug`, screen 3). One MR, spec and code together.
+The page renders `ProgramAudit` as sent: it computes no status, count or text of its own.
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["audit", slug]` | `GET /api/audit/{slug}` | The page. Already invalidated by record writes and declared-program saves (Step 2) |
+  | `["programs"]` | `GET /api/programs` | Published programs, for the switcher and the picker. `staleTime: Infinity` |
+  | `["me"]`, `["program-names"]` | as in step 2 | Only for the bare-`/audit` redirect |
+
+- **Bare `/audit`:** while `["me"]` and `["program-names"]` load, the loading state. Then the first
+  of the student's `declared_programs`, in their saved order, whose `["program-names"]` entry has a
+  non-null `slug`: navigate to `/audit/<slug>` with *replace*. If none has one, the **picker** in
+  place: *"Choose a program to audit"* and one link per `["programs"]` entry (name, type,
+  `catalog_year`). A failed `["program-names"]` (after its retries) is **not** an empty result: the
+  page shows the `ApiError` message and *Retry* (refetching it) and doesn't redirect or show the
+  picker.
+- **`/audit/:slug`:** loading and errors as on every page (`PageState`). A 404 shows *"This program
+  isn't available."* and the picker.
+- **A failed `["programs"]`** never hides a loaded audit. Only the pieces built from the list show
+  a small local error (the `ApiError` message and *Retry*, refetching `["programs"]`) in their
+  place: the switcher in the header, and the picker (bare `/audit` with no published declared
+  program, or a 404).
+- **Header:** the program `name`, *"Catalog year <catalog_year>"*, a switcher (a select of the
+  `["programs"]` names; choosing one navigates to its `/audit/<slug>`, a normal push), *Open
+  planner*, and *See nearby programs →* (a link to `/discover`). Beside the catalog year, *Source
+  ↗*: the current program's `source_url` from `["programs"]`, opened in a new tab (`rel="noopener
+  noreferrer"`), and shown only when it starts with `https://`. While the list loads or after it
+  failed, no link (the switcher's error already says why).
+- **Ineligible:** when `eligible` is false, a banner above the summary: *"Not available with your
+  declared program: <ineligible_because, joined with ", ">."* The audit still shows below it.
+- **Summary:** *"<x> of <y> requirements satisfied or in progress"* (the engine counts both in X,
+  [Engine tests](#engine-tests)) and *"About <courses_remaining> courses remaining"* ("course" when
+  it is 1). Then one line per flag, in the API's order:
+
+  | Flag | Line |
+  |---|---|
+  | `needs_review` | *"Some lines need review."* |
+  | `degree_requirements_not_checked` | *"University and L&S degree requirements are not checked by Course Compass; see DARS."* ([Scope](#scope)) |
+  | `sharing_disclaimer` | *"Assumes courses can also count toward your major; this certificate's Guide page sets no limit. Confirm with an advisor."* ([Double counting and sharing](#double-counting-and-sharing)) |
+
+- **Status badges** (one `StatusBadge`, reused by later screens), with a legend above the tree:
+  `satisfied` *✓ Satisfied*, `in_progress` *◔ In progress*, `needs_review` *? Needs review*,
+  `not_yet` *○ Not yet*. A status is shown exactly as sent, never changed by the UI.
+- **Requirements:** `requirements` in the order sent (the engine's depth-first tree order),
+  each row indented by its depth (count of `parent` steps; the indent stops growing after 3). A
+  row: `label`, its badge, a *"rule unclear"* tag when `unsure` is true, each `assigned` course
+  (*✓* for `completed`, *◔* for `in_progress`, then `code` and the term name from
+  `lib/terms.ts`), and each `missing` string as written.
+- **Ask the advisor:** on each top-level requirement (`parent` null) whose status isn't
+  `satisfied`. It opens `/advisor` with router state `{question: "What could I take to finish
+  '<label>' for <name>?"}`.
+- **Then**, each only when not empty: *Constraints* (`label`, badge, `detail`), *Notes* (`text`,
+  badge), and *To declare this program* (the `to_declare_status` badge, then `to_declare` rendered
+  like `requirements`).
+- **Hand-offs** (router state, never saved, never in the URL):
+
+  | From | To | State |
+  |---|---|---|
+  | *Open planner* | `/planner` | `{programs: [slug]}` |
+  | *Ask the advisor* | `/advisor` | `{question: string}` |
+
+  The receiving screen treats the state as **optional**: missing or the wrong shape (lost on a
+  reload, typed URL) means the empty screen. The advisor puts `question` in its box and does
+  **not** send it; the student sends it. Explore's *Add to what-if* uses the planner's shape.
+- **Mocks.** Two published mock programs, labelled as mock data (no real UW rule). The mock's
+  program names (Step 2) give their slugs: `Computer Sciences major` → `mock-major` (replacing
+  step 2's `cs-bs`) and `Statistics certificate` → `mock-cert`; every other name stays `null`.
+
+  `GET /api/programs` returns, in this order (the `source_url`s are placeholders, not Guide pages):
+
+  | `slug` | `name` | `type` | `catalog_year` | `declared_name` | `source_url` |
+  |---|---|---|---|---|---|
+  | `mock-major` | *Mock Major (illustrative)* | `major` | `2026-27` | `Computer Sciences major` | `https://example.com/mock-major` |
+  | `mock-cert` | *Mock Certificate (illustrative)* | `certificate` | `2026-27` | `Statistics certificate` | `https://example.com/mock-cert` |
+
+  - **Starting declarations** (each mock user, when the mock's stored state is first created):
+    `mock_student_a` declares `["Computer Sciences major", "Statistics major"]`, in that order, so
+    bare `/audit` opens `mock-major`; `mock_student_b` declares `["Other major"]` (slug `null`), so
+    bare `/audit` shows the picker; `mock_admin` none. Step 2's declared-programs check starts from
+    these (A has two checked).
+  - **`GET /api/audit/mock-major`**, the same for both students: every status, an `unsure` row, a
+    completed and an in-progress assigned course, a `missing` sentence, a constraint, a note,
+    `to_declare`, the `needs_review` and `degree_requirements_not_checked` flags, and
+    `courses_remaining` 3; `eligible: true`.
+  - **`GET /api/audit/mock-cert`**: `sharing_disclaimer` and `courses_remaining` 1. Its `eligible`
+    and `ineligible_because` follow the user's declarations **at request time**, like the
+    API's `not_with`: declaring `Statistics major` makes it `false` with `["Statistics major"]`, so
+    A sees the banner from the start and B doesn't until B declares it.
+  - Any other slug: 404 `not_found`.
+- **Check: audit** (`npm run dev:mock`):
+  1. As A, open `/audit`: replaced by `/audit/mock-major` (*Back* doesn't return to `/audit`).
+     Every value above is on the page as in the fixture: X of Y, courses remaining, flag lines,
+     each row's badge, indent, assigned courses with term names, `missing`, the *rule unclear* tag,
+     constraints, notes and *To declare this program*; *Source ↗* links to
+     `https://example.com/mock-major` in a new tab.
+  2. Switch to `mock-cert`: the ineligible banner naming *Statistics major*, the sharing line, and
+     no DARS line. As B, `mock-cert` has no banner; after B declares `Statistics major` on
+     `/record`, it has.
+  3. As B, open `/audit`: the picker; `/audit/nope`: *"This program isn't available."*
+  4. *Ask the advisor* on a requirement: `/advisor` with the question in router state (checked
+     from the advisor page once built; until then from `history.state`). *Open planner*: `/planner`
+     with `{programs: ["mock-major"]}`.
+  5. Add a course on `/record`, then open the audit: `GET /api/audit/mock-major` is sent again.
+  6. **Retry.** The audit query keeps the global retry policy (Signed-in state → Retries: a
+     network error is retried 3 times, after about 1, 2 and 4 s). As A, signed in on `/record` in a
+     fresh tab (so no audit is cached), call
+     `__mock.failNext("GET /api/audit/mock-major", "network")` **four times**, then open
+     `/audit/mock-major`: the loading state while the retries run; after them (about 7 s), the
+     error state with *Retry*, and exactly 4 `GET /api/audit/mock-major` in `__mock.requests()`.
+     Click *Retry*: a 5th request, and the audit shows.
+  7. **Program list fails.** In a fresh tab as A, `__mock.failNext("GET /api/programs", "network")`
+     four times, open `/audit/mock-major`: the audit shows in full; in the switcher's place, the
+     error and *Retry*; click it: the switcher. As B in a fresh tab, the same four failures, then
+     `/audit`: the picker's place shows the error and *Retry*; click it: the picker.
+  8. **Program names fail.** In a fresh tab, signed out, open `/audit` (sent to `/signin`), call
+     `__mock.failNext("GET /api/program-names", "network")` four times, and sign in as A (back to
+     `/audit`, with nothing cached; *My record* would load the names first): no redirect and no
+     picker, but the error and *Retry*; click it: replaced by `/audit/mock-major`.
+- **Check: real API** (`docker compose up`): for each demo student, open `/audit` and each
+  published program; everything the page shows (X of Y, courses remaining, flags, and each row's
+  label, status and `missing`) equals the `GET /api/audit/{slug}` JSON fetched in the same session,
+  and *Source ↗* links to that program's `source_url` from `GET /api/programs`.
+
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
 
@@ -1233,9 +1359,11 @@ commit first); a Goldfish test only where the spec for it is thin:
      Check: remembered page and the Check: real API pass; the earlier checks still pass in mock
      mode; `npm run gen:types` leaves `generated.ts` unchanged; and `npx tsc --noEmit`, `npm run
      build` and the marker scan pass.
-   - **3b. Degree audit** (screen 3).
-   - **3c. Explore programs** (screen 4).
-4. **Advisor** (screen 5), then **Planner** (screen 6, including *Open in planner*), each its own MR.
+   - **3b. Degree audit** (Step 3b, above). It is done when the Check: audit and the Check: real
+     API for it pass; the earlier checks still pass; and `npx tsc --noEmit`, `npm run build` and
+     the marker scan pass.
+4. Then one MR per screen, in this order (Bilal's): **Advisor** (screen 5), **Planner** (screen 6,
+   including *Open in planner*), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Bilal.
 
 ### Changes from the mock-ups
@@ -4013,3 +4141,16 @@ changed from your plan and why.
   retried. The default-level baseline (runs 2–6, 2026-12-01) showed every failing turn running twice
   (~16.7 s, a 2 s wait, ~16.7 s again), spending about 19 s of the 60 s budget on a retry that
   could not succeed.
+- **Screens → Frontend structure, step 3b (Degree audit):** the audit page's data, redirect,
+  picker, header, summary and flag lines, status badges, requirement rows, constraints, notes and
+  *To declare*, the router-state hand-offs to the advisor (question pre-filled, not sent) and
+  planner (optional state), the mocks and the checks. After the goldfish test: X/Y reads
+  *"satisfied or in progress"* (the engine counts both); the sharing line uses the Program rules
+  wording; the mock program names, slugs, program list and starting declarations are aligned so
+  bare `/audit` opens `mock-major` for A and the ineligible certificate is reproducible; the retry
+  check fails the first request and all three automatic retries before *Retry*. While building: a
+  failed program list shows a local error with *Retry* in the switcher's or picker's place and
+  never hides a loaded audit; a failed program-names request on bare `/audit` shows a retryable
+  error, not the picker. After `GET /api/programs` gained `source_url` (Bilal): the header's *Source
+  ↗* link, shown only for an `https://` URL.
+  Build order: one MR per screen; after audit come Advisor, Planner, then Explore.

@@ -199,3 +199,31 @@ fieldset.field legend { margin-bottom: 4px; }
   border: 1px solid var(--amber); border-radius: var(--radius);
 }
 .account-notice p { margin: 0; flex: 1 1 auto; }
+
+/* ---- Degree audit (step 3b) ------------------------------------------------------------------ */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.audit-page .card { margin-bottom: 16px; }
+.audit-page h2 { font-size: 17px; margin: 0 0 10px; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.switcher select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); max-width: 260px; }
+.local-error { display: inline-flex; gap: 8px; align-items: center; }
+.notice { padding: 10px 14px; border-radius: 8px; background: var(--gray-soft); margin-bottom: 16px; }
+.notice.warn { background: var(--amber-soft); color: var(--amber); }
+.summary-line { font-size: 16px; }
+.flag-lines { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge-satisfied { background: var(--green-soft); color: var(--green); }
+.badge-in_progress { background: var(--amber-soft); color: var(--amber); }
+.badge-needs_review { background: var(--red-soft); color: var(--red); }
+.badge-not_yet { background: var(--gray-soft); color: var(--gray); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tag { font-size: 12px; color: var(--amber); border: 1px dashed var(--amber); border-radius: 6px; padding: 0 6px; }
+.req-tree { list-style: none; margin: 0; padding: 0; }
+.req-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.req-row:last-child { border-bottom: 0; }
+.req-top > .req-head .req-label { font-weight: 600; }
+.req-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.req-courses, .req-missing { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.req-missing { color: var(--muted); }
+.req-row .btn.small { margin-top: 6px; padding: 3px 8px; font-size: 13px; }
+.picker-list { margin: 0; padding-left: 18px; }
