@@ -1360,13 +1360,18 @@ export interface components {
              */
             programs: string[];
         };
-        /** WouldCountResult */
+        /**
+         * WouldCountResult
+         * @description With `problem` set, `counts_toward` is empty and `prereq` is null.
+         */
         WouldCountResult: {
             /** Counts Toward */
             counts_toward: components["schemas"]["CountsToward"][];
             /** Course Id */
             course_id: string;
-            prereq: components["schemas"]["PrereqResult"];
+            prereq: components["schemas"]["PrereqResult"] | null;
+            /** Problem */
+            problem: string | null;
         };
         /** XOfY */
         XOfY: {

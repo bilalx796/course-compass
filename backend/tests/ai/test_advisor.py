@@ -161,6 +161,51 @@ def test_text_without_a_tool_call_gets_one_forced_turn(people: People) -> None:
     assert [c["force_tool"] for c in model.calls] == [None, "submit_answer"]
 
 
+AUDIT = ("run_audit", {"program_slug": SLUG})
+THEORY = {"program_slug": SLUG, "requirement_id": "theory"}
+MADE_UP = {"program_slug": SLUG, "requirement_id": "made_up"}
+
+
+def forced(first: ChatTurn, answer: tuple[str, dict[str, Any]]) -> dict:
+    """`first`, then text with no tool call, so the answer comes from the forced turn."""
+    out, model = ask([first, turn(text="Let me think."), turn(answer)])
+    assert model.calls[-1]["force_tool"] == "submit_answer"
+    return out
+
+
+@needs_mysql
+@pytest.mark.parametrize("cited", [[], [MADE_UP]])
+def test_an_uncited_forced_answer_after_an_audit_is_incomplete(people: People,
+                                                               cited: list) -> None:
+    out = forced(turn(AUDIT), submit("test", cited=cited))
+    assert out["status"] == "incomplete"
+    assert out["sentences"][0]["text"] == advisor.INCOMPLETE_MESSAGE
+    run = stored(out["run_id"])
+    assert (run.status, run.error) == ("incomplete", "forced_answer_uncited")
+    assert run.final_output is not None and run.final_output["answer_text"] == "test"
+
+
+@needs_mysql
+def test_a_cited_forced_answer_is_kept(people: People) -> None:
+    out = forced(turn(AUDIT), submit("See.", cited=[THEORY, MADE_UP]))
+    assert out["status"] == "answered" and stored(out["run_id"]).error is None
+
+
+@needs_mysql
+@pytest.mark.parametrize("first", [
+    turn(("get_course", {"code": "COMP SCI 577"})),
+    turn(("run_audit", {"program_slug": "no-such-program"}))])
+def test_an_uncited_forced_answer_with_no_audit_is_kept(people: People, first: ChatTurn) -> None:
+    assert forced(first, submit("COMP SCI 577 is a theory course."))["status"] == "answered"
+
+
+@needs_mysql
+def test_an_unforced_uncited_answer_is_kept(people: People) -> None:
+    out, model = ask([turn(AUDIT), turn(submit("I can't change statuses."))])
+    assert model.calls[-1]["force_tool"] is None
+    assert out["status"] == "answered"
+
+
 @pytest.mark.parametrize(("at", "force", "timeout"), [
     (0, None, 20), (46, "submit_answer", 11), (49, "submit_answer", 8),
     (50, "submit_answer", 7)])
