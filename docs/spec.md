@@ -1497,18 +1497,21 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   for an inactive course) shows its message, or each `fields` message, in the impact panel; editing
   goes on. No entries and no programs: no request.
 - **Add a course:** a term select (the plan's columns), then a search box (catalog mode). For the
-  shown results, one would-count request with each as a candidate in that term, **leaving out**
-  courses already on the record (`["record"]`, completed or in progress) and courses already in
-  that term: the API refuses the whole request when one candidate is on the record (422,
-  `entries[i].course_id`). Those rows show *"Already on your record."* (or *In this term*) and no
-  *Add*, so a repeatable course on the record can't be added from search (a limitation, flagged for
-  Bilal with the all-or-nothing 422). Each other result: code,
-  title, credits; *"Would count toward: <labels, joined by "; ">"* or *"Would count toward: nothing
-  outstanding."*; the prerequisite label; the [typically-offered hint](#planner) from the search
-  result's `typically_offered` (search results only: cards don't carry it, a difference from
-  Screens' "term columns with … the typically-offered hint", flagged for Bilal); *Add* (disabled
-  when that course is already in the term or the term has 10). A variable-credit course shows a
-  credits select (its range in whole steps) next to *Add*.
+  shown results, one would-count request with **every** result as a candidate in that term. The
+  API checks each candidate on its own ([Projection and
+  would-count-toward](#projection-and-would-count-toward)). Each result: code, title, credits, the
+  [typically-offered hint](#planner) from the search result's `typically_offered` (search results
+  only); then:
+  - a result with a `problem` shows that text as sent (for example *"Already on your record."*,
+    *"This course is already in that term."*, *"At most 10 courses in term 1274."*) **in place of**
+    *Add*, with no would-count line or prerequisite label (`prereq` is null);
+  - otherwise *"Would count toward: <labels, joined by "; ">"* or *"Would count toward: nothing
+    outstanding."*, the prerequisite label, and *Add*. A variable-credit course shows a credits
+    select (its range in whole steps) next to *Add*.
+
+  Until the would-count answer for a result arrives, its *Add* is disabled. If the request fails,
+  its message shows above the results and *Add* stays available, except for a course already in
+  that term or a term with 10 courses (the save rules still apply on *Save*).
 - **Save:** `POST /api/plans` (new; `from_advisor_run_id` when there is one) or `PUT
   /api/plans/{id}` with `{name, programs, entries}`. A 201 replaces the URL with `/planner/<id>`
   **without** the leave warning. 409 (name taken, 5 plans) shows its message; 422 its `fields`
@@ -1523,8 +1526,10 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   taken name or a sixth plan. `project`: the mock audits of the declared published programs
   (`mock-major` for A) plus `programs`, with X going up by one per planned course (up to Y) and
   courses remaining going down; `prereqs` `met`, except `mock-400-new` `not_met`; `credits_by_term`
-  summed; `started_terms` empty. `would-count`: a 422 like the API's when a candidate is on the
-  user's record; `mock-100` counts toward *Mock capstone*, others nothing outstanding. Catalog
+  summed; `started_terms` empty. `would-count`: per candidate, the API's `problem` texts for a
+  course already in that term, a term that would pass 10 courses, and a course on the user's
+  record unless it is `mock-210` (treated as repeatable), with `counts_toward: []` and `prereq:
+  null`; otherwise `mock-100` counts toward *Mock capstone*, others nothing outstanding. Catalog
   search: the active mock courses.
 - **Check: planner** (`npm run dev:mock`, fresh tab per part):
   1. **Advisor → Planner → Save.** Ask with `advisorNext("answered")`, *Open in planner*: *Advisor
@@ -1540,9 +1545,12 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   4. **Hand-off programs.** From `/audit/mock-cert`, *Open planner*: `mock-cert` checked. A
      hand-off with a declared slug and four others: the declared one dropped, three kept, the
      notice.
-  5. **Add a course.** As B, search *MOCK*: B's recorded course shows *"Already on your record."*
-     with no *Add* and isn't a candidate; would-count lines, prerequisite labels, the offering hint
-     for a course with data; a variable-credit course's credits select; *Add* puts it in the term.
+  5. **Add a course.** As B, search *MOCK*: one would-count request with all four results; B's
+     recorded course shows *"Already on your record."* in place of *Add*, with no would-count line;
+     would-count lines, prerequisite labels, the offering hint for a course with data; a
+     variable-credit course's credits select; *Add* puts it in the term, and the next search shows
+     *"This course is already in that term."* for it. As A, the repeatable `mock-210` (on A's
+     record) gets a result and *Add*; `mock-100` gets *"Already on your record."*.
   6. **Errors.** 409 on save (a taken name), `failNext` 422 on save with `fields`, `failNext` 422 on
      the projection: each message shown; *Discard* and *Delete* work.
 - **Check: real API** (`docker compose up`): as a demo student, a new plan with two courses not
@@ -4408,10 +4416,8 @@ changed from your plan and why.
   labels, projected impact beside the current path, the projection keyed by the plan's content so a
   late answer never replaces the current results, *Add a course* with would-count, *Save* (the only
   create or update; no leave prompt after it), *Discard*, *Delete*, the unsaved-changes prompt, mocks
-  and checks. Courses on the record are left out of would-count (the API refuses the whole request
-  for one). Credits are fixed once added. The typically-offered hint shows in search results
-  only, not on cards (differs from Screens; flagged for Bilal). Plan-vs-plan comparison and
-  per-card requirement labels are left for later.
+  and checks. Credits are fixed once added. The typically-offered hint shows in search results
+  only, not on cards. Plan-vs-plan comparison and per-card requirement labels are left for later.
 - **Owners swapped (2026-12-01):** Runyu builds the admin screens (7–8); Bilal owns the evaluation
   (cases, runner, results, `docs/evaluation.md`). The eval's live runs wait on the advisor fix,
   which is Bilal's, and the admin endpoints already exist.
@@ -4422,3 +4428,8 @@ changed from your plan and why.
   search results for a term that already had a course (over the 10-per-term cap), refused every
   candidate. The candidate credits rule (`credits_min`, or 1 when 0) is now written here. API
   tests and Screens (planner *Add a course*) updated to match.
+- **Screens → Frontend structure, step 5 (Planner), would-count per candidate:** *Add a course*
+  sends every result as a candidate and shows each result's `problem` as sent in place of *Add*
+  (`prereq` is null then), following the API change above. The record exclusion, the
+  whole-request 422 and the repeatable-course limitation are gone. The mock returns per-candidate
+  problems, including the 10-per-term cap.
