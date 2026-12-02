@@ -394,7 +394,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 |---|---|---|---|
 | GET | `/api/admin/programs` | The six [Scope](#scope) programs plus any other with a version: `[{slug, name, type, published_version, drafts: [{id, version, created_at, error_count}]}]` | Admin |
 | GET | `/api/admin/rule-versions` | Query `kind?`, `program_slug?`, `course_id?`, `status?`. Version summaries | Admin |
-| GET | `/api/admin/rule-versions/{id}` | `{row, document, source_text, validation: {errors, unsure, warnings}, test_audit, demo_audits, import}`: everything the [Review screen](#review-screen) shows. `import` is the `rule_imports` row or `null` | Admin |
+| GET | `/api/admin/rule-versions/{id}` | `{row, document, source_text, validation: {errors, unsure, warnings}, test_audit, demo_audits, import, highlights}`: everything the [Review screen](#review-screen) shows. `import` is the `rule_imports` row or `null`; `highlights` is `{source, flags, quotes}` (Frontend structure → Step 7b) | Admin |
 | POST | `/api/admin/rule-versions` | A hand-written draft. Body `{kind, program_form` or `course_id, source_text, from_version_id?}`. With `from_version_id`, the document is copied from that version, else it starts empty. 201 | Admin |
 | PUT | `/api/admin/rule-versions/{id}` | Body `{document, source_text}`. Saves and re-validates; 409 unless `draft` | Admin |
 | POST | `/api/admin/rule-versions/{id}/approve` | Body `{acknowledged_warnings}`. Publishes ([Lifecycle](#lifecycle-and-storage)). 409 not a draft or older than published; 422 validation errors or the warnings don't match | Admin |
@@ -1679,6 +1679,100 @@ step 7b, its own MR; until then that route keeps its placeholder.
   by hand*, *New draft from published* and a prerequisite batch are checked; a successful import
   needs the real model (on the VM, with Bilal).
 
+**Step 7b: Admin rule review** (`/admin/versions/:id`; the rest of screen 8, the
+[Review screen](#review-screen)). One MR, spec and code together, plus a small backend addition
+(below) reviewed by Bilal.
+
+- **Data:** `["admin", "version", id]` (`GET /api/admin/rule-versions/{id}`, from Step 7a). After
+  *Save*, *Approve* or *Discard* succeeds, it is refetched, and `["admin", "programs"]` and
+  `["admin", "published", <slug>]` are invalidated. A 404 shows *"Not found."* with a link to
+  `/admin`.
+- **Error type.** `validation.errors` items are `{check, where, message}` (Validation). The
+  generated type has the wrong shape (the backend's `ValidationError` name clashes with FastAPI's),
+  so `types.ts` declares `RuleError {check, where, message}` by hand, with a comment; the other
+  detail fields use the generated types.
+- **Backend addition: highlights.** `GET /api/admin/rule-versions/{id}` also returns `highlights:
+  {source, flags: [{start, end}], quotes: [{id, start, end}]}`, computed in `routers/admin.py` from
+  the existing functions, so nothing is reimplemented in the browser:
+  - `source` = `normalize_quote(source_text)` (Validation step 5);
+  - `flags` = `find_instruction_lines(source_text)`, offsets into `source` (as stored on imports);
+  - `quotes` = every occurrence in `source` of each non-empty normalized `source_quote` in the
+    document's `course_sets`, `requirements`, `to_declare`, `constraints`, `notes` and `nodes`,
+    with that item's `id`. The document is walked as plain JSON (as `overlap_warnings` does), so a
+    draft with shape errors still gets highlights; a quote not found gets no span (Validation
+    already reports it).
+
+  The response model (`VersionDetail`) gains the field; a backend test checks a flagged sentence,
+  a quote found twice, and a quote not found. Then the OpenAPI snapshot is re-exported and `npm
+  run gen:types` run.
+- **Layout, top to bottom:**
+  1. **Header:** program name (`document.program.name`) or the course code (`document.course`),
+     *v<N>*, the status (*Draft*, *Published*, *Superseded*, *Discarded*), and *"From import
+     #<id>"* (a link to `/admin/imports/<id>`) or *"Written by hand"*. A link back to `/admin`, and
+     the buttons for the status (below).
+  2. **Checks:** *Validation errors*, one line each, *"<check> · <where> · <message>"* (`where`
+     left out when empty), or *"No validation errors."*; *Unsure*, *"<id> · <where> · <reason>"*;
+     *Instruction-overlap warnings*, a checkbox per warning with its `node_id` and `message`
+     (drafts only).
+  3. **Test audit** (program drafts; hidden when `test_audit` is null): *Empty record* and *Every
+     named course*, each a status badge and *"X of Y"*, or its `error`. Then a table of
+     `demo_audits`: username, status badge, *"X of Y"*, or the error. Display only.
+  4. **Source text** beside the **document**. The source is `highlights.source`, cut into
+     segments at every flag and quote boundary and rendered as text nodes (never HTML):
+     - quoted text is highlighted, with the quoting ids as a small label at the start of each
+       quote span;
+     - flagged text is red, with *"Instruction-like text: treated as data."* after it (once per
+       flag);
+     - text both quoted and flagged gets both.
+
+     The source is read-only on every status: changing it could make an invented quote pass
+     Validation step 5, so a wrong paste means *Discard* and a new draft. The document is an
+     editable text area for a draft (2-space JSON, formatted only on load and after a save), and
+     read-only formatted JSON otherwise.
+  5. **Import details** (only with `import`), collapsed: model id, prompt version, input and output
+     tokens, time, and each of `raw_outputs` in its own collapsed `<pre>`, as text.
+- **Buttons (draft):**
+  - ***Save*** parses the text area; invalid JSON shows *"Not valid JSON: <the parser's
+    message>"* and sends nothing. Otherwise `PUT` `{document, source_text}` (`source_text`
+    unchanged), then refetch. A 409 or 422 shows the API's message and keeps the text.
+  - ***Approve and publish*** is disabled while the text area differs from the saved document,
+    while `validation.errors` is not empty, or until every warning is ticked. It sends `POST
+    …/approve` `{acknowledged_warnings: <ticked keys>}`. A 409 (*"a newer version is
+    published…"*) or 422 shows the API's message.
+  - ***Discard*** asks first (*"Discard draft v<N>?"*), then `POST …/discard` and goes to `/admin`.
+  - Ticks are kept by warning `key`; after each refetch only current keys stay ticked, so a new
+    warning starts unticked.
+  - Leaving with unsaved edits asks first (`useBlocker`, as in the Planner).
+- **Buttons (published):** ***Export*** fetches `GET …/export` with the usual headers (a plain
+  link can't send `X-Compass-Client`) and downloads it under the Content-Disposition file name.
+  Superseded and discarded versions have no buttons.
+- **Errors:** every button is disabled while its request runs; messages show next to it.
+  *Known limitation:* two admins saving the same draft: the last save wins (the PUT has no version
+  check).
+- **Mocks.** Stored versions carry `validation`, `test_audit`, `demo_audits` and `highlights`. The
+  mock's PUT recomputes them with a fake check, mock-only: an empty `requirements` gives one `tree`
+  error; a `source_quote` containing *"ignore previous"* gives an overlap warning; highlights use
+  whitespace collapsing and flag sentences containing *"ignore previous"*. Approve and discard
+  follow the API's 409 and 422 rules; approve supersedes the old published version. The fixture
+  adds a draft with one error, one unsure item and one warning, and a prerequisite draft.
+- **Check: rule review** (`npm run dev:mock`, as `mock_admin`, fresh tab per part):
+  1. The error draft: header, the error line, the unsure line, the highlighted quote and red
+     flagged line, the test audit and demo table; *Approve* disabled.
+  2. *Save* with broken JSON: the message, nothing sent. Fix the document and *Save*: one PUT, the
+     error gone; *Approve* still disabled until the warning is ticked.
+  3. Tick, *Approve*: the page shows *Published*, *Export* downloads a file, the list shows the
+     new published version.
+  4. *Discard* on another draft: asks, then `/admin` without it.
+  5. Edit without saving, then *Admin programs*: the prompt; cancel keeps the edit.
+  6. A superseded version: read-only, no buttons. A prerequisite draft: no test audit section.
+  7. `failNext` 409 on *Approve* and 422 on *Save*: each message shown, the text kept.
+- **Check: real API** (`docker compose up`, local DB only; `docker compose restart api` resets the
+  seeds afterwards): *New draft from published* on cs-bs; make an error, *Save*: the lines equal
+  `validation.errors` from the API; fix and *Save*. A hand-written draft whose text contains an
+  instruction-like sentence and a node quoting it: the red line, the warning, *Approve* needs the
+  tick. *Approve*, then *Export*: the file equals `GET …/export`. An imported draft's review is
+  checked on the VM with real Gemini, with Bilal.
+
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
 
@@ -1733,7 +1827,7 @@ commit first); a Goldfish test only where the spec for it is thin:
    API pass and the earlier checks still pass), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
    evaluation, 2026-12-01).
-   Two MRs: 7a programs and imports (Step 7a above), then 7b the rule review page.
+   Two MRs: 7a programs and imports (Step 7a above), then 7b the rule review page (Step 7b above).
 
 ### Changes from the mock-ups
 
@@ -4608,3 +4702,7 @@ changed from your plan and why.
   through the version list), the prerequisite import and batch, and the import page (polling,
   redirect on success, *Retry* and *Write rules by hand* on failure, never with empty or made-up
   text), mocks and checks. The rule review page is step 7b, its own MR.
+- **Screens → Frontend structure, step 7b (Admin rule review); API → Endpoints:** the review page
+  (checks, ticks, test audit, highlighted read-only source, editable JSON, save, approve, discard,
+  export), mocks and checks. `GET /api/admin/rule-versions/{id}` gains `highlights` (normalized
+  source, flag and quote offsets), added with Bilal as reviewer.
