@@ -73,6 +73,19 @@ export type AdvisorAnswer = Schemas["AdvisorAnswer"];
 export type AdvisorPlan = Schemas["PlanCard"];
 export type AdvisorCitation = Schemas["AdvisorCitation"];
 
+// ---- plans (API → Plans; Projection and would-count-toward) -----------------------------------
+
+export type PlanIn = Schemas["PlanIn"];
+export type PlanEntryIn = Schemas["PlanEntryIn"];
+export type PlanOut = Schemas["PlanOut"];
+export type PlanSummary = Schemas["PlanSummary"];
+export type ProjectIn = Schemas["ProjectIn"];
+export type Projection = Schemas["Projection"];
+export type PrereqResult = Schemas["PrereqResult"];
+export type PrereqStatus = PrereqResult["result"];
+export type WouldCountIn = Schemas["WouldCountIn"];
+export type WouldCount = Schemas["WouldCount"];
+
 /** The error format (API → Conventions); the OpenAPI document doesn't describe it. */
 export interface ErrorBody {
   error: {

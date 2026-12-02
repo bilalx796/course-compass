@@ -61,3 +61,22 @@ export function recentTerms(today: Date = new Date()): string[] {
   while (terms.length < RECENT_TERM_COUNT) terms.push(previousTerm(terms[terms.length - 1]));
   return terms;
 }
+
+/** The term after this one: Spring → Summer → Fall → next Spring. */
+export function nextTerm(code: string): string {
+  const { season, year } = parseTerm(code) as { season: Season; year: number };
+  if (season === "Spring") return makeTerm("Summer", year) as string;
+  if (season === "Summer") return makeTerm("Fall", year) as string;
+  return makeTerm("Spring", year + 1) as string;
+}
+
+/** The planner's *Add term* choices: the `count` terms after the current one, oldest first. */
+export function upcomingTerms(count = 12, today: Date = new Date()): string[] {
+  const terms: string[] = [];
+  let term = currentTerm(today);
+  while (terms.length < count) {
+    term = nextTerm(term);
+    terms.push(term);
+  }
+  return terms;
+}

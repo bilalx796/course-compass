@@ -329,7 +329,7 @@ export function mockAdvisorAnswer(variant: AdvisorVariant, runId: number): Advis
         {
           term: "1274", term_name: "Spring 2027",
           courses: [
-            { course_id: "mock-305", code: "MOCK 305", credits: 3, prereq: "met", prereq_note: "", warning: false },
+            { course_id: "mock-210", code: "MOCK 210", credits: 3, prereq: "met", prereq_note: "", warning: false },
             { course_id: "mock-400-new", code: "MOCK 400", credits: 4, prereq: "not_met", prereq_note: "", warning: true },
           ],
         },

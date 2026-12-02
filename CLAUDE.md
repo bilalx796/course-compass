@@ -16,7 +16,7 @@ course; team: Bilal Ali (bali5, backend/AI/deploy) and Runyu Zhang (rzhang568, f
 
 | Part | Choice | Path |
 |---|---|---|
-| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit and Advisor (spec → Frontend structure, build order steps 1–4); Planner and Explore pending; Admin screens are Bilal's. Directory context in `frontend/CLAUDE.md` | `frontend/` |
+| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit, Advisor and Planner (spec → Frontend structure, build order steps 1–5); Explore pending; Admin screens are Bilal's. Directory context in `frontend/CLAUDE.md` | `frontend/` |
 | Backend | Python 3.12 + FastAPI | `backend/` |
 | Audit engine | Pure Python module, no web or model code | `backend/` (own package) |
 | Database | MySQL | `docker-compose.yml` |
