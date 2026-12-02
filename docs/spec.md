@@ -1608,6 +1608,77 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   session. *Save*, reload: the same plan from `GET /api/plans/{id}`. *Delete*: gone from `GET
   /api/plans`.
 
+**Step 7a: Admin programs and imports** (`/admin`, `/admin/imports/:id`; screen 7 and the import
+part of screen 8). One MR, spec and code together. The rule review page (`/admin/versions/:id`) is
+step 7b, its own MR; until then that route keeps its placeholder.
+
+- **Data:**
+
+  | Query key | Request | Notes |
+  |---|---|---|
+  | `["admin", "programs"]` | `GET /api/admin/programs` | The list |
+  | `["admin", "published", slug]` | `GET /api/admin/rule-versions?program_slug=…&status=published` | The published version's **id** (the list gives only its number), for *New draft from published* and the form's prefill |
+  | `["admin", "version", id]` | `GET /api/admin/rule-versions/{id}` | Its `document.program` and `source_text`, when a form is prefilled or a draft is copied |
+  | `["admin", "import", id]` | `GET /api/admin/imports/{id}` | Refetched every 2 s while `queued` or `running` |
+  | `["admin", "batch", batch_id]` | `GET /api/admin/imports?batch_id=…` | Refetched every 2 s while any import in it is `queued` or `running` |
+
+- **`/admin`:** one row per program, in the order sent: name, type, *"Published: v<N>"* or *"Not
+  published"*, and each draft (*"Draft v<N> · <created_at date> · <error_count> error(s)"*, a link
+  to `/admin/versions/<id>`). Buttons per program:
+  - ***Import from Guide text*** opens the program form (below) with a text area; *Start import*
+    sends `POST /api/admin/imports` `{kind: "program", program_form, source_text}` and goes to
+    `/admin/imports/<id>`, with `{program_form, source_text}` in router state.
+  - ***Write by hand*** opens the same form; *Create draft* sends `POST /api/admin/rule-versions`
+    `{kind: "program", program_form, source_text}` and goes to `/admin/versions/<id>`.
+  - ***New draft from published*** (only when published) reads that version and sends `POST
+    /api/admin/rule-versions` `{kind: "program", program_form: document.program, source_text,
+    from_version_id}`, then goes to `/admin/versions/<id>`.
+  - ***Draft prerequisites*** sends `POST /api/admin/imports/prereq-batch` `{program_slug}` and
+    shows the batch under the row: one line per import (the course, its status, and a link to
+    `/admin/imports/<id>` or, once it has one, its draft). A 409 (nothing to draft) shows its message.
+- **Program form:** `slug`, `name`, `declared_name` (a select of `["program-names"]`), `type`
+  (*major* / *certificate*), `catalog_year`, `source_url`, `scope_note`, then the Guide text
+  (1–40,000 characters; a counter, and the submit disabled when empty or longer). For a program
+  with a version, the fields are prefilled from the published version (else its newest draft) and
+  `slug` is locked; otherwise `slug` and `name` come from the list. The API checks the fields (422
+  shows its message; the form keeps its input).
+- **Prerequisite import:** *Import a course's prerequisites* above the list: the course picker
+  (Step 2), then *Start import* sends `POST /api/admin/imports` `{kind: "prereq", course_id}` and
+  goes to `/admin/imports/<id>`.
+- **`/admin/imports/:id`:** the import's kind, program or course, and status (*Queued*, *Running…*),
+  refetched every 2 s. `succeeded` replaces the URL with `/admin/versions/<draft_version_id>`.
+  `failed` shows `error` as sent and two buttons:
+  - ***Retry*** starts a new import with the same inputs and goes to its page.
+  - ***Write rules by hand*** creates an empty draft with the same inputs and goes to it.
+
+  The inputs: a program import needs its `program_form` (on the import row) and the pasted
+  `source_text`, taken from the import row when the API sends it, else from the router state the
+  form left. A prerequisite import needs only its `course_id`; its hand-written draft takes the
+  course's `requisites_text` (`GET /api/courses/{id}`). When a program import's text is in neither
+  place (a new tab, a link), both buttons are disabled with *"The pasted text isn't available here.
+  Start again from Admin programs."*: the page never sends empty or made-up text in its place.
+- **Errors:** every button is disabled while its request runs; a 409, 422 or 429 (*"Too many
+  imports running; try again in a minute."*) shows the API's message next to it.
+- **Mocks.** Admin programs (one published with one draft, one with only a draft, one with
+  nothing), versions, and imports in the mock's stored state. Each `GET` of an import moves it one
+  step: `queued` → `running` → its outcome; `__mock.importNext("succeed" | "fail" | "queue")` sets
+  the next import's outcome (default `fail`, as `MODEL_PROVIDER=mock` does) or starts it queued. A
+  batch creates three queued imports that finish one per poll. `failNext` covers 409, 422 and 429.
+- **Check: admin imports** (`npm run dev:mock`, as `mock_admin`, fresh tab per part):
+  1. The list as in the fixture.
+  2. *Import from Guide text* with `importNext("queue")`, then `"succeed"`: *Queued*, *Running…*,
+     then `/admin/versions/<id>` in place of the import page.
+  3. With the default (`fail`): the error, *Retry* (a new import, same text), *Write rules by hand*
+     (a draft with the same text). Opening the failed import's URL in a fresh page: both disabled
+     with the message, nothing sent.
+  4. *Write by hand*, *New draft from published* (sends `from_version_id`), a prerequisite import.
+  5. *Draft prerequisites*: three lines move through their statuses and link to their drafts.
+  6. A `failNext` 429 on *Start import* shows its message and keeps the text.
+- **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, an admin from `python -m app.users
+  create-admin`): every import fails (no model script), so the failure page, *Retry*, *Write rules
+  by hand*, *New draft from published* and a prerequisite batch are checked; a successful import
+  needs the real model (on the VM, with Bilal).
+
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
 
@@ -1662,6 +1733,7 @@ commit first); a Goldfish test only where the spec for it is thin:
    API pass and the earlier checks still pass), **Explore programs** (screen 4).
 5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
    evaluation, 2026-12-01).
+   Two MRs: 7a programs and imports (Step 7a above), then 7b the rule review page.
 
 ### Changes from the mock-ups
 
@@ -4531,3 +4603,8 @@ changed from your plan and why.
 - **Screens → Frontend structure, session checks:** the expiry, account-change and sign-out checks
   type into the advisor's question box on `/advisor` instead of the placeholder text field on
   `/discover`, which Explore (step 6) replaces.
+- **Screens → Frontend structure, step 7a (Admin programs and imports):** the programs list, the
+  program form (import or hand-written), *New draft from published* (the published id looked up
+  through the version list), the prerequisite import and batch, and the import page (polling,
+  redirect on success, *Retry* and *Write rules by hand* on failure, never with empty or made-up
+  text), mocks and checks. The rule review page is step 7b, its own MR.
