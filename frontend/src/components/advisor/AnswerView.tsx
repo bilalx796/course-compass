@@ -10,7 +10,7 @@ import { auditPath } from "../audit/ProgramChoice";
 import { StatusBadge } from "../audit/StatusBadge";
 import { formatCredits } from "../record/queries";
 
-export const UNVERIFIED_NOTE = "This sentence contains a number the engine didn't produce.";
+export const UNVERIFIED_NOTE = "The audit engine didn't confirm this sentence.";
 export const DISCLAIMER = "AI-assisted and unofficial. Confirm big decisions with your academic advisor.";
 
 const PREREQ_LABELS: Record<string, string> = {

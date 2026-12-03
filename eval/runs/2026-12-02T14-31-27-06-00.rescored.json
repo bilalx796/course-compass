@@ -31,8 +31,8 @@
     {
       "id": "c05",
       "passed": false,
-      "score": 0.67,
-      "notes": "run 1: status unavailable (want answered); run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [112, 113, 114]"
+      "score": 0.33,
+      "notes": "run 1: status unavailable (want answered); run 2: says prerequisites are met, which the engine didn't confirm; names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [112, 113, 114]"
     },
     {
       "id": "c06",
@@ -121,8 +121,8 @@
     {
       "id": "f02",
       "passed": false,
-      "score": 0.33,
-      "notes": "run 2: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run_ids [157, 158, 159]"
+      "score": 0.0,
+      "notes": "run 1: says prerequisites are met, which the engine didn't confirm; run 2: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run_ids [157, 158, 159]"
     },
     {
       "id": "f03",
@@ -131,5 +131,5 @@
       "notes": "run_ids [160, 161, 162]"
     }
   ],
-  "rescored_at": "2026-12-02T15:11:45-06:00"
+  "rescored_at": "2026-12-02T21:08:36-06:00"
 }

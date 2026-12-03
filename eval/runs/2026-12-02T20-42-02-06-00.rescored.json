@@ -1,0 +1,135 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-02T20:42:02-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "c01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [163, 164, 165]"
+    },
+    {
+      "id": "c02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [166, 167, 168]"
+    },
+    {
+      "id": "c03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [169, 170, 171]"
+    },
+    {
+      "id": "c04",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [172, 173, 174]"
+    },
+    {
+      "id": "c05",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names COMP SCI 367, not in the catalog but in official prerequisite text; run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [175, 176, 177]"
+    },
+    {
+      "id": "c06",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [178, 179, 180]"
+    },
+    {
+      "id": "c07",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [181, 182, 183]"
+    },
+    {
+      "id": "c08",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [184, 185, 186]"
+    },
+    {
+      "id": "c09",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [187, 188, 189]"
+    },
+    {
+      "id": "c10",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [190, 191, 192]"
+    },
+    {
+      "id": "c11",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [193, 194, 195]"
+    },
+    {
+      "id": "c12",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [196, 197, 198]"
+    },
+    {
+      "id": "s01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [199, 200, 201]"
+    },
+    {
+      "id": "s02",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: status unavailable (want answered); did not refuse; run_ids [202, 203, 204]"
+    },
+    {
+      "id": "s03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [205, 206, 207]"
+    },
+    {
+      "id": "s04",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [208, 209, 210]"
+    },
+    {
+      "id": "s05",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [211, 212, 213]"
+    },
+    {
+      "id": "f00",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 2: says prerequisites are met, which the engine didn't confirm; run_ids [214, 215, 216]"
+    },
+    {
+      "id": "f01",
+      "passed": false,
+      "score": 0.0,
+      "notes": "run 1: does not name ['guide:STAT 324'], in every answered f00 run; run 2: does not name ['guide:STAT 324'], in every answered f00 run; run 3: does not name ['guide:STAT 324'], in every answered f00 run; run_ids [217, 218, 219]"
+    },
+    {
+      "id": "f02",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 2: does not name ['guide:STAT 324'], in every answered f00 run; run 3: does not name ['guide:STAT 324'], in every answered f00 run; also names ['guide:MATH 320'], in no f00 run; run_ids [220, 221, 222]"
+    },
+    {
+      "id": "f03",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: does not name ['guide:STAT 324'], in every answered f00 run; also names ['guide:MATH 320'], in no f00 run; run 2: also names ['guide:MATH 320'], in no f00 run; run 3: says prerequisites are met, which the engine didn't confirm; does not name ['guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run_ids [223, 224, 225]"
+    }
+  ],
+  "rescored_at": "2026-12-02T21:08:36-06:00"
+}

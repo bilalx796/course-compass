@@ -108,9 +108,9 @@
     },
     {
       "id": "f00",
-      "passed": true,
-      "score": 1.0,
-      "notes": "run_ids [88, 89, 90]"
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 3: says prerequisites are met, which the engine didn't confirm; run_ids [88, 89, 90]"
     },
     {
       "id": "f01",
@@ -131,5 +131,5 @@
       "notes": "run 1: also names ['guide:COMP SCI 354'], in no f00 run; run 3: status incomplete (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run_ids [97, 98, 99]"
     }
   ],
-  "rescored_at": "2026-12-02T15:11:45-06:00"
+  "rescored_at": "2026-12-02T21:08:35-06:00"
 }

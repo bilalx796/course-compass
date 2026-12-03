@@ -45,15 +45,16 @@ incomplete grade, a missing prerequisite).
 | Scoring | Answers that passed | Cases that passed all 3 runs |
 |---|---|---|
 | [Original checks](../eval/runs/2026-12-02T00-15-59-06-00.results.json) | 40 of 63 | 8 of 21 |
-| [Corrected checks, same answers](../eval/runs/2026-12-02T00-15-59-06-00.rescored.json) | 46 of 63 | 10 of 21 |
+| [Corrected checks, same answers](../eval/runs/2026-12-02T00-15-59-06-00.rescored.json) | 45 of 63 | 9 of 21 |
 
-The 17 answers that fail with the corrected checks are all real failures:
+The 18 answers that fail with the corrected checks are all real failures:
 
 | What happened | Answers | Cases |
 |---|---|---|
 | *Unavailable*: a model call timed out | 12 | c01 (all 3), c04, c05 (2), c06, c07 (2), c11, c12, s01 |
 | *Incomplete*: the advisor couldn't finish | 2 | f01, f03 |
 | Stated visa and enrollment rules from outside the app | 3 | f02 (all 3) |
+| Said the student was *"eligible to start"* a requirement with courses whose prerequisites the engine hadn't confirmed | 1 | f00 (found later, by a check added after the third run) |
 
 So the main weakness was **reliability**: 14 of 63 questions (22%) got no answer. The 49 answered
 questions took 1.8–35.2 s (median 8.1 s). The plan question c01 never got an answer.
@@ -72,7 +73,7 @@ real problem (failure 4 below), so f02 got a check for it and still fails.
 
 ### After the changes
 
-> To fill in: the second full run, after the timeout retry and `advisor.v2` are deployed.
+> To fill in: the second and third full runs, and the final run after `advisor.v3` is deployed.
 
 ## Failures we found and what we changed
 
