@@ -14,7 +14,7 @@
       "id": "f01",
       "passed": false,
       "score": 0.33,
-      "notes": "run 1: does not name ['guide:COMP SCI 252'], in every answered f00 run; names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340', 'guide:MATH 341', 'guide:STAT 324'], in every answered f00 run; run_ids [241, 242, 243]"
+      "notes": "run 1: does not name ['guide:COMP SCI 252'], in every answered f00 run; names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run_ids [241, 242, 243]"
     },
     {
       "id": "f02",
@@ -29,5 +29,5 @@
       "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [247, 248, 249]"
     }
   ],
-  "rescored_at": "2026-12-02T23:01:24-06:00"
+  "rescored_at": "2026-12-03T00:04:55-06:00"
 }

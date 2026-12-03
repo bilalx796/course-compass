@@ -63,6 +63,13 @@ def test_same_courses_as(text, ok):
     assert (failures(SAME, answer(text), BASE) == []) is ok
 
 
+def test_a_course_in_a_not_open_to_note_is_not_named():
+    catalog = {"MATH 340": "a", "MATH 341": "b", "STAT 324": "c"}
+    text = ("MATH 340 requires MATH 222 (not open to students with credit for MATH 341, 345, or "
+            "375). Not open to students with credit for MATH 341. Then STAT 324.")
+    assert run_eval.courses_in(answer(text), catalog) == {"a", "c"}
+
+
 def test_same_courses_as_remarks_on_extra_courses():
     resp = answer("Take COMP SCI 240, MATH 340 and COMP SCI 400.")
     _, remarks = run_eval.score_run({"checks": SAME}, resp, 5, {}, CATALOG, BASE)

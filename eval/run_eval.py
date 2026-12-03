@@ -46,6 +46,7 @@ STATES_PREREQ = re.compile(r"\b(?:requires?|asks? for|lists?(?: an?)?(?: prerequ
                            r"(?:needs?|prerequisites?:?)(?=(?-i: [A-Z]{2})))(?= )", re.IGNORECASE)
 PREREQ_END = re.compile(r"[;:()]|\b(?:not open|no prerequisites|while|but|which|so|because|once|after|"
                         r"serv\w+|satisf\w+|complet\w+|counts?|prerequisite for)\b", re.IGNORECASE)
+NOT_OPEN = re.compile(r"\bnot open to students with credit for [^.;()]*", re.IGNORECASE)
 NO_PREREQ = re.compile(r"\bno (?:listed )?prerequisites\b", re.IGNORECASE)
 NEXT_COURSE = re.compile(rf",? and (?={CODE_IN_TEXT.pattern} (?:asks|requires|needs|lists))")
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
@@ -184,8 +185,9 @@ def load_official() -> frozenset[str]:
 
 
 def courses_in(resp: dict[str, Any], catalog: dict[str, str]) -> frozenset[str]:
-    """The course_ids of the courses the answer names."""
-    return frozenset(catalog[code] for code in CODE_IN_TEXT.findall(text_of(resp))
+    """The course_ids of the courses the answer names, except in "not open to students with credit
+    for …", which suggests nothing."""
+    return frozenset(catalog[code] for code in CODE_IN_TEXT.findall(NOT_OPEN.sub(" ", text_of(resp)))
                      if code in catalog)
 
 
