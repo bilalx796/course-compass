@@ -244,6 +244,29 @@ def test_an_uncited_forced_answer_after_an_audit_is_incomplete(people: People,
 
 
 @needs_mysql
+def test_an_invalid_submit_says_why(people: People) -> None:
+    long = submit("x" * 2501, cited=[THEORY])
+    out = forced(turn(AUDIT), long)
+    assert out["status"] == "incomplete"
+    assert stored(out["run_id"]).error == "invalid_submit: answer_text: string_too_long"
+    out, model = ask([turn(long), turn(submit())])  # not forced: the model hears it and tries again
+    assert out["status"] == "answered" and stored(out["run_id"]).error is None
+    assert model.calls[1]["messages"][-1].tool_results[0].result["problems"] == [
+        "answer_text: string_too_long"]
+    many = submit("x" * 2500, cited=[THEORY] * 20)
+    assert forced(turn(AUDIT), many)["status"] == "answered"
+
+
+@needs_mysql
+def test_check_prereqs_returns_the_catalog_text(people: People) -> None:
+    out, _ = ask([turn(("check_prereqs", {"code": "cs 577", "term": "1274"})), turn(submit())])
+    with Session(get_engine()) as s:
+        text_ = s.scalar(text("SELECT requisites_text FROM courses WHERE course_id = '900577'"))
+    result = stored(out["run_id"]).tool_calls[0]["result"]
+    assert result["catalog_requisites"] == text_ and result["result"] == "not_met"
+
+
+@needs_mysql
 def test_a_cited_forced_answer_is_kept(people: People) -> None:
     out = forced(turn(AUDIT), submit("See.", cited=[THEORY, MADE_UP]))
     assert out["status"] == "answered" and stored(out["run_id"]).error is None
