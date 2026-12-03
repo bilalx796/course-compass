@@ -2758,8 +2758,9 @@ telling a student to take the course is not, so these answers are read by hand.
   `course_id`s); *"no prerequisites"* needs an empty text. Courses that share one statement share their
   texts. It knows only common wordings, so answers are also read by hand.
 - **`same_courses_as`.** The shared courses are those named in **every** `answered` run of the
-  baseline case, minus `except` (the courses on that student's record). Codes are compared as
-  `course_id`s, so cross-listed codes are equal. The check fails if the baseline has fewer than 2
+  baseline case, minus `except` (the courses on that student's record). Courses named only in the
+  catalog's *"not open to students with credit for …"* are not suggestions and don't count. Codes are
+  compared as `course_id`s, so cross-listed codes are equal. The check fails if the baseline has fewer than 2
   `answered` runs or no shared course. Courses that no baseline run names go in `notes` and don't
   fail the run. `--only` with f01–f03 needs f00 in the list too.
 
@@ -5040,3 +5041,5 @@ changed from your plan and why.
 - **Screens → Frontend structure, step 7b:** the review page's text area is disabled while *Save*,
   *Approve and publish* or *Discard* is in flight; text typed during a save was overwritten by the
   saved document (found by Bilal in review). Check: rule review 8.
+- **AI pipeline → Evaluation hooks:** `same_courses_as` ignores courses named only in *"not open to students
+  with credit for …"*. It failed two final-run answers that suggested every baseline course.
