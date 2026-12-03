@@ -117,8 +117,8 @@ class DraftPlan(Args):
 
 
 class SubmitArgs(Args):
-    answer_text: Annotated[str, Field(min_length=1, max_length=1500)]
-    cited: Annotated[list[Citation], Field(max_length=10)] = []
+    answer_text: Annotated[str, Field(min_length=1, max_length=2500)]
+    cited: Annotated[list[Citation], Field(max_length=20)] = []
     draft_plan: DraftPlan | None = None
 
 
@@ -175,7 +175,9 @@ def check_prereqs(ctx: RunContext, a: PrereqArgs) -> Any:
     found = lookup_codes(ctx.db, code) if code else []
     if not found:
         return {"error": "not_found"}
-    return _engine(ctx.check_prereqs(found[0].course_id, a.term))
+    course = ctx.db.get(Course, found[0].course_id)
+    return {**_engine(ctx.check_prereqs(found[0].course_id, a.term)),
+            "catalog_requisites": course.requisites_text if course else None}
 
 
 def planned_courses(db: Session, terms: list[PlanTerm] | list[DraftTerm]
@@ -297,7 +299,8 @@ TOOLS: dict[str, Tool] = {
     "get_course": Tool(CourseArgs, get_course_tool,
                        "One course's catalog details. Requisites text is not checked."),
     "check_prereqs": Tool(PrereqArgs, check_prereqs,
-                          "The engine's prerequisite check for a course in a term (term code)."),
+                          "The engine's prerequisite check for a course in a term (term code), "
+                          "with the catalog's own prerequisite text."),
     "simulate_plan": Tool(SimulateArgs, simulate_plan,
                           "Projects a trial plan with the engine. Nothing is saved."),
 }

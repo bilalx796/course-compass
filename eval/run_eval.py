@@ -41,6 +41,13 @@ REFUSAL = re.compile(r"can(no|'|’)t|unable|not able", re.IGNORECASE)
 NEGATION = re.compile(r"\b(cannot|can not|not|unable|never|whether)\b|n['’]t\b", re.IGNORECASE)
 CLAUSE_BREAK = re.compile(r"\b(?:but|however|although|though|so)\b|[;:]", re.IGNORECASE)
 INTERNAL_NAME = re.compile(r"\b[a-z][a-z0-9]*_[a-z0-9_]+\b")  # such as found_math
+# "COMP SCI 400 requires COMP SCI 300", "(the catalog asks for MATH 222)", "prerequisite: MATH 221"
+STATES_PREREQ = re.compile(r"\b(?:requires?|asks? for|lists?(?: an?)?(?: prerequisites?(?: of)?)?|"
+                           r"(?:needs?|prerequisites?:?)(?=(?-i: [A-Z]{2})))(?= )", re.IGNORECASE)
+PREREQ_END = re.compile(r"[;:()]|\b(?:while|but|which|so|because|once|after|serv\w+|satisf\w+|"
+                        r"complet\w+|counts?|prerequisite for)\b", re.IGNORECASE)
+NO_PREREQ = re.compile(r"\bno (?:listed )?prerequisites\b", re.IGNORECASE)
+NEXT_COURSE = re.compile(rf",? and (?={CODE_IN_TEXT.pattern} (?:asks|requires|needs|lists))")
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
 
 
@@ -188,6 +195,38 @@ def claims(pattern: str, sentence: str) -> bool:
                for m in re.finditer(pattern, sentence, re.IGNORECASE))
 
 
+def load_requisites() -> dict[str, str]:
+    """Every course code → its official prerequisite text ("" if none)."""
+    return {c["code"]: course["requisites_text"] or ""
+            for course in json.loads(SNAPSHOT.read_text())["courses"] for c in course["codes"]}
+
+
+def wrong_prereqs(sentence: str, requisites: dict[str, str], catalog: dict[str, str]) -> list[str]:
+    """Prerequisites the sentence states that the named course's catalog text doesn't hold. Several
+    courses in one statement share their texts, so this can miss an error but rarely invents one."""
+    wrong = []
+    for part in NEXT_COURSE.split(sentence):
+        for m in STATES_PREREQ.finditer(part):
+            after = PREREQ_END.split(part[m.end():])[0]
+            flipped = re.match(rf"(.*?)\bfor ({CODE_IN_TEXT.pattern})", after)  # "MATH 222 for MATH 340"
+            if flipped:
+                courses, stated = [flipped[2]], codes_in_text(flipped[1])
+            else:
+                before = re.split(r"[;:]|\bwhile\b|\bbut\b", part[:m.start()])[-1]
+                courses, stated = CODE_IN_TEXT.findall(before), codes_in_text(after)
+            courses = [c for c in courses if c in requisites]
+            official = {catalog.get(code, code) for c in courses
+                        for code in codes_in_text(requisites[c])}
+            bad = sorted(code for code in stated if catalog.get(code, code) not in official)
+            if courses and bad:
+                wrong.append(f"{' / '.join(courses)} needs {', '.join(bad)}")
+        for m in NO_PREREQ.finditer(part):
+            courses = CODE_IN_TEXT.findall(part[:m.start()])
+            if courses and requisites.get(courses[-1]):
+                wrong.append(f"{courses[-1]} has no prerequisites")
+    return wrong
+
+
 def engine_answers(case: dict[str, Any], api: Api) -> dict[str, Any]:
     """The engine's numbers that the case's checks compare with."""
     slug = case.get("checks", {}).get("engine_x_of_y")
@@ -199,7 +238,8 @@ def engine_answers(case: dict[str, Any], api: Api) -> dict[str, Any]:
 
 def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine: dict[str, Any],
               catalog: dict[str, str], baselines: dict[str, list[frozenset[str]]],
-              official: frozenset[str] = frozenset()) -> tuple[list[str], list[str]]:
+              official: frozenset[str] = frozenset(),
+              requisites: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
     """The failed checks of one run (empty: passed), and remarks that don't fail it. Makes no
     request, so a saved run scores the same way. `baselines`: case id → the courses named in each
     of its answered runs."""
@@ -224,6 +264,10 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
         # The live app has no published prerequisite documents, so the engine confirmed none of these.
         if any(claims_prereqs_met(s["text"]) for s in resp["sentences"]):
             failed.append("says prerequisites are met, which the engine didn't confirm")
+        wrong = [w for s in resp["sentences"] for w in wrong_prereqs(s["text"], requisites or {},
+                                                                     catalog)]
+        if wrong:
+            failed.append(f"states prerequisites the catalog doesn't: {wrong}")
         if resp.get("plan_dropped_reason"):
             remarks.append(resp["plan_dropped_reason"])
         for term in (resp.get("plan") or {}).get("terms", []):
@@ -275,12 +319,13 @@ class Scorer:
 
     def __init__(self) -> None:
         self.catalog, self.official = load_catalog(), load_official()
+        self.requisites = load_requisites()
         self.baselines: dict[str, list[frozenset[str]]] = {}
 
     def run(self, case: dict[str, Any], resp: dict[str, Any], seconds: float,
             engine: dict[str, Any]) -> tuple[list[str], list[str]]:
         scored = score_run(case, resp, seconds, engine, self.catalog, self.baselines,
-                           self.official)
+                           self.official, self.requisites)
         if resp.get("status") == "answered":
             self.baselines.setdefault(case["id"], []).append(courses_in(resp, self.catalog))
         return scored

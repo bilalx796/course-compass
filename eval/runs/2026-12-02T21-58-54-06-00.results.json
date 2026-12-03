@@ -1,0 +1,32 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-02T21:58:54-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "f00",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: unknown course codes ['MATH 275']; names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [226, 227, 228]"
+    },
+    {
+      "id": "f01",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: also names ['guide:COMP SCI 506', 'guide:COMP SCI 559', 'guide:COMP SCI 570', 'guide:COMP SCI 571', 'guide:MATH 345', 'guide:MATH 375'], in no f00 run; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: unknown course codes ['MATH 275']; names MATH 217, not in the catalog but in official prerequisite text; run_ids [229, 230, 231]"
+    },
+    {
+      "id": "f02",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: status incomplete (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 354', 'guide:COMP SCI 400', 'guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run 2: names MATH 217, not in the catalog but in official prerequisite text; also names ['guide:COMP SCI 513', 'guide:COMP SCI 552', 'guide:MATH 431'], in no f00 run; run 3: also names ['guide:MATH 331', 'guide:MATH 345', 'guide:MATH 375', 'guide:MATH 431', 'guide:MATH 531', 'guide:STAT 333', 'guide:STAT 340', 'guide:STAT 371'], in no f00 run; run_ids [232, 233, 234]"
+    },
+    {
+      "id": "f03",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 2: status incomplete (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 354', 'guide:COMP SCI 400', 'guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run 3: status incomplete (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 354', 'guide:COMP SCI 400', 'guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run_ids [235, 236, 237]"
+    }
+  ]
+}
