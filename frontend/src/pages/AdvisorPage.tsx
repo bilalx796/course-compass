@@ -5,9 +5,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { ask, MAX_QUESTION } from "../api/advisor";
-import { isApiError, isHandledElsewhere } from "../api/errors";
+import { isApiError, isHandledElsewhere, type ApiError } from "../api/errors";
 import { currentGeneration } from "../auth/session";
 import { AnswerView } from "../components/advisor/AnswerView";
+import { SummaryCard } from "../components/advisor/SummaryCard";
 import { usePrograms } from "../components/audit/queries";
 import { setLastAnswer, useLastAnswer } from "../components/advisor/lastAnswer";
 import { messageOf } from "../components/record/queries";
@@ -27,14 +28,24 @@ export const ASK_TIMEOUT_MESSAGE =
 /** The counter shows from here on. */
 const COUNTER_FROM = 900;
 
+/** Nginx's gateway timeout (or the API unreachable behind it): not the API's JSON error. */
+function isGatewayError(error: ApiError): boolean {
+  return [502, 503, 504].includes(error.status) && error.code === "bad_response";
+}
+
+/** The failed asks that also show the summary card: no reply in time, or a question limit. */
+function failureShowsSummary(error: unknown): boolean {
+  if (isHandledElsewhere(error) || !isApiError(error)) return false;
+  return error.code === "timeout" || error.status === 429 || isGatewayError(error);
+}
+
 /** The message under the box for a failed ask (Step 4 → Outcomes), or null when shown elsewhere. */
 function askErrorMessage(error: unknown): string | null {
   if (isHandledElsewhere(error)) return null; // stale, or user_mismatch (the account notice)
   if (isApiError(error)) {
     if (error.status === 401) return null; // the expiry: the guard sends to /signin
     if (error.code === "timeout") return ASK_TIMEOUT_MESSAGE;
-    // Nginx's gateway timeout (or the API unreachable behind it): not the API's JSON error.
-    if ([502, 503, 504].includes(error.status) && error.code === "bad_response") return GATEWAY_MESSAGE;
+    if (isGatewayError(error)) return GATEWAY_MESSAGE;
     if (error.status === 422 && error.fields?.question) return error.fields.question;
   }
   return messageOf(error);
@@ -77,6 +88,10 @@ export function AdvisorPage() {
   const trimmed = draft.trim();
   const tooLong = trimmed.length > MAX_QUESTION;
   const errorMessage = askMutation.isError ? askErrorMessage(askMutation.error) : null;
+  // The summary card follows the latest ask only: a failed one, else the kept last answer.
+  const summaryAfterError = askMutation.isError && failureShowsSummary(askMutation.error);
+  const summaryAfterAnswer =
+    !pending && !askMutation.isError && last !== undefined && last.answer.status !== "answered";
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -142,7 +157,9 @@ export function AdvisorPage() {
         )}
       </form>
 
+      {summaryAfterError && <SummaryCard />}
       {last && <AnswerView question={last.question} answer={last.answer} />}
+      {summaryAfterAnswer && <SummaryCard />}
     </main>
   );
 }

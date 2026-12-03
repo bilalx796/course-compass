@@ -534,7 +534,8 @@ shown as-is.
     engine labels and statuses, `steps` under *"How I got this,"* and `plan_dropped_reason` if set.
   - Plan card from `plan`: terms, courses, credits per term, projected X/Y per program, prerequisite
     warnings. *Open in planner* passes the plan and `run_id` in router state; nothing is saved.
-  - `unavailable` and `incomplete` show their messages from [Failure behavior](#failure-behavior).
+  - `unavailable` and `incomplete` show their messages from [Failure behavior](#failure-behavior),
+    with the *Where you stand now* card: the student's audit summary, from the engine.
   - Three fixed example questions as buttons.
 - **6 Planner:**
   - Plan switcher (saved plans, up to 5) and *New plan*. An unsaved plan (new, or from the
@@ -1411,14 +1412,37 @@ answer text, number or status of its own.
   | Outcome | Shown under the box |
   |---|---|
   | 200 `answered` | The answer (below) |
-  | 200 `incomplete` / `unavailable` | Its `sentences` (the [Failure behavior](#failure-behavior) message from the API), plus the disclaimer; no sources, plan or steps |
+  | 200 `incomplete` / `unavailable` | Its `sentences` (the [Failure behavior](#failure-behavior) message from the API), plus the disclaimer; no sources, plan or steps. Then the summary card (below) |
   | 422 | The error's `fields.question` or its message |
-  | 429 | The error's message (*"The advisor has reached its limit for now…"*) |
-  | 502, 503 or 504 that isn't JSON (Nginx's gateway timeout at 75 s, or the API unreachable behind it) | *"The advisor didn't answer in time. Your question is still here: try again, or ask something narrower."* |
-  | `timeout` (the 80 s fallback) | *"The advisor took too long to answer. Your question is still here: try again."* |
+  | 429 | The error's message (*"The advisor has reached its limit for now…"*), then the summary card |
+  | 502, 503 or 504 that isn't JSON (Nginx's gateway timeout at 75 s, or the API unreachable behind it) | *"The advisor didn't answer in time. Your question is still here: try again, or ask something narrower."* Then the summary card |
+  | `timeout` (the 80 s fallback) | *"The advisor took too long to answer. Your question is still here: try again."* Then the summary card |
   | Any other error (network, a JSON 5xx) | Its `ApiError` message |
 
   `stale` and `user_mismatch` show nothing here (Signed-in state), and a 401 is the expiry.
+- **The summary card** (`components/advisor/SummaryCard.tsx`): what the student sees from
+  the engine when the advisor has no answer. Its own card, outside the answer and its *"AI-assisted"*
+  disclaimer, because nothing in it comes from the model.
+  - **When:** the outcomes marked above, and no others. It follows the **latest** ask: at most one
+    card, directly below that ask's message, gone as soon as another ask starts. An older `answered`
+    answer stays below it. After leaving the page and coming back, it shows again only if the kept
+    last answer (below) is `incomplete` or `unavailable`.
+  - **Program:** the one bare `/audit` would open (Step 3b), chosen by the same code, then
+    `["audit", slug]`. Requested only when the card is due; no new endpoint.
+  - **Content**, every value as sent:
+    - *"Where you stand now"*, then *"From the audit engine, not the advisor. This may not answer
+      your question."*
+    - The program `name`, its `status` badge and *"Catalog year <catalog_year>"*; the ineligible
+      line when `eligible` is false; then the summary lines and flag lines, worded as in Step 3b.
+    - *"Not finished yet"*: `label` and badge of each top-level requirement (`parent` null), then each
+      constraint, whose status isn't `satisfied`, in the order sent. Left out when there are none.
+    - Links: *Full audit* (`/audit/<slug>`), *Planner* (`/planner` with `{programs: [slug]}`) and
+      *Nearby programs* (`/discover`).
+  - **No published declared program:** the heading, *"None of your declared programs can be audited
+    here yet."* and the links, with *Full audit* going to `/audit` (the picker) and *Planner* carrying no
+    state.
+  - **Loading, or a failed request** with nothing cached (program names or audit): no card and no
+    second error; the advisor's message stands alone.
 - **The answer** (`answered`):
   - **Sentences** in order, each rendered as **plain text** (React text nodes; never HTML,
     `dangerouslySetInnerHTML` or Markdown). A sentence with `verified: false` has a dotted
@@ -1469,11 +1493,18 @@ answer text, number or status of its own.
   2. **Plain text.** `advisorNext("html")`: the sentence shows the characters `<b>bold</b> & <a
      href="x">link</a>` literally; no `b` or `a` element inside the answer.
   3. **Dropped plan.** `advisorNext("dropped")`: no plan card, the reason shown.
-  4. **Incomplete / unavailable.** Each shows its one message and the disclaimer, nothing else; the
-     question is still in the box.
+  4. **Incomplete / unavailable.** Each shows its one message and the disclaimer, then the summary
+     card; the question is still in the box. As A, the card equals `GET /api/audit/mock-major`: name,
+     badge, catalog year, X of Y, courses remaining, flag lines, and exactly the unfinished top-level
+     requirements and constraints; its links open the pages above. As B (no published program), the
+     *"None of your declared programs…"* line and links, and no `GET /api/audit/…` sent. With
+     `failNext("GET /api/audit/mock-major", "network")` four times (fresh tab): the message, no card
+     and no other error.
   5. **Refused and failed.** A `failNext` 429 and a 422 show their messages; `"gateway"` shows the
      gateway line; `"network"` the network message. In each, the question is still in the box and
-     exactly one `POST /api/advisor/ask` was sent (no retry).
+     exactly one `POST /api/advisor/ask` was sent (no retry). The 429 and `"gateway"` show the summary
+     card; the 422 and `"network"` don't. After `unavailable` and then `"gateway"`, there is one card,
+     and it goes away while the next ask runs.
   6. **Loading and one at a time.** `__mock.hold("POST /api/advisor/ask")`, ask: the thinking line
      with its counter, *Ask* and the examples disabled; `release()`: the answer.
   7. **Hand-offs.** From `/audit/mock-major`, *Ask the advisor*: the box holds the question and no
@@ -1485,7 +1516,7 @@ answer text, number or status of its own.
      then `__mock.expireSession(); __mock.refetchMe()`, sign in as B, `release()`: B's
      `/advisor` shows no answer of A's and `["advisor", "last"]` is empty.
 - **Check: real API** (`docker compose up`, `MODEL_PROVIDER=mock`, no script). Ask as a demo
-  student: `unavailable` and its message. Ask 20 times in an hour (API calls are fine for the
+  student: `unavailable`, its message and the summary card, equal to that student's audit page. Ask 20 times in an hour (API calls are fine for the
   first 19), and the 21st from the page shows the 429 message with the question kept. An
   `answered` reply needs the real model: checked on the VM with Bilal, not locally.
 - **Not covered by these checks** (accepted for the step 4 MR):
@@ -2007,7 +2038,7 @@ The default is `mock` so a missing setting never spends credit. Only the VM sets
 |---|---|---|
 | `MODEL_PROVIDER` | `mock` | `mock` or `vertex` |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Exact ID, never an alias |
-| `GEMINI_LOCATION` | `global` | The only location we use. `us-central1` returns `404 NOT_FOUND` for this model in our project (tested on the VM, 2026-12-02), so it is not a fallback |
+| `GEMINI_LOCATION` | `global` | The only location we use. `us-central1` returns `404 NOT_FOUND` for this model in our project, so it is not a fallback; the `us` multi-region does have it (both tested on the VM, 2026-12-02). In 50 same-moment calls each, neither `global` nor `us` stalled, so there is no measured reason to switch |
 | `GOOGLE_CLOUD_PROJECT` | none | Required when `vertex` |
 | `ADVISOR_THINKING_LEVEL` | `low` | The advisor's thinking level: `default` (send none, so the model's own), `minimal`, `low`, `medium` or `high`. Any other value stops start-up. Chosen by the [thinking-level comparison](#thinking-level-comparison) |
 
@@ -2488,6 +2519,7 @@ academic advisor."* is part of the screen, not the model's text.
 | Import: model unavailable or bad JSON twice | Import `failed`, no draft | The error, plus **Write rules by hand** |
 | Import: draft has validation errors | Draft saved with errors | Errors listed; Approve disabled |
 | Import: server restarted mid-import | `failed` at next start-up | *"interrupted by a server restart"*; **Retry** |
+| Advisor: any of the `unavailable` or `incomplete` rows above, a question limit, or no reply in time | The page asks the engine for the student's audit (no model call) | Under the message, the *Where you stand now* card ([Frontend structure](#frontend-structure) → Step 4) |
 | Any model failure | — | The audit, discovery, prerequisite and planner pages never call the model, so they keep working |
 
 ### Human in control
@@ -4705,7 +4737,7 @@ For each must-have feature, a testable statement of "done".
 | Prerequisite checks | The test `test_cs_bs_prereq_coverage` in `backend/tests/rules_store/` passes. It loads the committed `snapshot.json`, seeds `backend/data/rules/`, and asserts that for every course **named** in the CS BS document, `check_prereqs` returns something other than `not_checked`: either a published document or `none_listed`. |
 | Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
 | AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
-| AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
+| AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message with the student's audit summary, and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
 | Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
 | Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
@@ -4941,6 +4973,10 @@ changed from your plan and why.
   ids such as `found_math` are replaced by the engine's labels, and list markers are dropped.
 - **AI pipeline → Evaluation hooks:** answers that show *"[unavailable]"* or internal names now fail, a
   dropped plan is noted, and one passing answer per core case is reviewed by hand.
+- **Screens → Advisor, Frontend structure → Step 4, Failure behavior, Acceptance criteria:** when the
+  advisor has no answer, the page shows the student's audit summary from the engine. In the second full
+  evaluation run, 7 of 63 questions got no answer because Gemini didn't reply in time, and the
+  student saw one sentence with nothing to act on.
 - **Screens → Frontend structure, step 7b (Admin rule review); API → Endpoints:** the review page
   (checks, ticks, test audit, highlighted read-only source, editable JSON, save, approve, discard,
   export), mocks and checks. `GET /api/admin/rule-versions/{id}` gains `highlights` (normalized
