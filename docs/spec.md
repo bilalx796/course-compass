@@ -2442,6 +2442,9 @@ in the `RunContext`:
   becomes the engine's label (a slug becomes the program's name). Ids that are ordinary words
   (*electives*) stay. If two programs use an id for different labels, the first audit in the run
   wins. Like a filled placeholder, an inserted label is not scanned for bare numbers.
+- **Names with numbers.** A requirement's label or a program's name that the model writes itself, exactly
+  and with the same capitals (*"39 total credits in the major"*, *"Software & Hardware (two)"*), is not
+  scanned for bare numbers either. Any other number in the sentence still is.
 - **List markers.** A line's leading `1.` or `1)` is removed before sentences are split, so it is
   neither a sentence of its own nor a bare number.
 - **Bare-number check.** After placeholders are filled from *their own* values, the original text
@@ -2656,6 +2659,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Plan sentences | With a dropped plan, sentences with `{{plan:…}}` are gone, the rest and the reason stay, and nothing shows *[unavailable]*; an answer of only such sentences → `incomplete` |
 | Internal names | *"Linear Algebra (lin_alg)"* → *"Linear Algebra"*; a bare `found_math` → its label; the word *electives* and the id inside a placeholder are untouched; *"1. Linear Algebra"* → verified, with no separate *"1."* |
+| Names with numbers | *"39 total credits in the major is left"* and *"Electives (two) is left"* → verified; with *"and you need 12 more"*, or as *"39 credits"*, or with other capitals → unverified |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
 | Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
 | Plan checks | Each drop rule in step 3 drops the plan with its reason, and `simulate_plan` returns the same reason as `plan_rejected`; a course whose only attempt is an I or an F passes, and its plan can be saved; a passing plan's card numbers equal the engine's, even when the model's text claims others |
@@ -5028,3 +5032,5 @@ changed from your plan and why.
   SCI 240"*). Asking for every requirement was too much for 8 tool calls. Answers now cover the next
   term, prerequisites must come from a tool, `check_prereqs` includes the catalog text (one call per
   course, not two), the limits are higher, and the reason for an invalid answer is stored.
+- **AI pipeline → Checking the answer:** an engine name that holds a number no longer marks its sentence
+  unverified. It did in 5 of the 9 answers of the `advisor.v3` check.

@@ -135,6 +135,18 @@ def test_internal_names_and_list_markers_never_reach_the_student(text: str, show
     assert fill(text, _named()) == [{"text": shown, "verified": True}]
 
 
+@pytest.mark.parametrize(("text", "verified"), [
+    ("39 total credits in the major is {{req:cs-bs:total39:status}}.", True),
+    ("Electives (two) is left.", True),
+    ("39 total credits in the major is left, and you need 12 more.", False),
+    ("You need 39 credits.", False),  # not the name
+    ("139 total credits in the major.", False),
+    ("39 Total Credits in the Major is left.", False),  # exact capitals only
+])
+def test_a_number_in_a_requirement_name_is_the_engines(text: str, verified: bool) -> None:
+    assert fill(text, _named())[0]["verified"] is verified
+
+
 @pytest.mark.parametrize(("text", "result", "verified"), [
     ("You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300).",
      "not_checked", False),
