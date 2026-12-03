@@ -842,6 +842,18 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * Highlights
+         * @description Offsets into `source`, the normalized source text (Frontend structure → Step 7b).
+         */
+        Highlights: {
+            /** Flags */
+            flags: components["schemas"]["Span"][];
+            /** Quotes */
+            quotes: components["schemas"]["QuoteSpan"][];
+            /** Source */
+            source: string;
+        };
         /** ImportIn */
         ImportIn: {
             /** Course Id */
@@ -1193,6 +1205,15 @@ export interface components {
             /** Term */
             term: string;
         };
+        /** QuoteSpan */
+        QuoteSpan: {
+            /** End */
+            end: number;
+            /** Id */
+            id: string;
+            /** Start */
+            start: number;
+        };
         /** RecordIn */
         RecordIn: {
             /**
@@ -1265,6 +1286,13 @@ export interface components {
             /** Verified */
             verified: boolean;
         };
+        /** Span */
+        Span: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+        };
         /** Validation */
         Validation: {
             /** Errors */
@@ -1299,6 +1327,7 @@ export interface components {
             document: {
                 [key: string]: unknown;
             };
+            highlights: components["schemas"]["Highlights"];
             import?: components["schemas"]["ImportRow"] | null;
             row: components["schemas"]["VersionSummary"];
             /** Source Text */

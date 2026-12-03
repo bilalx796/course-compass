@@ -17,7 +17,7 @@ admin screens, docs).
 
 | Part | Choice | Path |
 |---|---|---|
-| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit, Advisor, Planner, Explore programs, and Admin programs and imports (spec → Frontend structure, build order steps 1–6 and 7a); the admin rule review page (7b) pending (Runyu's). Directory context in `frontend/CLAUDE.md` | `frontend/` |
+| Frontend | React + TypeScript (Vite). Implemented: scaffold, Sign-in, My record, API integration, Degree audit, Advisor, Planner, Explore programs, Admin programs and imports, and Admin rule review (spec → Frontend structure, build order steps 1–6, 7a and 7b). Directory context in `frontend/CLAUDE.md` | `frontend/` |
 | Backend | Python 3.12 + FastAPI | `backend/` |
 | Audit engine | Pure Python module, no web or model code | `backend/` (own package) |
 | Database | MySQL | `docker-compose.yml` |

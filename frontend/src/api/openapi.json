@@ -945,6 +945,37 @@
         "title": "HiddenProgram",
         "type": "object"
       },
+      "Highlights": {
+        "additionalProperties": false,
+        "description": "Offsets into `source`, the normalized source text (Frontend structure \u2192 Step 7b).",
+        "properties": {
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/Span"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteSpan"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "flags",
+          "quotes"
+        ],
+        "title": "Highlights",
+        "type": "object"
+      },
       "ImportIn": {
         "additionalProperties": false,
         "properties": {
@@ -2033,6 +2064,30 @@
         "title": "ProjectionPrereq",
         "type": "object"
       },
+      "QuoteSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "id"
+        ],
+        "title": "QuoteSpan",
+        "type": "object"
+      },
       "RecordIn": {
         "additionalProperties": false,
         "properties": {
@@ -2311,6 +2366,25 @@
         "title": "Sentence",
         "type": "object"
       },
+      "Span": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Span",
+        "type": "object"
+      },
       "Validation": {
         "additionalProperties": false,
         "properties": {
@@ -2401,6 +2475,9 @@
             "title": "Document",
             "type": "object"
           },
+          "highlights": {
+            "$ref": "#/components/schemas/Highlights"
+          },
           "import": {
             "anyOf": [
               {
@@ -2440,7 +2517,8 @@
           "source_text",
           "validation",
           "test_audit",
-          "demo_audits"
+          "demo_audits",
+          "highlights"
         ],
         "title": "VersionDetail",
         "type": "object"
