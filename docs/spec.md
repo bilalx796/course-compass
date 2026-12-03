@@ -40,6 +40,15 @@ directory a release is unpacked into.
 | `letsencrypt` | `certbot` (read-write), `nginx` (read-only) at `/etc/letsencrypt` | Certificates and renewal state |
 | `acme-webroot` | `certbot` (read-write), `nginx` (read-only) at `/var/www/acme` | ACME challenge files |
 
+- **Security headers:** `nginx` sends these on every response it serves or proxies, over HTTP and HTTPS
+  (`nginx/app-locations.conf`):
+  - `Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';
+    form-action 'self'; frame-ancestors 'none'`. Scripts, styles and requests only from our own site, no
+    inline scripts, and no other site can frame the app. `data:` is for the empty icon in `index.html`.
+    A new outside font, script or image needs a change here, or the browser blocks it.
+  - `X-Content-Type-Options: nosniff`.
+  - No `Strict-Transport-Security`: if the certificate ever failed, browsers that had seen it would refuse
+    the site with no way past the error.
 - **TLS bootstrap:** the `nginx` entrypoint uses an HTTPS config when the certificate files exist,
   otherwise an HTTP-only config that serves the ACME challenge. On first set-up, run `docker compose
   run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme -d <static-ip>.sslip.io`
@@ -5037,3 +5046,5 @@ changed from your plan and why.
   unverified. It did in 5 of the 9 answers of the `advisor.v3` check.
 - **AI pipeline → Evaluation hooks:** `same_courses_as` ignores courses named only in *"not open to students
   with credit for …"*. It failed two final-run answers that suggested every baseline course.
+- **Stack → Hosting and deploy:** `nginx` sends a Content-Security-Policy and `nosniff`, a second layer
+  against injected scripts. The threat model listed this as a gap.
