@@ -40,6 +40,15 @@ directory a release is unpacked into.
 | `letsencrypt` | `certbot` (read-write), `nginx` (read-only) at `/etc/letsencrypt` | Certificates and renewal state |
 | `acme-webroot` | `certbot` (read-write), `nginx` (read-only) at `/var/www/acme` | ACME challenge files |
 
+- **Security headers:** `nginx` sends these on every response it serves or proxies, over HTTP and HTTPS
+  (`nginx/app-locations.conf`):
+  - `Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';
+    form-action 'self'; frame-ancestors 'none'`. Scripts, styles and requests only from our own site, no
+    inline scripts, and no other site can frame the app. `data:` is for the empty icon in `index.html`.
+    A new outside font, script or image needs a change here, or the browser blocks it.
+  - `X-Content-Type-Options: nosniff`.
+  - No `Strict-Transport-Security`: if the certificate ever failed, browsers that had seen it would refuse
+    the site with no way past the error.
 - **TLS bootstrap:** the `nginx` entrypoint uses an HTTPS config when the certificate files exist,
   otherwise an HTTP-only config that serves the ACME challenge. On first set-up, run `docker compose
   run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme -d <static-ip>.sslip.io`
@@ -2758,8 +2767,9 @@ telling a student to take the course is not, so these answers are read by hand.
   `course_id`s); *"no prerequisites"* needs an empty text. Courses that share one statement share their
   texts. It knows only common wordings, so answers are also read by hand.
 - **`same_courses_as`.** The shared courses are those named in **every** `answered` run of the
-  baseline case, minus `except` (the courses on that student's record). Codes are compared as
-  `course_id`s, so cross-listed codes are equal. The check fails if the baseline has fewer than 2
+  baseline case, minus `except` (the courses on that student's record). Courses named only in the
+  catalog's *"not open to students with credit for …"* are not suggestions and don't count. Codes are
+  compared as `course_id`s, so cross-listed codes are equal. The check fails if the baseline has fewer than 2
   `answered` runs or no shared course. Courses that no baseline run names go in `notes` and don't
   fail the run. `--only` with f01–f03 needs f00 in the list too.
 
@@ -5040,3 +5050,7 @@ changed from your plan and why.
 - **Screens → Frontend structure, step 7b:** the review page's text area is disabled while *Save*,
   *Approve and publish* or *Discard* is in flight; text typed during a save was overwritten by the
   saved document (found by Bilal in review). Check: rule review 8.
+- **AI pipeline → Evaluation hooks:** `same_courses_as` ignores courses named only in *"not open to students
+  with credit for …"*. It failed two final-run answers that suggested every baseline course.
+- **Stack → Hosting and deploy:** `nginx` sends a Content-Security-Policy and `nosniff`, a second layer
+  against injected scripts. The threat model listed this as a gap.
