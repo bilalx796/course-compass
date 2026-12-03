@@ -8,7 +8,7 @@ argument returns `{"error": "invalid_argument"}` without running the tool. **No 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Annotated, Any
@@ -22,7 +22,7 @@ from app.courses import InvalidArgument, codes_of, get_course, lookup_code, look
 from app.courses import search_courses as _search
 from app.models import Course, User
 from app.rules_store import published_programs
-from audit_engine.models import ProgramAudit
+from audit_engine.models import PrereqResult, ProgramAudit
 from catalog.codes import normalize_code
 from catalog.terms import format_term, is_term
 
@@ -40,6 +40,16 @@ class RunContext:
     audits: dict[str, ProgramAudit] = field(default_factory=dict)
     simulations: list[dict[str, Any]] = field(default_factory=list)
     plan_rerun: dict[str, ProgramAudit] = field(default_factory=dict)
+    prereqs: dict[str, set[str]] = field(default_factory=dict)  # course code → engine results
+
+    def check_prereqs(self, course_id: str, term: str,
+                      planned: Iterable[student.PlannedCourse] = ()) -> PrereqResult:
+        """The engine's check, remembered under every code of the course: an answer may say
+        prerequisites are met only if this found it (docs/spec.md, Checking the answer)."""
+        result = student.prereqs(self.db, self.user, course_id, term, planned)
+        for code in codes_of(self.db, course_id):
+            self.prereqs.setdefault(code, set()).add(result.result)
+        return result
 
     def program_names(self) -> dict[str, str]:
         return {r.document.program.slug: r.document.program.name
@@ -165,7 +175,7 @@ def check_prereqs(ctx: RunContext, a: PrereqArgs) -> Any:
     found = lookup_codes(ctx.db, code) if code else []
     if not found:
         return {"error": "not_found"}
-    return _engine(student.prereqs(ctx.db, ctx.user, found[0].course_id, a.term))
+    return _engine(ctx.check_prereqs(found[0].course_id, a.term))
 
 
 def planned_courses(db: Session, terms: list[PlanTerm] | list[DraftTerm]
@@ -242,7 +252,7 @@ def simulate(ctx: RunContext, programs: list[str], planned: list[student.Planned
     for p in planned:
         credits[p.term] = round(credits.get(p.term, 0.0) + p.credits, 2)
     return {"audits": audits,
-            "prereqs": [(p, student.prereqs(ctx.db, ctx.user, p.course_id, p.term, planned))
+            "prereqs": [(p, ctx.check_prereqs(p.course_id, p.term, planned))
                         for p in planned],
             "credits_by_term": dict(sorted(credits.items()))}
 

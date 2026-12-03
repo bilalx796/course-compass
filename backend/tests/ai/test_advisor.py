@@ -135,6 +135,31 @@ def test_internal_names_and_list_markers_never_reach_the_student(text: str, show
     assert fill(text, _named()) == [{"text": shown, "verified": True}]
 
 
+@pytest.mark.parametrize(("text", "result", "verified"), [
+    ("You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300).",
+     "not_checked", False),
+    ("You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300).", "met", True),
+    ("You meet the prerequisites for COMP SCI 400.", "met_if_planned", False),
+    ("You are eligible to take COMP SCI 400 and MATH 340.", "met", False),  # 340 never checked
+    ("The prerequisites are met.", "met", True),
+    ("The prerequisites are met.", "not_met", False),
+    ("You do not meet the prerequisites for COMP SCI 400.", "not_met", True),
+    ("Once you finish COMP SCI 300, you meet the prerequisites for COMP SCI 400.",
+     "not_checked", True),
+    ("COMP SCI 252 has no prerequisites listed.", "not_checked", True),
+    ("You have met all prerequisites to declare the certificate.", "not_checked", True),
+])
+def test_prerequisite_claims_need_the_engine(text: str, result: str, verified: bool) -> None:
+    stores = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={},
+                    prereqs={"COMP SCI 400": {result}}, on_record=frozenset({"COMP SCI 300"}))
+    assert fill(text, stores) == [{"text": text, "verified": verified}]
+
+
+def test_a_prerequisite_claim_with_nothing_checked_is_unverified() -> None:
+    empty = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
+    assert fill("The prerequisites are met.", empty)[0]["verified"] is False
+
+
 # --- the loop -------------------------------------------------------------------------------
 
 
@@ -500,6 +525,16 @@ def test_citations_use_engine_labels_and_drop_unknown_ones(people: People) -> No
     [c] = out["citations"]
     assert c["requirement_id"] == "theory" and c["program_name"] == "Illustrative program"
     assert "projected" not in c["label"]
+
+
+@needs_mysql
+def test_a_run_supports_a_prerequisite_claim_only_after_the_engine_says_met(people: People) -> None:
+    claim = submit("You have satisfied the prerequisites for COMP SCI 577.")
+    check = ("check_prereqs", {"code": "cs 577", "term": "1274"})
+    assert ask([turn(claim)])[0]["sentences"][0]["verified"] is False  # never checked
+    assert ask([turn(check), turn(claim)])[0]["sentences"][0]["verified"] is False  # not met
+    assert add(people.a, "900400").status_code == 201
+    assert ask([turn(check), turn(claim)])[0]["sentences"][0]["verified"] is True
 
 
 @needs_mysql

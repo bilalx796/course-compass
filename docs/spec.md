@@ -2454,10 +2454,10 @@ in the `RunContext`:
   eligible to take"*, *"qualify you to start"*) is marked **unverified** unless the engine supports it.
   - **Not a claim:** a negation, or *once, if, when, assuming, until* or *after*, comes before it in
     the same clause; or the sentence is about declaring a program, which the audit checks.
-  - **Supported:** every engine prerequisite result this run (`check_prereqs`, `simulate_plan` and the
-    plan card) for the courses the sentence names is `met` or `none_listed`, and there is at least one.
-    A sentence that names no course with a result needs the same of all the run's results if it names no
-    course, and is unsupported if it names one. `met_if_planned` and `not_checked` don't support it.
+  - **Supported:** every course the sentence names, leaving out those on the student's record, has an
+    engine prerequisite result from this run (`check_prereqs`, `simulate_plan` or the plan card), and
+    all its results are `met` or `none_listed`. If no course is left, the same must hold for all of the
+    run's results, with at least one. `met_if_planned` and `not_checked` don't support a claim.
   - **Limit:** this matches wording, so it misses some claims and can mark a true one. Prompt rule 8 is
     the first defense.
 - **The backend sends plain text and does not escape it. The frontend renders `sentences[].text` as
