@@ -1,6 +1,6 @@
-// Admin rule endpoints (docs/spec.md → API → Admin: rules; Frontend structure → Step 7a).
+// Admin rule endpoints (docs/spec.md → API → Admin: rules; Frontend structure → Steps 7a, 7b).
 
-import { api } from "./api";
+import { api, type Download } from "./api";
 import type {
   AdminProgram,
   BatchStarted,
@@ -52,4 +52,28 @@ export function startPrereqBatch(programSlug: string): Promise<BatchStarted> {
 
 export function listBatch(batchId: string): Promise<ImportRow[]> {
   return api<ImportRow[]>(`/api/admin/imports?${new URLSearchParams({ batch_id: batchId })}`);
+}
+
+/** Saves a draft's document; the source text is sent unchanged (Step 7b → Buttons). */
+export function saveDraft(id: number, document: unknown, sourceText: string): Promise<VersionSummary> {
+  return api<VersionSummary>(`/api/admin/rule-versions/${id}`, {
+    method: "PUT",
+    body: { document, source_text: sourceText },
+  });
+}
+
+export function approveVersion(id: number, acknowledgedWarnings: string[]): Promise<VersionSummary> {
+  return api<VersionSummary>(`/api/admin/rule-versions/${id}/approve`, {
+    method: "POST",
+    body: { acknowledged_warnings: acknowledgedWarnings },
+  });
+}
+
+export function discardVersion(id: number): Promise<VersionSummary> {
+  return api<VersionSummary>(`/api/admin/rule-versions/${id}/discard`, { method: "POST" });
+}
+
+/** The seed file, as sent, with its Content-Disposition name. */
+export function exportVersion(id: number): Promise<Download> {
+  return api<Download>(`/api/admin/rule-versions/${id}/export`, { download: true });
 }

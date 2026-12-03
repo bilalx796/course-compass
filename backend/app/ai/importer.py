@@ -34,7 +34,7 @@ from app.users import program_names, utcnow
 from audit_engine import rules as R
 from audit_engine.models import ValidationError
 from audit_engine.validate import named_codes, normalize_quote, validate
-from catalog.codes import subject_shorts
+from catalog.codes import codes_in_text, split_code, subject_shorts
 
 PROMPTS = Path(__file__).parent / "prompts"
 PROMPT_VERSION = {"program": "rule_import_program.v1", "prereq": "rule_import_prereq.v1"}
@@ -164,11 +164,45 @@ def assemble(kind: Kind, raw: str, *, program_form: dict | None = None,
             "nodes": data.get("nodes", [])}
 
 
+def note_missing_courses(nodes: Any, source_text: str, resolve: Callable[[str], str | None]
+                         ) -> Any:
+    """A prerequisite's `course` nodes whose course our catalog lacks, as `manual` notices
+    (docs/spec.md, Program rules → Courses not in our catalog). Only for codes the text itself
+    names: any other unknown code stays a `course` node, so validation reports it."""
+    if not isinstance(nodes, list) or not all(isinstance(n, dict) for n in nodes):
+        return nodes  # validation reports the shape
+    named = codes_in_text(source_text)
+
+    def missing(n: dict) -> bool:
+        code = n.get("code")
+        return n.get("type") == "course" and isinstance(code, str) and code in named \
+            and resolve(code) is None
+
+    gone = [missing(n) for n in nodes]
+    any_of = {n.get("id") for n in nodes if n.get("type") == "n_of"}
+    # Groups with an alternative we do know; without one, "assume unmet" would fail everyone.
+    has_other = {n.get("parent") for n, g in zip(nodes, gone, strict=True) if not g}
+    out = []
+    for n, g in zip(nodes, gone, strict=True):
+        if g:
+            in_full = split_code(n["code"])[0] in subject_shorts()
+            where = "not in the current catalog" if in_full else "not in our course data"
+            kept = {k: v for k, v in n.items()
+                    if k not in ("code", "min_grade", "allow_concurrent")}
+            n = {**kept, "type": "manual", "text": f"{n['code']} ({where})",
+                 "assume_unmet": in_full and n.get("parent") in any_of & has_other}
+        out.append(n)
+    return out
+
+
 def check(db: Session, kind: Kind, raw: str, source_text: str, **form: Any) -> Attempt:
     doc = assemble(kind, raw, **form)
     if doc is None:
         return Attempt(None, ["The output is not a JSON object."])
-    errors = validate(doc, source_text, rules_store.make_resolve(db), subject_shorts(),
+    resolve = rules_store.make_resolve(db)
+    if kind == "prereq":
+        doc["nodes"] = note_missing_courses(doc["nodes"], source_text, resolve)
+    errors = validate(doc, source_text, resolve, subject_shorts(),
                       program_names())
     return Attempt(doc, [_text(e) for e in errors])
 

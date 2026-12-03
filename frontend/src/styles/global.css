@@ -248,6 +248,28 @@ fieldset.field legend { margin-bottom: 4px; }
 .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 16px; }
 .admin-form textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
 
+/* ---- Admin rule review (step 7b) ---------------------------------------------------------------- */
+.admin-review { max-width: 1300px; }
+.admin-review .card { margin-bottom: 16px; }
+.review-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.review-head p { flex-basis: 100%; margin: 0; }
+.review-status { background: var(--gray-soft); }
+.review-published { background: var(--green-soft); }
+.review-list { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
+.review-error { color: var(--red); }
+.review-checks h2, .admin-review h2 { font-size: 16px; margin: 8px 0 6px; }
+.review-demo { border-collapse: collapse; font-size: 14px; }
+.review-demo th, .review-demo td { text-align: left; padding: 4px 12px 4px 0; }
+.review-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.review-source { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
+.review-source mark.quoted { background: var(--amber-soft); }
+.review-source mark.flagged { background: var(--red-soft); color: var(--red); }
+.review-source mark.quoted.flagged { outline: 2px solid var(--amber); }
+.quote-label { font-size: 11px; background: var(--gray-soft); border-radius: 4px; padding: 0 4px; margin-right: 2px; }
+.flag-note { font-size: 12px; color: var(--red); font-weight: 600; }
+.review-json { width: 100%; min-height: 480px; font: 13px/1.5 ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.review-pre { white-space: pre-wrap; font-size: 13px; max-height: 480px; overflow: auto; margin: 0; }
+
 /* ---- Advisor (step 4) -------------------------------------------------------------------------- */
 .advisor-page .card { margin-bottom: 16px; }
 .advisor-page h3 { font-size: 15px; margin: 12px 0 6px; }

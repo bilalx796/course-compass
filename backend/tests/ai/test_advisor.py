@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import threading
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -96,10 +97,42 @@ def test_bare_numbers(sentence: str, unverified: bool) -> None:
 
 def test_unknown_placeholder_is_unavailable_and_unverified() -> None:
     empty = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
-    assert fill("You have {{audit:nope:x}} done. {{plan:terms}} terms. All good.", empty) == [
+    assert fill("You have {{audit:nope:x}} done. All good.", empty) == [
         {"text": "You have [unavailable] done.", "verified": False},
-        {"text": "[unavailable] terms.", "verified": False},
         {"text": "All good.", "verified": True}]
+
+
+def test_plan_sentences_go_when_no_plan_was_kept() -> None:
+    text = "Two are left. The plan has {{plan:terms}} terms and {{ plan:x:y }} done. All good."
+    none = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
+    assert [s["text"] for s in fill(text, none)] == ["Two are left.", "All good."]
+    kept = Stores(audits={}, plan_rerun={}, plan_terms=2, plan_credits={})
+    assert fill("{{plan:terms}} terms.", kept) == [{"text": "2 terms.", "verified": True}]
+
+
+def _named() -> Stores:
+    def node(id_: str, label: str) -> SimpleNamespace:
+        return SimpleNamespace(id=id_, label=label, status="not_yet")
+
+    audit = SimpleNamespace(slug="cs-bs", name="Computer Sciences, BS", to_declare=[],
+                            requirements=[
+        node("lin_alg", "Linear Algebra (one)"), node("found_math", "Foundational Math"),
+        node("electives", "Electives (two)"), node("total39", "39 total credits in the major")])
+    return Stores(audits={"cs-bs": audit}, plan_rerun={},  # type: ignore[dict-item]
+                  plan_terms=None, plan_credits={})
+
+
+@pytest.mark.parametrize(("text", "shown"), [
+    ("Linear Algebra (lin_alg) is left.", "Linear Algebra is left."),
+    ("Your found_math is done.", "Your Foundational Math is done."),
+    ("The electives are left.", "The electives are left."),  # an ordinary word
+    ("Only total39 is left in cs-bs.",
+     "Only 39 total credits in the major is left in Computer Sciences, BS."),
+    ("It is {{req:cs-bs:lin_alg:status}}.", "It is Not yet."),  # placeholders are untouched
+    ("1. Linear Algebra", "Linear Algebra"),
+])
+def test_internal_names_and_list_markers_never_reach_the_student(text: str, shown: str) -> None:
+    assert fill(text, _named()) == [{"text": shown, "verified": True}]
 
 
 # --- the loop -------------------------------------------------------------------------------
@@ -261,6 +294,34 @@ def test_a_slow_503_retry_never_passes_the_deadline(people: People) -> None:
 
 
 @needs_mysql
+def test_a_timeout_is_retried_once_with_the_same_messages(people: People) -> None:
+    clock = Clock(0)
+    out, model = ask_slow([ModelUnavailable("timeout"), turn(submit())], clock, [17, 1])
+    assert out["status"] == "answered"
+    first, second = model.calls
+    assert first["messages"] == second["messages"]
+    assert second["timeout_s"] == 20  # fresh: 43 s were left
+    assert clock.t == 18  # no wait before a timeout retry
+
+
+@needs_mysql
+def test_no_timeout_retry_with_less_than_15_seconds_left(people: People) -> None:
+    clock = Clock(30)
+    out, model = ask_slow([ModelUnavailable("timeout")], clock, [16])  # 14 s left
+    assert out["status"] == "unavailable" and len(model.calls) == 1
+    assert stored(out["run_id"]).error.startswith("timeout")
+
+
+@needs_mysql
+def test_two_timeouts_in_a_row_are_unavailable(people: People) -> None:
+    clock = Clock(0)
+    out, model = ask_slow([ModelUnavailable("timeout"), ModelUnavailable("timeout")], clock,
+                          [17, 20])
+    assert out["status"] == "unavailable" and len(model.calls) == 2
+    assert clock.t <= 60
+
+
+@needs_mysql
 def test_no_retry_when_too_little_time_is_left(people: People) -> None:
     out, model = ask_slow([ModelUnavailable("rate_limited")], Clock(49), [0])
     assert out["status"] == "unavailable" and len(model.calls) == 1
@@ -388,6 +449,39 @@ def test_plan_checks_drop_bad_plans(people: People, plan: dict, reason: str) -> 
     assert out["status"] == "answered" and out["plan"] is None
     assert out["plan_dropped_reason"].startswith(advisor.PLAN_DROPPED)
     assert reason in out["plan_dropped_reason"]
+
+
+@needs_mysql
+def test_simulate_plan_gives_the_reason_a_plan_would_be_dropped(people: People) -> None:
+    add(people.a, "900400", "1264")
+    plan = {"terms": [{"term": "1274", "codes": ["COMP SCI 400"]}], "programs": [SLUG]}
+    out, _ = ask([turn(("simulate_plan", plan)), turn(submit())])
+    [call] = stored(out["run_id"]).tool_calls
+    assert call["result"] == {"error": "plan_rejected",
+                              "reason": "COMP SCI 400 is already on your record"}
+
+
+@needs_mysql
+@pytest.mark.parametrize("grade", ["F", "I"])
+def test_a_course_not_passed_can_be_planned_and_saved(people: People, grade: str) -> None:
+    assert add(people.a, "900400", "1264", grade=grade).status_code == 201
+    plan = {"terms": [{"term": "1274", "codes": ["COMP SCI 400"]}], "programs": [SLUG]}
+    out, _ = ask([turn(("simulate_plan", plan)), turn(submit("Again.", draft_plan=plan))])
+    assert out["plan"] is not None and out["plan_dropped_reason"] is None
+    [course] = out["plan"]["terms"][0]["courses"]
+    saved = people.a.post("/api/plans", headers=WEB, json={
+        "name": "Again", "programs": [SLUG],
+        "entries": [{"course_id": course["course_id"], "term": "1274",
+                     "credits": course["credits"]}]})
+    assert saved.status_code == 201
+
+
+@needs_mysql
+def test_an_answer_only_about_a_dropped_plan_is_incomplete(people: People) -> None:
+    plan = {"terms": [{"term": "1272", "codes": ["COMP SCI 577"]}], "programs": [SLUG]}
+    out, _ = ask([turn(submit("It takes {{plan:terms}} terms.", draft_plan=plan))])
+    assert out["status"] == "incomplete"
+    assert stored(out["run_id"]).error == "only_plan_sentences"
 
 
 @needs_mysql

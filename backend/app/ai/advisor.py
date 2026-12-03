@@ -27,14 +27,14 @@ from app.ai.client import ChatTurn, Message, ModelClient, ModelUnavailable, Tool
 from app.ai.guards import find_instruction_lines, wrap_untrusted
 from app.ai.placeholders import Stores, fill
 from app.courses import codes_of
-from app.models import AdvisorRun, Course, User
+from app.models import AdvisorRun, User
 from app.rules_store import published_programs
 from app.users import utcnow
-from catalog.terms import format_term, is_term
+from catalog.terms import format_term
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "advisor.v1"
+PROMPT_VERSION = "advisor.v2"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text()
 TEMPERATURE = 0.2
 
@@ -164,14 +164,20 @@ class Loop:
 
     def chat(self, force_tool: str | None) -> ChatTurn:
         """One model turn. The retry is decided here, after the failure, so it never runs past
-        the deadline: only if ≥ 12 s are left after the 2 s wait, with a fresh timeout."""
+        the deadline, and always gets a fresh timeout: a 429 or 5xx only if ≥ 12 s are left after
+        the 2 s wait; a timeout at once, only if ≥ 15 s are left. A failed call added nothing to
+        `messages`, so the retry sends the same conversation."""
         try:
             turn = self._call(force_tool)
         except ModelUnavailable as exc:
-            if exc.reason not in ("rate_limited", "server_error") or \
-                    self.remaining() - RETRY_WAIT_S < MIN_AFTER_RETRY_WAIT_S:
+            if exc.reason == "timeout" and self.remaining() >= MIN_FOR_TURN_S:
+                log.info("advisor: model call timed out with %.0f s left; retrying once",
+                         self.remaining())
+            elif exc.reason in ("rate_limited", "server_error") and \
+                    self.remaining() - RETRY_WAIT_S >= MIN_AFTER_RETRY_WAIT_S:
+                self.sleep(RETRY_WAIT_S)
+            else:
                 raise
-            self.sleep(RETRY_WAIT_S)
             turn = self._call(force_tool)
         self.tokens_in += turn.input_tokens or 0
         self.tokens_out += turn.output_tokens or 0
@@ -237,50 +243,6 @@ def _cut(result: Any) -> Any:
 # --- step 6: checking the answer ------------------------------------------------------------
 
 
-def check_plan(ctx: tools.RunContext, plan: tools.DraftPlan) -> str | None:
-    """The reason the draft plan is dropped, or None if it passes (step 3)."""
-    published = set(ctx.program_names())
-    if len(plan.terms) > 6:
-        return "it has more than 6 terms"
-    if not plan.terms:
-        return "it has no terms"
-    now = student.current_term(ctx.today)
-    previous = ""
-    for t in plan.terms:
-        if not is_term(t.term):
-            return f"{t.term} is not a term"
-        if t.term <= now:
-            return f"{format_term(t.term)} has already started"
-        if t.term <= previous:
-            return "its terms repeat or are out of order"
-        previous = t.term
-        if len(t.codes) > 8:
-            return f"{format_term(t.term)} has more than 8 courses"
-        if not t.codes:
-            return f"{format_term(t.term)} has no courses"
-        planned_here, _ = tools.planned_courses(ctx.db, [t])
-        ids = [p.course_id for p in planned_here]
-        if len(set(ids)) != len(ids):
-            dup = next(i for i in ids if ids.count(i) > 1)
-            return f"{codes_of(ctx.db, dup)[0]} is listed twice in {format_term(t.term)}"
-    if len(plan.programs) > 3:
-        return "it names more than 3 programs"
-    for slug in plan.programs:
-        if slug not in published:
-            return f"{slug} is not a published program"
-    planned, unknown = tools.planned_courses(ctx.db, plan.terms)
-    if unknown:
-        return f"{unknown[0]} is not a course in the current catalog"
-    record = student.record_rows(ctx.db, ctx.user.id)
-    taken = {c for r in record for c in codes_of(ctx.db, r.course_id)}
-    for p in planned:
-        course = ctx.db.get(Course, p.course_id)
-        codes = set(codes_of(ctx.db, p.course_id))
-        if course is not None and not course.repeatable and codes & taken:
-            return f"{codes_of(ctx.db, p.course_id)[0]} is already on your record"
-    return None
-
-
 def plan_card(ctx: tools.RunContext, plan: tools.DraftPlan) -> dict[str, Any]:
     """Re-runs the draft with the engine, exactly as simulate_plan, for its programs plus the
     student's published declared programs. Fills `ctx.plan_rerun`."""
@@ -334,7 +296,7 @@ def build_answer(ctx: tools.RunContext, final: tools.SubmitArgs, steps: list[str
                  ) -> dict[str, Any]:
     plan, dropped = None, None
     if final.draft_plan is not None:
-        reason = check_plan(ctx, final.draft_plan)
+        reason = tools.check_plan(ctx, final.draft_plan)
         if reason is None:
             plan = plan_card(ctx, final.draft_plan)
         else:
@@ -387,6 +349,10 @@ def ask(db: Session, user: User, question: str, client: ModelClient, *, today: d
                                                  loop.steps), "incomplete"
         else:
             response, status = build_answer(ctx, final, loop.steps), "answered"
+            if not response["sentences"]:  # they were all about a plan that wasn't kept
+                error = "only_plan_sentences"
+                response, status = _message_response("incomplete", INCOMPLETE_MESSAGE,
+                                                     loop.steps), "incomplete"
     except ModelUnavailable as exc:
         error = exc.reason if not exc.detail else f"{exc.reason}: {exc.detail}"
         message = BLOCKED_MESSAGE if exc.reason == "blocked" else UNAVAILABLE_MESSAGE

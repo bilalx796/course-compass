@@ -11,6 +11,9 @@ from catalog import DATA_DIR
 CODE_PATTERN = re.compile(r"^[A-Z][A-Z&\- ]{0,19} [0-9]{1,3}$")
 _LETTER_DIGIT = re.compile(r"([A-Z])(\d)")
 _ALIAS_CODE = re.compile(r"^(?P<subject>.+) (?P<number>\d+)$")
+_SUBJECT = r"[A-Z][A-Z&]*(?: [A-Z][A-Z&]*)*"
+_IN_TEXT = re.compile(rf"(?<![A-Za-z-])(?P<subjects>{_SUBJECT}(?:/{_SUBJECT})*) "
+                      r"(?P<first>\d{3})(?!\d)|(?<!\d)(?P<next>\d{3})(?!\d)")
 
 
 @lru_cache
@@ -62,3 +65,16 @@ def split_code(code: str) -> tuple[str, str]:
     """`"COMP SCI 577"` → `("COMP SCI", "577")`."""
     subject, _, number = code.rpartition(" ")
     return subject, number
+
+
+def codes_in_text(text: str) -> set[str]:
+    """The course codes that catalog prose names, with its shorthand written out: `"COMP SCI 367 or
+    400"` → both COMP SCI codes, `"STAT/MATH 309"` → STAT 309 and MATH 309 (docs/spec.md, Program
+    rules → Courses not in our catalog)."""
+    found: set[str] = set()
+    subjects_now: list[str] = []
+    for m in _IN_TEXT.finditer(text):
+        if m["subjects"]:
+            subjects_now = m["subjects"].split("/")
+        found |= {f"{s} {m['first'] or m['next']}" for s in subjects_now}
+    return found

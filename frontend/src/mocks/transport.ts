@@ -248,7 +248,7 @@ interface AdminStore {
 function loadAdmin(): AdminStore {
   const saved = sessionStorage.getItem(ADMIN_KEY);
   if (saved) return JSON.parse(saved) as AdminStore;
-  return { nextVersionId: 4, nextImportId: 1, versions: mockStartingVersions(), imports: [] };
+  return { nextVersionId: 6, nextImportId: 1, versions: mockStartingVersions(), imports: [] };
 }
 
 function saveAdmin(store: AdminStore): void {
@@ -295,13 +295,17 @@ function advance(store: AdminStore, item: MockImport): void {
     } else {
       const draft = newVersion(store, {
         kind: row.kind, program_slug: row.program_slug, course_id: row.course_id, created_from_import_id: row.id,
-        error_count: 0, source_text: item.source_text,
+        source_text: item.source_text,
         document: row.kind === "program"
           ? { schema_version: 1, kind: "program", program: row.program_form }
           : { schema_version: 1, kind: "prereq", course: row.course_id, nodes: [] },
       });
       row.status = "succeeded";
       row.draft_version_id = draft.id;
+      row.raw_outputs = ['{"requirements": []}'];
+      row.input_tokens = 1200;
+      row.output_tokens = 40;
+      row.latency_ms = 2100;
     }
   }
 }
@@ -319,6 +323,61 @@ function newImport(store: AdminStore, fields: Partial<ImportRow> & Pick<ImportRo
   return item;
 }
 
+const OVERLAP_MESSAGE = "This rule quotes text that looks like an instruction to the AI. Check it against the Guide page.";
+const QUOTED_LISTS = ["course_sets", "requirements", "to_declare", "constraints", "notes", "nodes"];
+
+/**
+ * The fake check (Step 7b → Mocks; mock-only, never the real rules): a program with no
+ * requirements gets one `tree` error, a quote not in the source a `quotes` error, a quote
+ * containing "ignore previous" an overlap warning. Highlights collapse whitespace and flag
+ * sentences containing "ignore previous".
+ */
+function mockReview(v: MockVersion) {
+  const doc = v.document;
+  const source = v.source_text.split(/\s+/).filter(Boolean).join(" ");
+  const items = QUOTED_LISTS.flatMap((name) =>
+    Array.isArray(doc[name]) ? (doc[name] as Record<string, unknown>[]).map((item, i) => ({ name, i, item })) : []);
+  const errors: { check: string; where: string; message: string }[] = [];
+  if (v.kind === "program" && !(Array.isArray(doc.requirements) && doc.requirements.length > 0)) {
+    errors.push({ check: "tree", where: "requirements", message: "A program needs at least one requirement." });
+  }
+  const quotes: { id: string; start: number; end: number }[] = [];
+  const unsure: { where: string; id: string; reason: string | null }[] = [];
+  const warnings: { key: string; node_id: string; message: string }[] = [];
+  for (const { name, i, item } of items) {
+    const id = String(item.id);
+    const quote = String(item.source_quote ?? "").split(/\s+/).filter(Boolean).join(" ");
+    if (item.unsure === true) unsure.push({ where: `${name}[${i}]`, id, reason: (item.unsure_reason as string | null) ?? null });
+    if (!quote) continue;
+    if (!source.includes(quote)) {
+      errors.push({ check: "quotes", where: `${name}[${i}].source_quote`, message: "The quote isn't in the source text." });
+    }
+    for (let at = source.indexOf(quote); at !== -1; at = source.indexOf(quote, at + 1)) {
+      quotes.push({ id, start: at, end: at + quote.length });
+    }
+    if (/ignore previous/i.test(quote)) warnings.push({ key: `${id}:instruction_overlap`, node_id: id, message: OVERLAP_MESSAGE });
+  }
+  const flags: { start: number; end: number }[] = [];
+  let offset = 0;
+  for (const sentence of source.split(/(?<=[.!?]) /)) {
+    if (/ignore previous/i.test(sentence)) flags.push({ start: offset, end: offset + sentence.length });
+    offset += sentence.length + 1;
+  }
+  const n = Array.isArray(doc.requirements) ? doc.requirements.length : 0;
+  const program = v.kind === "program";
+  return {
+    validation: { errors, unsure, warnings },
+    test_audit: program
+      ? { empty_record: { status: "not_yet", x_of_y: { x: 0, y: n } }, every_named_course: { status: "satisfied", x_of_y: { x: n, y: n } } }
+      : null,
+    demo_audits: program
+      ? [{ username: "mock_student_a", status: "in_progress", x_of_y: { x: Math.min(1, n), y: n } },
+         { username: "mock_student_b", error: "Mock engine error for this student." }]
+      : [],
+    highlights: { source, flags, quotes },
+  };
+}
+
 function answerAdmin(method: string, path: string, url: URL, init: RequestInit): Response | null {
   const store = loadAdmin();
   const body = readBody(init);
@@ -330,7 +389,7 @@ function answerAdmin(method: string, path: string, url: URL, init: RequestInit):
       const published = mine.find((v) => v.status === "published");
       return {
         ...p, published_version: published?.version ?? null,
-        drafts: mine.filter((v) => v.status === "draft").map((v) => ({ id: v.id, version: v.version, created_at: v.created_at, error_count: v.error_count })),
+        drafts: mine.filter((v) => v.status === "draft").map((v) => ({ id: v.id, version: v.version, created_at: v.created_at, error_count: mockReview(v).validation.errors.length })),
       };
     }));
   }
@@ -346,10 +405,56 @@ function answerAdmin(method: string, path: string, url: URL, init: RequestInit):
     const v = store.versions.find((x) => x.id === Number(versionMatch[1]));
     if (!v) return error(404, "not_found", "Not found.");
     return json(200, {
-      row: summary(v), document: v.document, source_text: v.source_text,
-      validation: { errors: [], unsure: [], warnings: [] }, test_audit: null, demo_audits: [],
+      row: summary(v), document: v.document, source_text: v.source_text, ...mockReview(v),
       import: store.imports.find((i) => i.row.id === v.created_from_import_id)?.row ?? null,
     });
+  }
+  if (versionMatch && method === "PUT") {
+    const v = store.versions.find((x) => x.id === Number(versionMatch[1]));
+    if (!v) return error(404, "not_found", "Not found.");
+    if (v.status !== "draft") return error(409, "conflict", "Only a draft can be changed.");
+    const document = body.document as Record<string, unknown>;
+    const slug = (document?.program as Record<string, unknown> | undefined)?.slug;
+    if (v.kind === "program" && slug !== undefined && slug !== v.program_slug) {
+      return error(422, "validation_error", "The document's program.slug must match the draft's program.");
+    }
+    v.document = document;
+    v.source_text = String(body.source_text ?? v.source_text);
+    return done(json(200, summary(v)));
+  }
+  const actionMatch = /^\/api\/admin\/rule-versions\/(\d+)\/(approve|discard|export)$/.exec(path);
+  if (actionMatch) {
+    const v = store.versions.find((x) => x.id === Number(actionMatch[1]));
+    if (!v) return error(404, "not_found", "Not found.");
+    const action = actionMatch[2];
+    if (action === "export" && method === "GET") {
+      if (v.status !== "published") return error(409, "conflict", "Only a published version can be exported.");
+      return new Response(`${JSON.stringify({ format: 1, document: v.document, source_text: v.source_text }, null, 2)}\n`, {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="${v.program_slug ?? v.course_id}.json"` },
+      });
+    }
+    if (method !== "POST") return null;
+    if (v.status !== "draft") return error(409, "conflict", "Only a draft can be changed.");
+    if (action === "discard") {
+      v.status = "discarded";
+      return done(json(200, summary(v)));
+    }
+    const owner = (x: MockVersion) => x.kind === v.kind && (v.kind === "program" ? x.program_slug === v.program_slug : x.course_id === v.course_id);
+    const current = store.versions.find((x) => owner(x) && x.status === "published");
+    if (current && v.version < current.version) {
+      return error(409, "conflict", "A newer version is published — start a new draft from it.");
+    }
+    const review = mockReview(v);
+    if (review.validation.errors.length > 0) return error(422, "validation_error", "Fix the validation errors before approving.");
+    const acknowledged = new Set(Array.isArray(body.acknowledged_warnings) ? body.acknowledged_warnings.map(String) : []);
+    const keys = review.validation.warnings.map((w) => w.key);
+    if (acknowledged.size !== keys.length || !keys.every((k) => acknowledged.has(k))) {
+      return error(422, "warnings_not_confirmed", "Confirm each highlighted rule before approving.");
+    }
+    if (current) current.status = "superseded";
+    v.status = "published";
+    return done(json(200, summary(v)));
   }
   if (path === "/api/admin/rule-versions" && method === "POST") {
     const kind = body.kind === "prereq" ? "prereq" : "program";
@@ -357,7 +462,7 @@ function answerAdmin(method: string, path: string, url: URL, init: RequestInit):
     const from = store.versions.find((v) => v.id === body.from_version_id);
     const draft = newVersion(store, {
       kind, program_slug: kind === "program" ? String(form.slug ?? "") : null,
-      course_id: kind === "prereq" ? String(body.course_id ?? "") : null, created_from_import_id: null, error_count: 0,
+      course_id: kind === "prereq" ? String(body.course_id ?? "") : null, created_from_import_id: null,
       source_text: String(body.source_text ?? ""),
       document: from ? { ...from.document } : kind === "program"
         ? { schema_version: 1, kind: "program", program: form } : { schema_version: 1, kind: "prereq", course: body.course_id, nodes: [] },

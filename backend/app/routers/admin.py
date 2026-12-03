@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app import rules_store, student
 from app.ai import importer
+from app.ai.guards import find_instruction_lines
 from app.auth import CurrentUser, require_role
 from app.courses import codes_of
 from app.db import get_engine, get_session
@@ -31,7 +32,7 @@ from app.schemas.responses import (
 )
 from audit_engine import audit_program
 from audit_engine.models import CourseFacts, PublishedRules, RecordEntry
-from audit_engine.validate import TEST_TERM, named_codes
+from audit_engine.validate import TEST_TERM, named_codes, normalize_quote
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_role("admin"))])
 Db = Annotated[Session, Depends(get_session)]
@@ -122,6 +123,34 @@ def _demo_audits(db: Session, document: Any) -> list[dict]:
     return out
 
 
+# Every list whose items carry an `id` and a `source_quote` (program and prerequisite documents).
+_QUOTED_LISTS = ("course_sets", "requirements", "to_declare", "constraints", "notes", "nodes")
+
+
+def highlights(document: Any, source_text: str) -> dict:
+    """What the review page highlights (docs/spec.md, Frontend structure → Step 7b): the normalized
+    source text, the instruction-like sentences and every occurrence of each item's quote, all as
+    offsets into that text. The document is walked as plain JSON, so a draft with shape errors
+    still gets highlights; a quote that isn't found gets no span (Validation reports it)."""
+    source = normalize_quote(source_text)
+    flags = [{"start": f.start, "end": f.end} for f in find_instruction_lines(source_text)]
+    quotes = []
+    for name in _QUOTED_LISTS:
+        items = document.get(name) if isinstance(document, dict) else None
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict):
+                continue
+            quote = normalize_quote(str(item.get("source_quote") or ""))
+            if not quote:
+                continue
+            start = source.find(quote)
+            while start != -1:
+                end = start + len(quote)
+                quotes.append({"id": str(item.get("id")), "start": start, "end": end})
+                start = source.find(quote, start + 1)
+    return {"source": source, "flags": flags, "quotes": quotes}
+
+
 # --- programs and rule versions -------------------------------------------------------------
 
 
@@ -172,6 +201,7 @@ def get_version(version_id: int, db: Db) -> dict | JSONResponse:
         "test_audit": _test_audit(row.document),
         "demo_audits": _demo_audits(db, row.document),
         "import": _import_row(imp) if imp else None,
+        "highlights": highlights(row.document, row.source_text),
     }
 
 
