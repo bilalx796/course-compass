@@ -1781,6 +1781,8 @@ step 7b, its own MR; until then that route keeps its placeholder.
   - ***Save*** parses the text area; invalid JSON shows *"Not valid JSON: <the parser's
     message>"* and sends nothing. Otherwise `PUT` `{document, source_text}` (`source_text`
     unchanged), then refetch. A 409 or 422 shows the API's message and keeps the text.
+  - While *Save*, *Approve and publish* or *Discard* is in flight, the text area is disabled, so
+    nothing typed then is lost when the answer replaces it.
   - ***Approve and publish*** is disabled while the text area differs from the saved document,
     while `validation.errors` is not empty, or until every warning is ticked. It sends `POST
     …/approve` `{acknowledged_warnings: <ticked keys>}`. A 409 (*"a newer version is
@@ -1814,6 +1816,7 @@ step 7b, its own MR; until then that route keeps its placeholder.
   5. Edit without saving, then *Admin programs*: the prompt; cancel keeps the edit.
   6. A superseded version: read-only, no buttons. A prerequisite draft: no test audit section.
   7. `failNext` 409 on *Approve* and 422 on *Save*: each message shown, the text kept.
+  8. *Save* held in flight: the text area is disabled, and typing changes nothing.
 - **Check: real API** (`docker compose up`, local DB only; `docker compose restart api` resets the
   seeds afterwards): *New draft from published* on cs-bs; make an error, *Save*: the lines equal
   `validation.errors` from the API; fix and *Save*. A hand-written draft whose text contains an
@@ -5044,6 +5047,9 @@ changed from your plan and why.
   course, not two), the limits are higher, and the reason for an invalid answer is stored.
 - **AI pipeline → Checking the answer:** an engine name that holds a number no longer marks its sentence
   unverified. It did in 5 of the 9 answers of the `advisor.v3` check.
+- **Screens → Frontend structure, step 7b:** the review page's text area is disabled while *Save*,
+  *Approve and publish* or *Discard* is in flight; text typed during a save was overwritten by the
+  saved document (found by Bilal in review). Check: rule review 8.
 - **AI pipeline → Evaluation hooks:** `same_courses_as` ignores courses named only in *"not open to students
   with credit for …"*. It failed two final-run answers that suggested every baseline course.
 - **Stack → Hosting and deploy:** `nginx` sends a Content-Security-Policy and `nosniff`, a second layer

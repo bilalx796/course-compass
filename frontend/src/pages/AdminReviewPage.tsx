@@ -251,6 +251,7 @@ function Review({ detail }: { detail: VersionDetail }) {
               aria-label="Document JSON"
               spellCheck={false}
               value={text}
+              disabled={busy}
               onChange={(event) => setText(event.target.value)}
               data-testid="document"
             />
