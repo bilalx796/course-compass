@@ -140,6 +140,26 @@ def test_a_prerequisite_claim_fails_even_when_the_app_marked_it():
     assert failures({}, answer("COMP SCI 400 requires MATH 221.")) == []
 
 
+@pytest.mark.parametrize(("sentence", "wrong"), [
+    ("COMP SCI 540, which requires COMP SCI 300 and either COMP SCI 240 or MATH 240.", True),
+    ("COMP SCI 252 requires COMP SCI 300 or concurrent enrollment.", True),
+    ("STAT 324 (which asks for MATH 221 or MATH 275).", True),
+    ("The catalog asks for MATH 221 for MATH 340.", True),
+    ("COMP SCI 240 has no prerequisites listed.", True),
+    ("COMP SCI 577 asks for COMP SCI 400, and COMP SCI 520 asks for COMP SCI 354.", True),
+    ("COMP SCI 577 asks for COMP SCI 400, and COMP SCI 354 asks for COMP SCI 300.", False),
+    ("The catalog asks for MATH 222 for MATH 340.", False),
+    ("COMP SCI 252 has no prerequisites listed.", False),
+    ("COMP SCI 400 requires COMP SCI 300, which you can take once you finish COMP SCI 300.", False),
+    ("COMP SCI 240 and COMP SCI 400 are Not yet, so you do not meet the prerequisites to take "
+     "COMP SCI 577.", False),
+    ("If you resolve MATH 340, you would only need one course, such as COMP SCI 540.", False),
+])
+def test_stated_prerequisites_must_be_in_the_catalog_text(sentence, wrong):
+    found = run_eval.wrong_prereqs(sentence, run_eval.load_requisites(), run_eval.load_catalog())
+    assert bool(found) is wrong, found
+
+
 def test_unavailable_and_internal_names_fail_and_a_dropped_plan_is_noted():
     assert failures({}, answer("You have [unavailable] courses left."))
     assert failures({}, answer("Foundational Math (found_math) is done."))
