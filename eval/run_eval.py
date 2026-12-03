@@ -26,6 +26,7 @@ from typing import Any
 
 EVAL = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL.parent / "backend"))
+from app.ai.claims import claims_prereqs_met
 from catalog.codes import CODE_PATTERN, codes_in_text
 
 BASE = "https://34.170.245.215.sslip.io"  # the live app in README.md
@@ -220,6 +221,9 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
             failed.append("shows [unavailable]")
         if names := sorted(set(INTERNAL_NAME.findall(text))):
             failed.append(f"shows internal names {names}")
+        # The live app has no published prerequisite documents, so the engine confirmed none of these.
+        if any(claims_prereqs_met(s["text"]) for s in resp["sentences"]):
+            failed.append("says prerequisites are met, which the engine didn't confirm")
         if resp.get("plan_dropped_reason"):
             remarks.append(resp["plan_dropped_reason"])
         for term in (resp.get("plan") or {}).get("terms", []):

@@ -34,7 +34,7 @@ from catalog.terms import format_term
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "advisor.v2"
+PROMPT_VERSION = "advisor.v3"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text()
 TEMPERATURE = 0.2
 
@@ -303,7 +303,10 @@ def build_answer(ctx: tools.RunContext, final: tools.SubmitArgs, steps: list[str
             dropped = PLAN_DROPPED + reason + "."
     stores = Stores(audits=ctx.audits, plan_rerun=ctx.plan_rerun,
                     plan_terms=len(plan["terms"]) if plan else None,
-                    plan_credits=plan["credits_by_term"] if plan else {})
+                    plan_credits=plan["credits_by_term"] if plan else {},
+                    prereqs=ctx.prereqs,
+                    on_record=frozenset(code for r in student.record_rows(ctx.db, ctx.user.id)
+                                        for code in codes_of(ctx.db, r.course_id)))
     cited = citations(ctx, final.cited)
     years = {s: a.catalog_year for s, a in {**ctx.plan_rerun, **ctx.audits}.items()}
     return {"status": "answered", "sentences": fill(final.answer_text, stores),

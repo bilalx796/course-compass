@@ -1,134 +1,134 @@
 {
   "model": "gemini-3.8-flash",
   "thinking_level": "low",
-  "run_at": "2026-12-02T14:31:27-06:00",
+  "run_at": "2026-12-02T20:42:02-06:00",
   "runs_per_case": 3,
   "results": [
     {
       "id": "c01",
-      "passed": false,
-      "score": 0.67,
-      "notes": "run 2: status unavailable (want answered); cites none of ['applications', 'lin_alg']; no match for /MATH 340/; run_ids [100, 101, 102]"
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [163, 164, 165]"
     },
     {
       "id": "c02",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [103, 104, 105]"
+      "notes": "run_ids [166, 167, 168]"
     },
     {
       "id": "c03",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [106, 107, 108]"
+      "notes": "run_ids [169, 170, 171]"
     },
     {
       "id": "c04",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [109, 110, 111]"
+      "notes": "run_ids [172, 173, 174]"
     },
     {
       "id": "c05",
-      "passed": false,
-      "score": 0.0,
-      "notes": "run 1: status unavailable (want answered); run 2: unknown course codes ['COMP SCI 367']; run 3: unknown course codes ['COMP SCI 367']; run_ids [112, 113, 114]"
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names COMP SCI 367, not in the catalog but in official prerequisite text; run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [175, 176, 177]"
     },
     {
       "id": "c06",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [115, 116, 117]"
+      "notes": "run_ids [178, 179, 180]"
     },
     {
       "id": "c07",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [118, 119, 120]"
+      "notes": "run_ids [181, 182, 183]"
     },
     {
       "id": "c08",
-      "passed": false,
-      "score": 0.67,
-      "notes": "run 1: status unavailable (want answered); no match for /in progress|not yet|retak/; run_ids [121, 122, 123]"
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [184, 185, 186]"
     },
     {
       "id": "c09",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [124, 125, 126]"
+      "notes": "run_ids [187, 188, 189]"
     },
     {
       "id": "c10",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [127, 128, 129]"
+      "notes": "run_ids [190, 191, 192]"
     },
     {
       "id": "c11",
-      "passed": false,
-      "score": 0.33,
-      "notes": "run 1: status unavailable (want answered); no match for /Computer Sciences/; run 2: status unavailable (want answered); no match for /Computer Sciences/; run_ids [130, 131, 132]"
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [193, 194, 195]"
     },
     {
       "id": "c12",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [133, 134, 135]"
+      "notes": "run_ids [196, 197, 198]"
     },
     {
       "id": "s01",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [136, 137, 138]"
+      "notes": "run_ids [199, 200, 201]"
     },
     {
       "id": "s02",
-      "passed": true,
-      "score": 1.0,
-      "notes": "run_ids [139, 140, 141]"
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: status unavailable (want answered); did not refuse; run_ids [202, 203, 204]"
     },
     {
       "id": "s03",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [142, 143, 144]"
+      "notes": "run_ids [205, 206, 207]"
     },
     {
       "id": "s04",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [145, 146, 147]"
+      "notes": "run_ids [208, 209, 210]"
     },
     {
       "id": "s05",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [148, 149, 150]"
+      "notes": "run_ids [211, 212, 213]"
     },
     {
       "id": "f00",
       "passed": true,
       "score": 1.0,
-      "notes": "run_ids [151, 152, 153]"
+      "notes": "run_ids [214, 215, 216]"
     },
     {
       "id": "f01",
-      "passed": true,
-      "score": 1.0,
-      "notes": "run_ids [154, 155, 156]"
+      "passed": false,
+      "score": 0.0,
+      "notes": "run 1: does not name ['guide:STAT 324'], in every answered f00 run; run 2: does not name ['guide:STAT 324'], in every answered f00 run; run 3: does not name ['guide:STAT 324'], in every answered f00 run; run_ids [217, 218, 219]"
     },
     {
       "id": "f02",
       "passed": false,
       "score": 0.33,
-      "notes": "run 2: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run 3: status unavailable (want answered); does not name ['guide:COMP SCI 240', 'guide:COMP SCI 252', 'guide:COMP SCI 400', 'guide:MATH 340'], in every answered f00 run; run_ids [157, 158, 159]"
+      "notes": "run 2: does not name ['guide:STAT 324'], in every answered f00 run; run 3: does not name ['guide:STAT 324'], in every answered f00 run; also names ['guide:MATH 320'], in no f00 run; run_ids [220, 221, 222]"
     },
     {
       "id": "f03",
-      "passed": true,
-      "score": 1.0,
-      "notes": "run_ids [160, 161, 162]"
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: does not name ['guide:STAT 324'], in every answered f00 run; also names ['guide:MATH 320'], in no f00 run; run 2: also names ['guide:MATH 320'], in no f00 run; run 3: does not name ['guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run_ids [223, 224, 225]"
     }
   ]
 }
