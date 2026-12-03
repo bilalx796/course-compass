@@ -44,8 +44,8 @@ INTERNAL_NAME = re.compile(r"\b[a-z][a-z0-9]*_[a-z0-9_]+\b")  # such as found_ma
 # "COMP SCI 400 requires COMP SCI 300", "(the catalog asks for MATH 222)", "prerequisite: MATH 221"
 STATES_PREREQ = re.compile(r"\b(?:requires?|asks? for|lists?(?: an?)?(?: prerequisites?(?: of)?)?|"
                            r"(?:needs?|prerequisites?:?)(?=(?-i: [A-Z]{2})))(?= )", re.IGNORECASE)
-PREREQ_END = re.compile(r"[;:()]|\b(?:while|but|which|so|because|once|after|serv\w+|satisf\w+|"
-                        r"complet\w+|counts?|prerequisite for)\b", re.IGNORECASE)
+PREREQ_END = re.compile(r"[;:()]|\b(?:not open|no prerequisites|while|but|which|so|because|once|after|"
+                        r"serv\w+|satisf\w+|complet\w+|counts?|prerequisite for)\b", re.IGNORECASE)
 NO_PREREQ = re.compile(r"\bno (?:listed )?prerequisites\b", re.IGNORECASE)
 NEXT_COURSE = re.compile(rf",? and (?={CODE_IN_TEXT.pattern} (?:asks|requires|needs|lists))")
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"

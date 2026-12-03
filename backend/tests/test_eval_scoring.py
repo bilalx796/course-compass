@@ -154,6 +154,12 @@ def test_a_prerequisite_claim_fails_even_when_the_app_marked_it():
     ("COMP SCI 240 and COMP SCI 400 are Not yet, so you do not meet the prerequisites to take "
      "COMP SCI 577.", False),
     ("If you resolve MATH 340, you would only need one course, such as COMP SCI 540.", False),
+    ("MATH 340 lists a prerequisite of MATH 222, and is not open to students with credit for "
+     "MATH 341, 345, or 375.", False),
+    ("MATH 340 lists a prerequisite of MATH 221, and is not open to students with credit for "
+     "MATH 341, 345, or 375.", True),
+    ("You could take COMP SCI 252, which lists no prerequisites, or COMP SCI 240, whose "
+     "prerequisite is MATH 217 or 221.", False),
 ])
 def test_stated_prerequisites_must_be_in_the_catalog_text(sentence, wrong):
     found = run_eval.wrong_prereqs(sentence, run_eval.load_requisites(), run_eval.load_catalog())
