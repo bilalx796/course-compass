@@ -23,6 +23,22 @@ export interface ApiOptions {
   outsideSession?: boolean;
   /** Gives up after this long with a `timeout` ApiError (response and body). Sign-out sets it. */
   timeoutMs?: number;
+  /**
+   * A file download (the admin export): a successful response resolves to `Download`, its body as
+   * sent and the Content-Disposition file name, instead of parsed JSON. Errors are as usual.
+   */
+  download?: boolean;
+}
+
+export interface Download {
+  text: string;
+  filename: string | null;
+}
+
+/** `attachment; filename="x.json"` → `x.json`. */
+function filenameOf(disposition: string | null): string | null {
+  const match = disposition ? /filename="([^"]+)"/.exec(disposition) : null;
+  return match ? match[1] : null;
 }
 
 /**
@@ -142,6 +158,20 @@ async function send<T>(
   if (!isCurrent()) throw staleError();
 
   if (response.status === 204) return undefined as T;
+
+  if (options.download && response.ok) {
+    let text: string;
+    try {
+      text = await Promise.race([response.text(), deadline.expired]);
+    } catch {
+      if (!isCurrent()) throw staleError();
+      if (deadline.timedOut()) throw timeoutError();
+      throw new ApiError(0, "network", NETWORK_MESSAGE);
+    }
+    if (!isCurrent()) throw staleError();
+    const download: Download = { text, filename: filenameOf(response.headers.get("Content-Disposition")) };
+    return download as T;
+  }
 
   let parsed: unknown;
   let isJson = true;

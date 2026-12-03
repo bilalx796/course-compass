@@ -99,6 +99,44 @@ export type ImportIn = Schemas["ImportIn"];
 export type DraftIn = Schemas["DraftIn"];
 export type BatchStarted = Schemas["BatchStarted"];
 export type ImportStarted = Schemas["ImportStarted"];
+export type Highlights = Schemas["Highlights"];
+export type DemoAudit = Schemas["DemoAudit"];
+
+/**
+ * One `validation.errors` item as the API sends it (docs/spec.md → Validation; Step 7b → Error
+ * type). Written by hand: the generated type has the wrong shape, because the backend's
+ * `ValidationError` shares its name with FastAPI's.
+ */
+export interface RuleError {
+  check: string;
+  where: string;
+  message: string;
+}
+
+/** `validation.unsure` and `validation.warnings` items (backend `rules_store.review`). */
+export interface UnsureItem {
+  where: string;
+  id: string;
+  reason: string | null;
+}
+
+export interface OverlapWarning {
+  key: string;
+  node_id: string;
+  message: string;
+}
+
+/** One of `test_audit`'s two runs: a status and X/Y, or the engine's error. */
+export interface TestRun {
+  status?: AuditStatus;
+  x_of_y?: { x: number; y: number };
+  error?: string;
+}
+
+export interface TestAudit {
+  empty_record: TestRun;
+  every_named_course: TestRun;
+}
 
 /**
  * The import form's program block (Program rules → Program document format). The API types it as
