@@ -124,7 +124,7 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
       <section className="card">
         <h2>Requirements</h2>
         <StatusLegend />
-        <RequirementTree nodes={audit.requirements} action={askAdvisor} testId="requirements" />
+        <RequirementTree nodes={audit.requirements} action={askAdvisor} testId="requirements" collapsible />
       </section>
 
       {audit.constraints.length > 0 && (
@@ -170,7 +170,7 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
             To declare this program{" "}
             {audit.to_declare_status && <StatusBadge status={audit.to_declare_status} />}
           </h2>
-          <RequirementTree nodes={audit.to_declare} testId="to-declare-tree" />
+          <RequirementTree nodes={audit.to_declare} testId="to-declare-tree" collapsible />
         </section>
       )}
     </main>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Course Compass app icon">
+  <rect width="128" height="128" rx="26" fill="#0f172a"/>
+  <g transform="translate(64 64) scale(0.262295082)">
+    <path fill="#ffffff" d="M183 0 A183 183 0 1 1 102.67 -151.47 L52.30 -117.93 A129 129 0 1 0 129 0 Z"/>
+    <path fill="#34c46f" d="M182.5 -182.5 -35.5 -35.5 35.5 35.5Z"/>
+    <path fill="#1f9d55" d="M182.5 -182.5 0 0 35.5 35.5Z"/>
+    <path fill="#ff8266" d="M-35.5 -35.5 -81.5 81.5 35.5 35.5Z"/>
+    <path fill="#ef6347" d="M-81.5 81.5 0 0 35.5 35.5Z"/>
+  </g>
+</svg>

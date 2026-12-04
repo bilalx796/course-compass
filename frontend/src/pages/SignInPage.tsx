@@ -47,7 +47,7 @@ export function SignInPage() {
     <main className="signin">
       <div className="signin-layout">
         <section className="card signin-card">
-          <img className="signin-logo" src="/logo.svg" alt="" width={72} height={72} />
+          <img className="signin-logo" src="/brand/app-icon.svg" alt="" width={72} height={72} />
           <h1>Course Compass</h1>
           {signOut.status === "failed" && (
             <div className="form-error" role="alert" data-testid="signout-failed">

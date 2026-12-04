@@ -4,7 +4,7 @@
 export function Brand({ size = 42 }: { size?: number }) {
   return (
     <div className="brand">
-      <img src="/logo.svg" alt="" width={size} height={size} />
+      <img src="/brand/app-icon.svg" alt="" width={size} height={size} />
       <span>Course Compass</span>
     </div>
   );
