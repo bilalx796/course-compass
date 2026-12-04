@@ -1881,12 +1881,22 @@ this block wins.
     follows (the plan goes back to its saved version, or the navigation proceeds).
   - Removing a course or a term from an unsaved plan has no dialog: *Discard changes* undoes it.
   - Reloading or closing the tab with unsaved edits keeps the browser's own `beforeunload` prompt.
-- **Logo.** `public/logo.svg`: a rounded dark tile (`#111a2b`, corner radius 22% of the side) with
-  the dial on its base and the red zigzag running into the green check, no outlines; fixed colors,
-  so it is the same in both themes. Shown at 42 px left of *Course Compass* at the top of the
-  sidebar and in the admin top bar, and at 72 px above the sign-in form, each as
-  `<img alt="">` beside the visible name. It is also the tab icon (`<link rel="icon"
-  type="image/svg+xml" href="/logo.svg">`, replacing the empty icon).
+- **Logo.** From the team's logo set (Runyu's design, kept outside the repo; only the files below
+  are copied in, unchanged). `public/brand/app-icon.svg`: a rounded navy tile (`#0f172a`) with a
+  white dial and a green and coral compass needle; fixed colors, so it is the same in both themes
+  (the logo is an image, not a button or link, so its green doesn't break the *Satisfied*-only
+  rule). Shown at 42 px left of *Course Compass* at the top of the sidebar, at 36 px in the admin
+  top bar, and at 72 px above the sign-in form, each as `<img alt="">` beside the visible name (the
+  name stays HTML text, not part of the image). The tab icon is `public/favicon.svg`
+  (`<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">`) with
+  `public/favicon.ico` (16, 32 and 48 px) as the fallback (`<link rel="icon" href="/favicon.ico"
+  sizes="16x16 32x32 48x48">`). The set's other files are not used: the horizontal lockup draws the
+  name on a fixed navy background that doesn't match the night sidebar, and the untiled versions
+  have a navy dial that disappears on the night background.
+- **Narrow windows.** Below a 1200 px wide window, My Record's two columns stack: *Courses* first,
+  then *Add a course* (or *Edit*) and *Declared programs*, each full width (a CSS media query on
+  `.record-grid`; at 1200 px the courses table still fits beside the 340 px side column). Phone
+  widths are not supported: the 232 px sidebar stays.
 - **Navigation and titles.** Labels are title case. Each sidebar link has an 18 px icon left of its
   label (inline SVG from `components/Icons.tsx`, `aria-hidden`, no icon library): *My Record*
   (document), *Degree Audit* (clipboard with a check), *Explore Programs* (compass), *Advisor*
@@ -1916,7 +1926,19 @@ this block wins.
 - **Degree Audit tree.** *Requirements* is 22 px, and so are *Constraints*, *Notes* and *To declare
   this program*. Every top-level row (`parent` null) of *Requirements* and *To declare*, and every
   *Constraints* and *Notes* row, is a band: full width, `--band` fill, 8 px corners, label bold at
-  16 px. Rows inside stay unbanded and indented as before.
+  16 px. Rows inside stay unbanded and indented as before (20 px per level, up to 3 levels), and
+  each nested row has a 2 px `--border` line along its left edge, so the levels read as steps.
+- **Collapsing the audit tree** (`RequirementTree` with `collapsible`, on *Requirements* and *To
+  declare this program*; not on *Constraints*, *Notes* or the Explore cards). Every row that has
+  children (some node's `parent` is its `id`) gets a 24 px square *secondary* button left of its
+  label, showing a chevron (down when open, right when closed), with `aria-expanded` and
+  `aria-label="Collapse <label>"` or `"Expand <label>"`. Closing a row hides all its descendants
+  (the `hidden` attribute, so they stay in the page); the row itself, its badge, its courses and
+  missing lines, and its *Ask the advisor* button stay. Every row starts open, on each visit and
+  on switching program; the state is not saved. Above the list, right-aligned, *Expand all* and
+  *Collapse all* (*secondary*) open or close every row with children; they show only when the tree
+  has such a row. Nothing is fetched and no status changes: a closed row still shows the engine's
+  status for itself.
 - ***Ask the advisor* in requirement rows.** Which rows get it is unchanged (Step 3b). It is a
   32 px square *secondary* button showing the *Advisor* icon, placed just left of the row's badge,
   with `aria-label="Ask the advisor about <label>"` and a tooltip *"Ask the advisor"* that shows at
@@ -1941,6 +1963,14 @@ this block wins.
      the app. (The bundle does contain URL-shaped text that is never requested: XML namespace
      names such as `http://www.w3.org/2000/svg` and React's error-message link. The *Source ↗*
      links come from the API at run time.)
+  9. Narrow window: at 1199 px, My Record's side column is below the courses card, and nothing
+     overlaps; at 1200 px they are side by side.
+  10. Audit tree on `mock-major`: every row starts open; closing *Mock electives* hides its four
+      descendants and sets `aria-expanded="false"`, its badge stays; opening shows them again;
+      *Collapse all* then *Expand all* close and reopen every row with children; switching
+      program starts open again; the toggles work with the keyboard.
+  11. The tab icon is `favicon.svg`, and `favicon.ico` is served; the sidebar, admin bar and
+      sign-in show `brand/app-icon.svg`.
 - **Check: real API** (`docker compose up`): as a demo student, every screen in both themes; delete
   a course through the dialog; as an admin, the programs list and a Rule Review page. Afterwards
   `docker compose restart api` resets the seeds.
@@ -5156,4 +5186,7 @@ changed from your plan and why.
   night themes, three button kinds, one confirmation dialog for deleting, discarding and leaving
   with unsaved edits (replacing the inline confirmations), title-case navigation with icons and
   matching page titles, the logo and tab icon, gray *Needs review* and dashed *Not yet* badges, the
-  audit's banded rows, progress bar and icon-only *Ask the advisor*. No API or data change.
+  audit's banded rows, progress bar and icon-only *Ask the advisor*; then, from Runyu's review of
+  the build, the logo set's app icon and favicons in place of the first logo, My Record stacking
+  below 1200 px (its columns overlapped), and a collapsible audit tree with left guide lines (all
+  rows start open). No API or data change.
