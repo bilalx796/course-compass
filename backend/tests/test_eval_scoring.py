@@ -63,6 +63,13 @@ def test_same_courses_as(text, ok):
     assert (failures(SAME, answer(text), BASE) == []) is ok
 
 
+def test_a_course_in_a_not_open_to_note_is_not_named():
+    catalog = {"MATH 340": "a", "MATH 341": "b", "STAT 324": "c"}
+    text = ("MATH 340 requires MATH 222 (not open to students with credit for MATH 341, 345, or "
+            "375). Not open to students with credit for MATH 341. Then STAT 324.")
+    assert run_eval.courses_in(answer(text), catalog) == {"a", "c"}
+
+
 def test_same_courses_as_remarks_on_extra_courses():
     resp = answer("Take COMP SCI 240, MATH 340 and COMP SCI 400.")
     _, remarks = run_eval.score_run({"checks": SAME}, resp, 5, {}, CATALOG, BASE)
@@ -138,6 +145,32 @@ def test_a_prerequisite_claim_fails_even_when_the_app_marked_it():
     resp["sentences"][0]["verified"] = False
     assert failures({}, resp)
     assert failures({}, answer("COMP SCI 400 requires MATH 221.")) == []
+
+
+@pytest.mark.parametrize(("sentence", "wrong"), [
+    ("COMP SCI 540, which requires COMP SCI 300 and either COMP SCI 240 or MATH 240.", True),
+    ("COMP SCI 252 requires COMP SCI 300 or concurrent enrollment.", True),
+    ("STAT 324 (which asks for MATH 221 or MATH 275).", True),
+    ("The catalog asks for MATH 221 for MATH 340.", True),
+    ("COMP SCI 240 has no prerequisites listed.", True),
+    ("COMP SCI 577 asks for COMP SCI 400, and COMP SCI 520 asks for COMP SCI 354.", True),
+    ("COMP SCI 577 asks for COMP SCI 400, and COMP SCI 354 asks for COMP SCI 300.", False),
+    ("The catalog asks for MATH 222 for MATH 340.", False),
+    ("COMP SCI 252 has no prerequisites listed.", False),
+    ("COMP SCI 400 requires COMP SCI 300, which you can take once you finish COMP SCI 300.", False),
+    ("COMP SCI 240 and COMP SCI 400 are Not yet, so you do not meet the prerequisites to take "
+     "COMP SCI 577.", False),
+    ("If you resolve MATH 340, you would only need one course, such as COMP SCI 540.", False),
+    ("MATH 340 lists a prerequisite of MATH 222, and is not open to students with credit for "
+     "MATH 341, 345, or 375.", False),
+    ("MATH 340 lists a prerequisite of MATH 221, and is not open to students with credit for "
+     "MATH 341, 345, or 375.", True),
+    ("You could take COMP SCI 252, which lists no prerequisites, or COMP SCI 240, whose "
+     "prerequisite is MATH 217 or 221.", False),
+])
+def test_stated_prerequisites_must_be_in_the_catalog_text(sentence, wrong):
+    found = run_eval.wrong_prereqs(sentence, run_eval.load_requisites(), run_eval.load_catalog())
+    assert bool(found) is wrong, found
 
 
 def test_unavailable_and_internal_names_fail_and_a_dropped_plan_is_noted():

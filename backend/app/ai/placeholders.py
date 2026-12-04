@@ -122,6 +122,7 @@ class InternalNames:
         self.in_parens = self._pattern(names, r"\s*\((?:{})\)")
         self.bare = self._pattern([n for n in names if re.search(r"[_\-\d]", n)],
                                   r"(?<![\w-])(?:{})(?![\w-])")
+        self.labels = self._pattern(set(names.values()), r"(?<!\w)(?:{})(?!\w)")
 
     @staticmethod
     def _pattern(ids: Iterable[str], template: str) -> re.Pattern[str] | None:
@@ -131,6 +132,8 @@ class InternalNames:
 
     def replace(self, text: str, *, show: bool) -> str:
         """`show`: with the labels, for the student; else with blanks, for the number check."""
+        if self.labels and not show:  # "39 total credits in the major" is the engine's own name
+            text = self.labels.sub(" ", text)
         if self.in_parens:
             text = self.in_parens.sub("", text)
         if self.bare:

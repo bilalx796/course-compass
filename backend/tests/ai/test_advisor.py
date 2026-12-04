@@ -135,6 +135,18 @@ def test_internal_names_and_list_markers_never_reach_the_student(text: str, show
     assert fill(text, _named()) == [{"text": shown, "verified": True}]
 
 
+@pytest.mark.parametrize(("text", "verified"), [
+    ("39 total credits in the major is {{req:cs-bs:total39:status}}.", True),
+    ("Electives (two) is left.", True),
+    ("39 total credits in the major is left, and you need 12 more.", False),
+    ("You need 39 credits.", False),  # not the name
+    ("139 total credits in the major.", False),
+    ("39 Total Credits in the Major is left.", False),  # exact capitals only
+])
+def test_a_number_in_a_requirement_name_is_the_engines(text: str, verified: bool) -> None:
+    assert fill(text, _named())[0]["verified"] is verified
+
+
 @pytest.mark.parametrize(("text", "result", "verified"), [
     ("You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300).",
      "not_checked", False),
@@ -241,6 +253,29 @@ def test_an_uncited_forced_answer_after_an_audit_is_incomplete(people: People,
     run = stored(out["run_id"])
     assert (run.status, run.error) == ("incomplete", "forced_answer_uncited")
     assert run.final_output is not None and run.final_output["answer_text"] == "test"
+
+
+@needs_mysql
+def test_an_invalid_submit_says_why(people: People) -> None:
+    long = submit("x" * 2501, cited=[THEORY])
+    out = forced(turn(AUDIT), long)
+    assert out["status"] == "incomplete"
+    assert stored(out["run_id"]).error == "invalid_submit: answer_text: string_too_long"
+    out, model = ask([turn(long), turn(submit())])  # not forced: the model hears it and tries again
+    assert out["status"] == "answered" and stored(out["run_id"]).error is None
+    assert model.calls[1]["messages"][-1].tool_results[0].result["problems"] == [
+        "answer_text: string_too_long"]
+    many = submit("x" * 2500, cited=[THEORY] * 20)
+    assert forced(turn(AUDIT), many)["status"] == "answered"
+
+
+@needs_mysql
+def test_check_prereqs_returns_the_catalog_text(people: People) -> None:
+    out, _ = ask([turn(("check_prereqs", {"code": "cs 577", "term": "1274"})), turn(submit())])
+    with Session(get_engine()) as s:
+        text_ = s.scalar(text("SELECT requisites_text FROM courses WHERE course_id = '900577'"))
+    result = stored(out["run_id"]).tool_calls[0]["result"]
+    assert result["catalog_requisites"] == text_ and result["result"] == "not_met"
 
 
 @needs_mysql

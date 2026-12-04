@@ -131,5 +131,5 @@
       "notes": "run 1: does not name ['guide:STAT 324'], in every answered f00 run; also names ['guide:MATH 320'], in no f00 run; run 2: also names ['guide:MATH 320'], in no f00 run; run 3: says prerequisites are met, which the engine didn't confirm; does not name ['guide:MATH 340', 'guide:STAT 324'], in every answered f00 run; run_ids [223, 224, 225]"
     }
   ],
-  "rescored_at": "2026-12-02T21:08:36-06:00"
+  "rescored_at": "2026-12-02T22:08:26-06:00"
 }

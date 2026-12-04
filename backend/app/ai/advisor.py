@@ -34,7 +34,7 @@ from catalog.terms import format_term
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "advisor.v3"
+PROMPT_VERSION = "advisor.v4"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text()
 TEMPERATURE = 0.2
 
@@ -151,6 +151,7 @@ class Loop:
     latency_ms: int = 0
     model_id: str | None = None
     tool_count: int = 0  # not counting submit_answer
+    submit_error: str | None = None  # why the last submit_answer was invalid
     forced: bool = False  # the answer came from the forced submit_answer turn
 
     def remaining(self) -> float:
@@ -196,8 +197,11 @@ class Loop:
                     try:
                         final = tools.SubmitArgs.model_validate(call.args)
                         result: Any = {"ok": True}
-                    except ValidationError:
-                        result = {"error": "invalid_argument"}
+                    except ValidationError as exc:
+                        problems = [f"{'.'.join(map(str, e['loc']))}: {e['type']}"
+                                    for e in exc.errors()]
+                        self.submit_error = "invalid_submit: " + "; ".join(problems)
+                        result = {"error": "invalid_argument", "problems": problems}
                 else:
                     result = {"error": "already_submitted"}
                 results.append(ToolResult(call.name, result))
@@ -345,6 +349,7 @@ def ask(db: Session, user: User, question: str, client: ModelClient, *, today: d
     try:
         final = loop.run()
         if final is None or uncited_forced(loop, final):
+            error = loop.submit_error  # None if the model never called submit_answer
             if final is not None:
                 error = "forced_answer_uncited"
                 log.info("advisor run %s: forced answer with no valid citation", run.id)
