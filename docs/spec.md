@@ -561,7 +561,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6, 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending; the Restyle is agreed, not built yet. Owner: Runyu.
+**Status:** steps 1–6, 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -1836,7 +1836,7 @@ this block wins.
   | `--link` / `--focus` | `#334e68` / `#93b4d4` | `#8fb3d9` / `#5b84ad` | Links (always underlined), the icon button's icon; the 3 px focus ring |
   | `--band` | `#e6ecf2` | `#1b2a40` | The audit's top-level rows |
   | `--green` / `--green-soft` | `#166534` / `#dcfce7` | `#86efac` / `#0f2f1d` | *Satisfied* only |
-  | `--amber` / `--amber-soft` | `#a16207` / `#fef3c7` | `#fcd34d` / `#3a2b07` | *In progress*, warnings |
+  | `--amber` / `--amber-soft` | `#854d0e` / `#fef3c7` | `#fcd34d` / `#3a2b07` | *In progress*, warnings |
   | `--gray` / `--gray-soft` | `#475569` / `#f1f5f9` | `#cbd5e1` / `#1e293b` | *Needs review*, *Not yet* |
   | `--not-yet-border` | `#94a3b8` | `#64748b` | *Not yet*'s dashed border |
   | `--danger` / `--danger-soft` / `--danger-border` | `#be123c` / `#fff1f2` / `#fecdd3` | `#fda4af` / `#3a0d17` / `#7f1d2d` | The dialog's confirm button, error text |
@@ -1849,7 +1849,8 @@ this block wins.
   if there is one, otherwise the system's `prefers-color-scheme`. A toggle, at the bottom of the
   sidebar above the username and in the admin top bar, reads *Dark mode* (moon icon) or *Light mode*
   (sun icon), switches `data-theme` and saves the choice. It is not account data: it stays in the
-  browser and survives sign-out. Every text color pair in the table meets 4.5:1 in both themes.
+  browser and survives sign-out. Every text color pair in the table meets 4.5:1 in both themes,
+  except the disabled pair: disabled controls are exempt (WCAG 1.4.3) and are meant to look faint.
 - **Buttons.** Three kinds; text stays sentence case.
   - *primary* (`btn primary`): `--action` fill, white text; on the buttons that are primary today.
   - *secondary* (`btn`): `--surface` fill, `--border` border; every other button. There is no
@@ -1930,13 +1931,16 @@ this block wins.
      inside the dialog, which stays open.
   3. Each page's `<h1>` equals its nav label; the sidebar has the five icons.
   4. The icon button has its `aria-label`; its tooltip shows on keyboard focus.
-  5. The bar's width matches x ÷ y on `mock-major`; with y = 0 there is no bar.
+  5. The bar's width matches x ÷ y on `mock-major` (2 of 5) and `mock-cert` (0 of 1). No mock audit
+     has y = 0, so "no bar when y is 0" is checked by reading `SummaryLines`, not by a script.
   6. Theme: with no saved choice, a browser set to dark opens dark; the toggle switches and the
      choice survives a reload and a sign-out; `data-theme` is set before `main.tsx` runs.
   7. Contrast: every text color pair in the Colors table, in both themes, is at least 4.5:1
      (computed from the variables by the check script).
-  8. `dist/` has no `http://` or `https://` URL other than in text the app shows (the *Source ↗*
-     links come from the API at run time).
+  8. Nothing in `dist/` loads from another host: no `src`, `href`, `url(…)` or fetch target outside
+     the app. (The bundle does contain URL-shaped text that is never requested: XML namespace
+     names such as `http://www.w3.org/2000/svg` and React's error-message link. The *Source ↗*
+     links come from the API at run time.)
 - **Check: real API** (`docker compose up`): as a demo student, every screen in both themes; delete
   a course through the dialog; as an admin, the programs list and a Rule Review page. Afterwards
   `docker compose restart api` resets the seeds.
