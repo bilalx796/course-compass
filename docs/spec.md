@@ -1852,6 +1852,9 @@ this block wins.
   | `--disabled-bg` / `--disabled-text` | `#e2e8f0` / `#94a3b8` | `#1e293b` / `#64748b` | Any disabled button |
 
   Green means *Satisfied* and nothing else: no button or link is green.
+- **Corners.** Small and square-ish, from two variables: `--radius` 6 px (cards, the dialog, the
+  planner's term columns) and `--radius-sm` 4 px (buttons, inputs, menus, bands, badges, tags,
+  tooltips); the progress bar 2 px. No pill shapes.
 - **Day and night.** `public/theme.js`, loaded by a plain `<script src="/theme.js">` in
   `index.html`'s `<head>` (so it runs before the page draws, and needs no inline script), sets
   `data-theme` on `<html>`: the saved choice in `localStorage["cc-theme"]` (`"light"` or `"dark"`)
@@ -1934,7 +1937,7 @@ this block wins.
   says the same); no bar when y is 0. The flag lines follow, unchanged.
 - **Degree Audit tree.** *Requirements* is 22 px, and so are *Constraints*, *Notes* and *To declare
   this program*. Every top-level row (`parent` null) of *Requirements* and *To declare*, and every
-  *Constraints* and *Notes* row, is a band: full width, `--band` fill, 8 px corners, label bold at
+  *Constraints* and *Notes* row, is a band: full width, `--band` fill, `--radius-sm` corners, label bold at
   16 px. Rows inside stay unbanded and indented as before (20 px per level, up to 3 levels), and
   each nested row has a 2 px `--border` line along its left edge, so the levels read as steps.
 - **Collapsing the audit tree** (`RequirementTree` with `collapsible`, on *Requirements* and *To
@@ -5225,5 +5228,5 @@ changed from your plan and why.
   matching page titles, the logo and tab icon, gray *Needs review* and dashed *Not yet* badges, the
   audit's banded rows, progress bar and icon-only *Ask the advisor*; then, from Runyu's review of
   the build, the logo set's app icon and favicons in place of the first logo, My Record stacking
-  below 1200 px (its columns overlapped), and a collapsible audit tree with left guide lines (all
-  rows start open). No API or data change.
+  below 1200 px (its columns overlapped), a collapsible audit tree with left guide lines (all
+  rows start open), and smaller corners (6 px and 4 px, no pills). No API or data change.
