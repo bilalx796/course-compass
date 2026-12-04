@@ -12,6 +12,7 @@ import {
   SourceLink,
 } from "../components/audit/ProgramChoice";
 import { useAudit, useDeclaredSlug } from "../components/audit/queries";
+import { AdvisorIcon } from "../components/Icons";
 import { RequirementTree } from "../components/audit/RequirementTree";
 import { StatusBadge, StatusLegend } from "../components/audit/StatusBadge";
 import { ErrorState, Loading } from "../components/PageState";
@@ -37,7 +38,7 @@ function BareAudit() {
   return (
     <main className="page audit-page">
       <header className="page-head">
-        <h1>Degree audit</h1>
+        <h1>Degree Audit</h1>
       </header>
       <ProgramPicker />
     </main>
@@ -52,7 +53,7 @@ function Audit({ slug }: { slug: string }) {
       return (
         <main className="page audit-page">
           <header className="page-head">
-            <h1>Degree audit</h1>
+            <h1>Degree Audit</h1>
           </header>
           <p className="notice" role="alert" data-testid="audit-not-found">
             This program isn't available.
@@ -73,15 +74,17 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
     node.parent === null && node.status !== "satisfied" ? (
       <button
         type="button"
-        className="btn small"
+        className="btn icon-btn"
         data-testid="ask-advisor"
+        aria-label={`Ask the advisor about ${node.label}`}
+        data-tip="Ask the advisor"
         onClick={() =>
           navigate("/advisor", {
             state: { question: advisorQuestion(node.label, audit.name) } satisfies AdvisorHandoff,
           })
         }
       >
-        Ask the advisor
+        <AdvisorIcon />
       </button>
     ) : null;
 
@@ -89,7 +92,8 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
     <main className="page audit-page" data-slug={slug}>
       <header className="page-head">
         <div>
-          <h1 data-testid="audit-name">{audit.name}</h1>
+          <h1>Degree Audit</h1>
+          <h2 className="program-name" data-testid="audit-name">{audit.name}</h2>
           <p className="muted">
             <span data-testid="audit-catalog-year">Catalog year {audit.catalog_year}</span>{" "}
             <SourceLink slug={slug} />
@@ -128,10 +132,12 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
           <h2>Constraints</h2>
           <ul className="req-tree" data-testid="constraints">
             {audit.constraints.map((constraint) => (
-              <li key={constraint.id} className="req-row" data-constraint-id={constraint.id}>
+              <li key={constraint.id} className="req-row req-top" data-constraint-id={constraint.id}>
                 <div className="req-head">
                   <span className="req-label">{constraint.label}</span>
-                  <StatusBadge status={constraint.status} />
+                  <span className="req-end">
+                    <StatusBadge status={constraint.status} />
+                  </span>
                 </div>
                 <p className="muted">{constraint.detail}</p>
               </li>
@@ -145,10 +151,12 @@ function AuditView({ slug, audit }: { slug: string; audit: ProgramAudit }) {
           <h2>Notes</h2>
           <ul className="req-tree" data-testid="notes">
             {audit.notes.map((note) => (
-              <li key={note.id} className="req-row" data-note-id={note.id}>
+              <li key={note.id} className="req-row req-top" data-note-id={note.id}>
                 <div className="req-head">
                   <span className="req-label">{note.text}</span>
-                  <StatusBadge status={note.status} />
+                  <span className="req-end">
+                    <StatusBadge status={note.status} />
+                  </span>
                 </div>
               </li>
             ))}

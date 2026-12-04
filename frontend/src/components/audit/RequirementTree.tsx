@@ -32,7 +32,7 @@ export function RequirementTree({
   testId,
 }: {
   nodes: NodeResult[];
-  /** Extra controls for a row (the audit's *Ask the advisor*), or nothing. */
+  /** Extra controls for a row, placed just left of its badge (the audit's *Ask the advisor*). */
   action?: (node: NodeResult) => ReactNode;
   testId: string;
 }) {
@@ -52,7 +52,10 @@ export function RequirementTree({
             <div className="req-head">
               <span className="req-label">{node.label}</span>
               {node.unsure && <span className="tag" data-testid="rule-unclear">rule unclear</span>}
-              <StatusBadge status={node.status} />
+              <span className="req-end">
+                {action?.(node)}
+                <StatusBadge status={node.status} />
+              </span>
             </div>
             {node.assigned.length > 0 && (
               <ul className="req-courses">
@@ -70,7 +73,6 @@ export function RequirementTree({
                 ))}
               </ul>
             )}
-            {action?.(node)}
           </li>
         );
       })}

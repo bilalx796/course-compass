@@ -11,6 +11,7 @@ import type { OverlapWarning, RuleError, TestAudit, UnsureItem, VersionDetail } 
 import { queryClient } from "../auth/session";
 import { Checks, ImportDetails, SourceView, TestAuditView } from "../components/admin/ReviewParts";
 import { ADMIN_PROGRAMS_KEY, publishedKey, useVersion, versionKey } from "../components/admin/queries";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ErrorState, Loading } from "../components/PageState";
 import { messageOf } from "../components/record/queries";
 
@@ -112,7 +113,11 @@ function Review({ detail }: { detail: VersionDetail }) {
     onSuccess: () => {
       void refresh();
       leavingOnPurpose.current = true;
+      setConfirmDiscard(false);
       navigate("/admin");
+    },
+    onError: (error) => {
+      if (isHandledElsewhere(error)) setConfirmDiscard(false);
     },
   });
   const exportFile = useMutation({
@@ -135,7 +140,7 @@ function Review({ detail }: { detail: VersionDetail }) {
   const busy = saveMutation.isPending || approve.isPending || discard.isPending || exportFile.isPending;
   const allTicked = warnings.every((w) => ticked.has(w.key));
   const canApprove = !busy && !dirty && errors.length === 0 && allTicked;
-  const actionError = [saveMutation, approve, discard, exportFile]
+  const actionError = [saveMutation, approve, exportFile]
     .map((m) => (m.isError ? errorText(m.error) : null))
     .find((message) => message !== null) ?? null;
 
@@ -144,8 +149,9 @@ function Review({ detail }: { detail: VersionDetail }) {
       <p>
         <Link to="/admin">← Admin programs</Link>
       </p>
+      <h1>Rule Review</h1>
       <header className="page-head review-head">
-        <h1 data-testid="review-title">{titleOf(detail)}</h1>
+        <h2 data-testid="review-title">{titleOf(detail)}</h2>
         <span className="muted" data-testid="review-version">
           v{row.version}
         </span>{" "}
@@ -170,21 +176,30 @@ function Review({ detail }: { detail: VersionDetail }) {
             <button type="button" className="btn primary" disabled={!canApprove} onClick={() => approve.mutate()} data-testid="approve">
               Approve and publish
             </button>
-            {confirmDiscard ? (
-              <span className="confirm" data-testid="discard-confirm">
-                Discard draft v{row.version}?{" "}
-                <button type="button" className="btn" disabled={busy} onClick={() => discard.mutate()}>
-                  Discard
-                </button>{" "}
-                <button type="button" className="btn" onClick={() => setConfirmDiscard(false)}>
-                  Cancel
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="btn" disabled={busy} onClick={() => setConfirmDiscard(true)} data-testid="discard">
-                Discard
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={() => {
+                discard.reset();
+                setConfirmDiscard(true);
+              }}
+              data-testid="discard"
+            >
+              Discard
+            </button>
+            <ConfirmDialog
+              open={confirmDiscard}
+              title="Discard this draft?"
+              text={`Are you sure you want to discard draft v${row.version} of ${titleOf(detail)}? This can't be undone.`}
+              confirmLabel="Discard draft"
+              pendingLabel="Discarding…"
+              pending={discard.isPending}
+              error={discard.isError ? errorText(discard.error) : null}
+              onConfirm={() => discard.mutate()}
+              onCancel={() => setConfirmDiscard(false)}
+              testId="discard-confirm"
+            />
           </>
         )}
         {row.status === "published" && (
@@ -207,17 +222,15 @@ function Review({ detail }: { detail: VersionDetail }) {
           {parseError ?? actionError}
         </p>
       )}
-      {blocker.state === "blocked" && (
-        <div className="notice warn leave-prompt" role="alertdialog" data-testid="leave-prompt">
-          <span>{LEAVE_PROMPT}</span>{" "}
-          <button type="button" className="btn" onClick={() => blocker.proceed()}>
-            Leave
-          </button>{" "}
-          <button type="button" className="btn" onClick={() => blocker.reset()}>
-            Cancel
-          </button>
-        </div>
-      )}
+      <ConfirmDialog
+        open={blocker.state === "blocked"}
+        title="Leave without saving?"
+        text={LEAVE_PROMPT}
+        confirmLabel="Leave"
+        onConfirm={() => blocker.proceed?.()}
+        onCancel={() => blocker.reset?.()}
+        testId="leave-prompt"
+      />
 
       <Checks
         errors={errors}

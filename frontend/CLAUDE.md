@@ -21,7 +21,7 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 | `src/api/` | `api.ts` (the one fetch wrapper, `ApiError`, the session generation check, the `X-Compass-User` header, `download` for the admin export file), `openapi.json` + `generated.ts` (the API snapshot and its generated types; never edit by hand), `types.ts` (the names the code uses, aliasing the generated schemas), one file per endpoint area |
 | `src/auth/` | `session.ts` (generation, ending a session, query client, global 401 / `user_mismatch` handling, sign-out state), `signOut.ts` (the sign-out flow), `accountCheck.ts` + `AccountNotice` (the check after a 409 `user_mismatch`), `useMe`, `RequireRole`, `SessionBoundary` |
 | `src/mocks/` | Mock mode only: transport, fixtures, `window.__mock` controls. Loaded by a dynamic import in `main.tsx`; never imported elsewhere |
-| `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen |
+| `src/layouts/`, `src/components/`, `src/pages/` | Layouts, shared pieces, one page per screen. Shared across screens (Restyle): `ConfirmDialog` (every delete, discard and leave-with-unsaved-edits question), `Icons` (inline SVG, no icon library), `Brand` (logo and name), `ThemeToggle` |
 | `src/components/admin/` | Admin programs and imports (step 7a): `ProgramFormView` (the program form and Guide text), `BatchList` (a prerequisite batch, polled), `importInputs.ts` (what a failed import's *Retry* and *Write rules by hand* reuse: never empty or made-up text), `queries.ts` (polling every 2 s while queued or running; the published id through the version list). Rule review (step 7b): `ReviewParts` (checks with warning ticks, test audit, source, import details, all as sent), `highlight.ts` (cuts the API's normalized source at its flag and quote offsets; never re-normalizes) |
 | `src/components/advisor/` | The advisor's answer as sent (`AnswerView`: plain-text sentences, sources, plan card, *Open in planner* hand-off), `SummaryCard` (the student's audit summary when the advisor has no answer: engine data only, mounted only when due) and `lastAnswer.ts` (the last question and answer in the session's cache, written only if the session generation hasn't changed) |
 | `src/components/audit/` | Degree audit's pieces, reused by later screens: `StatusBadge` (the four engine statuses, shown as sent), `RequirementTree` (rows in the order sent, indented by `parent`), `ProgramChoice` (picker and switcher, each with its own error and *Retry*; `SourceLink`, the header's *Source ↗* to the program's `source_url`, shown only for `https://` and not while the list is loading or failed), `flags.ts` (the text for each audit flag, shared by Audit and Explore), `AuditSummary` (the ineligible and summary lines, shared with the advisor's summary card), `queries.ts` (with `useDeclaredSlug`, the program bare `/audit` opens) |
@@ -29,9 +29,15 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 | `src/components/record/` | My record's pieces: table, record form, course picker, declared programs; `queries.ts` (query keys, invalidation after writes), `saveDeclaredPrograms.ts` (session checks before sending and on success) |
 | `src/routes.ts` | The route patterns per role (the router is built from them) and the remembered-page target check (`canSee`, `targetFor`) |
 | `src/lib/` | Plain helpers with no React or API code; `terms.ts` (term codes, current term, the recent-terms list, upcoming terms), `offering.ts` (the typically-offered hint), `handoff.ts` (router-state hand-offs to the advisor and planner, including the advisor's draft `entries` and `from_advisor_run_id`, and their readers: the state is optional) |
-| `src/styles/global.css` | Variables re-typed from the mock-ups; nothing imported from `docs/mockups/` |
+| `src/styles/global.css` | Every color is a variable, set for day on `:root` and for night on `html[data-theme="dark"]` (spec → Restyle → Colors); nothing imported from `docs/mockups/` |
+| `public/` | `logo.svg` (the logo and tab icon) and `theme.js` (sets the theme before the page draws; a plain script, not part of the bundle) |
 
 ## Rules that are easy to break
+
+- Colors only through the variables in `global.css`, so night mode keeps working; a new text color
+  pair must stay at 4.5:1 in both themes. Green is only for *Satisfied*, never a button or link.
+- Deleting, discarding and leaving with unsaved edits always ask through `ConfirmDialog` (focus on
+  *Cancel*); never an inline Yes / No.
 
 - Never show a status or number the API didn't send; the audit engine decides, the UI only renders.
 - A screen reading a hand-off (`lib/handoff.ts`) treats it as optional: missing or malformed state

@@ -1,5 +1,6 @@
 // The audit's headline lines, as sent (docs/spec.md → Frontend structure → Step 3b → Ineligible,
-// Summary). Shared by Degree audit and the advisor's summary card (Step 4).
+// Summary; Restyle → Degree Audit summary: the large X of Y and the bar). Shared by Degree Audit
+// and the advisor's summary card (Step 4).
 
 import type { ProgramAudit } from "../../api/types";
 import { FLAG_LINES } from "./flags";
@@ -18,14 +19,21 @@ export function SummaryLines({ audit }: { audit: ProgramAudit }) {
   const remaining = audit.courses_remaining;
   return (
     <>
-      <p className="summary-line">
-        <b data-testid="x-of-y">
-          {x} of {y} requirements satisfied or in progress
-        </b>
+      <p className="summary-line" data-testid="x-of-y">
+        <span className="summary-count">
+          {x} of {y}
+        </span>{" "}
+        <span className="summary-words">requirements satisfied or in progress</span>
       </p>
-      <p data-testid="courses-remaining">
+      <p className="muted" data-testid="courses-remaining">
         About {remaining} {remaining === 1 ? "course" : "courses"} remaining
       </p>
+      {/* The text says the same, so the bar is hidden from screen readers (Restyle → Degree Audit summary). */}
+      {y > 0 && (
+        <div className="progress" aria-hidden="true" data-testid="progress">
+          <span style={{ width: `${Math.min(100, (x / y) * 100)}%` }} />
+        </div>
+      )}
       {audit.flags.length > 0 && (
         <ul className="flag-lines">
           {audit.flags.map((flag) => (
