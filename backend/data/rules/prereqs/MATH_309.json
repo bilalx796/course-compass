@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "content_hash": "d36b24f9dae178d0ac76e2242cca699937fc3f66f307d6efc3ee3c1f506eb32b",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 309",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 234, 376"
+      },
+      {
+        "id": "math_234",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 234",
+        "code": "MATH 234",
+        "source_quote": "MATH 234",
+        "allow_concurrent": true
+      },
+      {
+        "id": "math_376",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 376",
+        "code": "MATH 376",
+        "source_quote": "MATH 234, 376",
+        "allow_concurrent": true
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for STAT/MATH 431 or STAT 311",
+        "text": "Not open to students with credit for STAT/MATH 431 or STAT 311",
+        "source_quote": "Not open to students with credit for STAT/MATH 431 or STAT 311"
+      }
+    ]
+  },
+  "source_text": "MATH 234, 376, or concurrent enrollment. Not open to students with credit for STAT/MATH 431 or STAT 311"
+}

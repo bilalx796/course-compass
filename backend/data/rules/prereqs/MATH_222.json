@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "content_hash": "9b1fb507e1e424c207a444e615e2b1721d368c076431a1e0cb53cdf5c3d6d5e4",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 222",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 217 or 221"
+      },
+      {
+        "id": "math_217",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 217",
+        "source_quote": "MATH 217",
+        "text": "MATH 217 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_221",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 217 or 221"
+      }
+    ]
+  },
+  "source_text": "MATH 217 or 221. MATH 211 or 213 does not fulfill the requisite."
+}

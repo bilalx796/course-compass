@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "content_hash": "8b6c5ce2e965e8296a61f11a75922ee18aa59538a1ac774f426175a3117e0099",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 435",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH 320, 340, 341, 345, or 375), graduate/professional standing, or declared in Mathematics VISP (undergraduate or graduate)"
+      },
+      {
+        "id": "any_2",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "declared_in_mathematics_visp",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in Mathematics VISP",
+        "text": "Declared in Mathematics VISP",
+        "source_quote": "declared in Mathematics VISP (undergraduate or graduate)",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(MATH 320, 340, 341, 345, or 375), graduate/professional standing, or declared in Mathematics VISP (undergraduate or graduate)"
+}

@@ -1,0 +1,168 @@
+{
+  "format": 1,
+  "content_hash": "bcb266884d2b4ede82b0cbbe9592f8bcd015f8775745c34432bc6a4b20319cb6",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 412",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 222 and (MATH/COMP SCI 240 or MATH 234) and (COMP SCI 200, 300, 301, 310, or placement into COMP SCI 300) or graduate/professional standing or declared in the Capstone Certificate in Computer Sciences for Professionals"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "MATH 222 and (MATH/COMP SCI 240 or MATH 234) and (COMP SCI 200, 300, 301, 310, or placement into COMP SCI 300)"
+      },
+      {
+        "id": "math_222",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 222",
+        "code": "MATH 222",
+        "source_quote": "MATH 222"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH/COMP SCI 240 or MATH 234"
+      },
+      {
+        "id": "comp_sci_240",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 240",
+        "code": "COMP SCI 240",
+        "source_quote": "MATH/COMP SCI 240"
+      },
+      {
+        "id": "math_234",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 234",
+        "code": "MATH 234",
+        "source_quote": "MATH 234"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 200, 300, 301, 310, or placement into COMP SCI 300"
+      },
+      {
+        "id": "comp_sci_200",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 200",
+        "code": "COMP SCI 200",
+        "source_quote": "COMP SCI 200"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 200, 300"
+      },
+      {
+        "id": "comp_sci_301",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 301",
+        "source_quote": "COMP SCI 200, 300, 301",
+        "text": "COMP SCI 301 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "comp_sci_310",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 310",
+        "code": "COMP SCI 310",
+        "source_quote": "COMP SCI 200, 300, 301, 310"
+      },
+      {
+        "id": "placement_into_comp_sci_300",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into COMP SCI 300",
+        "text": "Placement into COMP SCI 300",
+        "source_quote": "placement into COMP SCI 300"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "MATH 222 and (MATH/COMP SCI 240 or MATH 234) and (COMP SCI 200, 300, 301, 310, or placement into COMP SCI 300) or graduate/professional standing or declared in the Capstone Certificate in Computer Sciences for Professionals"
+}

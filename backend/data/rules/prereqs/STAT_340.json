@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "content_hash": "191a5cddb412cbb508ac85c1d3fba759f8bffdf40e0727158e8a88e3c38f98c7",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "STAT 340",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 211, 217, or 221"
+      },
+      {
+        "id": "math_211",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 211",
+        "code": "MATH 211",
+        "source_quote": "MATH 211"
+      },
+      {
+        "id": "math_217",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 217",
+        "source_quote": "MATH 211, 217",
+        "text": "MATH 217 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_221",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 211, 217, or 221"
+      },
+      {
+        "id": "stat_240",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240"
+      }
+    ]
+  },
+  "source_text": "(MATH 211, 217, or 221) and STAT 240"
+}

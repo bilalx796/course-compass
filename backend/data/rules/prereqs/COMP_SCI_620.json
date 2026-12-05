@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "content_hash": "1273eba34fab4d0f701a86c1a7bcba8e8e60f0e86ada00e1fec2a41e8c9b6ab3",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 620",
+    "nodes": [
+      {
+        "id": "comp_sci_400",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 400"
+      },
+      {
+        "id": "senior_standing",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Senior standing",
+        "text": "Senior standing",
+        "source_quote": "senior standing"
+      },
+      {
+        "id": "declared_in_an_undergraduate_compute",
+        "parent": null,
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in an undergraduate Computer Sciences major",
+        "text": "Declared in an undergraduate Computer Sciences major",
+        "source_quote": "declared in an undergraduate Computer Sciences major"
+      }
+    ]
+  },
+  "source_text": "COMP SCI 400, senior standing, and declared in an undergraduate Computer Sciences major"
+}

@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "content_hash": "13fbf6c6e8765887541bcd8ff42938e38b9852c57b0f6b6d36cb3e3356840f33",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 557",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "E C E/COMP SCI 354 and (MATH 320, 340, 341, 345, or 375), or graduate/professional standing"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "E C E/COMP SCI 354 and (MATH 320, 340, 341, 345, or 375)"
+      },
+      {
+        "id": "comp_sci_354",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 354",
+        "code": "COMP SCI 354",
+        "source_quote": "E C E/COMP SCI 354"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "E C E/COMP SCI 354 and (MATH 320, 340, 341, 345, or 375), or graduate/professional standing"
+}

@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "content_hash": "9123c30051fe3000f8a34677c52e31ffbe8e713492fcac7e22f45542cbce36d8",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 520",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475) and (COMP SCI 367 or 400), or graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475) and (COMP SCI 367 or 400)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475"
+      },
+      {
+        "id": "comp_sci_240",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 240",
+        "code": "COMP SCI 240",
+        "source_quote": "MATH/COMP SCI 240"
+      },
+      {
+        "id": "comp_sci_475",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 475",
+        "code": "COMP SCI 475",
+        "source_quote": "STAT/COMP SCI/MATH 475"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 367 or 400"
+      },
+      {
+        "id": "comp_sci_367",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 367",
+        "source_quote": "COMP SCI 367",
+        "text": "COMP SCI 367 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "comp_sci_400",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 367 or 400"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475) and (COMP SCI 367 or 400), or graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+}

@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "content_hash": "d4ca8112b4965691f8f0209b413552d9cd012c4d3f4dfb49459de321b4f7689c",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "STAT 324",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 211, 217, or 221"
+      },
+      {
+        "id": "math_211",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 211",
+        "code": "MATH 211",
+        "source_quote": "MATH 211"
+      },
+      {
+        "id": "math_217",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 217",
+        "source_quote": "MATH 211, 217",
+        "text": "MATH 217 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_221",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 211, 217, or 221"
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for STAT 371",
+        "text": "Not open to students with credit for STAT 371",
+        "source_quote": "Not open to students with credit for STAT 371"
+      }
+    ]
+  },
+  "source_text": "MATH 211, 217, or 221. Not open to students with credit for STAT 371."
+}

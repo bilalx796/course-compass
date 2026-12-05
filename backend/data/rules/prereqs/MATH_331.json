@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "content_hash": "764e02bb69b17881382c4086227a1acaab95eed7ecec89671bd657a493f25dd9",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 331",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 213 or 222"
+      },
+      {
+        "id": "math_213",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 213",
+        "code": "MATH 213",
+        "source_quote": "MATH 213"
+      },
+      {
+        "id": "math_222",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 222",
+        "code": "MATH 222",
+        "source_quote": "MATH 213 or 222"
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for MATH/STAT 309 or STAT/MATH 431",
+        "text": "Not open to students with credit for MATH/STAT 309 or STAT/MATH 431",
+        "source_quote": "Not open to students with credit for MATH/STAT 309 or STAT/MATH 431"
+      }
+    ]
+  },
+  "source_text": "MATH 213 or 222. Not open to students with credit for MATH/STAT 309 or STAT/MATH 431."
+}

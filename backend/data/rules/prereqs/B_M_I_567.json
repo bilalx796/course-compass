@@ -1,0 +1,268 @@
+{
+  "format": 1,
+  "content_hash": "2348fb3e034087d42a1d590743b00a4a97a109333e4465ffb4c5c4b6a668dabc",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "B M I 567",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH 320, 340, 341, 345, or 375) and (STAT 511, 541, POP HLTH/B M I 551, MATH 331, MATH/STAT 431, 309, STAT 240, 301, 311, 324, 371, or STAT/F&W ECOL 571, or HORT 571 prior to Spring 2025) or graduate/professional standing"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(MATH 320, 340, 341, 345, or 375) and (STAT 511, 541, POP HLTH/B M I 551, MATH 331, MATH/STAT 431, 309, STAT 240, 301, 311, 324, 371, or STAT/F&W ECOL 571, or HORT 571 prior to Spring 2025)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT 511, 541, POP HLTH/B M I 551, MATH 331, MATH/STAT 431, 309, STAT 240, 301, 311, 324, 371, or STAT/F&W ECOL 571, or HORT 571"
+      },
+      {
+        "id": "stat_511",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "STAT 511",
+        "source_quote": "STAT 511",
+        "text": "STAT 511 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "stat_541",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 541",
+        "code": "STAT 541",
+        "source_quote": "STAT 511, 541"
+      },
+      {
+        "id": "pop_hlth_551",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "POP HLTH 551",
+        "source_quote": "POP HLTH/B M I 551",
+        "text": "POP HLTH 551 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "math_331",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 331",
+        "code": "MATH 331",
+        "source_quote": "MATH 331"
+      },
+      {
+        "id": "math_431",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 431",
+        "code": "MATH 431",
+        "source_quote": "MATH/STAT 431"
+      },
+      {
+        "id": "math_309",
+        "parent": "any_3",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 309",
+        "code": "MATH 309",
+        "source_quote": "MATH/STAT 431, 309"
+      },
+      {
+        "id": "stat_240",
+        "parent": "any_3",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240"
+      },
+      {
+        "id": "stat_301",
+        "parent": "any_3",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 301",
+        "code": "STAT 301",
+        "source_quote": "STAT 240, 301"
+      },
+      {
+        "id": "stat_311",
+        "parent": "any_3",
+        "order": 9,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 311",
+        "code": "STAT 311",
+        "source_quote": "STAT 240, 301, 311"
+      },
+      {
+        "id": "stat_324",
+        "parent": "any_3",
+        "order": 10,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 240, 301, 311, 324"
+      },
+      {
+        "id": "stat_371",
+        "parent": "any_3",
+        "order": 11,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 371",
+        "code": "STAT 371",
+        "source_quote": "STAT 240, 301, 311, 324, 371"
+      },
+      {
+        "id": "f_w_ecol_571",
+        "parent": "any_3",
+        "order": 12,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "F&W ECOL 571",
+        "code": "F&W ECOL 571",
+        "source_quote": "STAT/F&W ECOL 571"
+      },
+      {
+        "id": "hort_571",
+        "parent": "any_3",
+        "order": 13,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "HORT 571",
+        "source_quote": "HORT 571",
+        "text": "HORT 571 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(MATH 320, 340, 341, 345, or 375) and (STAT 511, 541, POP HLTH/B M I 551, MATH 331, MATH/STAT 431, 309, STAT 240, 301, 311, 324, 371, or STAT/F&W ECOL 571, or HORT 571 prior to Spring 2025) or graduate/professional standing"
+}

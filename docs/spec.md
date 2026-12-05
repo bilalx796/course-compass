@@ -4310,11 +4310,31 @@ time, not a requirement still to be completed.
 **Coverage.** A prerequisite document is drafted for every course **named** in a published program
 document (see the definition under [Program document format](#program-document-format)) that has
 requisites text. That is 145 courses for the four published programs; we draft only the **63 of the
-CS BS**, and the rest stay *Not checked*. Each goes through the same AI import and admin approval as programs.
+CS BS**, and the rest stay *Not checked*.
+
+**How the 63 are made and approved.** Claude drafts them from each course's `requisites_text` in the
+committed snapshot, and they ship as [seeded rule files](#seeded-rule-files-approved-documents-in-the-repo).
+The approval is **Bilal's**: Bilal compares each rule with the official text, and the files are merged only
+after that. Claude never approves its own drafts. Prerequisites for other courses can still go through
+the AI import and the review page.
+
+- **Same conversion as an import.** Courses our catalog lacks become notices through the importer's
+  `note_missing_courses`.
+- **"And" binds tighter than "or"** where the text has no parentheses: *"A and B, or C"* is (A and B) or C.
+- ***"Not open to students with credit for …"*** can't be expressed as a rule (there is no "not" node),
+  so it is a top-level `manual` node with `assume_unmet` false. Such a course is at best *Needs review*,
+  never *Met*. This affects 10 of the 63, MATH 340 and COMP SCI 300 among them.
+- **`assume_unmet` is true** for graduate/professional standing, the Capstone Certificate, and visiting or
+  guest programs. It is **false** for placement, class standing, consent of instructor, *"Satisfied
+  QR-A"* and *"declared in an undergraduate Computer Sciences major"*: an undergraduate may well have
+  those, so the result is *Needs review*.
+- **Checks in CI** (`backend/tests/rules_store/test_prereq_files.py`): each file's source text equals the
+  snapshot's, its courses are exactly those the text names, and worked examples give the expected result.
+  If a new snapshot changes a course's text, its test fails until the file is drafted again.
 
 **Order, owners and dates:**
-- The **CS BS** courses, after the review page (step 7b) is merged, approved by Bilal and Runyu
-  together. The original dates (Nov 29, and Dec 4 for the other programs) were missed.
+- The **CS BS** courses: drafted by Claude, approved by Bilal on Dec 5. The original dates
+  (Nov 29, and Dec 4 for the other programs) were missed.
 
 ### Validation
 
@@ -5054,3 +5074,7 @@ changed from your plan and why.
   with credit for …"*. It failed two final-run answers that suggested every baseline course.
 - **Stack → Hosting and deploy:** `nginx` sends a Content-Security-Policy and `nosniff`, a second layer
   against injected scripts. The threat model listed this as a gap.
+- **Program rules → Prerequisites (Coverage):** the 63 CS BS prerequisite documents are drafted by Claude
+  from the catalog text and approved by Bilal before the merge, not imported one by one and approved by
+  both of us on the review page: 63 imports and approvals didn't fit before the feature freeze. *"Not
+  open to students with credit for …"* gives *Needs review*.

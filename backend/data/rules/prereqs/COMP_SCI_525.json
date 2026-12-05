@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "content_hash": "dbb10702e93bd85e0c796c1efe6442f1c3511ce45e74ea93d1e558283fd4bd01",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 525",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345, 375, or 443 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+      },
+      {
+        "id": "math_320",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345, 375"
+      },
+      {
+        "id": "math_443",
+        "parent": "any",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 443",
+        "code": "MATH 443",
+        "source_quote": "MATH 320, 340, 341, 345, 375, or 443"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "member_of_the_pre_masters_mathematic",
+        "parent": "any",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "text": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "source_quote": "member of the Pre-Masters Mathematics (Visiting International) Program",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "MATH 320, 340, 341, 345, 375, or 443 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+}

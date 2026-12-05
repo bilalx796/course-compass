@@ -1,0 +1,191 @@
+{
+  "format": 1,
+  "content_hash": "de10bddb8972567c524c42c2c7af93156680be792707d46a029aba2961a3121e",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 506",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(COMP SCI 367 or 400) and (COMP SCI 407, 536, 537, 559, 564, 570, 679 or E C E/COMP SCI 552) or graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(COMP SCI 367 or 400) and (COMP SCI 407, 536, 537, 559, 564, 570, 679 or E C E/COMP SCI 552)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 367 or 400"
+      },
+      {
+        "id": "comp_sci_367",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 367",
+        "source_quote": "COMP SCI 367",
+        "text": "COMP SCI 367 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "comp_sci_400",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 367 or 400"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 407, 536, 537, 559, 564, 570, 679 or E C E/COMP SCI 552"
+      },
+      {
+        "id": "comp_sci_407",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 407",
+        "code": "COMP SCI 407",
+        "source_quote": "COMP SCI 407"
+      },
+      {
+        "id": "comp_sci_536",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 536",
+        "code": "COMP SCI 536",
+        "source_quote": "COMP SCI 407, 536"
+      },
+      {
+        "id": "comp_sci_537",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 537",
+        "code": "COMP SCI 537",
+        "source_quote": "COMP SCI 407, 536, 537"
+      },
+      {
+        "id": "comp_sci_559",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 559",
+        "code": "COMP SCI 559",
+        "source_quote": "COMP SCI 407, 536, 537, 559"
+      },
+      {
+        "id": "comp_sci_564",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 564",
+        "code": "COMP SCI 564",
+        "source_quote": "COMP SCI 407, 536, 537, 559, 564"
+      },
+      {
+        "id": "comp_sci_570",
+        "parent": "any_3",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 570",
+        "code": "COMP SCI 570",
+        "source_quote": "COMP SCI 407, 536, 537, 559, 564, 570"
+      },
+      {
+        "id": "comp_sci_679",
+        "parent": "any_3",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 679",
+        "source_quote": "COMP SCI 407, 536, 537, 559, 564, 570, 679",
+        "text": "COMP SCI 679 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "comp_sci_552",
+        "parent": "any_3",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 552",
+        "code": "COMP SCI 552",
+        "source_quote": "E C E/COMP SCI 552"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(COMP SCI 367 or 400) and (COMP SCI 407, 536, 537, 559, 564, 570, 679 or E C E/COMP SCI 552) or graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+}

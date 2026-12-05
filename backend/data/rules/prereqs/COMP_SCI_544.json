@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "content_hash": "340f20958516163a77069b969bbe84e93dd2624714d063819b9dbad22dcb2ed4",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 544",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 320, 400, or Graduate/Professional Standing"
+      },
+      {
+        "id": "comp_sci_320",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 320",
+        "code": "COMP SCI 320",
+        "source_quote": "COMP SCI 320"
+      },
+      {
+        "id": "comp_sci_400",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 320, 400"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "Graduate/Professional Standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "COMP SCI 320, 400, or Graduate/Professional Standing"
+}
