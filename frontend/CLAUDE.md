@@ -44,6 +44,7 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 - Deleting, discarding and leaving with unsaved edits always ask through `ConfirmDialog` (focus on
   *Cancel*); never an inline Yes / No.
 
+- Pasted course text never goes into the query or mutation cache: never pass it as `mutate(text)` (the cache keeps `variables`). `PasteCourses` reads the box's state in `mutationFn` and sets `gcTime: 0`.
 - Never show a status or number the API didn't send; the audit engine decides, the UI only renders.
 - A screen reading a hand-off (`lib/handoff.ts`) treats it as optional: missing or malformed state
   means the empty screen. The advisor pre-fills the question and never sends it on its own.

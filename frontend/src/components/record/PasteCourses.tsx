@@ -100,8 +100,11 @@ export function PasteCourses({ onClose }: { onClose: () => void }) {
   }, [dirty]);
 
   // ---- finding courses --------------------------------------------------------------------------
+  // The pasted text is never a mutation's `variables` (the mutation cache would keep it after the
+  // card closes): mutationFn reads the box's current state, and gcTime 0 drops the mutation at once.
   const parse = useMutation({
-    mutationFn: parseCourses,
+    mutationFn: () => parseCourses(text),
+    gcTime: 0,
     onSuccess: (result) => {
       setFound(result);
       setRows(
@@ -132,7 +135,7 @@ export function PasteCourses({ onClose }: { onClose: () => void }) {
 
   function find() {
     setTextError(null);
-    parse.mutate(text);
+    parse.mutate();
   }
 
   // ---- saving -----------------------------------------------------------------------------------
