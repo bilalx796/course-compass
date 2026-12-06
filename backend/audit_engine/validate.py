@@ -113,9 +113,9 @@ def validate(
         elif found is None:
             parts = split_code(code)
             if parts is not None and parts[0] in subjects:
-                errors.add("courses", where, f"{code}: course not in catalog — re-run fetch")
+                errors.add("courses", where, f"{code}: course not in catalog; re-run fetch")
             else:
-                errors.add("courses", where, f"{code}: course not in catalog — add it to "
+                errors.add("courses", where, f"{code}: course not in catalog; add it to "
                                              "extra_courses.json and re-run fetch")
 
     # 5. Quotes ------------------------------------------------------------------------------

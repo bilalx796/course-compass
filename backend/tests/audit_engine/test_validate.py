@@ -193,8 +193,8 @@ def test_unknown_and_inactive_codes():
     doc["count_repeats_once"] = ["COMP SCI 300"]
     found = errors(doc)
     assert ("courses", "requirements[1].code",
-            "COMP SCI 999: course not in catalog — re-run fetch") in found
-    assert ("courses", "requirements[2].code", "SOC 361: course not in catalog — add it to "
+            "COMP SCI 999: course not in catalog; re-run fetch") in found
+    assert ("courses", "requirements[2].code", "SOC 361: course not in catalog; add it to "
             "extra_courses.json and re-run fetch") in found
     assert ("inactive_course", "count_repeats_once[0]", "COMP SCI 300: inactive course") in found
 

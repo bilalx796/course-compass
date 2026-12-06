@@ -247,7 +247,7 @@ agree. The engine already counts the better attempt
 ([Repeated courses](#repeated-courses)). Not covered: retaking a course to raise a D or better.
 
 As time passes, a saved plan can hold terms that have started. They are kept and shown with *"This
-term has started — move these courses to your record."* The engine still treats them as `planned`.
+term has started. Move these courses to your record."* The engine still treats them as `planned`.
 
 **Projection.** The planner's audit gives the engine the record entries plus the plan entries as
 `status: planned` (grade null, `at_uw` true). An advisor draft is not stored until the student saves
@@ -626,8 +626,8 @@ shown as-is.
   - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
 - **4 Explore programs:** `GET /api/discovery` (`?view=related` for *Related to your major*). One card per `cards` entry: type, name,
-  `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
-  `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
+  `catalog_year`, *"X of Y requirements satisfied or in progress"*, *"About N courses remaining"* and up to 3
+  still-missing requirements (Frontend structure → Step 6). Below, `hidden` as *"name (because)"*. Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
 - **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
   - Shows `sentences` (unverified ones with a dotted underline and the note), `citations` with
@@ -3424,8 +3424,8 @@ requests and thousands of unneeded courses, so instead:
 
 | The code's subject | Message |
 |---|---|
-| In `subjects.json` | *"course not in catalog — re-run fetch"* |
-| Not in `subjects.json` | *"course not in catalog — add it to extra_courses.json and re-run fetch"* |
+| In `subjects.json` | *"course not in catalog; re-run fetch"* |
+| Not in `subjects.json` | *"course not in catalog; add it to extra_courses.json and re-run fetch"* |
 
 The importer **never** adds subjects or extra codes by itself, so the number of requests stays
 predictable.
@@ -3975,7 +3975,7 @@ Both tools are read-only. Course data is public, so the result does not depend o
   - The input goes through `normalize_code`, and the course comes from `lookup_codes(code)[0]`. An
     inactive course is still found, so "what is this course on my record?" works.
   - It returns `{code, all_codes, title, credits, description, requisites_text, typically_offered,
-    breadths, level, last_taught, active}`. `requisites_text` is labeled *"catalog text — not checked
+    breadths, level, last_taught, active}`. `requisites_text` is labeled *"catalog text: not checked
     by the engine,"* and `last_taught` is formatted, for example `"Fall 2026"`. When `active` is
     false, the result also says *"not in the current catalog."*
   - An unknown or invalid code returns `{"error": "not_found"}`.
@@ -4849,7 +4849,7 @@ MySQL in `backend/tests/rules_store/`.
    edited.
 3. **Discarding** sets `discarded`.
    - **Approving an older draft is refused** if its `version` is lower than the published version's:
-     *"a newer version is published — start a new draft from it."*
+     *"a newer version is published: start a new draft from it."*
 4. **Approving publishes,** in one transaction:
    1. Validation runs again.
    2. Every code is resolved with `lookup_codes` to **all** `course_id`s that carry it (active
@@ -5532,3 +5532,6 @@ changed from your plan and why.
   *"Choose a status."* check, 422 keys mapped to the rows actually sent, a discard and leave prompt for
   an unsaved preview, `?view=` read from the URL (unknown → close view, switching with *replace*),
   and mocks and checks for both. Written down so the two features can be built without guessing.
+- **AI pipeline, API, Course data import, Program rules, Screens (wording):** text from the backend
+  matches the Restyle: advisor status words read like the badges (*In Progress*, *Needs Review*,
+  *Not Yet*), and API and validation messages the UI shows have no em dash. No behavior change.

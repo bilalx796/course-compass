@@ -211,7 +211,7 @@ def test_get_course_finds_inactive_courses(db, tmp_path):
     with Session(get_engine()) as s:
         c = get_course(s, "cs 577")
         assert c["active"] is False and c["note"] == "not in the current catalog"
-        assert c["requisites_note"] == "catalog text — not checked by the engine"
+        assert c["requisites_note"] == "catalog text: not checked by the engine"
         assert c["last_taught"] == "Fall 2026"
         assert get_course(s, "nope") == {"error": "not_found"}
 

@@ -138,7 +138,7 @@ class PlanEntryOut(BaseModel):
     title: str
     term: str
     credits: float
-    started: bool  # "This term has started — move these courses to your record."
+    started: bool  # "This term has started. Move these courses to your record."
 
 
 class PlanOut(BaseModel):

@@ -16,7 +16,7 @@ from app.models import Course, CourseCode
 from catalog.codes import normalize_code, normalize_query, split_code, subject_shorts
 from catalog.terms import format_term, make_term
 
-NOT_CHECKED = "catalog text — not checked by the engine"
+NOT_CHECKED = "catalog text: not checked by the engine"
 NOT_CURRENT = "not in the current catalog"
 
 

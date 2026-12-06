@@ -444,7 +444,7 @@ function answerAdmin(method: string, path: string, url: URL, init: RequestInit):
     const owner = (x: MockVersion) => x.kind === v.kind && (v.kind === "program" ? x.program_slug === v.program_slug : x.course_id === v.course_id);
     const current = store.versions.find((x) => owner(x) && x.status === "published");
     if (current && v.version < current.version) {
-      return error(409, "conflict", "A newer version is published — start a new draft from it.");
+      return error(409, "conflict", "A newer version is published: start a new draft from it.");
     }
     const review = mockReview(v);
     if (review.validation.errors.length > 0) return error(422, "validation_error", "Fix the validation errors before approving.");
