@@ -167,6 +167,11 @@ def test_a_prerequisite_claim_passes_only_where_the_app_verified_it():
      "MATH 341, 345, or 375.", True),
     ("You could take COMP SCI 252, which lists no prerequisites, or COMP SCI 240, whose "
      "prerequisite is MATH 217 or 221.", False),
+    # the Dec 6 run: the second course starts its own statement, its "has" too
+    ("For Basic Computer Sciences, COMP SCI 240 lists prerequisites of MATH 217 or 221 and "
+     "COMP SCI 252 has no prerequisites listed.", False),
+    ("COMP SCI 240 lists prerequisites of MATH 217 or 221 and COMP SCI 400 has no prerequisites "
+     "listed.", True),
 ])
 def test_stated_prerequisites_must_be_in_the_catalog_text(sentence, wrong):
     found = run_eval.wrong_prereqs(sentence, run_eval.load_requisites(), run_eval.load_catalog())
