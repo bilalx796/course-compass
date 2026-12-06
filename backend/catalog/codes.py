@@ -78,3 +78,16 @@ def codes_in_text(text: str) -> set[str]:
             subjects_now = m["subjects"].split("/")
         found |= {f"{s} {m['first'] or m['next']}" for s in subjects_now}
     return found
+
+
+def shorthand_codes(text: str) -> list[tuple[int, int, set[str]]]:
+    """Each shorthand number in `text` (the "221" of `"MATH 217 or 221"`) with its span and the
+    codes it stands for, read as `codes_in_text` reads them."""
+    out: list[tuple[int, int, set[str]]] = []
+    subjects_now: list[str] = []
+    for m in _IN_TEXT.finditer(text):
+        if m["subjects"]:
+            subjects_now = m["subjects"].split("/")
+        elif subjects_now:
+            out.append((m.start("next"), m.end("next"), {f"{s} {m['next']}" for s in subjects_now}))
+    return out
