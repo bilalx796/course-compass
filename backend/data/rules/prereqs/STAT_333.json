@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "content_hash": "917cce1abce08618e9d29c50a97450a857dd7eccc43a63775de59b589d4bb6b3",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "STAT 333",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT 240, 301, 302, 312, 324, 371, ECON 310, B M E 325, GEN BUS 306, I SY E 210, or POLI SCI 270"
+      },
+      {
+        "id": "stat_240",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 240",
+        "code": "STAT 240",
+        "source_quote": "STAT 240"
+      },
+      {
+        "id": "stat_301",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 301",
+        "code": "STAT 301",
+        "source_quote": "STAT 240, 301"
+      },
+      {
+        "id": "stat_302",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "STAT 302",
+        "source_quote": "STAT 240, 301, 302",
+        "text": "STAT 302 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "stat_312",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 312",
+        "code": "STAT 312",
+        "source_quote": "STAT 240, 301, 302, 312"
+      },
+      {
+        "id": "stat_324",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 240, 301, 302, 312, 324"
+      },
+      {
+        "id": "stat_371",
+        "parent": "any",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 371",
+        "code": "STAT 371",
+        "source_quote": "STAT 240, 301, 302, 312, 324, 371"
+      },
+      {
+        "id": "econ_310",
+        "parent": "any",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "ECON 310",
+        "code": "ECON 310",
+        "source_quote": "ECON 310"
+      },
+      {
+        "id": "b_m_e_325",
+        "parent": "any",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "B M E 325",
+        "code": "B M E 325",
+        "source_quote": "B M E 325"
+      },
+      {
+        "id": "gen_bus_306",
+        "parent": "any",
+        "order": 9,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "GEN BUS 306",
+        "source_quote": "GEN BUS 306",
+        "text": "GEN BUS 306 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "i_sy_e_210",
+        "parent": "any",
+        "order": 10,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "I SY E 210",
+        "code": "I SY E 210",
+        "source_quote": "I SY E 210"
+      },
+      {
+        "id": "poli_sci_270",
+        "parent": "any",
+        "order": 11,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "POLI SCI 270",
+        "source_quote": "POLI SCI 270",
+        "text": "POLI SCI 270 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "any_2",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT 327 or 303"
+      },
+      {
+        "id": "stat_327",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "STAT 327",
+        "source_quote": "STAT 327",
+        "text": "STAT 327 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "stat_303",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 303",
+        "code": "STAT 303",
+        "source_quote": "STAT 327 or 303",
+        "allow_concurrent": true
+      }
+    ]
+  },
+  "source_text": "(STAT 240, 301, 302, 312, 324, 371, ECON 310, B M E 325, GEN BUS 306, I SY E 210, or POLI SCI 270) and (STAT 327 or 303, or concurrent enrollment)"
+}

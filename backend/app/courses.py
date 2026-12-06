@@ -4,6 +4,7 @@ case-insensitive. No UW access."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
@@ -12,7 +13,7 @@ from sqlalchemy import Select, case, exists, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Course, CourseCode
-from catalog.codes import normalize_code, normalize_query, subject_shorts
+from catalog.codes import normalize_code, normalize_query, split_code, subject_shorts
 from catalog.terms import format_term, make_term
 
 NOT_CHECKED = "catalog text — not checked by the engine"
@@ -144,3 +145,81 @@ def course_detail(db: Session, c: Course) -> dict[str, Any]:
         out["note"] = NOT_CURRENT
     return out
 
+
+# --- Paste courses (docs/spec.md, API → Paste courses) -------------------------------------------
+
+GRADE_WORDS = frozenset({"A", "AB", "B", "BC", "C", "D", "F", "S", "CR", "P"})
+MAX_FOUND, MAX_UNKNOWN, MAX_CANDIDATES = 60, 20, 300
+_CANDIDATE = re.compile(r"([A-Z&-]+(?: [A-Z&-]+)*) ?(?<!\d)(\d{3})(?!\d)")
+
+
+@dataclass
+class FoundCourse:
+    course: Course
+    grade: str | None
+
+
+@dataclass
+class FoundCodes:
+    courses: list[FoundCourse]
+    unknown: list[str]
+    truncated: bool
+
+
+def find_codes(db: Session, text: str) -> FoundCodes:
+    """Course codes in pasted text, in order, each with the grade read near it. Saves nothing."""
+    cache: dict[str, Course | None] = {}
+
+    def course_for(code: str) -> Course | None:
+        if code not in cache:
+            cache[code] = next(iter(lookup_codes(db, code)), None)
+        return cache[code]
+
+    def unknown_code(words: list[str], number: str) -> str | None:
+        for k in range(min(4, len(words)), 0, -1):
+            code = normalize_code(f"{' '.join(words[-k:])} {number}")
+            if code and split_code(code)[0] in subject_shorts():
+                return code
+        return normalize_code(f"{words[-1]} {number}")
+
+    found: list[FoundCourse] = []
+    unknown: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    waiting: FoundCourse | None = None  # a course still looking for a grade on a later line
+    stopped = False
+    for raw in text.splitlines():
+        line = " ".join(raw.upper().split())
+        on_line: list[FoundCourse] = []
+        candidates = 0
+        for m in _CANDIDATE.finditer(line):
+            candidates += 1
+            words, number = m.group(1).split(" "), m.group(2)
+            seen.add((m.group(1), number))
+            if len(seen) > MAX_CANDIDATES or len(found) > MAX_FOUND:
+                stopped = True
+                break
+            for k in range(min(4, len(words)), 0, -1):
+                code = normalize_code(f"{' '.join(words[-k:])} {number}")
+                course = course_for(code) if code else None
+                if course is not None:
+                    on_line.append(FoundCourse(course, None))
+                    break
+            else:
+                code = unknown_code(words, number)
+                if code and code not in unknown:
+                    unknown.append(code)
+        if candidates:
+            waiting = None
+            if len(on_line) == 1:
+                last = line.rsplit(" ", 1)[-1]
+                if last in GRADE_WORDS:
+                    on_line[0].grade = last
+                else:
+                    waiting = on_line[0]
+            found.extend(on_line)
+        elif waiting is not None and line in GRADE_WORDS:
+            waiting.grade, waiting = line, None
+        if stopped:
+            break
+    truncated = len(found) > MAX_FOUND or len(unknown) > MAX_UNKNOWN or stopped
+    return FoundCodes(found[:MAX_FOUND], unknown[:MAX_UNKNOWN], truncated)

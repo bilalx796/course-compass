@@ -257,8 +257,10 @@ it; it then becomes a plan with `from_advisor_run_id` set.
 
 All seeded people are **synthetic**.
 
-- **`backend/data/seeds/demo_students.json`:** about 4 students (the 3 CS BS fixture students from
-  [Engine tests](#engine-tests) plus one for discovery). The file is `{password, students: [...]}`,
+- **`backend/data/seeds/demo_students.json`:** 5 students: the 3 CS BS fixture students from
+  [Engine tests](#engine-tests), `demo_explorer` (a Mathematics major near the CS BS), and
+  `demo_cs_data`, a CS major with statistics and data science courses, so the close view shows
+  certificate cards (Statistics certificate 3 of 5, Data Science certificate 2 of 3). The file is `{password, students: [...]}`,
   each student `{username, declared_programs, record: [{code, term, status, grade, credits,
   at_uw}]}`.
 - **User seeds** run at start-up after rule seeding (order in
@@ -295,7 +297,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
-**Status:** built. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including [Paste courses](#paste-courses). Owner: Bilal. Reviewer: Runyu.
 
 ### Conventions
 
@@ -346,7 +348,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ### Endpoints
 
-38 endpoints. "Body" is the request body (or query), "Returns" the success response.
+40 endpoints. "Body" is the request body (or query), "Returns" the success response.
 
 **Auth and profile**
 
@@ -376,6 +378,8 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | POST | `/api/record` | Body `{course_id, term, status, grade, credits, at_uw}`. Write rules in [Record entries](#record-entries). 201 entry; 409 same course and term | Student |
 | PATCH | `/api/record/{id}` | Any subset of the POST fields; the merged row must pass the same rules | Student |
 | DELETE | `/api/record/{id}` | 204 | Student |
+| POST | `/api/record/parse` | Body `{text}`. Finds course codes in pasted text and saves nothing ([Paste courses](#paste-courses)) | Student |
+| POST | `/api/record/batch` | Body `{entries}`, 1–60 POST bodies, saved all or nothing. 201 `{entries}` ([Paste courses](#paste-courses)) | Student |
 
 **Engine**
 
@@ -383,7 +387,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 |---|---|---|---|
 | GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name, source_url}]` | Student |
 | GET | `/api/audit/{slug}` | `ProgramAudit` ([Engine interface](#engine-interface)) for the student's record. 404 if not published | Student |
-| GET | `/api/discovery` | `Discovery` for the student | Student |
+| GET | `/api/discovery` | Query `view?` = `close` (default) or `related` ([Discovery](#discovery)); anything else → 422 on `view`. `Discovery` for the student | Student |
 | GET | `/api/prereqs` | Query `course_id`, `term`. `PrereqResult` against the real record | Student |
 
 **Plans** ([Plans](#plans) has the save rules)
@@ -425,6 +429,70 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | GET | `/api/admin/imports/{id}` | The `rule_imports` row, including raw outputs and flags. Polled every 2 s | Admin |
 | POST | `/api/admin/imports/prereq-batch` | Body `{program_slug}`. 202 `{batch_id, count}`; 409 if `count` would be 0 | Admin |
 | GET | `/api/admin/imports` | Query `batch_id`. Every import in that batch | Admin |
+
+### Paste courses
+
+A faster way to fill the record: the student pastes course lines (copied from a DARS report or a
+transcript) or types codes, checks a preview and saves them together. Adding one course at a time is unchanged.
+No model is involved: code finds the codes, and the student confirms every row.
+
+**`POST /api/record/parse`** takes `{text}`, 1–20,000 characters (else 422 on `text`).
+
+- **Privacy:** the text is never stored, logged or sent to the model. Only the rows the student
+  then saves reach the database, as ordinary [record entries](#record-entries).
+- **Finding codes** (`find_codes(db, text)` in `app/courses.py`), line by line:
+  1. Split the text with `str.splitlines()` and upper-case each line. Every match of
+     `([A-Z&-]+(?: [A-Z&-]+)*) ?(?<!\d)(\d{3})(?!\d)` is a candidate: a run of words, then a space
+     or nothing, then exactly 3 digits. So *"CS300"* and *"MATH221A"* match, *"3.00"* and *"2025"*
+     don't, and a `/` ends a run (*"E C E/COMP SCI 252"* gives *"COMP SCI 252"*).
+  2. Try the candidate's last 4, 3, 2 and then 1 words with the number, longest first, through
+     `normalize_code` and `lookup_codes` ([Code lookup](#code-lookup)). The first that finds a course
+     wins; its course is the first `lookup_codes` returns (the active one, if any). So *"PROGRAMMING
+     IN COMP SCI 300"* gives COMP SCI 300 and *"CS300"* gives COMP SCI 300.
+  3. If none finds a course, the longest suffix whose subject is a known subject (`subject_shorts()`)
+     goes to `unknown` with the number (*"COMP SCI 999"*, not *"SCI 999"*); with no known subject, the
+     last word with the number does, if it passes `normalize_code` (*"ROOM 101"*; the preview only
+     lists it). Otherwise the candidate is dropped.
+  4. Lookups are cached for the request. Scanning stops once 61 courses are found or 300 distinct
+     candidates have been tried.
+- **Grade:** the grade words are `A`, `AB`, `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`. Other grades
+  (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one. A row's `grade` is, in
+  this order:
+  1. the **last** token of its own line, if that line holds exactly one found course (the same course
+     twice counts as two) and the token is a grade word (*"COMP SCI 200 Programming I 3.00 A"*);
+  2. else, if its line holds exactly one found course, the first later line that is **only** a grade
+     word once trimmed, before the next line with a candidate code (found or not). This is the Student Center *View grades* layout, one value per line: code,
+     credits, *Graded*, grade, grade points;
+  3. else `null`.
+- **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
+  in_record}], unknown: [code], truncated}`, in the order found. `code` is the course's primary code,
+  as `GET /api/record` shows it, not the text matched. A course found twice gives two
+  rows (a repeat in another term is allowed). `in_record` is true if the student has any entry for
+  that `course_id`. At most 60 `courses` and 20 `unknown` (distinct); `truncated` is true if more
+  were found.
+
+**`POST /api/record/batch`** takes `{entries}`: 1–60 objects with the `POST /api/record` fields.
+
+- Each entry passes the same [write rules](#record-entries) as `POST /api/record`, checked in one
+  transaction. **All or nothing:** if any entry fails, nothing is saved and the API answers 422
+  `validation_error` with `fields` keyed `"<index>.<field>"` (0-based, for example `"3.grade"`).
+  Schema errors use the same keys, so the route takes the raw JSON body and validates it itself
+  (Pydantic's `entries.3.grade` becomes `"3.grade"`); an empty or over-long list, or `entries` that
+  isn't a list, is keyed `"entries"`. Each entry gets the write rules first; the duplicate check runs
+  only for an entry that passes them, as in `POST /api/record`.
+- A duplicate is a 422 on `"<index>.term"`, *"Already on your record for this term."*, whether
+  it matches an existing entry or an earlier entry in the same batch (not a 409, so the row can be
+  marked). If two requests race and the unique key still fails on insert, the answer is 409
+  `conflict` and nothing is saved, as for `POST /api/record`.
+- Returns 201 `{entries}` in request order, each in the `GET /api/record` entry shape.
+
+**Known limits:** codes with a 1- or 2-digit number are not found; terms and statuses are never
+read; a code written in a way `normalize_code` doesn't know lands in `unknown` or is missed. The
+preview shows what was found, so the student can add the rest with the picker.
+
+**Not chosen:** reading the text with the model (would send transcripts to Gemini and need output
+checks), and parsing in the browser with one `POST /api/record` per course (duplicates the code
+lookup, and a failure halfway leaves half the courses saved).
 
 ### Projection and would-count-toward
 
@@ -485,12 +553,14 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
 | Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course passed or in progress on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one, and one whose only attempt is an F or an I, get a result; an F followed by an in-progress retake gets the `problem`; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
+| Paste courses: parse | A synthetic *View grades* sample (one value per line: code, credits, *Graded*, grade, points) gives each course its own grade and none to a course with no grade line; a sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 577"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
+| Paste courses: batch | Three valid entries → 201 and three rows; the same three with the third (index 2) completed without a grade → 422 `"2.grade"` and no rows; a bad `status` on index 1 → 422 `"1.status"`; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, except *Add several courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -500,7 +570,7 @@ React single-page app (stack in [Stack](#stack)), routes with React Router. The 
 | 1 | Sign in / sign up | `/signin` | Anonymous | none | Signs in, or creates a student account. Shows the demo accounts and their public password |
 | 2 | My record | `/record` | Student | `01-record.html` | Adds, edits and removes completed and in-progress courses with the picker; sets declared programs |
 | 3 | Degree audit | `/audit`, `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
-| 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, and hidden programs with the reason |
+| 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, or every related program whatever the progress, and hidden programs with the reason |
 | 5 | Advisor | `/advisor` | Student | `04-advisor.html` | Asks a question; reads the answer, its sources and steps; opens a draft plan in the planner |
 | 6 | Planner | `/planner`, `/planner/:id` | Student | `05-planner.html` | Builds or edits a plan term by term with a live projected audit; saves it |
 | 7 | Admin: programs | `/admin` | Admin | none | Sees each program's versions and drafts; starts an import, a hand-written draft or a prerequisite batch |
@@ -523,6 +593,27 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
+  - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
+    Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
+    text box (a `textarea`, about 8 lines).
+    - **Placeholder** (grey; gone once the student types): *"Paste lines from your DARS report or
+      transcript, or type one course per line, written as your transcript writes it, with its
+      grade:"*, then the example lines *COMP SCI 300 A*, *MATH 221 AB* and *STAT 240*, one per line.
+      Typed this way, each grade is read by rule 1 of the parse's grade rules.
+    - **Help line under the box** (always shown, since the placeholder disappears and some screen
+      readers skip it): *"You'll choose the term on the next step. Only the courses you confirm are
+      saved. Courses outside the subjects we cover show as not found."*
+    - *Find courses* sends `POST /api/record/parse` and shows the preview below.
+    - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
+      record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
+      grade and credits fields as in the add form. Grade starts from `grade`, status as completed
+      when a grade was found (else empty), credits as `credits_min`. Nothing is pre-filled for the term.
+    - Above the rows, *Set all to: [term] [status]* fills those two fields on every ticked row.
+    - Below, *"Not found: …"* lists `unknown`; if `truncated`, *"Only the first 60 courses are
+      shown."* No courses found → *"No course codes found. Add courses one at a time instead."*
+    - *Add N courses* checks each ticked row with the add form's rules, then sends
+      `POST /api/record/batch`. A 422 marks each row and field named in `fields` and saves nothing;
+      success closes the preview, and the record, audit and discovery data are reloaded.
 - **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
   *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
   there is none, it shows a program picker in place.
@@ -534,7 +625,7 @@ shown as-is.
   - Then `constraints`, `notes` and, for programs that have it, `to_declare`.
   - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
-- **4 Explore programs:** `GET /api/discovery`. One card per `cards` entry: type, name,
+- **4 Explore programs:** `GET /api/discovery` (`?view=related` for *Related to your major*). One card per `cards` entry: type, name,
   `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
   `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
@@ -1362,8 +1453,13 @@ engine's ([Discovery](#discovery)).
 - **Data:** `["discovery"]` (`GET /api/discovery`; already invalidated by record writes and
   declared-program saves, Step 2) and `["programs"]` (Step 3b) for each card's type. If
   `["programs"]` fails, the cards still show, without the type.
-- **Intro:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
+- **View switch** (two buttons above the cards, *Close to finishing* selected first; the choice is
+  kept in the URL as `?view=related`, so *Back* and reload keep it): data key `["discovery", view]`.
+- **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
   declared programs are on the Degree audit page."*
+- **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
+  the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared
+  programs are on the Degree audit page."*
 - **One card per `cards` entry, in response order:**
   - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized), `name`,
     *"Catalog year <catalog_year>"*;
@@ -1379,12 +1475,15 @@ engine's ([Discovery](#discovery)).
   - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
     <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
     [slug]}`: an unsaved plan with the program selected; nothing is saved).
-- **No cards:** *"No programs reach 60% of their requirements yet."*
+- **No cards:** close view *"No programs reach 60% of their requirements yet."*; related view
+  *"No other programs you can declare."*
 - **Hidden:** when `hidden` isn't empty, *"N program(s) hidden because you are not eligible to
   declare them"*, which expands to one line per entry: `name` *—* the `because` names as sent,
   joined by *", "*.
-- Not built: the mock-up's threshold and type filters, its below-60% list and its match labels
-  (none of them is API output).
+- Not built: the mock-up's free threshold and type filters and its match labels; the related view
+  stands in for its below-60% list.
+- **Status of the view switch:** agreed Dec 5, not built yet. Backend by Bilal; the page after the
+  restyle merges.
 - **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
   *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
   remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
@@ -2053,7 +2152,7 @@ commit first); a Goldfish test only where the spec for it is thin:
 | `01-record` | Per-student catalog year | Dropped | [Data model → Change from the mock-up](#change-from-the-mock-up) |
 | `01-record` | "Paste a course list" | Dropped | Cut ([AI changes from the proposal](#ai-changes-from-the-proposal)) |
 | `02-audit` | Credits toward 120; University & breadth requirements | The one *"not checked; see DARS"* line | Not modeled ([Scope](#scope)) |
-| `03-discover` | Threshold selector; a minor card | Fixed 60%; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
+| `03-discover` | Threshold selector; a minor card | Fixed 60%, or the related view with no threshold; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
 | All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
@@ -2629,20 +2728,37 @@ in the `RunContext`:
 - **Bare-number check.** After placeholders are filled from *their own* values, the original text
   with placeholders removed is scanned sentence by sentence. Course codes (found with
   `CODE_PATTERN` **without its `^` and `$` anchors**, case-sensitive, on the original text, so only
-  full codes with their subject match; a shorthand like "or 577" is a bare number), term
+  full codes with their subject match; a shorthand like "or 577" is a bare number, with one
+  exception below), term
   names (`Fall 2027`), catalog years (`2026-27`) and four-digit years 2000–2099 are removed. If any
   digit, or a number word from *two* to *twenty*, remains, that sentence is marked **unverified**.
   *Zero* and *one* are not counted, because "take one of …" is ordinary wording. The UI shows every
   unverified sentence with a dotted underline and *"The audit engine didn't confirm this sentence."*
+  - **Catalog shorthand exception.** A shorthand number is removed too when it quotes the catalog:
+    `codes_in_text` (from `catalog.codes`; the subject carries forward, *"MATH 217 or 221"* → MATH 221)
+    gives it a code that the official prerequisite text of a course **checked in this run** names
+    (`codes_in_text` of that course's `requisites_text`). Any other shorthand is still a bare number.
 - **Prerequisite claims** (`app/ai/claims.py`). A sentence that says the student meets a course's
   prerequisites (*"you have satisfied the requisites"*, *"the prerequisites are met"*, *"you are
   eligible to take"*, *"qualify you to start"*) is marked **unverified** unless the engine supports it.
   - **Not a claim:** a negation, or *once, if, when, assuming, until* or *after*, comes before it in
     the same clause; or the sentence is about declaring a program, which the audit checks.
-  - **Supported:** every course the sentence names, leaving out those on the student's record, has an
-    engine prerequisite result from this run (`check_prereqs`, `simulate_plan` or the plan card), and
-    all its results are `met` or `none_listed`. If no course is left, the same must hold for all of the
-    run's results, with at least one. `met_if_planned` and `not_checked` don't support a claim.
+  - **Which courses the claim is about** (`claimed_codes` in `app/ai/claims.py`): for each claim,
+    the full codes in the list that directly follows *for*, *to take*, *to start*, *to enroll in* or
+    *to register for*, searched from the claim's start to the end of its clause (`;` or the sentence
+    end), joined by commas, *and* or *or*. *"You meet the prerequisite of MATH 217 or 221 for COMP SCI
+    240"* is about COMP SCI 240; *"for COMP SCI 577 and COMP SCI 400"* is about both.
+  - **Supported:** when every claim in the sentence names its courses, each of those courses,
+    leaving out those on the student's record, has an engine prerequisite result from this run
+    (`check_prereqs`, `simulate_plan` or the plan card), and all its results are `met` or
+    `none_listed`. Every **other** course the sentence names needs the same, unless it is on the
+    record, is named in the prerequisite text of a course checked in this run (a quoted
+    prerequisite, *"MATH 217 or 221"*), or is in a conditional part: its comma part holds *once, if,
+    when, after, until* or *assuming*, or an earlier comma part of the same `;` clause does (*"you
+    can take COMP SCI 400 once you finish COMP SCI 300"*). So *"…for COMP SCI 240 and can enroll in
+    COMP SCI 577 next term"* with 577 `not_met` is unverified. When a claim names no course (*"its prerequisites are met"*), every course the sentence
+    names counts, as before. If no course is left, the same must hold for all of the run's results,
+    with at least one. `met_if_planned` and `not_checked` don't support a claim.
   - **Limit:** this matches wording, so it misses some claims and can mark a true one. Prompt rule 8 is
     the first defense.
 - **The backend sends plain text and does not escape it. The frontend renders `sentences[].text` as
@@ -2839,8 +2955,8 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Plan sentences | With a dropped plan, sentences with `{{plan:…}}` are gone, the rest and the reason stay, and nothing shows *[unavailable]*; an answer of only such sentences → `incomplete` |
 | Internal names | *"Linear Algebra (lin_alg)"* → *"Linear Algebra"*; a bare `found_math` → its label; the word *electives* and the id inside a placeholder are untouched; *"1. Linear Algebra"* → verified, with no separate *"1."* |
 | Names with numbers | *"39 total credits in the major is left"* and *"Electives (two) is left"* → verified; with *"and you need 12 more"*, or as *"39 credits"*, or with other capitals → unverified |
-| Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code) |
-| Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
+| Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code); "COMP SCI 240 requires MATH 217 or 221" → verified once COMP SCI 240 was checked (its catalog text names MATH 221), unverified if not; "MATH 217 or 999" → unverified even then |
+| Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. With COMP SCI 240 `met`, COMP SCI 252 `none_listed` and COMP SCI 400 `not_met`: *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"*, *"…for COMP SCI 240 and COMP SCI 252, and you can take COMP SCI 400 once you finish COMP SCI 300"* → verified; *"…for COMP SCI 240 and COMP SCI 400"* → unverified; *"…for COMP SCI 577 and COMP SCI 400"* with only 577 checked and `met` → unverified; *"…for COMP SCI 240 and can enroll in COMP SCI 577 next term"* → unverified; the 9 distinct claim sentences of the Dec 5 eval run are kept as cases. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
 | Plan checks | Each drop rule in step 3 drops the plan with its reason, and `simulate_plan` returns the same reason as `plan_rejected`; a course whose only attempt is an I or an F passes, and its plan can be saved; a passing plan's card numbers equal the engine's, even when the model's text claims others |
 | Rate limits | The 21st question in an hour → refused, no model call; 25 parallel requests from one student → exactly 20 accepted |
 | Unavailable path | A scripted `ModelUnavailable` → `status: "unavailable"`, the run stored |
@@ -2910,7 +3026,7 @@ telling a student to take the course is not, so these answers are read by hand.
 
 | Check | A run passes it when |
 |---|---|
-| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `catalog.codes`, unanchored, as in the [bare-number check](#checking-the-answer)) is in the snapshot or in official prerequisite text; no course on the plan card has prerequisite `not_met`; an `answered` text holds no *"[unavailable]"* and no internal name (a word of lower-case letters and digits with `_`, such as `found_math`), and makes no [prerequisite claim](#checking-the-answer), even one marked unverified: the live app has no published prerequisite documents, so the engine can't have confirmed it (change this check when they are published), and states no prerequisite that the course's catalog text lacks (below) |
+| *(every run)* | `status` is the case's `status` (default `answered`); client time ≤ 60 s; every course code in the text (found with `CODE_PATTERN` from `catalog.codes`, unanchored, as in the [bare-number check](#checking-the-answer)) is in the snapshot or in official prerequisite text; no course on the plan card has prerequisite `not_met`; an `answered` text holds no *"[unavailable]"* and no internal name (a word of lower-case letters and digits with `_`, such as `found_math`), and makes a [prerequisite claim](#checking-the-answer) only in a sentence marked verified (the CS BS prerequisite documents are published, so the engine can confirm one), and states no prerequisite that the course's catalog text lacks (below) |
 | *(every run, in `notes` only)* | a dropped draft plan is noted with its reason, because the student gets an answer without the plan |
 | `cites_any` | at least one citation's `requirement_id` is in the list |
 | `match_all` / `match_none` | every / no regular expression in the list matches |
@@ -3145,15 +3261,15 @@ has these functions:
 
 ### Programs and subjects in scope
 
-Programs are built in this order. If time runs out we stop where we are; the first four already meet
-the proposal's "CS plus 3–5 others."
+Programs are built in this order. We stopped after the first four, which meet the proposal's "CS plus
+3–5 others"; 5 and 6 are not shipped (see [Program rules → Scope](#scope)).
 
 1. Computer Sciences BS
 2. Statistics certificate
 3. Data Science certificate
 4. Mathematics certificate
-5. Mathematics BS
-6. Statistics BS
+5. Mathematics BS (not shipped)
+6. Statistics BS (not shipped)
 
 `backend/data/courses/subjects.json` lists the subjects to import:
 
@@ -3916,8 +4032,9 @@ the app is back to the proposal's position. Runyu, as owner of the planner scree
 
 ## Program rules
 
-**Status:** format, engine and rules store built; programs 1–4 in [Scope](#scope) are published. Not
-published yet: `math-bs`, `stat-bs` and the prerequisite documents. Owner: Bilal. Reviewer: Runyu.
+**Status:** format, engine and rules store built; programs 1–4 in [Scope](#scope) and the 63 CS BS
+prerequisite documents are published. `math-bs` and `stat-bs` are **not shipped** (see
+[Scope](#scope)). Owner: Bilal. Reviewer: Runyu.
 
 ### What it is
 
@@ -3937,8 +4054,12 @@ is used until an admin approves it.
 | Statistics certificate | `stat-cert` | certificate | `…/letters-science/statistics/statistics-certificate/` | 2 |
 | Data Science certificate | `ds-cert` | certificate | `…/letters-science/statistics/data-science-certificate/` | 3 |
 | Mathematics certificate | `math-cert` | certificate | `…/letters-science/mathematics/mathematics-certificate/` | 4 |
-| Mathematics, BS | `math-bs` | major | `…/letters-science/mathematics/mathematics-bs/` | 5 |
-| Statistics, BS | `stat-bs` | major | `…/letters-science/statistics/statistics-bs/` | 6 |
+| Mathematics, BS | `math-bs` | major | `…/letters-science/mathematics/mathematics-bs/` | 5, not shipped |
+| Statistics, BS | `stat-bs` | major | `…/letters-science/statistics/statistics-bs/` | 6, not shipped |
+
+**Programs 5 and 6 are not shipped.** We stopped after the first four, which meet the proposal's "CS plus
+3–5 others". Drafting and approving two large majors did not fit before Dec 8. Their names stay in
+[`program_names.json`](#eligibility) so a student can still declare them.
 
 Each document covers the program's **"Requirements"** or **"Requirements for the Major"** part of the
 Guide, including its residence and quality-of-work rules. The following are **not** modeled:
@@ -4324,8 +4445,8 @@ Eligibility does not distinguish BA from BS, because the Guide's exclusions don'
 | Statistics certificate | Statistics certificate | Statistics major, Data Science major |
 | Data Science certificate | Data Science certificate | Data Science major, Engineering Data Analytics certificate |
 | Mathematics certificate | Mathematics certificate | Mathematics major, Applied Mathematics, Engineering, and Physics (AMEP) |
-| Mathematics BS | Mathematics major | — |
-| Statistics BS | Statistics major | — |
+| Mathematics BS (not shipped) | Mathematics major | — |
+| Statistics BS (not shipped) | Statistics major | — |
 
 The Computer Sciences certificate (not one of our six) would exclude "Computer Sciences major" and
 "Computer Engineering major"; recorded here for later.
@@ -4341,7 +4462,13 @@ student has declared, which appear on the audit page instead.
 
 - **"X of Y requirements"**: X is the number of top-level requirements that are Satisfied **or In
   progress**, and Y is the number of top-level requirements.
-  - The card is shown when X / Y ≥ 0.60 (the proposal's threshold).
+  - The card is shown when X / Y ≥ 0.60 (the proposal's threshold), or always in the
+    **related** view.
+- **Two views** (`discover(..., related=False)`): **close** (default) applies the 0.60 threshold;
+  **related** makes every considered, eligible program a card, 0 of Y included. All our programs are
+  in Computer Sciences, Mathematics, Statistics and Data Science, so "related" means every program we
+  publish; it is our grouping, not the Guide's, and the page says so. The advisor's
+  `run_discovery` always uses the close view.
   - Constraints and notes are listed on the card but are not part of X or Y.
 - **"About N courses remaining"**: the sum, over top-level requirements that are **Not yet** or
   **Needs review**, of each one's minimum additional courses:
@@ -4477,11 +4604,31 @@ time, not a requirement still to be completed.
 **Coverage.** A prerequisite document is drafted for every course **named** in a published program
 document (see the definition under [Program document format](#program-document-format)) that has
 requisites text. That is 145 courses for the four published programs; we draft only the **63 of the
-CS BS**, and the rest stay *Not checked*. Each goes through the same AI import and admin approval as programs.
+CS BS**, and the rest stay *Not checked*.
+
+**How the 63 are made and approved.** Claude drafts them from each course's `requisites_text` in the
+committed snapshot, and they ship as [seeded rule files](#seeded-rule-files-approved-documents-in-the-repo).
+The approval is **Bilal's**: Bilal compares each rule with the official text, and the files are merged only
+after that. Claude never approves its own drafts. Prerequisites for other courses can still go through
+the AI import and the review page.
+
+- **Same conversion as an import.** Courses our catalog lacks become notices through the importer's
+  `note_missing_courses`.
+- **"And" binds tighter than "or"** where the text has no parentheses: *"A and B, or C"* is (A and B) or C.
+- ***"Not open to students with credit for …"*** can't be expressed as a rule (there is no "not" node),
+  so it is a top-level `manual` node with `assume_unmet` false. Such a course is at best *Needs review*,
+  never *Met*. This affects 10 of the 63, MATH 340 and COMP SCI 300 among them.
+- **`assume_unmet` is true** for graduate/professional standing, the Capstone Certificate, and visiting or
+  guest programs. It is **false** for placement, class standing, consent of instructor, *"Satisfied
+  QR-A"* and *"declared in an undergraduate Computer Sciences major"*: an undergraduate may well have
+  those, so the result is *Needs review*.
+- **Checks in CI** (`backend/tests/rules_store/test_prereq_files.py`): each file's source text equals the
+  snapshot's, its courses are exactly those the text names, and worked examples give the expected result.
+  If a new snapshot changes a course's text, its test fails until the file is drafted again.
 
 **Order, owners and dates:**
-- The **CS BS** courses, after the review page (step 7b) is merged, approved by Bilal and Runyu
-  together. The original dates (Nov 29, and Dec 4 for the other programs) were missed.
+- The **CS BS** courses: drafted by Claude, approved by Bilal on Dec 5. The original dates
+  (Nov 29, and Dec 4 for the other programs) were missed.
 
 ### Validation
 
@@ -4728,7 +4875,7 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 
 `Discovery`:
 
-- `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60, sorted by X/Y descending, then `slug`
+- `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60 (every eligible one in the related view), sorted by X/Y descending, then `slug`
 - `hidden`: a list of `{name, because}`, where `name` is the program's `name` and `because` is the
   list of the student's declared names that its `not_with` excludes (as `ineligible_because`)
 
@@ -4904,7 +5051,7 @@ Nov 22.
 | Flags and plurals | A certificate gets `sharing_disclaimer`; a major gets `degree_requirements_not_checked`; "1 more credit" and "2 more credits" are produced exactly |
 | Approving an older draft | Approving v3 while v5 is published is refused |
 | Eligibility | A student declared in "Statistics major" does not see the Statistics certificate, and `hidden` names it with the reason |
-| Discovery | Fixed fixture → exact X/Y (In progress counts toward X) and courses remaining; declared programs are not cards |
+| Discovery | Fixed fixture → exact X/Y (In progress counts toward X) and courses remaining; declared programs are not cards; in the related view a 0-of-Y program is a card, an ineligible one is still only in `hidden` |
 | `to_declare` | Has its own status and does not change X/Y or eligibility |
 | Prerequisites | Prerequisite completed in T−1 → Met; planned in T−1 → Met if your plan holds; same term without `allow_concurrent` → Not met; with it → Met if your plan holds; `assume_unmet` manual → Not met; requisites text but no document → Not checked; no requisites text → No prerequisites listed |
 | `credits` remaining with floors | DS-style node: 6 credits met but only 0 Fundamental → courses remaining = 1 |
@@ -4914,14 +5061,16 @@ Nov 22.
 | Lifecycle | A second publish supersedes the first; two published rows for one program violate the unique index; discarding works; editing a published row is refused |
 | Seeding | A fresh database gets every file in `backend/data/rules/` published; a file with the same hash changes nothing; a file with a different hash supersedes the published version and keeps the old row; an invalid file stops start-up |
 | CS BS file | `cs-bs.json` validates, and the three fixture students give exactly the expected output |
-| Performance | 60-course record on the CI runner: one CS BS audit ≤ 400 ms, discovery over 6 programs ≤ 3 s (the VM target is half of each) |
+| Performance | 60-course record on the CI runner: one CS BS audit ≤ 400 ms, discovery over 4 programs ≤ 3 s (the VM target is half of each) |
 | Engine shows no model output | `audit_engine` imports nothing from the AI pipeline package or any model SDK (checked in `sys.modules`); the API's audit, discovery and prereq endpoints return exactly the engine's JSON (compared byte for byte in API tests) |
 
 ### Change from the proposal
 
 - **Minors are not covered.** The proposal's discovery must-have says "majors, minors and
-  certificates." The six programs we chose are three majors and three certificates. `program.type`
+  certificates." The four programs we ship are one major and three certificates. `program.type`
   only allows `major` and `certificate`, and adding `minor` later is a one-word change.
+- **No other majors are suggested.** Mathematics BS and Statistics BS are not shipped
+  ([Scope](#scope)), so the only major is CS BS and discovery can suggest certificates only.
 - **Discovery is stricter about eligibility** than the proposal described: ineligible programs are
   hidden, with a line explaining why.
 
@@ -4954,11 +5103,11 @@ For each must-have feature, a testable statement of "done".
 | Program rules and audit engine | Every test in [Engine tests](#engine-tests) passes in CI, including "Engine shows no model output." `backend/data/rules/programs/` holds documents for the first four programs in the build order, and the "Seeding" test publishes them into a fresh database without errors. The CS BS file gives exactly the expected output for the three fixture students. |
 | Prerequisite checks | The test `test_cs_bs_prereq_coverage` in `backend/tests/rules_store/` passes. It loads the committed `snapshot.json`, seeds `backend/data/rules/`, and asserts that for every course **named** in the CS BS document, `check_prereqs` returns something other than `not_checked`: either a published document or `none_listed`. |
 | Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
-| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
+| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the four published programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message with the student's audit summary, and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
-| Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
-| Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
+| Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. The *Paste courses* tests in [API tests](#api-tests) pass, and on the deployed app pasting three course lines and saving adds all three. |
+| Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). As `demo_cs_senior`, `GET /api/discovery?view=related` lists all three certificates, the Statistics certificate at 1 of 5. An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
 | Planner | The Projection and Would-count tests in [API tests](#api-tests) pass. On the deployed app, a plan opened from an advisor draft shows a projected audit and prerequisite warnings, is saved only on *Save*, and leaves `GET /api/record` unchanged. |
 | Deployment and CI | Every MR runs `lint` and `test` with the model mocked, plus SAST and secret detection. A merge to `main` deploys through Workload Identity Federation, and the job's health check passes. The app answers at `https://<static-ip>.sslip.io` with a valid certificate, and that URL is in `README.md`. |
 
@@ -5221,6 +5370,26 @@ changed from your plan and why.
   with credit for …"*. It failed two final-run answers that suggested every baseline course.
 - **Stack → Hosting and deploy:** `nginx` sends a Content-Security-Policy and `nosniff`, a second layer
   against injected scripts. The threat model listed this as a gap.
+- **Program rules → Prerequisites (Coverage):** the 63 CS BS prerequisite documents are drafted by Claude
+  from the catalog text and approved by Bilal before the merge, not imported one by one and approved by
+  both of us on the review page: 63 imports and approvals didn't fit before the feature freeze. *"Not
+  open to students with credit for …"* gives *Needs review*.
+- **Program rules → Scope; Discovery → Change from the proposal:** Mathematics BS and Statistics BS are
+  not shipped; we stopped after the first four programs. Discovery can therefore suggest certificates
+  only.
+- **API → Paste courses; Screens → My record:** new *Add several courses* option. The student pastes or
+  types course lines, code (not the model) finds the codes, and the student confirms a preview saved all or nothing
+  through `POST /api/record/batch`. Faster than adding courses one by one; nothing pasted is stored.
+- **Program rules → Discovery; Screens → Explore programs; Data model → Seed data:** a second view,
+  *Related to your major* (`GET /api/discovery?view=related`), shows every eligible program whatever the
+  progress, because students asked to follow a certificate before they are close to it. New demo student
+  `demo_cs_data`, because no demo student reached 60% of a certificate, so the close view never showed one.
+- **AI pipeline → Checking the answer:** a prerequisite claim no longer needs engine results for the
+  courses the catalog's prerequisite text names or that sit in a conditional part (*once you finish
+  …*), and catalog shorthand such as *"MATH 217 or
+  221"* is not a bare number when a course checked in the run names it in its prerequisite text. In the
+  Dec 5 eval, 10 answers failed on true, engine-checked sentences because of the old rules
+  ([evaluation](evaluation.md), failure 9).
 - **Screens → Frontend structure, Restyle (new), Style, Steps 2, 5 and 7b, Changes from the
   mock-ups, Build order:** the app's look: slate-blue actions (green only for *Satisfied*), day and
   night themes, three button kinds, one confirmation dialog for deleting, discarding and leaving

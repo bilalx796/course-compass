@@ -80,7 +80,8 @@ def test_review_screen_shows_only_demo_students_under_the_draft(seeded: None) ->
                 RuleVersion.program_slug == "cs-bs", RuleVersion.status == "published")).one()
         body = admin.get(f"/api/admin/rule-versions/{version_id}").json()
     demos = {d["username"]: (d["status"], d["x_of_y"]) for d in body["demo_audits"]}
-    assert list(demos) == ["demo_cs_early", "demo_cs_mid", "demo_cs_senior", "demo_explorer"]
+    assert list(demos) == ["demo_cs_data", "demo_cs_early", "demo_cs_mid", "demo_cs_senior",
+                           "demo_explorer"]
     assert demos["demo_cs_senior"] == ("needs_review", {"x": 8, "y": 9})
     assert demos["demo_explorer"] == ("not_yet", {"x": 6, "y": 9})
 
@@ -103,3 +104,17 @@ def test_demo_discovery_matches_the_hand_worked_fixture(seeded: None) -> None:
                  for x in body["cards"]]
         assert cards == expected["cards"], username
         assert body["hidden"] == expected["hidden"], username
+
+
+def test_related_view_shows_every_eligible_program(seeded: None) -> None:
+    """Program rules → Discovery, the related view: 0 of Y and 1 of 5 are cards; declared is not."""
+    with Session(get_engine()) as s:
+        senior = _user(s, "demo_cs_senior")
+        close = student.discovery(s, senior)
+        related = student.discovery(s, senior, related=True)
+    assert close.cards == []
+    got = {c.slug: (c.x_of_y.x, c.x_of_y.y) for c in related.cards}
+    assert set(got) == {"stat-cert", "ds-cert", "math-cert"}
+    assert got["stat-cert"] == (1, 5)
+    xs = [c.x_of_y.x / c.x_of_y.y for c in related.cards]
+    assert xs == sorted(xs, reverse=True)

@@ -167,6 +167,71 @@ def test_prerequisite_claims_need_the_engine(text: str, result: str, verified: b
     assert fill(text, stores) == [{"text": text, "verified": verified}]
 
 
+# The engine's results for demo_cs_early in the Dec 5 eval run (docs/evaluation.md, failure 9).
+_EARLY = {"COMP SCI 240": {"met"}, "COMP SCI 252": {"none_listed"}, "COMP SCI 400": {"not_met"},
+          "COMP SCI 577": {"not_met"}}
+
+
+def _early(catalog_codes=frozenset({"MATH 217", "MATH 221"}), prereqs=None) -> Stores:
+    return Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={},
+                  prereqs=_EARLY if prereqs is None else prereqs,
+                  on_record=frozenset({"MATH 221", "MATH 222", "COMP SCI 300"}),
+                  catalog_codes=catalog_codes)
+
+
+@pytest.mark.parametrize(("text", "verified"), [
+    # the 9 distinct claim sentences the Dec 5 run marked; all but the first are true
+    ("You can meet the prerequisites for COMP SCI 577 in future terms by taking COMP SCI 240, "
+     "whose prerequisite you have met, and COMP SCI 400 once you finish COMP SCI 300.", False),
+    ("For Basic Computer Sciences, you meet the prerequisites for COMP SCI 240 and COMP SCI 252, "
+     "and you can take COMP SCI 400 once you finish COMP SCI 300.", True),
+    ("You meet the prerequisites for COMP SCI 240, which are MATH 217 or 221.", True),
+    ("You meet the prerequisite of MATH 217 or 221 for COMP SCI 240, and COMP SCI 252 has no "
+     "prerequisites listed.", True),
+    ("- Basic Computer Sciences: you meet the prerequisites for COMP SCI 240 (prerequisites: "
+     "MATH 217 or 221), COMP SCI 252 has no prerequisites listed, and once you finish COMP SCI 300 "
+     "you will be eligible for COMP SCI 400.", True),
+    ("You meet the prerequisites for COMP SCI 240 (MATH 217 or 221).", True),
+    ("In Basic Computer Sciences, you meet prerequisites for COMP SCI 240, COMP SCI 252 has no "
+     "prerequisites listed, and you can take COMP SCI 400 once you finish COMP SCI 300.", True),
+    ("Under Basic Computer Sciences, you meet the prerequisites of MATH 217 or 221 for "
+     "COMP SCI 240, and COMP SCI 252 has no prerequisites listed.", True),
+    ("Under Basic Computer Sciences, COMP SCI 252 has no prerequisites listed, and you meet the "
+     "prerequisite of MATH 221 for COMP SCI 240; once you finish COMP SCI 300, its prerequisite "
+     "allows you to take COMP SCI 400.", True),
+    # what must stay unverified
+    ("You meet the prerequisites for COMP SCI 240 and COMP SCI 400.", False),  # 400 not met
+    ("You meet the prerequisites for COMP SCI 577 and COMP SCI 400.", False),
+    ("You meet its prerequisites, MATH 217 or 221.", False),  # names no course: all of them count
+    ("You meet the prerequisites for COMP SCI 240 and can enroll in COMP SCI 577 next term.",
+     False),
+    ("You meet the prerequisites for COMP SCI 240; you can take COMP SCI 400 next.", False),
+    ("You meet the prerequisites for COMP SCI 240, and after you finish it, take COMP SCI 400.",
+     True),
+])
+def test_a_claim_needs_results_only_for_the_courses_it_is_about(text: str, verified: bool) -> None:
+    assert fill(text, _early())[0]["verified"] is verified
+
+
+def test_577_and_400_stays_unverified_when_only_577_was_checked() -> None:
+    stores = _early(catalog_codes=frozenset({"COMP SCI 367", "COMP SCI 400"}),
+                    prereqs={"COMP SCI 577": {"met"}})
+    text = "You meet the prerequisites for COMP SCI 577 and COMP SCI 400."
+    assert fill(text, stores)[0]["verified"] is False
+
+
+@pytest.mark.parametrize(("text", "codes", "verified"), [
+    ("COMP SCI 240 requires MATH 217 or 221.", {"MATH 217", "MATH 221"}, True),
+    ("COMP SCI 240 requires MATH 217 or 221.", frozenset(), False),  # nothing checked names it
+    ("COMP SCI 240 requires MATH 217 or 999.", {"MATH 217", "MATH 221"}, False),
+    ("It needs STAT/MATH 309 or 431.", {"MATH 431"}, True),  # cross-listed subjects carry forward
+    ("COMP SCI 240 requires MATH 217 or 221, and you need 2 more courses.",
+     {"MATH 217", "MATH 221"}, False),  # other numbers still count
+])
+def test_catalog_shorthand_is_not_a_bare_number(text: str, codes: set, verified: bool) -> None:
+    assert has_bare_number(text, frozenset(codes)) is not verified
+
+
 def test_a_prerequisite_claim_with_nothing_checked_is_unverified() -> None:
     empty = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
     assert fill("The prerequisites are met.", empty)[0]["verified"] is False
@@ -570,6 +635,14 @@ def test_a_run_supports_a_prerequisite_claim_only_after_the_engine_says_met(peop
     assert ask([turn(check), turn(claim)])[0]["sentences"][0]["verified"] is False  # not met
     assert add(people.a, "900400").status_code == 201
     assert ask([turn(check), turn(claim)])[0]["sentences"][0]["verified"] is True
+
+
+@needs_mysql
+def test_a_run_allows_shorthand_only_from_a_checked_courses_catalog_text(people: People) -> None:
+    text = submit("COMP SCI 577 lists COMP SCI 367 or 400.")
+    check = ("check_prereqs", {"code": "cs 577", "term": "1274"})  # its text: "COMP SCI 400"
+    assert ask([turn(text)])[0]["sentences"][0]["verified"] is False
+    assert ask([turn(check), turn(text)])[0]["sentences"][0]["verified"] is True
 
 
 @needs_mysql

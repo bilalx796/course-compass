@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "content_hash": "bf1bf676d3648569cb78d1f57dd960b6b3268d6a1cf344cd30f9f25e333b65c6",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 550",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(COMP SCI 300 or 320), (MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475), and (MATH 320, 340, 341, 345 or 375), or graduate/professional standing"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(COMP SCI 300 or 320), (MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475), and (MATH 320, 340, 341, 345 or 375)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 300 or 320"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 300"
+      },
+      {
+        "id": "comp_sci_320",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 320",
+        "code": "COMP SCI 320",
+        "source_quote": "COMP SCI 300 or 320"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475"
+      },
+      {
+        "id": "comp_sci_240",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 240",
+        "code": "COMP SCI 240",
+        "source_quote": "MATH/COMP SCI 240"
+      },
+      {
+        "id": "comp_sci_475",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 475",
+        "code": "COMP SCI 475",
+        "source_quote": "STAT/COMP SCI/MATH 475"
+      },
+      {
+        "id": "any_4",
+        "parent": "all",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345 or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_4",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_4",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_4",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_4",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_4",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345 or 375"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(COMP SCI 300 or 320), (MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475), and (MATH 320, 340, 341, 345 or 375), or graduate/professional standing"
+}

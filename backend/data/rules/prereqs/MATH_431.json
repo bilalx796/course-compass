@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "content_hash": "7f3aff52d70ad8efdf3b927834795715d66cd4f8cc198a0665c17d32b6e0b809",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 431",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 234 or 376 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+      },
+      {
+        "id": "math_234",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 234",
+        "code": "MATH 234",
+        "source_quote": "MATH 234"
+      },
+      {
+        "id": "math_376",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 376",
+        "code": "MATH 376",
+        "source_quote": "MATH 234 or 376"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "member_of_the_pre_masters_mathematic",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "text": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "source_quote": "member of the Pre-Masters Mathematics (Visiting International) Program",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "MATH 234 or 376 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+}

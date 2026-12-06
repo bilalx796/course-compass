@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "content_hash": "1874a64da4396e44100f53dece10f23922882f2f4dd89ff40f67ab4af2f4b789",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 240",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 217 or 221"
+      },
+      {
+        "id": "math_217",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 217",
+        "source_quote": "MATH 217",
+        "text": "MATH 217 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_221",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 217 or 221"
+      }
+    ]
+  },
+  "source_text": "MATH 217 or 221"
+}

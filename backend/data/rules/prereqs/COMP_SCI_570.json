@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "content_hash": "9ae0af937875fd5adcc9b49e0b368358c0e2b6204234903695a7d874672b4568",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 570",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "Junior standing or declared in the Capstone Certificate in Computer Sciences for Professionals"
+      },
+      {
+        "id": "junior_standing",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Junior standing",
+        "text": "Junior standing",
+        "source_quote": "Junior standing"
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "Junior standing or declared in the Capstone Certificate in Computer Sciences for Professionals"
+}

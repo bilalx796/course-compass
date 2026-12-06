@@ -26,7 +26,48 @@ _PROGRAM = re.compile(r"\b(?:declar\w*|certificates?|programs?)\b", re.IGNORECAS
 
 
 def claims_prereqs_met(sentence: str) -> bool:
+    return bool(_claims(sentence))
+
+
+_CODE = r"[A-Z][A-Z&]*(?: [A-Z&]+)* \d{3}"
+# "for COMP SCI 240", "to take COMP SCI 400 and MATH 340", "for COMP SCI 240, COMP SCI 252"
+_TARGETS = re.compile(rf"\b(?:for|to (?:take|start|enroll in|register for))\s+"
+                      rf"({_CODE}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+){_CODE})*)")
+_CLAUSE_END = re.compile(r"[;]|\.(?:\s|$)")
+
+
+def _claims(sentence: str) -> list[re.Match[str]]:
     if _PROGRAM.search(sentence):
-        return False
-    return any(not _NOT_A_CLAIM.search(_CLAUSE_BREAK.split(sentence[:m.start()])[-1])
-               for m in _CLAIM.finditer(sentence))
+        return []
+    return [m for m in _CLAIM.finditer(sentence)
+            if not _NOT_A_CLAIM.search(_CLAUSE_BREAK.split(sentence[:m.start()])[-1])]
+
+
+def claimed_codes(sentence: str) -> list[list[str] | None]:
+    """For each prerequisite claim in the sentence, the full course codes it is about (the list
+    after "for" or "to take" in its clause), or None if it names none (docs/spec.md, Checking the
+    answer)."""
+    out: list[list[str] | None] = []
+    for m in _claims(sentence):
+        rest = sentence[m.start():]
+        end = _CLAUSE_END.search(rest)
+        t = _TARGETS.search(rest[:end.start()] if end else rest)
+        out.append(re.findall(_CODE, t.group(1)) if t else None)
+    return out
+
+
+_CONDITIONAL = re.compile(r"\b(?:once|if|when|after|until|assuming)\b", re.IGNORECASE)
+
+
+def conditional_codes(sentence: str) -> set[str]:
+    """Full course codes in a conditional part: a comma part that holds once/if/when/after/until/
+    assuming, or that follows one in the same `;` clause ("you can take COMP SCI 400 once you
+    finish COMP SCI 300")."""
+    out: set[str] = set()
+    for clause in sentence.split(";"):
+        seen_condition = False
+        for part in clause.split(","):
+            seen_condition = seen_condition or bool(_CONDITIONAL.search(part))
+            if seen_condition:
+                out |= set(re.findall(_CODE, part))
+    return out

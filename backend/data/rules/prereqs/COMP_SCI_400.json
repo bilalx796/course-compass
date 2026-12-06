@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "content_hash": "a6367be53aca1cf51587d8401ce9f0725b9d6b23a1fe5327e74b522dd9fd4ed9",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 400",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 300, graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 300"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "COMP SCI 300, graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals"
+}

@@ -392,6 +392,126 @@
           "at_uw": true
         }
       ]
+    },
+    {
+      "username": "demo_cs_data",
+      "declared_programs": [
+        "Computer Sciences major"
+      ],
+      "record": [
+        {
+          "code": "MATH 221",
+          "term": "1252",
+          "status": "completed",
+          "grade": "A",
+          "credits": 5,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 200",
+          "term": "1252",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 222",
+          "term": "1254",
+          "status": "completed",
+          "grade": "AB",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 300",
+          "term": "1254",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 240",
+          "term": "1254",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 240",
+          "term": "1262",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 320",
+          "term": "1262",
+          "status": "completed",
+          "grade": "AB",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "MATH 234",
+          "term": "1262",
+          "status": "completed",
+          "grade": "B",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 252",
+          "term": "1262",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 400",
+          "term": "1264",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 340",
+          "term": "1264",
+          "status": "completed",
+          "grade": "A",
+          "credits": 4,
+          "at_uw": true
+        },
+        {
+          "code": "STAT 309",
+          "term": "1264",
+          "status": "completed",
+          "grade": "B",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "COMP SCI 354",
+          "term": "1272",
+          "status": "in_progress",
+          "grade": null,
+          "credits": 3,
+          "at_uw": true
+        },
+        {
+          "code": "PHILOS 244",
+          "term": "1272",
+          "status": "in_progress",
+          "grade": null,
+          "credits": 3,
+          "at_uw": true
+        }
+      ]
     }
   ]
 }

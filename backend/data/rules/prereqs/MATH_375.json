@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "content_hash": "ae3c4aeb991f7ec616be31cc97e999c70bcdf2c7053295735055439803be2b23",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 375",
+    "nodes": [
+      {
+        "id": "consent_of_instructor",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Consent of Instructor",
+        "text": "Consent of Instructor",
+        "source_quote": "Consent of Instructor"
+      }
+    ]
+  },
+  "source_text": "Consent of Instructor"
+}

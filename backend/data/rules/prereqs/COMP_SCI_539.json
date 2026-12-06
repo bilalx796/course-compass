@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "content_hash": "37ab7d6d11da636f9eb451d5daec1142a72859229188e069ce1fec308e947baa",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 539",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 200, 220, 300, 301, 310, placement into COMP SCI 300, or graduate/professional standing"
+      },
+      {
+        "id": "comp_sci_200",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 200",
+        "code": "COMP SCI 200",
+        "source_quote": "COMP SCI 200"
+      },
+      {
+        "id": "comp_sci_220",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 220",
+        "code": "COMP SCI 220",
+        "source_quote": "COMP SCI 200, 220"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 200, 220, 300"
+      },
+      {
+        "id": "comp_sci_301",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 301",
+        "source_quote": "COMP SCI 200, 220, 300, 301",
+        "text": "COMP SCI 301 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "comp_sci_310",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 310",
+        "code": "COMP SCI 310",
+        "source_quote": "COMP SCI 200, 220, 300, 301, 310"
+      },
+      {
+        "id": "placement_into_comp_sci_300",
+        "parent": "any",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into COMP SCI 300",
+        "text": "Placement into COMP SCI 300",
+        "source_quote": "placement into COMP SCI 300"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "COMP SCI 200, 220, 300, 301, 310, placement into COMP SCI 300, or graduate/professional standing"
+}

@@ -1,0 +1,288 @@
+{
+  "format": 1,
+  "content_hash": "b4b6fc819e39b4ec1fb85cf7b157f6b30b198ccff1d198d39e5d97258cd0ac74",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 580",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(COMP SCI 320 or 400), (MATH 320, 340, 341, 345 or 375) and (STAT 311, 324, 333, 340, 371, MATH/STAT 309, 409, 431, MATH 331, 531, I SY E 210 or B M E 325) or graduate/professional standing"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(COMP SCI 320 or 400), (MATH 320, 340, 341, 345 or 375) and (STAT 311, 324, 333, 340, 371, MATH/STAT 309, 409, 431, MATH 331, 531, I SY E 210 or B M E 325)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 320 or 400"
+      },
+      {
+        "id": "comp_sci_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 320",
+        "code": "COMP SCI 320",
+        "source_quote": "COMP SCI 320"
+      },
+      {
+        "id": "comp_sci_400",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 320 or 400"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345 or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345 or 375"
+      },
+      {
+        "id": "any_4",
+        "parent": "all",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT 311, 324, 333, 340, 371, MATH/STAT 309, 409, 431, MATH 331, 531, I SY E 210 or B M E 325"
+      },
+      {
+        "id": "stat_311",
+        "parent": "any_4",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 311",
+        "code": "STAT 311",
+        "source_quote": "STAT 311"
+      },
+      {
+        "id": "stat_324",
+        "parent": "any_4",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 311, 324"
+      },
+      {
+        "id": "stat_333",
+        "parent": "any_4",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 333",
+        "code": "STAT 333",
+        "source_quote": "STAT 311, 324, 333"
+      },
+      {
+        "id": "stat_340",
+        "parent": "any_4",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 340",
+        "code": "STAT 340",
+        "source_quote": "STAT 311, 324, 333, 340"
+      },
+      {
+        "id": "stat_371",
+        "parent": "any_4",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 371",
+        "code": "STAT 371",
+        "source_quote": "STAT 311, 324, 333, 340, 371"
+      },
+      {
+        "id": "math_309",
+        "parent": "any_4",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 309",
+        "code": "MATH 309",
+        "source_quote": "MATH/STAT 309"
+      },
+      {
+        "id": "math_409",
+        "parent": "any_4",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 409",
+        "source_quote": "MATH/STAT 309, 409",
+        "text": "MATH 409 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_431",
+        "parent": "any_4",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 431",
+        "code": "MATH 431",
+        "source_quote": "MATH/STAT 309, 409, 431"
+      },
+      {
+        "id": "math_331",
+        "parent": "any_4",
+        "order": 9,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 331",
+        "code": "MATH 331",
+        "source_quote": "MATH 331"
+      },
+      {
+        "id": "math_531",
+        "parent": "any_4",
+        "order": 10,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 531",
+        "code": "MATH 531",
+        "source_quote": "MATH 331, 531"
+      },
+      {
+        "id": "i_sy_e_210",
+        "parent": "any_4",
+        "order": 11,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "I SY E 210",
+        "code": "I SY E 210",
+        "source_quote": "I SY E 210"
+      },
+      {
+        "id": "b_m_e_325",
+        "parent": "any_4",
+        "order": 12,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "B M E 325",
+        "code": "B M E 325",
+        "source_quote": "B M E 325"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(COMP SCI 320 or 400), (MATH 320, 340, 341, 345 or 375) and (STAT 311, 324, 333, 340, 371, MATH/STAT 309, 409, 431, MATH 331, 531, I SY E 210 or B M E 325) or graduate/professional standing"
+}

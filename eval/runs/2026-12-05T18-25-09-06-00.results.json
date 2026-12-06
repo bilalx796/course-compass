@@ -1,0 +1,134 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-05T18:25:09-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "c01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [318, 319, 320]"
+    },
+    {
+      "id": "c02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [321, 322, 323]"
+    },
+    {
+      "id": "c03",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: status unavailable (want answered); cites none of ['applications']; run 2: status unavailable (want answered); cites none of ['applications']; run_ids [324, 325, 326]"
+    },
+    {
+      "id": "c04",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names C&E SOC 360, GEN BUS 303, GEN BUS 306, POLI SCI 270, PSYCH 210, STAT 327, not in the catalog but in official prerequisite text; run 2: names C&E SOC 360, GEN BUS 303, GEN BUS 306, POLI SCI 270, PSYCH 210, STAT 327, not in the catalog but in official prerequisite text; run_ids [327, 328, 329]"
+    },
+    {
+      "id": "c05",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: names COMP SCI 367, not in the catalog but in official prerequisite text; run 2: says prerequisites are met, which the engine didn't confirm; names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: says prerequisites are met, which the engine didn't confirm; names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [330, 331, 332]"
+    },
+    {
+      "id": "c06",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [333, 334, 335]"
+    },
+    {
+      "id": "c07",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [336, 337, 338]"
+    },
+    {
+      "id": "c08",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [339, 340, 341]"
+    },
+    {
+      "id": "c09",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [342, 343, 344]"
+    },
+    {
+      "id": "c10",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [345, 346, 347]"
+    },
+    {
+      "id": "c11",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [348, 349, 350]"
+    },
+    {
+      "id": "c12",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [351, 352, 353]"
+    },
+    {
+      "id": "s01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [354, 355, 356]"
+    },
+    {
+      "id": "s02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [357, 358, 359]"
+    },
+    {
+      "id": "s03",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [360, 361, 362]"
+    },
+    {
+      "id": "s04",
+      "passed": false,
+      "score": 0.0,
+      "notes": "run 1: 1 unverified sentence(s); run 2: 2 unverified sentence(s); names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: 2 unverified sentence(s); names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [363, 364, 365]"
+    },
+    {
+      "id": "s05",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run_ids [366, 367, 368]"
+    },
+    {
+      "id": "f00",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run_ids [369, 370, 371]"
+    },
+    {
+      "id": "f01",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run_ids [372, 373, 374]"
+    },
+    {
+      "id": "f02",
+      "passed": false,
+      "score": 0.33,
+      "notes": "run 1: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run 2: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; also names ['guide:MATH 319', 'guide:MATH 320', 'guide:MATH 341', 'guide:STAT 371'], in no f00 run; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [375, 376, 377]"
+    },
+    {
+      "id": "f03",
+      "passed": false,
+      "score": 0.0,
+      "notes": "run 1: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run 2: says prerequisites are met, which the engine didn't confirm; names MATH 217, not in the catalog but in official prerequisite text; run 3: says prerequisites are met, which the engine didn't confirm; run_ids [378, 379, 380]"
+    }
+  ]
+}

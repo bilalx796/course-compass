@@ -354,6 +354,19 @@ def test_discovery_cards_threshold_order_and_declared():
     assert d.hidden == []
 
 
+
+def test_related_view_has_no_threshold_but_keeps_eligibility():
+    three = [course("a", "COMP SCI 577"), course("b", "COMP SCI 520", order=2)]
+    none_done = _cert("none", [course("x", "MATH 390")])  # 0/1
+    half = _cert("half", three)  # 1/2
+    barred = _cert("barred", three, not_with=["Statistics major"])
+    declared = _cert("mine", three, declared_name="Data Science certificate")
+    d = discover([none_done, half, barred, declared], [entry("c577")], CAT,
+                 ["Data Science certificate", "Statistics major"], related=True)
+    assert [(c.slug, c.x_of_y.x, c.x_of_y.y) for c in d.cards] == [("half", 1, 2), ("none", 0, 1)]
+    assert [h.because for h in d.hidden] == [["Statistics major"]]
+
+
 # --- Never guesses satisfied (property test) ------------------------------------------------
 
 

@@ -309,6 +309,7 @@ def build_answer(ctx: tools.RunContext, final: tools.SubmitArgs, steps: list[str
                     plan_terms=len(plan["terms"]) if plan else None,
                     plan_credits=plan["credits_by_term"] if plan else {},
                     prereqs=ctx.prereqs,
+                    catalog_codes=frozenset(ctx.catalog_codes),
                     on_record=frozenset(code for r in student.record_rows(ctx.db, ctx.user.id)
                                         for code in codes_of(ctx.db, r.course_id)))
     cited = citations(ctx, final.cited)

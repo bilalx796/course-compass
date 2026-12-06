@@ -23,7 +23,7 @@ from app.courses import search_courses as _search
 from app.models import Course, User
 from app.rules_store import published_programs
 from audit_engine.models import PrereqResult, ProgramAudit
-from catalog.codes import normalize_code
+from catalog.codes import codes_in_text, normalize_code
 from catalog.terms import format_term, is_term
 
 log = logging.getLogger(__name__)
@@ -41,6 +41,7 @@ class RunContext:
     simulations: list[dict[str, Any]] = field(default_factory=list)
     plan_rerun: dict[str, ProgramAudit] = field(default_factory=dict)
     prereqs: dict[str, set[str]] = field(default_factory=dict)  # course code → engine results
+    catalog_codes: set[str] = field(default_factory=set)  # codes in checked courses' requisites
 
     def check_prereqs(self, course_id: str, term: str,
                       planned: Iterable[student.PlannedCourse] = ()) -> PrereqResult:
@@ -49,6 +50,9 @@ class RunContext:
         result = student.prereqs(self.db, self.user, course_id, term, planned)
         for code in codes_of(self.db, course_id):
             self.prereqs.setdefault(code, set()).add(result.result)
+        course = self.db.get(Course, course_id)
+        if course is not None and course.requisites_text:
+            self.catalog_codes |= codes_in_text(course.requisites_text)
         return result
 
     def program_names(self) -> dict[str, str]:

@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "content_hash": "24264e2c79a72eaba1cd339c54ee0c64e5bcb2769849494710d0f7f6b2af76d1",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 561",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026), grad/profsnl standing, or decl in Capstone Cert in Computer Sciences for Professionals"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320",
+        "allow_concurrent": true
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340",
+        "allow_concurrent": true
+      },
+      {
+        "id": "math_341",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341",
+        "allow_concurrent": true
+      },
+      {
+        "id": "math_375",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 375",
+        "allow_concurrent": true
+      },
+      {
+        "id": "comp_sci_532",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 532",
+        "code": "COMP SCI 532",
+        "source_quote": "M E/COMP SCI/E C E 532",
+        "allow_concurrent": true
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424"
+      },
+      {
+        "id": "e_c_e_331",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "E C E 331",
+        "code": "E C E 331",
+        "source_quote": "E C E 331"
+      },
+      {
+        "id": "math_309",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 309",
+        "code": "MATH 309",
+        "source_quote": "STAT/MATH 309"
+      },
+      {
+        "id": "math_431",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 431",
+        "code": "MATH 431",
+        "source_quote": "STAT/MATH 309, 431"
+      },
+      {
+        "id": "stat_311",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 311",
+        "code": "STAT 311",
+        "source_quote": "STAT 311"
+      },
+      {
+        "id": "stat_324",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 324",
+        "code": "STAT 324",
+        "source_quote": "STAT 311, 324"
+      },
+      {
+        "id": "stat_424",
+        "parent": "any_3",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 424",
+        "code": "STAT 424",
+        "source_quote": "STAT 311, 324, 424"
+      },
+      {
+        "id": "math_531",
+        "parent": "any_3",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 531",
+        "code": "MATH 531",
+        "source_quote": "MATH 531"
+      },
+      {
+        "id": "m_e_424",
+        "parent": "any_3",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "M E 424",
+        "source_quote": "M E 424",
+        "text": "M E 424 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "grad/profsnl standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "decl in Capstone Cert in Computer Sciences for Professionals",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026), grad/profsnl standing, or decl in Capstone Cert in Computer Sciences for Professionals"
+}

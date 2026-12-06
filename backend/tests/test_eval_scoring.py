@@ -139,9 +139,9 @@ def test_a_code_from_official_prerequisite_text_is_a_remark_not_a_failure():
     assert "COMP SCI 999" in failed[0] and remarks == []
 
 
-def test_a_prerequisite_claim_fails_even_when_the_app_marked_it():
+def test_a_prerequisite_claim_passes_only_where_the_app_verified_it():
     resp = answer("You have satisfied the requisites to take COMP SCI 400.")
-    assert failures({}, resp)
+    assert failures({}, resp) == []
     resp["sentences"][0]["verified"] = False
     assert failures({}, resp)
     assert failures({}, answer("COMP SCI 400 requires MATH 221.")) == []

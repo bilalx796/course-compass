@@ -1,0 +1,244 @@
+{
+  "format": 1,
+  "content_hash": "ce7378748a7951d26628d80e3818fa62f15f6793b45e639b9bfe77fb99625d47",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 514",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH 320, 340, 341, 345, or 375), (MATH 322, 341, 375, 421, or 521), and (COMP SCI 200, 220, 300, or placement into COMP SCI 300), graduate/professional standing, or declared in Mathematics VISP (undergraduate or graduate)"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "(MATH 320, 340, 341, 345, or 375), (MATH 322, 341, 375, 421, or 521), and (COMP SCI 200, 220, 300, or placement into COMP SCI 300)"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320, 340"
+      },
+      {
+        "id": "math_341",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 320, 340, 341"
+      },
+      {
+        "id": "math_345",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 345",
+        "code": "MATH 345",
+        "source_quote": "MATH 320, 340, 341, 345"
+      },
+      {
+        "id": "math_375",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 320, 340, 341, 345, or 375"
+      },
+      {
+        "id": "any_3",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 322, 341, 375, 421, or 521"
+      },
+      {
+        "id": "math_322",
+        "parent": "any_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 322",
+        "code": "MATH 322",
+        "source_quote": "MATH 322"
+      },
+      {
+        "id": "math_341_2",
+        "parent": "any_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 341",
+        "code": "MATH 341",
+        "source_quote": "MATH 322, 341"
+      },
+      {
+        "id": "math_375_2",
+        "parent": "any_3",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 375",
+        "code": "MATH 375",
+        "source_quote": "MATH 322, 341, 375"
+      },
+      {
+        "id": "math_421",
+        "parent": "any_3",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 421",
+        "code": "MATH 421",
+        "source_quote": "MATH 322, 341, 375, 421"
+      },
+      {
+        "id": "math_521",
+        "parent": "any_3",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 521",
+        "code": "MATH 521",
+        "source_quote": "MATH 322, 341, 375, 421, or 521"
+      },
+      {
+        "id": "any_4",
+        "parent": "all",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 200, 220, 300, or placement into COMP SCI 300"
+      },
+      {
+        "id": "comp_sci_200",
+        "parent": "any_4",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 200",
+        "code": "COMP SCI 200",
+        "source_quote": "COMP SCI 200"
+      },
+      {
+        "id": "comp_sci_220",
+        "parent": "any_4",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 220",
+        "code": "COMP SCI 220",
+        "source_quote": "COMP SCI 200, 220"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any_4",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 200, 220, 300"
+      },
+      {
+        "id": "placement_into_comp_sci_300",
+        "parent": "any_4",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into COMP SCI 300",
+        "text": "Placement into COMP SCI 300",
+        "source_quote": "placement into COMP SCI 300"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "declared_in_mathematics_visp",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in Mathematics VISP",
+        "text": "Declared in Mathematics VISP",
+        "source_quote": "declared in Mathematics VISP (undergraduate or graduate)",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(MATH 320, 340, 341, 345, or 375), (MATH 322, 341, 375, 421, or 521), and (COMP SCI 200, 220, 300, or placement into COMP SCI 300), graduate/professional standing, or declared in Mathematics VISP (undergraduate or graduate)"
+}

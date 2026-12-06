@@ -1,0 +1,179 @@
+{
+  "format": 1,
+  "content_hash": "a262cfdc9a325fadfc5139c619caed046765913f56b9e2a8ed7ab7300d023969",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 300",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "Satisfied QR-A and (COMP SCI 200, 220, 310, 301, or placement into COMP SCI 300) or (E C E/COMP SCI 252 and E C E 203); graduate/professional standing; declared in Capstone Certificate in COMP SCI"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "Satisfied QR-A and (COMP SCI 200, 220, 310, 301, or placement into COMP SCI 300)"
+      },
+      {
+        "id": "satisfied_qr_a",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Satisfied QR-A",
+        "text": "Satisfied QR-A",
+        "source_quote": "Satisfied QR-A"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 200, 220, 310, 301, or placement into COMP SCI 300"
+      },
+      {
+        "id": "comp_sci_200",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 200",
+        "code": "COMP SCI 200",
+        "source_quote": "COMP SCI 200"
+      },
+      {
+        "id": "comp_sci_220",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 220",
+        "code": "COMP SCI 220",
+        "source_quote": "COMP SCI 200, 220"
+      },
+      {
+        "id": "comp_sci_310",
+        "parent": "any_2",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 310",
+        "code": "COMP SCI 310",
+        "source_quote": "COMP SCI 200, 220, 310"
+      },
+      {
+        "id": "comp_sci_301",
+        "parent": "any_2",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "COMP SCI 301",
+        "source_quote": "COMP SCI 200, 220, 310, 301",
+        "text": "COMP SCI 301 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "placement_into_comp_sci_300",
+        "parent": "any_2",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into COMP SCI 300",
+        "text": "Placement into COMP SCI 300",
+        "source_quote": "placement into COMP SCI 300"
+      },
+      {
+        "id": "all_2",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "E C E/COMP SCI 252 and E C E 203"
+      },
+      {
+        "id": "comp_sci_252",
+        "parent": "all_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 252",
+        "code": "COMP SCI 252",
+        "source_quote": "E C E/COMP SCI 252"
+      },
+      {
+        "id": "e_c_e_203",
+        "parent": "all_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "E C E 203",
+        "source_quote": "E C E 203",
+        "text": "E C E 203 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "capstone",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "text": "Declared in the Capstone Certificate in Computer Sciences for Professionals",
+        "source_quote": "declared in Capstone Certificate in COMP SCI",
+        "assume_unmet": true
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for COMP SCI 367",
+        "text": "Not open to students with credit for COMP SCI 367",
+        "source_quote": "Not open to students with credit for COMP SCI 367"
+      }
+    ]
+  },
+  "source_text": "Satisfied QR-A and (COMP SCI 200, 220, 310, 301, or placement into COMP SCI 300) or (E C E/COMP SCI 252 and E C E 203); graduate/professional standing; declared in Capstone Certificate in COMP SCI. Not open to students with credit for COMP SCI 367."
+}
