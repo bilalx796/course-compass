@@ -1,17 +1,60 @@
 {
   "about": "GET /api/discovery for each SYNTHETIC demo student, with the four seeded programs (docs/spec.md, Acceptance criteria: Program discovery). Worked out by hand from the rule files: a card shows when X/Y >= 0.60, where X counts Satisfied or In progress top-level requirements.",
   "students": {
-    "demo_cs_early": {"cards": [], "hidden": [],
-                      "why": "Best other program: nothing over 0/5 (stat-cert)."},
-    "demo_cs_mid": {"cards": [], "hidden": [],
-                    "why": "stat-cert 1/5 (STAT 324 intro) is under 0.60; ds-cert 0/3; math-cert 0/1."},
-    "demo_cs_senior": {"cards": [], "hidden": [],
-                       "why": "stat-cert 1/5 (STAT 324); ds-cert 0/3; math-cert 0/1 (MATH 340 alone is under 9 credits)."},
+    "demo_cs_early": {
+      "cards": [],
+      "hidden": [],
+      "why": "Best other program: nothing over 0/5 (stat-cert)."
+    },
+    "demo_cs_mid": {
+      "cards": [],
+      "hidden": [],
+      "why": "stat-cert 1/5 (STAT 324 intro) is under 0.60; ds-cert 0/3; math-cert 0/1."
+    },
+    "demo_cs_senior": {
+      "cards": [],
+      "hidden": [],
+      "why": "stat-cert 1/5 (STAT 324); ds-cert 0/3; math-cert 0/1 (MATH 340 alone is under 9 credits)."
+    },
     "demo_explorer": {
-      "cards": [{"slug": "cs-bs", "x": 6, "y": 9, "courses_remaining": 3,
-                 "catalog_year": "2026-27"}],
-      "hidden": [{"name": "Mathematics certificate", "because": ["Mathematics major"]}],
+      "cards": [
+        {
+          "slug": "cs-bs",
+          "x": 6,
+          "y": 9,
+          "courses_remaining": 3,
+          "catalog_year": "2026-27"
+        }
+      ],
+      "hidden": [
+        {
+          "name": "Mathematics certificate",
+          "because": [
+            "Mathematics major"
+          ]
+        }
+      ],
       "why": "cs-bs: found_math, basic_cs, lin_alg (MATH 340), prob_stat (STAT 324), theory (577), sw_hw (537, 564) = 6 of 9; remaining applications 1 + electives 2, total39 is manual (0). Declared in the Mathematics major, so the Mathematics certificate is hidden."
+    },
+    "demo_cs_data": {
+      "cards": [
+        {
+          "slug": "ds-cert",
+          "x": 2,
+          "y": 3,
+          "courses_remaining": 1,
+          "catalog_year": "2026-27"
+        },
+        {
+          "slug": "stat-cert",
+          "x": 3,
+          "y": 5,
+          "courses_remaining": 2,
+          "catalog_year": "2026-27"
+        }
+      ],
+      "hidden": [],
+      "why": "ds-cert: programming (COMP SCI 320 + STAT 240) and ethics (PHILOS 244, in progress) = 2 of 3; electives need 6 credits and STAT 340 (4, a fundamental elective) gives 4, so about 1 course. stat-cert: intro (STAT 240), regression (STAT 340), probability (STAT 309) = 3 of 5; remaining STAT 303 and an elective (3 credits) → 2. math-cert 0 of 1. Sorted by X/Y: 0.67 before 0.60."
     }
   }
 }

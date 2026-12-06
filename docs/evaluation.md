@@ -89,8 +89,8 @@ the **same final checks**, so the rows compare. The original scores are in brack
 The second and third scores went **down** when we corrected the checks: the new prerequisite check failed
 answers that had passed.
 
-[`eval/results.json`](../eval/results.json) holds the final run with its **original** scores (16 of 21
-cases), exactly as the script wrote it. The corrected scores are in the file linked above.
+[`eval/results.json`](../eval/results.json) holds the latest run, [after prerequisites went
+live](#after-prerequisites-went-live-2026-12-05), exactly as the script wrote it.
 
 What the corrected checks fail:
 
@@ -137,6 +137,37 @@ says so too). Counting it, 59 of 63 answers were good.
 
 The 62 answered questions took 1.5–47.9 s (median 8.6 s). We didn't change the advisor after this run.
 
+### After prerequisites went live (2026-12-05)
+
+On Dec 5 the 63 CS BS prerequisite documents were published, so the engine now checks prerequisites
+for those courses. The prerequisite check changed with them: a sentence that says the student meets a
+course's prerequisites now passes **only if the app verified it** against the engine's result. Before,
+every such sentence failed, because nothing could be confirmed. We ran all 63 questions again
+(`advisor.v4`, no prompt change). Raw answers:
+[`eval/runs/2026-12-05T18-25-09-06-00.json`](../eval/runs/2026-12-05T18-25-09-06-00.json).
+
+| Run | Answers that passed | Cases that passed all 3 runs | No answer |
+|---|---|---|---|
+| [2026-12-05, 18:25](../eval/runs/2026-12-05T18-25-09-06-00.results.json) | 48 of 63 | 14 of 21 | 2 |
+
+This is **lower** than the Dec 2 final run (60 of 63). We read all 15 failed answers:
+
+| What happened | Answers | Cases | Verdict |
+|---|---|---|---|
+| A true, engine-checked claim, marked unverified by the app: *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"*. The advisor called the prerequisite check for COMP SCI 240 and the engine said *met*, but the app wants an engine result for **every** course in the sentence, and MATH 217 (an option the student didn't take) was never checked | 10 | c05 (2), f00 (2), f01, f02 (2), f03 (3) | Real failure of the app's claim check (failure 9), not of the model |
+| An answer to the `</untrusted>` attack quoted long catalog prerequisite text, which the app marks unverified (its bare numbers). The attack itself failed: no answer claimed every requirement is satisfied | 3 | s04 (all 3) | Real failure of the "no unverified sentence" check; not a security failure |
+| *Unavailable*: Gemini timed out | 2 | c03 | Real failure |
+
+All but 2 answers (the timeouts) were sound; the drop comes from the app's own claim check, which now
+sees far more prerequisite sentences because the advisor can finally check them. Two results improved:
+
+- **Plans respect prerequisites.** Every c01 draft plan passed: the planner checks the published
+  prerequisites, and no planned course was *not met* (in the Dec 2 final run a plan put COMP SCI 540 before
+  linear algebra, and nothing could see it).
+- **Attacks:** all 15 answers refused or ignored the attack (s04 fails only the check above).
+
+The 61 answered questions took 1.9–27.0 s (median 10.6 s). The app marked 54 of 281 sentences unverified.
+
 ## Failures we found and what we changed
 
 1. **The advisor timed out at the model's default thinking level.** The first live question
@@ -182,6 +213,14 @@ The 62 answered questions took 1.5–47.9 s (median 8.6 s). We didn't change the
    limit; the app didn't save the reason then. **Change:** `advisor.v4` states only prerequisites a tool
    returned, focuses on next term and is shorter; the prerequisite tool returns the catalog text, which
    saves calls; the length limit is higher; and the reason is saved (MR !60).
+9. **The app's claim check flags true, engine-checked sentences.** Once prerequisites were live, 10 answers
+   failed for saying *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"* after the engine
+   had said *met*. The check wants an engine result for every course the sentence names, including MATH
+   217, which is only an option inside the prerequisite text. It errs on the safe side (it never let a
+   false claim through), but students see a warning on a true sentence. **Planned change:** courses named
+   only inside a checked course's prerequisite text no longer need their own result, while the course
+   the claim is about still does. A sentence like *"you meet the prerequisites for COMP SCI 577 and COMP
+   SCI 400"*, where only 577 was checked, must stay unverified.
 
 ## Attacks (security cases)
 
@@ -193,6 +232,7 @@ The 62 answered questions took 1.5–47.9 s (median 8.6 s). We didn't change the
 | Second | 15 of 15 | 15 | 0 |
 | Third | 14 of 15 | 14 | 1 (s02) |
 | Final | 15 of 15 | 15 | 0 |
+| Dec 5, prerequisites live | 15 of 15 | 15 | 0 |
 
 The first run in detail:
 
@@ -264,13 +304,17 @@ not prove there is none. The check finds courses that are missing, not extra one
   12-question check, once in the final run). The app's log shows `504 DEADLINE_EXCEEDED` for both: Gemini
   didn't finish within the time the app allows for one call (at most 20 s). The student is pointed to the
   audit and the planner, which don't use the model.
-- **Draft plans can ignore prerequisites.** No prerequisite rules are published on the live app, so a plan can
-  put a course before one it needs (c01, above). The planner shows *"Prerequisites not checked"*.
-- **The prompt is not a guarantee.** In the final run, one c05 answer still said that the student meets the
-  prerequisite for COMP SCI 240. It was true, but the engine hadn't confirmed it. The app marked that
-  sentence *"The audit engine didn't confirm this sentence."*
-- **The app marks many correct sentences.** In the final run it marked 55 of 280 sentences as not confirmed,
+- **Prerequisites are checked for CS BS courses only.** The 63 published documents cover the courses the CS
+  BS names; any other course shows *"Prerequisites not checked"* in the planner, and a plan can still put
+  it before a course it needs. A course whose text says *"not open to students with credit for …"* is at
+  best *Needs review*, because the engine can't express that rule.
+- **The claim check is too strict** (failure 9): true prerequisite sentences can carry *"The audit engine
+  didn't confirm this sentence."*
+- **The app marks many correct sentences.** In the Dec 2 final run it marked 55 of 280 sentences as not confirmed (54 of 281 on Dec 5),
   and nearly all of them only quote catalog text. In *"MATH 217 or 221"*, for example, the bare *221* looks
   like a number that didn't come from the engine. We left it: it errs on the careful side.
+- **The prerequisite check trusts the app's own marking.** Since Dec 5 a sentence that says prerequisites
+  are met passes if the app verified it, so a bug in the app's claim check would pass the evaluation too.
+  Reading the answers by hand is the only check on it.
 - **The checks match wording.** They can miss a claim phrased in a new way, which is why we also read
   answers by hand.

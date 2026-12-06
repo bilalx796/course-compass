@@ -6,7 +6,7 @@ it.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
@@ -46,8 +46,9 @@ def audit(slug: str, user: CurrentUser, db: Db) -> Response:
 
 
 @router.get("/api/discovery", response_class=Response, responses=ok(Discovery))
-def discovery(user: CurrentUser, db: Db) -> Response:
-    return engine_json(student.discovery(db, user))
+def discovery(user: CurrentUser, db: Db,
+              view: Annotated[Literal["close", "related"], Query()] = "close") -> Response:
+    return engine_json(student.discovery(db, user, related=view == "related"))
 
 
 @router.get("/api/prereqs", response_class=Response, responses=ok(PrereqResult))
