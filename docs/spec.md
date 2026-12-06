@@ -453,9 +453,15 @@ No model is involved: code finds the codes, and the student confirms every row.
      lists it). Otherwise the candidate is dropped.
   4. Lookups are cached for the request. Scanning stops once 61 courses are found or 300 distinct
      candidates have been tried.
-- **Grade:** if a line holds exactly one found course (the same course twice counts as two) and its **last** token is one of `A`, `AB`,
-  `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`, that is the row's `grade`; else `null`. Other grades
-  (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one.
+- **Grade:** the grade words are `A`, `AB`, `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`. Other grades
+  (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one. A row's `grade` is, in
+  this order:
+  1. the **last** token of its own line, if that line holds exactly one found course (the same course
+     twice counts as two) and the token is a grade word (*"COMP SCI 200 Programming I 3.00 A"*);
+  2. else the first later line that is **only** a grade word once trimmed, before the next line with a
+     found course. This is the Student Center *View grades* layout, one value per line: code,
+     credits, *Graded*, grade, grade points;
+  3. else `null`.
 - **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
   in_record}], unknown: [code], truncated}`, in the order found. `code` is the course's primary code,
   as `GET /api/record` shows it, not the text matched. A course found twice gives two
@@ -545,7 +551,7 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
 | Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course passed or in progress on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one, and one whose only attempt is an F or an I, get a result; an F followed by an in-progress retake gets the `problem`; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
-| Paste courses: parse | A sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 252"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
+| Paste courses: parse | A synthetic *View grades* sample (one value per line: code, credits, *Graded*, grade, points) gives each course its own grade and none to a course with no grade line; a sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 252"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
 | Paste courses: batch | Three valid entries → 201 and three rows; the same three with the third (index 2) completed without a grade → 422 `"2.grade"` and no rows; a bad `status` on index 1 → 422 `"1.status"`; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
@@ -588,7 +594,8 @@ shown as-is.
   - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
     Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
     text box: *"Paste lines from your DARS report or transcript, or type course codes such as CS 300,
-    MATH 221. Only the courses you confirm are saved."* *Find courses* sends
+    MATH 221. Only the courses you confirm are saved. Courses outside the subjects we cover show as
+    not found."* *Find courses* sends
     `POST /api/record/parse` and shows the preview:
     - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
       record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
