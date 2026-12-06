@@ -3,9 +3,9 @@
 // number are the engine's.
 
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getDiscovery } from "../api/programs";
-import type { ProgramAudit } from "../api/types";
+import type { DiscoveryView, ProgramAudit } from "../api/types";
 import { FLAG_LINES } from "../components/audit/flags";
 import { auditPath } from "../components/audit/ProgramChoice";
 import { usePrograms } from "../components/audit/queries";
@@ -13,7 +13,31 @@ import { StatusBadge } from "../components/audit/StatusBadge";
 import { ErrorState, Loading } from "../components/PageState";
 import type { AdvisorHandoff, PlannerHandoff } from "../lib/handoff";
 
-export const DISCOVERY_KEY = ["discovery"] as const;
+export function discoveryKey(view: DiscoveryView) {
+  return ["discovery", view] as const; // record writes invalidate the ["discovery"] prefix
+}
+
+/** `?view=related` is the related view; anything else, or nothing, is the close view. */
+function viewOf(params: URLSearchParams): DiscoveryView {
+  return params.get("view") === "related" ? "related" : "close";
+}
+
+const VIEWS: { view: DiscoveryView; label: string; intro: string; empty: string }[] = [
+  {
+    view: "close",
+    label: "Close to finishing",
+    intro:
+      "Programs where at least 60% of requirements are satisfied or in progress. Your declared programs are on the Degree audit page.",
+    empty: "No programs reach 60% of their requirements yet.",
+  },
+  {
+    view: "related",
+    label: "Related to your major",
+    intro:
+      "Programs in Computer Sciences, Mathematics, Statistics and Data Science, the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared programs are on the Degree audit page.",
+    empty: "No other programs you can declare.",
+  },
+];
 
 function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -113,28 +137,67 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
 }
 
 export function DiscoverPage() {
-  const discovery = useQuery({ queryKey: DISCOVERY_KEY, queryFn: getDiscovery });
+  const [params, setParams] = useSearchParams();
+  const view = viewOf(params);
+  const current = VIEWS.find((v) => v.view === view)!;
+  const discovery = useQuery({ queryKey: discoveryKey(view), queryFn: () => getDiscovery(view) });
   const programs = usePrograms(); // types only; a failure leaves them out
-  if (discovery.isPending) return <Loading />;
-  if (!discovery.data) return <ErrorState error={discovery.error} onRetry={() => void discovery.refetch()} />;
+
+  // Replace, not push: Back leaves the page instead of stepping through views.
+  const choose = (next: DiscoveryView) =>
+    setParams(next === "related" ? { view: "related" } : {}, { replace: true });
+
+  const head = (
+    <header className="page-head">
+      <div>
+        <h1>Explore Programs</h1>
+        <div className="view-switch" data-testid="view-switch">
+          {VIEWS.map((v) => (
+            <button
+              key={v.view}
+              type="button"
+              className={v.view === view ? "btn primary" : "btn"}
+              aria-pressed={v.view === view}
+              onClick={() => choose(v.view)}
+              data-view={v.view}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted" data-testid="discover-intro">
+          {current.intro}
+        </p>
+      </div>
+    </header>
+  );
+
+  if (discovery.isPending) {
+    return (
+      <main className="page discover-page">
+        {head}
+        <Loading inline />
+      </main>
+    );
+  }
+  if (!discovery.data) {
+    return (
+      <main className="page discover-page">
+        {head}
+        <ErrorState inline error={discovery.error} onRetry={() => void discovery.refetch()} />
+      </main>
+    );
+  }
 
   const { cards, hidden } = discovery.data;
   const typeOf = (slug: string) => programs.data?.find((p) => p.slug === slug)?.type ?? null;
   return (
     <main className="page discover-page">
-      <header className="page-head">
-        <div>
-          <h1>Explore Programs</h1>
-          <p className="muted" data-testid="discover-intro">
-            Programs where at least 60% of requirements are satisfied or in progress. Your declared
-            programs are on the Degree audit page.
-          </p>
-        </div>
-      </header>
+      {head}
 
       {cards.length === 0 ? (
         <p className="notice" data-testid="no-cards">
-          No programs reach 60% of their requirements yet.
+          {current.empty}
         </p>
       ) : (
         <div className="discover-cards" data-testid="cards">
