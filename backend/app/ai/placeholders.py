@@ -102,13 +102,21 @@ def resolve(inner: str, s: Stores) -> str | None:
     return None
 
 
-def has_bare_number(text: str, catalog_codes: frozenset[str] = frozenset()) -> bool:
-    """True if `text` (placeholders already removed) still holds a number the engine didn't
-    produce. A shorthand number that stands for one of `catalog_codes` (codes named in the
-    prerequisite text of a course checked in this run) quotes the catalog, so it doesn't count."""
+def without_catalog_shorthand(text: str, catalog_codes: frozenset[str]) -> str:
+    """`text` with each shorthand number that stands for one of `catalog_codes` (codes named in
+    the prerequisite text of a course checked in this run) removed: it quotes the catalog. Run it
+    on the original text, before labels are blanked: a label such as "MATH 341" carries the
+    subject of the "345" after it."""
     for start, end, codes in reversed(shorthand_codes(text)):
         if codes & catalog_codes:
             text = text[:start] + " " + text[end:]
+    return text
+
+
+def has_bare_number(text: str, catalog_codes: frozenset[str] = frozenset()) -> bool:
+    """True if `text` (placeholders already removed) still holds a number the engine didn't
+    produce. Catalog shorthand doesn't count (`without_catalog_shorthand`)."""
+    text = without_catalog_shorthand(text, catalog_codes)
     for pattern in (CODE_IN_TEXT, TERM_NAME, CATALOG_YEAR, YEAR):
         text = pattern.sub(" ", text)
     return bool(re.search(r"\d", text) or NUMBER_WORD.search(text))
@@ -177,7 +185,8 @@ def fill(answer_text: str, stores: Stores) -> list[dict[str, Any]]:
         shown = [ids.replace(p, show=True) for p in prose]
         text = shown[0] + "".join((UNAVAILABLE if v is None else v) + p
                                   for v, p in zip(values, shown[1:], strict=True))
-        scanned = " ".join(ids.replace(p, show=False) for p in prose)
+        scanned = " ".join(ids.replace(without_catalog_shorthand(p, stores.catalog_codes),
+                                       show=False) for p in prose)
         out.append({"text": text.strip(),
                     "verified": None not in values
                     and not has_bare_number(scanned, stores.catalog_codes)
