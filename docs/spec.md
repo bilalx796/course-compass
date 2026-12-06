@@ -295,7 +295,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
-**Status:** built, except [Paste courses](#paste-courses) (agreed Dec 5, not built yet). Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including [Paste courses](#paste-courses). Owner: Bilal. Reviewer: Runyu.
 
 ### Conventions
 
@@ -458,8 +458,8 @@ No model is involved: code finds the codes, and the student confirms every row.
   this order:
   1. the **last** token of its own line, if that line holds exactly one found course (the same course
      twice counts as two) and the token is a grade word (*"COMP SCI 200 Programming I 3.00 A"*);
-  2. else the first later line that is **only** a grade word once trimmed, before the next line with a
-     found course. This is the Student Center *View grades* layout, one value per line: code,
+  2. else, if its line holds exactly one found course, the first later line that is **only** a grade
+     word once trimmed, before the next line with a candidate code (found or not). This is the Student Center *View grades* layout, one value per line: code,
      credits, *Graded*, grade, grade points;
   3. else `null`.
 - **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
@@ -551,7 +551,7 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
 | Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course passed or in progress on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one, and one whose only attempt is an F or an I, get a result; an F followed by an in-progress retake gets the `problem`; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
-| Paste courses: parse | A synthetic *View grades* sample (one value per line: code, credits, *Graded*, grade, points) gives each course its own grade and none to a course with no grade line; a sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 252"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
+| Paste courses: parse | A synthetic *View grades* sample (one value per line: code, credits, *Graded*, grade, points) gives each course its own grade and none to a course with no grade line; a sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 577"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
 | Paste courses: batch | Three valid entries → 201 and three rows; the same three with the third (index 2) completed without a grade → 422 `"2.grade"` and no rows; a bad `status` on index 1 → 422 `"1.status"`; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
 
 Access rules are tested in [Access tests](#access-tests).

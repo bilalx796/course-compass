@@ -32,6 +32,8 @@ SMOKE: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/api/record/{entry_id}"): {"role": "student", "path": {"entry_id": 999999},
                                           "json": {"grade": "A"}},
     ("DELETE", "/api/record/{entry_id}"): {"role": "student", "path": {"entry_id": 999999}},
+    ("POST", "/api/record/parse"): {"role": "student", "json": {"text": "COMP SCI 400 3.00 B"}},
+    ("POST", "/api/record/batch"): {"role": "student", "json": {"entries": [ENTRY]}},
     ("GET", "/api/courses/search"): {"role": "student",
                                     "params": {"q": "comp sci 520", "mode": "picker"}},
     ("GET", "/api/courses/{course_id}"): {"role": "student", "path": {"course_id": "900577"}},

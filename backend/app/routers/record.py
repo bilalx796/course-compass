@@ -6,18 +6,30 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Body, Depends, Response
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import CurrentUser, require_role
-from app.courses import codes_of
+from app.courses import codes_of, find_codes
 from app.db import get_session
 from app.errors import error_response
 from app.models import Course
 from app.models import RecordEntry as RecordRow
-from app.schemas.student import CreditsEntered, RecordIn, RecordList, RecordOut, RecordPatch
+from app.schemas.student import (
+    CreditsEntered,
+    ParsedCourse,
+    ParseIn,
+    ParseOut,
+    RecordBatchIn,
+    RecordBatchOut,
+    RecordIn,
+    RecordList,
+    RecordOut,
+    RecordPatch,
+)
 from app.student import current_term, get_today
 from app.users import utcnow
 from catalog.terms import format_term, is_term
@@ -105,6 +117,62 @@ def add_entry(body: RecordIn, user: CurrentUser, db: Db, today: Today):
         db.rollback()
         return _duplicate()
     return out(db, row)
+
+
+@router.post("/api/record/parse", response_model=ParseOut)
+def parse_courses(body: ParseIn, user: CurrentUser, db: Db) -> ParseOut:
+    """Course codes in pasted text (API → Paste courses). Saves nothing; the text is not kept."""
+    found = find_codes(db, body.text)
+    mine = set(db.execute(select(RecordRow.course_id)
+                          .where(RecordRow.user_id == user.id)).scalars())
+    return ParseOut(courses=[ParsedCourse(
+        code=codes_of(db, f.course.course_id)[0], course_id=f.course.course_id,
+        title=f.course.title, credits_min=float(f.course.credits_min),
+        credits_max=float(f.course.credits_max), active=f.course.active, grade=f.grade,
+        in_record=f.course.course_id in mine) for f in found.courses],
+        unknown=found.unknown, truncated=found.truncated)
+
+
+def _batch_key(loc: tuple) -> str:
+    """Pydantic's ("entries", 3, "grade") → "3.grade"; list-level problems → "entries"."""
+    if len(loc) >= 2 and loc[0] == "entries" and isinstance(loc[1], int):
+        return ".".join(str(p) for p in loc[1:])
+    return "entries" if not loc or loc[0] == "entries" else ".".join(str(p) for p in loc)
+
+
+@router.post("/api/record/batch", status_code=201, response_model=RecordBatchOut)
+def add_entries(user: CurrentUser, db: Db, today: Today, payload: Any = Body(None)):  # noqa: B008
+    """Several entries, all or nothing (API → Paste courses). The body is `RecordBatchIn`, checked
+    here rather than by FastAPI so that its errors are keyed by entry ("3.grade")."""
+    try:
+        body = RecordBatchIn.model_validate(payload)
+    except ValidationError as e:
+        fields: dict[str, str] = {}
+        for err in e.errors():
+            fields.setdefault(_batch_key(tuple(err.get("loc", ()))), str(err.get("msg")))
+        return _invalid(fields)
+    entries = [entry.model_dump() for entry in body.entries]
+    fields = {}
+    taken: set[tuple[str, str]] = set()
+    for i, v in enumerate(entries):
+        if found := problems(db, v, today):
+            fields |= {f"{i}.{k}": msg for k, msg in found.items()}
+        elif (v["course_id"], v["term"]) in taken or _clash(db, user.id, v["course_id"],
+                                                            v["term"], None):
+            fields[f"{i}.term"] = "Already on your record for this term."
+        taken.add((v["course_id"], v["term"]))
+    if fields:
+        return _invalid(fields)
+    now = utcnow()
+    rows = [RecordRow(user_id=user.id, created_at=now, updated_at=now,
+                      **{**v, "credits": Decimal(str(v["credits"]))}) for v in entries]
+    db.add_all(rows)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return _duplicate()
+    return RecordBatchOut(entries=[out(db, r) for r in rows])
 
 
 @router.patch("/api/record/{entry_id}", response_model=RecordOut)

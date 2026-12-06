@@ -34,6 +34,31 @@ class RecordPatch(_In):
     at_uw: bool | None = None
 
 
+class ParseIn(_In):
+    text: Annotated[str, Field(min_length=1, max_length=20000)]
+
+
+class ParsedCourse(BaseModel):
+    code: str
+    course_id: str
+    title: str
+    credits_min: float
+    credits_max: float
+    active: bool
+    grade: str | None
+    in_record: bool
+
+
+class ParseOut(BaseModel):
+    courses: list[ParsedCourse]
+    unknown: list[str]
+    truncated: bool
+
+
+class RecordBatchIn(_In):
+    entries: Annotated[list[RecordIn], Field(min_length=1, max_length=60)]
+
+
 class RecordOut(BaseModel):
     id: int
     course_id: str
@@ -45,6 +70,10 @@ class RecordOut(BaseModel):
     grade: str | None
     credits: float
     at_uw: bool
+
+
+class RecordBatchOut(BaseModel):
+    entries: list[RecordOut]
 
 
 class CreditsEntered(BaseModel):
