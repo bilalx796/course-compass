@@ -257,8 +257,10 @@ it; it then becomes a plan with `from_advisor_run_id` set.
 
 All seeded people are **synthetic**.
 
-- **`backend/data/seeds/demo_students.json`:** about 4 students (the 3 CS BS fixture students from
-  [Engine tests](#engine-tests) plus one for discovery). The file is `{password, students: [...]}`,
+- **`backend/data/seeds/demo_students.json`:** 5 students: the 3 CS BS fixture students from
+  [Engine tests](#engine-tests), `demo_explorer` (a Mathematics major near the CS BS), and
+  `demo_cs_data`, a CS major with statistics and data science courses, so the close view shows
+  certificate cards (Statistics certificate 3 of 5, Data Science certificate 2 of 3). The file is `{password, students: [...]}`,
   each student `{username, declared_programs, record: [{code, term, status, grade, credits,
   at_uw}]}`.
 - **User seeds** run at start-up after rule seeding (order in
@@ -385,7 +387,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 |---|---|---|---|
 | GET | `/api/programs` | Published programs: `[{slug, name, type, catalog_year, declared_name, source_url}]` | Student |
 | GET | `/api/audit/{slug}` | `ProgramAudit` ([Engine interface](#engine-interface)) for the student's record. 404 if not published | Student |
-| GET | `/api/discovery` | `Discovery` for the student | Student |
+| GET | `/api/discovery` | Query `view?` = `close` (default) or `related` ([Discovery](#discovery)); anything else → 422 on `view`. `Discovery` for the student | Student |
 | GET | `/api/prereqs` | Query `course_id`, `term`. `PrereqResult` against the real record | Student |
 
 **Plans** ([Plans](#plans) has the save rules)
@@ -568,7 +570,7 @@ React single-page app (stack in [Stack](#stack)), routes with React Router. The 
 | 1 | Sign in / sign up | `/signin` | Anonymous | none | Signs in, or creates a student account. Shows the demo accounts and their public password |
 | 2 | My record | `/record` | Student | `01-record.html` | Adds, edits and removes completed and in-progress courses with the picker; sets declared programs |
 | 3 | Degree audit | `/audit`, `/audit/:slug` | Student | `02-audit.html` | Sees what's left for a program, then each requirement's status, assigned and missing courses, constraints and notes |
-| 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, and hidden programs with the reason |
+| 4 | Explore programs | `/discover` | Student | `03-discover.html` | Sees programs ≥ 60% complete as cards, or every related program whatever the progress, and hidden programs with the reason |
 | 5 | Advisor | `/advisor` | Student | `04-advisor.html` | Asks a question; reads the answer, its sources and steps; opens a draft plan in the planner |
 | 6 | Planner | `/planner`, `/planner/:id` | Student | `05-planner.html` | Builds or edits a plan term by term with a live projected audit; saves it |
 | 7 | Admin: programs | `/admin` | Admin | none | Sees each program's versions and drafts; starts an import, a hand-written draft or a prerequisite batch |
@@ -623,7 +625,7 @@ shown as-is.
   - Then `constraints`, `notes` and, for programs that have it, `to_declare`.
   - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
-- **4 Explore programs:** `GET /api/discovery`. One card per `cards` entry: type, name,
+- **4 Explore programs:** `GET /api/discovery` (`?view=related` for *Related to your major*). One card per `cards` entry: type, name,
   `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
   `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
@@ -1449,8 +1451,13 @@ engine's ([Discovery](#discovery)).
 - **Data:** `["discovery"]` (`GET /api/discovery`; already invalidated by record writes and
   declared-program saves, Step 2) and `["programs"]` (Step 3b) for each card's type. If
   `["programs"]` fails, the cards still show, without the type.
-- **Intro:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
+- **View switch** (two buttons above the cards, *Close to finishing* selected first; the choice is
+  kept in the URL as `?view=related`, so *Back* and reload keep it): data key `["discovery", view]`.
+- **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
   declared programs are on the Degree audit page."*
+- **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
+  the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared
+  programs are on the Degree audit page."*
 - **One card per `cards` entry, in response order:**
   - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized), `name`,
     *"Catalog year <catalog_year>"*;
@@ -1466,12 +1473,15 @@ engine's ([Discovery](#discovery)).
   - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
     <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
     [slug]}`: an unsaved plan with the program selected; nothing is saved).
-- **No cards:** *"No programs reach 60% of their requirements yet."*
+- **No cards:** close view *"No programs reach 60% of their requirements yet."*; related view
+  *"No other programs you can declare."*
 - **Hidden:** when `hidden` isn't empty, *"N program(s) hidden because you are not eligible to
   declare them"*, which expands to one line per entry: `name` *—* the `because` names as sent,
   joined by *", "*.
-- Not built: the mock-up's threshold and type filters, its below-60% list and its match labels
-  (none of them is API output).
+- Not built: the mock-up's free threshold and type filters and its match labels; the related view
+  stands in for its below-60% list.
+- **Status of the view switch:** agreed Dec 5, not built yet. Backend by Bilal; the page after the
+  restyle merges.
 - **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
   *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
   remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
@@ -1976,7 +1986,7 @@ commit first); a Goldfish test only where the spec for it is thin:
 | `01-record` | Per-student catalog year | Dropped | [Data model → Change from the mock-up](#change-from-the-mock-up) |
 | `01-record` | "Paste a course list" | Dropped | Cut ([AI changes from the proposal](#ai-changes-from-the-proposal)) |
 | `02-audit` | Credits toward 120; University & breadth requirements | The one *"not checked; see DARS"* line | Not modeled ([Scope](#scope)) |
-| `03-discover` | Threshold selector; a minor card | Fixed 60%; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
+| `03-discover` | Threshold selector; a minor card | Fixed 60%, or the related view with no threshold; majors and certificates only | Threshold is a nice-to-have; minors are not covered ([Program rules → Change from the proposal](#change-from-the-proposal-1)) |
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
 | All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
@@ -4268,7 +4278,13 @@ student has declared, which appear on the audit page instead.
 
 - **"X of Y requirements"**: X is the number of top-level requirements that are Satisfied **or In
   progress**, and Y is the number of top-level requirements.
-  - The card is shown when X / Y ≥ 0.60 (the proposal's threshold).
+  - The card is shown when X / Y ≥ 0.60 (the proposal's threshold), or always in the
+    **related** view.
+- **Two views** (`discover(..., related=False)`): **close** (default) applies the 0.60 threshold;
+  **related** makes every considered, eligible program a card, 0 of Y included. All our programs are
+  in Computer Sciences, Mathematics, Statistics and Data Science, so "related" means every program we
+  publish; it is our grouping, not the Guide's, and the page says so. The advisor's
+  `run_discovery` always uses the close view.
   - Constraints and notes are listed on the card but are not part of X or Y.
 - **"About N courses remaining"**: the sum, over top-level requirements that are **Not yet** or
   **Needs review**, of each one's minimum additional courses:
@@ -4675,7 +4691,7 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
 
 `Discovery`:
 
-- `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60, sorted by X/Y descending, then `slug`
+- `cards`: a list of `ProgramAudit` with X/Y ≥ 0.60 (every eligible one in the related view), sorted by X/Y descending, then `slug`
 - `hidden`: a list of `{name, because}`, where `name` is the program's `name` and `because` is the
   list of the student's declared names that its `not_with` excludes (as `ineligible_because`)
 
@@ -4851,7 +4867,7 @@ Nov 22.
 | Flags and plurals | A certificate gets `sharing_disclaimer`; a major gets `degree_requirements_not_checked`; "1 more credit" and "2 more credits" are produced exactly |
 | Approving an older draft | Approving v3 while v5 is published is refused |
 | Eligibility | A student declared in "Statistics major" does not see the Statistics certificate, and `hidden` names it with the reason |
-| Discovery | Fixed fixture → exact X/Y (In progress counts toward X) and courses remaining; declared programs are not cards |
+| Discovery | Fixed fixture → exact X/Y (In progress counts toward X) and courses remaining; declared programs are not cards; in the related view a 0-of-Y program is a card, an ineligible one is still only in `hidden` |
 | `to_declare` | Has its own status and does not change X/Y or eligibility |
 | Prerequisites | Prerequisite completed in T−1 → Met; planned in T−1 → Met if your plan holds; same term without `allow_concurrent` → Not met; with it → Met if your plan holds; `assume_unmet` manual → Not met; requisites text but no document → Not checked; no requisites text → No prerequisites listed |
 | `credits` remaining with floors | DS-style node: 6 credits met but only 0 Fundamental → courses remaining = 1 |
@@ -4907,7 +4923,7 @@ For each must-have feature, a testable statement of "done".
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message with the student's audit summary, and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
 | Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. The *Paste courses* tests in [API tests](#api-tests) pass, and on the deployed app pasting three course lines and saving adds all three. |
-| Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
+| Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). As `demo_cs_senior`, `GET /api/discovery?view=related` lists all three certificates, the Statistics certificate at 1 of 5. An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
 | Planner | The Projection and Would-count tests in [API tests](#api-tests) pass. On the deployed app, a plan opened from an advisor draft shows a projected audit and prerequisite warnings, is saved only on *Save*, and leaves `GET /api/record` unchanged. |
 | Deployment and CI | Every MR runs `lint` and `test` with the model mocked, plus SAST and secret detection. A merge to `main` deploys through Workload Identity Federation, and the job's health check passes. The app answers at `https://<static-ip>.sslip.io` with a valid certificate, and that URL is in `README.md`. |
 
@@ -5180,3 +5196,7 @@ changed from your plan and why.
 - **API → Paste courses; Screens → My record:** new *Add several courses* option. The student pastes or
   types course lines, code (not the model) finds the codes, and the student confirms a preview saved all or nothing
   through `POST /api/record/batch`. Faster than adding courses one by one; nothing pasted is stored.
+- **Program rules → Discovery; Screens → Explore programs; Data model → Seed data:** a second view,
+  *Related to your major* (`GET /api/discovery?view=related`), shows every eligible program whatever the
+  progress, because students asked to follow a certificate before they are close to it. New demo student
+  `demo_cs_data`, because no demo student reached 60% of a certificate, so the close view never showed one.
