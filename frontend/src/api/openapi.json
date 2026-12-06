@@ -1373,6 +1373,106 @@
         "title": "NoteResult",
         "type": "object"
       },
+      "ParseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ParseIn",
+        "type": "object"
+      },
+      "ParseOut": {
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedCourse"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unknown": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses",
+          "unknown",
+          "truncated"
+        ],
+        "title": "ParseOut",
+        "type": "object"
+      },
+      "ParsedCourse": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "string"
+          },
+          "credits_max": {
+            "title": "Credits Max",
+            "type": "number"
+          },
+          "credits_min": {
+            "title": "Credits Min",
+            "type": "number"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "in_record": {
+            "title": "In Record",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "course_id",
+          "title",
+          "credits_min",
+          "credits_max",
+          "active",
+          "grade",
+          "in_record"
+        ],
+        "title": "ParsedCourse",
+        "type": "object"
+      },
       "PlanCard": {
         "additionalProperties": false,
         "properties": {
@@ -2086,6 +2186,22 @@
           "id"
         ],
         "title": "QuoteSpan",
+        "type": "object"
+      },
+      "RecordBatchOut": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/RecordOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "RecordBatchOut",
         "type": "object"
       },
       "RecordIn": {
@@ -3604,6 +3720,22 @@
     "/api/discovery": {
       "get": {
         "operationId": "discovery_api_discovery_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "close",
+              "enum": [
+                "close",
+                "related"
+              ],
+              "title": "View",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -3614,6 +3746,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Discovery"
@@ -4091,6 +4233,83 @@
           }
         },
         "summary": "Add Entry"
+      }
+    },
+    "/api/record/batch": {
+      "post": {
+        "description": "Several entries, all or nothing (API \u2192 Paste courses). The body is `RecordBatchIn`, checked\nhere rather than by FastAPI so that its errors are keyed by entry (\"3.grade\").",
+        "operationId": "add_entries_api_record_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordBatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Entries"
+      }
+    },
+    "/api/record/parse": {
+      "post": {
+        "description": "Course codes in pasted text (API \u2192 Paste courses). Saves nothing; the text is not kept.",
+        "operationId": "parse_courses_api_record_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parse Courses"
       }
     },
     "/api/record/{entry_id}": {

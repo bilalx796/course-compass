@@ -511,6 +511,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/record/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Entries
+         * @description Several entries, all or nothing (API → Paste courses). The body is `RecordBatchIn`, checked
+         *     here rather than by FastAPI so that its errors are keyed by entry ("3.grade").
+         */
+        post: operations["add_entries_api_record_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/record/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Parse Courses
+         * @description Course codes in pasted text (API → Paste courses). Saves nothing; the text is not kept.
+         */
+        post: operations["parse_courses_api_record_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/record/{entry_id}": {
         parameters: {
             query?: never;
@@ -970,6 +1011,39 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ParseIn */
+        ParseIn: {
+            /** Text */
+            text: string;
+        };
+        /** ParseOut */
+        ParseOut: {
+            /** Courses */
+            courses: components["schemas"]["ParsedCourse"][];
+            /** Truncated */
+            truncated: boolean;
+            /** Unknown */
+            unknown: string[];
+        };
+        /** ParsedCourse */
+        ParsedCourse: {
+            /** Active */
+            active: boolean;
+            /** Code */
+            code: string;
+            /** Course Id */
+            course_id: string;
+            /** Credits Max */
+            credits_max: number;
+            /** Credits Min */
+            credits_min: number;
+            /** Grade */
+            grade: string | null;
+            /** In Record */
+            in_record: boolean;
+            /** Title */
+            title: string;
+        };
         /** PlanCard */
         PlanCard: {
             /** Credits By Term */
@@ -1213,6 +1287,11 @@ export interface components {
             id: string;
             /** Start */
             start: number;
+        };
+        /** RecordBatchOut */
+        RecordBatchOut: {
+            /** Entries */
+            entries: components["schemas"]["RecordOut"][];
         };
         /** RecordIn */
         RecordIn: {
@@ -2031,7 +2110,9 @@ export interface operations {
     };
     discovery_api_discovery_get: {
         parameters: {
-            query?: never;
+            query?: {
+                view?: "close" | "related";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2045,6 +2126,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Discovery"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2448,6 +2538,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_entries_api_record_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": unknown;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_courses_api_record_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParseOut"];
                 };
             };
             /** @description Validation Error */
