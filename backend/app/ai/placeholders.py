@@ -15,9 +15,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.ai.claims import claims_prereqs_met
+from app.ai.claims import claimed_codes, conditional_codes
 from audit_engine.models import ProgramAudit
-from catalog.codes import CODE_PATTERN
+from catalog.codes import CODE_PATTERN, shorthand_codes
 
 UNAVAILABLE = "[unavailable]"
 STATUS_LABEL = {"satisfied": "Satisfied", "in_progress": "In progress",
@@ -46,6 +46,8 @@ class Stores:
     plan_credits: dict[str, float]  # term code → planned credits
     prereqs: dict[str, set[str]] = field(default_factory=dict)  # course code → engine results
     on_record: frozenset[str] = frozenset()  # every code of the courses on the student's record
+    # every code named in the prerequisite text of a course checked in this run
+    catalog_codes: frozenset[str] = frozenset()
 
     def names(self) -> dict[str, str]:
         """Internal ids → what the student should read. Real audits win over the plan re-run, and
@@ -100,9 +102,13 @@ def resolve(inner: str, s: Stores) -> str | None:
     return None
 
 
-def has_bare_number(text: str) -> bool:
+def has_bare_number(text: str, catalog_codes: frozenset[str] = frozenset()) -> bool:
     """True if `text` (placeholders already removed) still holds a number the engine didn't
-    produce."""
+    produce. A shorthand number that stands for one of `catalog_codes` (codes named in the
+    prerequisite text of a course checked in this run) quotes the catalog, so it doesn't count."""
+    for start, end, codes in reversed(shorthand_codes(text)):
+        if codes & catalog_codes:
+            text = text[:start] + " " + text[end:]
     for pattern in (CODE_IN_TEXT, TERM_NAME, CATALOG_YEAR, YEAR):
         text = pattern.sub(" ", text)
     return bool(re.search(r"\d", text) or NUMBER_WORD.search(text))
@@ -143,9 +149,15 @@ class InternalNames:
 
 def unsupported_claim(text: str, s: Stores) -> bool:
     """Whether the sentence says prerequisites are met without the engine's result for it."""
-    if not claims_prereqs_met(text):
+    targets = claimed_codes(text)
+    if not targets:
         return False
     named = set(CODE_IN_TEXT.findall(text)) - s.on_record
+    if all(t is not None for t in targets):
+        # The courses the claim names always count; another course doesn't when the catalog's
+        # prerequisite text names it or it sits in a conditional part.
+        claimed = {code for t in targets for code in t or []} - s.on_record
+        named = claimed | (named - claimed - s.catalog_codes - conditional_codes(text))
     results = [s.prereqs.get(code, set()) for code in named] if named else [
         set().union(*s.prereqs.values())]
     return not all(r and r <= PREREQS_OK for r in results)
@@ -167,6 +179,7 @@ def fill(answer_text: str, stores: Stores) -> list[dict[str, Any]]:
                                   for v, p in zip(values, shown[1:], strict=True))
         scanned = " ".join(ids.replace(p, show=False) for p in prose)
         out.append({"text": text.strip(),
-                    "verified": None not in values and not has_bare_number(scanned)
+                    "verified": None not in values
+                    and not has_bare_number(scanned, stores.catalog_codes)
                     and not unsupported_claim(text, stores)})
     return out
