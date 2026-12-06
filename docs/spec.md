@@ -295,7 +295,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ## API
 
-**Status:** built. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, except [Paste courses](#paste-courses) (agreed Dec 5, not built yet). Owner: Bilal. Reviewer: Runyu.
 
 ### Conventions
 
@@ -346,7 +346,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 
 ### Endpoints
 
-38 endpoints. "Body" is the request body (or query), "Returns" the success response.
+40 endpoints. "Body" is the request body (or query), "Returns" the success response.
 
 **Auth and profile**
 
@@ -376,6 +376,8 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | POST | `/api/record` | Body `{course_id, term, status, grade, credits, at_uw}`. Write rules in [Record entries](#record-entries). 201 entry; 409 same course and term | Student |
 | PATCH | `/api/record/{id}` | Any subset of the POST fields; the merged row must pass the same rules | Student |
 | DELETE | `/api/record/{id}` | 204 | Student |
+| POST | `/api/record/parse` | Body `{text}`. Finds course codes in pasted text and saves nothing ([Paste courses](#paste-courses)) | Student |
+| POST | `/api/record/batch` | Body `{entries}`, 1–60 POST bodies, saved all or nothing. 201 `{entries}` ([Paste courses](#paste-courses)) | Student |
 
 **Engine**
 
@@ -425,6 +427,53 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 | GET | `/api/admin/imports/{id}` | The `rule_imports` row, including raw outputs and flags. Polled every 2 s | Admin |
 | POST | `/api/admin/imports/prereq-batch` | Body `{program_slug}`. 202 `{batch_id, count}`; 409 if `count` would be 0 | Admin |
 | GET | `/api/admin/imports` | Query `batch_id`. Every import in that batch | Admin |
+
+### Paste courses
+
+A faster way to fill the record: the student pastes course lines (copied from a DARS report or a
+transcript), checks a preview and saves them together. Adding one course at a time is unchanged.
+No model is involved: code finds the codes, and the student confirms every row.
+
+**`POST /api/record/parse`** takes `{text}`, 1–20,000 characters (else 422 on `text`).
+
+- **Privacy:** the text is never stored, logged or sent to the model. Only the rows the student
+  then saves reach the database, as ordinary [record entries](#record-entries).
+- **Finding codes** (`find_codes(db, text)` in `app/courses.py`), line by line:
+  1. Upper-case the line. Every match of a run of words (letters, `&` and `-`) followed by a space
+     or nothing and a **3-digit** number (`\b\d{3}\b`) is a candidate. A `/` ends a run, so
+     *"E C E/COMP SCI 252"* gives *"COMP SCI 252"*.
+  2. Try the candidate's last 4, 3, 2 and then 1 words with the number, longest first, through
+     `normalize_code` and `lookup_codes` ([Code lookup](#code-lookup)). The first that finds a course
+     wins; its course is the first `lookup_codes` returns (the active one, if any). So *"PROGRAMMING
+     IN COMP SCI 300"* gives COMP SCI 300 and *"CS300"* gives COMP SCI 300.
+  3. If none finds a course but the last word with the number passes `normalize_code`, that code goes
+     to `unknown` (*"ROOM 101"* will; the preview only lists it). Otherwise the candidate is dropped.
+- **Grade:** if a line holds exactly one found course and its **last** token is one of `A`, `AB`,
+  `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`, that is the row's `grade`; else `null`. Other grades
+  (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one.
+- **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
+  in_record}], unknown: [code], truncated}`, in the order found. A course found twice gives two
+  rows (a repeat in another term is allowed). `in_record` is true if the student has any entry for
+  that `course_id`. At most 60 `courses` and 20 `unknown` (distinct); `truncated` is true if more
+  were found.
+
+**`POST /api/record/batch`** takes `{entries}`: 1–60 objects with the `POST /api/record` fields.
+
+- Each entry passes the same [write rules](#record-entries) as `POST /api/record`, checked in one
+  transaction. **All or nothing:** if any entry fails, nothing is saved and the API answers 422
+  `validation_error` with `fields` keyed `"<index>.<field>"` (0-based, for example `"3.grade"`).
+- A duplicate is a 422 on `"<index>.term"`, *"Already on your record for this term."*, whether
+  it matches an existing entry or an earlier entry in the same batch (not a 409, so the row can be
+  marked).
+- Returns 201 `{entries}`, each in the `GET /api/record` entry shape.
+
+**Known limits:** codes with a 1- or 2-digit number are not found; terms and statuses are never
+read; a code written in a way `normalize_code` doesn't know lands in `unknown` or is missed. The
+preview shows what was found, so the student can add the rest with the picker.
+
+**Not chosen:** reading the text with the model (would send transcripts to Gemini and need output
+checks), and parsing in the browser with one `POST /api/record` per course (duplicates the code
+lookup, and a failure halfway leaves half the courses saved).
 
 ### Projection and would-count-toward
 
@@ -485,12 +534,14 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Projection | A planned course with an unmet prerequisite shows `not_met`; nothing is written to the database |
 | Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course passed or in progress on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one, and one whose only attempt is an F or an I, get a result; an F followed by an in-progress retake gets the `problem`; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
+| Paste courses: parse | A sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 252"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
+| Paste courses: batch | Three valid entries → 201 and three rows; the same three with entry 2 completed without a grade → 422 `"2.grade"` and no rows; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, except *Paste courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -523,6 +574,20 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
+  - **Paste courses** (agreed Dec 5, not built yet; owner Bilal, after the restyle merges). A
+    *Paste courses* button beside *Add a course* opens a text box: *"Paste lines from your DARS
+    report or transcript. Only the courses you confirm are saved."* *Find courses* sends
+    `POST /api/record/parse` and shows the preview:
+    - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
+      record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
+      grade and credits fields as in the add form. Grade starts from `grade`, status as completed
+      when a grade was found, credits as `credits_min`. Nothing is pre-filled for the term.
+    - Above the rows, *Set all to: [term] [status]* fills those two fields on every ticked row.
+    - Below, *"Not found: …"* lists `unknown`; if `truncated`, *"Only the first 60 courses are
+      shown."* No courses found → *"No course codes found. Add courses one at a time instead."*
+    - *Add N courses* checks each ticked row with the add form's rules, then sends
+      `POST /api/record/batch`. A 422 marks each row and field named in `fields` and saves nothing;
+      success closes the preview, and the record, audit and discovery data are reloaded.
 - **3 Degree audit:** `GET /api/audit/:slug`. Bare `/audit` redirects (history *replace*, so
   *Back* doesn't bounce) to `/audit/<slug>` of the first declared program that is published; if
   there is none, it shows a program picker in place.
@@ -4817,7 +4882,7 @@ For each must-have feature, a testable statement of "done".
 | AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the four published programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message with the student's audit summary, and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
-| Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
+| Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. The *Paste courses* tests in [API tests](#api-tests) pass, and on the deployed app pasting three course lines and saving adds all three. |
 | Program discovery | The engine's discovery tests pass ([Engine tests](#engine-tests)). An API test seeds the demo students and the published documents, and asserts that `GET /api/discovery` for each one equals `backend/tests/api/fixtures/demo_discovery.json`: the cards (X/Y, courses remaining, `catalog_year`) and the hidden list. Bilal works the expected values out by hand from the documents and commits them with the demo seed file. |
 | Planner | The Projection and Would-count tests in [API tests](#api-tests) pass. On the deployed app, a plan opened from an advisor draft shows a projected audit and prerequisite warnings, is saved only on *Save*, and leaves `GET /api/record` unchanged. |
 | Deployment and CI | Every MR runs `lint` and `test` with the model mocked, plus SAST and secret detection. A merge to `main` deploys through Workload Identity Federation, and the job's health check passes. The app answers at `https://<static-ip>.sslip.io` with a valid certificate, and that URL is in `README.md`. |
@@ -5088,3 +5153,6 @@ changed from your plan and why.
 - **Program rules → Scope; Discovery → Change from the proposal:** Mathematics BS and Statistics BS are
   not shipped; we stopped after the first four programs. Discovery can therefore suggest certificates
   only.
+- **API → Paste courses; Screens → My record:** new *Paste courses* option. The student pastes course
+  lines, code (not the model) finds the codes, and the student confirms a preview saved all or nothing
+  through `POST /api/record/batch`. Faster than adding courses one by one; nothing pasted is stored.
