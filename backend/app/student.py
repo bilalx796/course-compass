@@ -115,10 +115,10 @@ def audit(db: Session, user: User, slug: str,
                          list(user.declared_programs or []))
 
 
-def discovery(db: Session, user: User) -> Discovery:
+def discovery(db: Session, user: User, related: bool = False) -> Discovery:
     record = engine_record(db, user.id)
     return discover(published_programs(db), record, facts(db, [e.course_id for e in record]),
-                    list(user.declared_programs or []))
+                    list(user.declared_programs or []), related=related)
 
 
 def prereqs(db: Session, user: User, course_id: str, term: str,

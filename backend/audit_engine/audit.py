@@ -273,7 +273,9 @@ def discover(
     record: list[RecordEntry],
     catalog: dict[str, CourseFacts],
     declared: list[str],
+    related: bool = False,
 ) -> Discovery:
+    """The close view (X/Y ≥ 0.60), or with `related` every eligible program, 0 of Y included."""
     cards: list[ProgramAudit] = []
     hidden: list[HiddenProgram] = []
     for rules in all_rules:
@@ -283,7 +285,7 @@ def discover(
         audit = audit_program(rules, record, catalog, declared)
         if not audit.eligible:
             hidden.append(HiddenProgram(name=audit.name, because=audit.ineligible_because))
-        elif Fraction(audit.x_of_y.x, audit.x_of_y.y) >= DISCOVERY_THRESHOLD:
+        elif related or Fraction(audit.x_of_y.x, audit.x_of_y.y) >= DISCOVERY_THRESHOLD:
             cards.append(audit)
     cards.sort(key=lambda a: (-Fraction(a.x_of_y.x, a.x_of_y.y), a.slug))
     hidden.sort(key=lambda h: h.name)
