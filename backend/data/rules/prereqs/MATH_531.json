@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "content_hash": "b626f205904c30e1018cfbc83b2c7ef58e7dbaea407be0ff15393ea16774857b",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 531",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 376, 421, or 521 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+      },
+      {
+        "id": "math_376",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 376",
+        "code": "MATH 376",
+        "source_quote": "MATH 376"
+      },
+      {
+        "id": "math_421",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 421",
+        "code": "MATH 421",
+        "source_quote": "MATH 376, 421"
+      },
+      {
+        "id": "math_521",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 521",
+        "code": "MATH 521",
+        "source_quote": "MATH 376, 421, or 521"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "member_of_the_pre_masters_mathematic",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "text": "Member of the Pre-Masters Mathematics (Visiting International) Program",
+        "source_quote": "member of the Pre-Masters Mathematics (Visiting International) Program",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "MATH 376, 421, or 521 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program"
+}

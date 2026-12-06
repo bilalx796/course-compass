@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "content_hash": "a5a4712bf54af07e2ab86a56f0e4fea22127f765b8976395d767ae11b6b3f1cd",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 533",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "E C E 330 and (MATH 320 or 340), graduate/professional standing, or member of Engineering Guest Students"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "E C E 330 and (MATH 320 or 340)"
+      },
+      {
+        "id": "e_c_e_330",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "E C E 330",
+        "source_quote": "E C E 330",
+        "text": "E C E 330 (not in our course data)",
+        "assume_unmet": false
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 320 or 340"
+      },
+      {
+        "id": "math_320",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 320",
+        "code": "MATH 320",
+        "source_quote": "MATH 320"
+      },
+      {
+        "id": "math_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 340",
+        "code": "MATH 340",
+        "source_quote": "MATH 320 or 340"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "member_of_engineering_guest_students",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Member of Engineering Guest Students",
+        "text": "Member of Engineering Guest Students",
+        "source_quote": "member of Engineering Guest Students",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "E C E 330 and (MATH 320 or 340), graduate/professional standing, or member of Engineering Guest Students"
+}

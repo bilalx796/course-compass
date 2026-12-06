@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "content_hash": "d740a20e473d3658a465872d4cb7417a260b21936930f0826ed0887103693c3d",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 552",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(E C E/COMP SCI 352 and E C E/COMP SCI 354) or graduate/professional standing"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "E C E/COMP SCI 352 and E C E/COMP SCI 354"
+      },
+      {
+        "id": "comp_sci_352",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 352",
+        "code": "COMP SCI 352",
+        "source_quote": "E C E/COMP SCI 352"
+      },
+      {
+        "id": "comp_sci_354",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 354",
+        "code": "COMP SCI 354",
+        "source_quote": "E C E/COMP SCI 354"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "(E C E/COMP SCI 352 and E C E/COMP SCI 354) or graduate/professional standing"
+}

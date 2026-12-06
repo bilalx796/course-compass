@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "content_hash": "36ffc5af0b5760022def45461f8eb2c7d377b920ec8f97550bee4cfb96b93116",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 518",
+    "nodes": [
+      {
+        "id": "sophomore_standing",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Sophomore standing",
+        "text": "Sophomore standing",
+        "source_quote": "Sophomore standing"
+      }
+    ]
+  },
+  "source_text": "Sophomore standing"
+}

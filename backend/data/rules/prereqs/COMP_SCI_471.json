@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "content_hash": "d7ce042b42c9146908233d765df178e1c2dd315b0ebd8e07ba23c33e18b32e6d",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 471",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT/MATH 310 and (STAT 333 or 340), graduate/professional standing, or declared in Statistics VISP"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "STAT/MATH 310 and (STAT 333 or 340)"
+      },
+      {
+        "id": "math_310",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 310",
+        "code": "MATH 310",
+        "source_quote": "STAT/MATH 310"
+      },
+      {
+        "id": "any_2",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "STAT 333 or 340"
+      },
+      {
+        "id": "stat_333",
+        "parent": "any_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 333",
+        "code": "STAT 333",
+        "source_quote": "STAT 333"
+      },
+      {
+        "id": "stat_340",
+        "parent": "any_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "STAT 340",
+        "code": "STAT 340",
+        "source_quote": "STAT 333 or 340"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "declared_in_statistics_visp",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Declared in Statistics VISP",
+        "text": "Declared in Statistics VISP",
+        "source_quote": "declared in Statistics VISP",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "STAT/MATH 310 and (STAT 333 or 340), graduate/professional standing, or declared in Statistics VISP"
+}

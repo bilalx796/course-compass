@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "content_hash": "b8ad8792f51737cef9bc4f6a16e7af9782b2cb74aeb07a69b819a706cde6771f",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 221",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 114 or (MATH 112 and 113) or placement into MATH 221"
+      },
+      {
+        "id": "math_114",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 114",
+        "code": "MATH 114",
+        "source_quote": "MATH 114"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "MATH 112 and 113"
+      },
+      {
+        "id": "math_112",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 112",
+        "code": "MATH 112",
+        "source_quote": "MATH 112"
+      },
+      {
+        "id": "math_113",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 113",
+        "code": "MATH 113",
+        "source_quote": "MATH 112 and 113"
+      },
+      {
+        "id": "placement_into_math_221",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into MATH 221",
+        "text": "Placement into MATH 221",
+        "source_quote": "placement into MATH 221"
+      }
+    ]
+  },
+  "source_text": "MATH 114 or (MATH 112 and 113) or placement into MATH 221. MATH 211 or MATH 213 does not fulfill the requisite."
+}

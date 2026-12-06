@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "content_hash": "4bceb1e78455094d9a05cdc9f217799b93a6d3e3728df857166f05d822ae9988",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 579",
+    "nodes": [
+      {
+        "id": "sophomore_standing",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Sophomore standing",
+        "text": "Sophomore standing",
+        "source_quote": "Sophomore standing"
+      }
+    ]
+  },
+  "source_text": "Sophomore standing"
+}

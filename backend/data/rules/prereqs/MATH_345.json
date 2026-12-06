@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "content_hash": "3f7b9454655e3575ecfcc665ec258c2934dc78352b0205c1658fb5b6bd29eec6",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 345",
+    "nodes": [
+      {
+        "id": "math_222",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 222",
+        "code": "MATH 222",
+        "source_quote": "MATH 222"
+      },
+      {
+        "id": "any",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 200, 220, 300, 310, 320, or placement in COMP SCI 300"
+      },
+      {
+        "id": "comp_sci_200",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 200",
+        "code": "COMP SCI 200",
+        "source_quote": "COMP SCI 200"
+      },
+      {
+        "id": "comp_sci_220",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 220",
+        "code": "COMP SCI 220",
+        "source_quote": "COMP SCI 200, 220"
+      },
+      {
+        "id": "comp_sci_300",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 300",
+        "code": "COMP SCI 300",
+        "source_quote": "COMP SCI 200, 220, 300"
+      },
+      {
+        "id": "comp_sci_310",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 310",
+        "code": "COMP SCI 310",
+        "source_quote": "COMP SCI 200, 220, 300, 310"
+      },
+      {
+        "id": "comp_sci_320",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 320",
+        "code": "COMP SCI 320",
+        "source_quote": "COMP SCI 200, 220, 300, 310, 320"
+      },
+      {
+        "id": "placement_into_comp_sci_300",
+        "parent": "any",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into COMP SCI 300",
+        "text": "Placement into COMP SCI 300",
+        "source_quote": "placement in COMP SCI 300"
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for MATH 320, 340, 341, or 375",
+        "text": "Not open to students with credit for MATH 320, 340, 341, or 375",
+        "source_quote": "Not open to students with credit for MATH 320, 340, 341, or 375"
+      }
+    ]
+  },
+  "source_text": "MATH 222 and (COMP SCI 200, 220, 300, 310, 320, or placement in COMP SCI 300). Not open to students with credit for MATH 320, 340, 341, or 375."
+}

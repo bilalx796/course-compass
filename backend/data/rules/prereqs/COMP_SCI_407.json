@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "content_hash": "1d06a36a8e57eb33e5148c3bc379089210fc2fe000ac8f5649ca688e6ac9375b",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "COMP SCI 407",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "COMP SCI 400 or graduate/professional standing"
+      },
+      {
+        "id": "comp_sci_400",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "COMP SCI 400",
+        "code": "COMP SCI 400",
+        "source_quote": "COMP SCI 400"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      }
+    ]
+  },
+  "source_text": "COMP SCI 400 or graduate/professional standing"
+}

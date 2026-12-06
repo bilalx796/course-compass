@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "content_hash": "c38f244f9a248fb461fb201cbf226e4e810d1ac9b2451c70d98bd44a34d96d6f",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "STAT 371",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "(MATH 112 and placed out of MATH 113), (MATH 113 and placed out of MATH 112), (MATH 112 and 113), MATH 114, 171, 211, 221, or placement in MATH 221"
+      },
+      {
+        "id": "all",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "MATH 112 and placed out of MATH 113"
+      },
+      {
+        "id": "math_112",
+        "parent": "all",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 112",
+        "code": "MATH 112",
+        "source_quote": "MATH 112"
+      },
+      {
+        "id": "placed_out_of_math_113",
+        "parent": "all",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placed out of MATH 113",
+        "text": "Placed out of MATH 113",
+        "source_quote": "placed out of MATH 113"
+      },
+      {
+        "id": "all_2",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "MATH 113 and placed out of MATH 112"
+      },
+      {
+        "id": "math_113",
+        "parent": "all_2",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 113",
+        "code": "MATH 113",
+        "source_quote": "MATH 113"
+      },
+      {
+        "id": "placed_out_of_math_112",
+        "parent": "all_2",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placed out of MATH 112",
+        "text": "Placed out of MATH 112",
+        "source_quote": "placed out of MATH 112"
+      },
+      {
+        "id": "all_3",
+        "parent": "any",
+        "order": 3,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "all_of",
+        "label": "All of these",
+        "source_quote": "MATH 112 and 113"
+      },
+      {
+        "id": "math_112_2",
+        "parent": "all_3",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 112",
+        "code": "MATH 112",
+        "source_quote": "MATH 112"
+      },
+      {
+        "id": "math_113_2",
+        "parent": "all_3",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 113",
+        "code": "MATH 113",
+        "source_quote": "MATH 112 and 113"
+      },
+      {
+        "id": "math_114",
+        "parent": "any",
+        "order": 4,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 114",
+        "code": "MATH 114",
+        "source_quote": "MATH 114"
+      },
+      {
+        "id": "math_171",
+        "parent": "any",
+        "order": 5,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "MATH 171",
+        "source_quote": "MATH 114, 171",
+        "text": "MATH 171 (not in the current catalog)",
+        "assume_unmet": true
+      },
+      {
+        "id": "math_211",
+        "parent": "any",
+        "order": 6,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 211",
+        "code": "MATH 211",
+        "source_quote": "MATH 114, 171, 211"
+      },
+      {
+        "id": "math_221",
+        "parent": "any",
+        "order": 7,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 221",
+        "code": "MATH 221",
+        "source_quote": "MATH 114, 171, 211, 221"
+      },
+      {
+        "id": "placement_into_math_221",
+        "parent": "any",
+        "order": 8,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Placement into MATH 221",
+        "text": "Placement into MATH 221",
+        "source_quote": "placement in MATH 221"
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for STAT 302 or 324",
+        "text": "Not open to students with credit for STAT 302 or 324",
+        "source_quote": "Not open to students with credit for STAT 302 or 324"
+      }
+    ]
+  },
+  "source_text": "(MATH 112 and placed out of MATH 113), (MATH 113 and placed out of MATH 112), (MATH 112 and 113), MATH 114, 171, 211, 221, or placement in MATH 221. Not open to students with credit for STAT 302 or 324"
+}

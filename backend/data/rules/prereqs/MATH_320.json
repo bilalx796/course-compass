@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "content_hash": "697989e9f859f45d3af99ae7761251671f95f87dcc99f482853e80bd7dfcf75c",
+  "document": {
+    "schema_version": 1,
+    "kind": "prereq",
+    "course": "MATH 320",
+    "nodes": [
+      {
+        "id": "any",
+        "parent": null,
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "n_of",
+        "n": 1,
+        "label": "One of these",
+        "source_quote": "MATH 222 or graduate/professional standing"
+      },
+      {
+        "id": "math_222",
+        "parent": "any",
+        "order": 1,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "course",
+        "label": "MATH 222",
+        "code": "MATH 222",
+        "source_quote": "MATH 222"
+      },
+      {
+        "id": "grad",
+        "parent": "any",
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Graduate/professional standing",
+        "text": "Graduate/professional standing",
+        "source_quote": "graduate/professional standing",
+        "assume_unmet": true
+      },
+      {
+        "id": "not_open",
+        "parent": null,
+        "order": 2,
+        "unsure": false,
+        "unsure_reason": null,
+        "type": "manual",
+        "label": "Not open to students with credit for MATH 319, 340, 341, 345, or 375",
+        "text": "Not open to students with credit for MATH 319, 340, 341, 345, or 375",
+        "source_quote": "Not open to students with credit for MATH 319, 340, 341, 345, or 375"
+      }
+    ]
+  },
+  "source_text": "MATH 222 or graduate/professional standing. Not open to students with credit for MATH 319, 340, 341, 345, or 375."
+}
