@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.ai.claims import claimed_codes
+from app.ai.claims import claimed_codes, conditional_codes
 from audit_engine.models import ProgramAudit
 from catalog.codes import CODE_PATTERN, shorthand_codes
 
@@ -152,10 +152,12 @@ def unsupported_claim(text: str, s: Stores) -> bool:
     targets = claimed_codes(text)
     if not targets:
         return False
+    named = set(CODE_IN_TEXT.findall(text)) - s.on_record
     if all(t is not None for t in targets):
-        named = {code for t in targets for code in t or []} - s.on_record
-    else:
-        named = set(CODE_IN_TEXT.findall(text)) - s.on_record
+        # The courses the claim names always count; another course doesn't when the catalog's
+        # prerequisite text names it or it sits in a conditional part.
+        claimed = {code for t in targets for code in t or []} - s.on_record
+        named = claimed | (named - claimed - s.catalog_codes - conditional_codes(text))
     results = [s.prereqs.get(code, set()) for code in named] if named else [
         set().union(*s.prereqs.values())]
     return not all(r and r <= PREREQS_OK for r in results)

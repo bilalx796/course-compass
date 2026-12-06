@@ -54,3 +54,20 @@ def claimed_codes(sentence: str) -> list[list[str] | None]:
         t = _TARGETS.search(rest[:end.start()] if end else rest)
         out.append(re.findall(_CODE, t.group(1)) if t else None)
     return out
+
+
+_CONDITIONAL = re.compile(r"\b(?:once|if|when|after|until|assuming)\b", re.IGNORECASE)
+
+
+def conditional_codes(sentence: str) -> set[str]:
+    """Full course codes in a conditional part: a comma part that holds once/if/when/after/until/
+    assuming, or that follows one in the same `;` clause ("you can take COMP SCI 400 once you
+    finish COMP SCI 300")."""
+    out: set[str] = set()
+    for clause in sentence.split(";"):
+        seen_condition = False
+        for part in clause.split(","):
+            seen_condition = seen_condition or bool(_CONDITIONAL.search(part))
+            if seen_condition:
+                out |= set(re.findall(_CODE, part))
+    return out

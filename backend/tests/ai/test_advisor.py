@@ -203,6 +203,11 @@ def _early(catalog_codes=frozenset({"MATH 217", "MATH 221"}), prereqs=None) -> S
     ("You meet the prerequisites for COMP SCI 240 and COMP SCI 400.", False),  # 400 not met
     ("You meet the prerequisites for COMP SCI 577 and COMP SCI 400.", False),
     ("You meet its prerequisites, MATH 217 or 221.", False),  # names no course: all of them count
+    ("You meet the prerequisites for COMP SCI 240 and can enroll in COMP SCI 577 next term.",
+     False),
+    ("You meet the prerequisites for COMP SCI 240; you can take COMP SCI 400 next.", False),
+    ("You meet the prerequisites for COMP SCI 240, and after you finish it, take COMP SCI 400.",
+     True),
 ])
 def test_a_claim_needs_results_only_for_the_courses_it_is_about(text: str, verified: bool) -> None:
     assert fill(text, _early())[0]["verified"] is verified
