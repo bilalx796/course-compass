@@ -15,25 +15,11 @@ import {
   type RecordEntry,
   type RecordEntryIn,
 } from "../../api/types";
-import { currentTerm, formatTerm, makeTerm, recentTerms, SEASONS, type Season, parseTerm } from "../../lib/terms";
+import { parseTerm, recentTerms } from "../../lib/terms";
 import { CoursePicker } from "./CoursePicker";
+import { creditsProblem, OLDER, T_MESSAGE, termValue, type Range, type TermInput } from "./fields";
 import { courseKey, formatCredits, invalidateAfterRecordWrite, messageOf } from "./queries";
-
-const OLDER = "older";
-const T_MESSAGE = "A T credit is not taken at UW–Madison: untick this box.";
-
-interface Range {
-  min: number;
-  max: number;
-}
-
-/** A credits value is a number in range with at most one decimal place (API → Conventions). */
-function creditsProblem(text: string, range: Range): string | null {
-  const value = Number(text);
-  const ok =
-    /^\d+(\.\d)?$/.test(text.trim()) && value >= range.min && value <= range.max;
-  return ok ? null : `Enter a number from ${formatCredits(range.min)} to ${formatCredits(range.max)}.`;
-}
+import { TermField } from "./TermField";
 
 type Props =
   | { mode: "add"; onDone: () => void }
@@ -42,18 +28,17 @@ type Props =
 export function RecordForm(props: Props) {
   const entry = props.mode === "edit" ? props.entry : null;
   const recent = useMemo(() => recentTerms(), []);
-  const now = recent[0];
 
   // ---- state ------------------------------------------------------------------------------------
   const [course, setCourse] = useState<CourseSearchResult | null>(null);
   const [status, setStatus] = useState<EntryStatus>(entry?.status ?? "completed");
   const startsOlder = entry !== null && !recent.includes(entry.term);
-  const [termChoice, setTermChoice] = useState<string>(
-    entry ? (startsOlder ? OLDER : entry.term) : "",
-  );
   const olderStart = entry && startsOlder ? parseTerm(entry.term) : null;
-  const [olderSeason, setOlderSeason] = useState<Season>(olderStart?.season ?? "Fall");
-  const [olderYear, setOlderYear] = useState<string>(olderStart ? String(olderStart.year) : "");
+  const [termInput, setTermInput] = useState<TermInput>({
+    choice: entry ? (startsOlder ? OLDER : entry.term) : "",
+    season: olderStart?.season ?? "Fall",
+    year: olderStart ? String(olderStart.year) : "",
+  });
   const [grade, setGrade] = useState<Grade | "">(entry?.grade ?? "");
   const [creditsText, setCreditsText] = useState<string>(
     entry ? formatCredits(entry.credits) : "",
@@ -80,22 +65,8 @@ export function RecordForm(props: Props) {
       : null;
   const creditsEditable = range !== null && range.min !== range.max;
 
-  // ---- the term ---------------------------------------------------------------------------------
-  function termValue(): { code: string | null; problem: string | null } {
-    if (termChoice === "") return { code: null, problem: "Choose a term." };
-    if (termChoice !== OLDER) return { code: termChoice, problem: null };
-    const code = /^\d{4}$/.test(olderYear.trim())
-      ? makeTerm(olderSeason, Number(olderYear))
-      : null;
-    if (code === null) return { code: null, problem: "Enter a four-digit year." };
-    if (code > currentTerm()) {
-      return { code: null, problem: "That term hasn't started; future courses belong in a plan." };
-    }
-    return { code, problem: null };
-  }
-
   // ---- validation -------------------------------------------------------------------------------
-  const term = termValue();
+  const term = termValue(termInput);
   const live: Record<string, string> = {};
   if (creditsEditable && range) {
     const problem = creditsProblem(creditsText, range);
@@ -210,45 +181,7 @@ export function RecordForm(props: Props) {
 
       <div className="field">
         <label htmlFor="term">Term</label>
-        <select
-          id="term"
-          name="term"
-          value={termChoice}
-          onChange={(event) => setTermChoice(event.target.value)}
-        >
-          <option value="">Choose a term</option>
-          {recent.map((code) => (
-            <option key={code} value={code}>
-              {formatTerm(code)}
-              {code === now ? " (current)" : ""}
-            </option>
-          ))}
-          <option value={OLDER}>Older term…</option>
-        </select>
-        {termChoice === OLDER && (
-          <div className="older-term">
-            <select
-              name="older-season"
-              aria-label="Season"
-              value={olderSeason}
-              onChange={(event) => setOlderSeason(event.target.value as Season)}
-            >
-              {SEASONS.map((season) => (
-                <option key={season} value={season}>
-                  {season}
-                </option>
-              ))}
-            </select>
-            <input
-              name="older-year"
-              aria-label="Year"
-              inputMode="numeric"
-              placeholder="Year"
-              value={olderYear}
-              onChange={(event) => setOlderYear(event.target.value)}
-            />
-          </div>
-        )}
+        <TermField id="term" name="term" value={termInput} onChange={setTermInput} />
         {error("term")}
       </div>
 

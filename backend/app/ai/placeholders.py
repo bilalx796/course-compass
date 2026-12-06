@@ -20,8 +20,9 @@ from audit_engine.models import ProgramAudit
 from catalog.codes import CODE_PATTERN, shorthand_codes
 
 UNAVAILABLE = "[unavailable]"
-STATUS_LABEL = {"satisfied": "Satisfied", "in_progress": "In progress",
-                "needs_review": "Needs review", "not_yet": "Not yet"}
+# The words of the frontend's status badges (Restyle), so an answer matches the audit page.
+STATUS_LABEL = {"satisfied": "Satisfied", "in_progress": "In Progress",
+                "needs_review": "Needs Review", "not_yet": "Not Yet"}
 
 PREREQS_OK = {"met", "none_listed"}
 

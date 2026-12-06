@@ -128,7 +128,7 @@ def _named() -> Stores:
     ("The electives are left.", "The electives are left."),  # an ordinary word
     ("Only total39 is left in cs-bs.",
      "Only 39 total credits in the major is left in Computer Sciences, BS."),
-    ("It is {{req:cs-bs:lin_alg:status}}.", "It is Not yet."),  # placeholders are untouched
+    ("It is {{req:cs-bs:lin_alg:status}}.", "It is Not Yet."),  # placeholders are untouched
     ("1. Linear Algebra", "Linear Algebra"),
 ])
 def test_internal_names_and_list_markers_never_reach_the_student(text: str, shown: str) -> None:
@@ -554,8 +554,8 @@ def test_placeholders_fill_from_their_own_store(people: People) -> None:
         projected = student.audit(s, user(s), SLUG, planned)
     assert real is not None and projected is not None
     assert real.x_of_y.x != projected.x_of_y.x  # the fixture plan really changes the count
-    label = {"satisfied": "Satisfied", "in_progress": "In progress",
-             "needs_review": "Needs review", "not_yet": "Not yet"}
+    label = {"satisfied": "Satisfied", "in_progress": "In Progress",
+             "needs_review": "Needs Review", "not_yet": "Not Yet"}
     theory = next(n for n in real.requirements if n.id == "theory")
     assert [x["text"] for x in out["sentences"]] == [
         f"Now: {real.x_of_y.x} of {real.x_of_y.y}, {label[real.status]}.",

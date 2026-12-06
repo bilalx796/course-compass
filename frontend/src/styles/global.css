@@ -241,6 +241,7 @@ fieldset .inline:hover { background: var(--tint); }
 
 /* My record */
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.view-switch { display: flex; gap: 8px; margin: 8px 0; }
 .summary { font-size: 15px; margin-bottom: 16px; }
 .record-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .record-side { display: flex; flex-direction: column; gap: 20px; }
@@ -249,6 +250,16 @@ fieldset .inline:hover { background: var(--tint); }
 .record-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .record-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .record-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+/* Add several courses (Step 2b) */
+.paste-courses { margin-bottom: 16px; overflow-x: auto; }
+.paste-courses textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: inherit; }
+.paste-courses select, .paste-courses input[inputmode] { font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: inherit; }
+.set-all { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.paste-rows { width: 100%; border-collapse: collapse; font-size: 14px; }
+.paste-rows th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.paste-rows td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.paste-rows td .field-error { display: block; margin-top: 4px; }
+fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .inline-field { flex-direction: row; align-items: center; gap: 8px; }
 .row-actions { white-space: nowrap; }
 .row-actions .btn { padding: 3px 8px; font-size: 13px; }

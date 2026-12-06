@@ -247,7 +247,7 @@ agree. The engine already counts the better attempt
 ([Repeated courses](#repeated-courses)). Not covered: retaking a course to raise a D or better.
 
 As time passes, a saved plan can hold terms that have started. They are kept and shown with *"This
-term has started — move these courses to your record."* The engine still treats them as `planned`.
+term has started. Move these courses to your record."* The engine still treats them as `planned`.
 
 **Projection.** The planner's audit gives the engine the record entries plus the plan entries as
 `status: planned` (grade null, `at_uw` true). An advisor draft is not stored until the student saves
@@ -560,7 +560,7 @@ Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, except *Add several courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including *Add several courses* on My record (Step 2b) and the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -593,8 +593,8 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
-  - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
-    Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
+  - **Add several courses** ([Paste courses](#paste-courses); frontend in Frontend structure → Step
+    2b; owner Bilal). An *Add several courses* button in the page header opens a
     text box (a `textarea`, about 8 lines).
     - **Placeholder** (grey; gone once the student types): *"Paste lines from your DARS report or
       transcript, or type one course per line, written as your transcript writes it, with its
@@ -626,8 +626,8 @@ shown as-is.
   - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
 - **4 Explore programs:** `GET /api/discovery` (`?view=related` for *Related to your major*). One card per `cards` entry: type, name,
-  `catalog_year`, *"X of Y requirements satisfied or in progress — N courses remaining,"* courses that count and
-  `missing`. Below, `hidden` as *"name — because."* Card buttons: *Ask the advisor* (pre-filled
+  `catalog_year`, *"X of Y requirements satisfied or in progress"*, *"About N courses remaining"* and up to 3
+  still-missing requirements (Frontend structure → Step 6). Below, `hidden` as *"name (because)"*. Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
 - **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
   - Shows `sentences` (unverified ones with a dotted underline and the note), `citations` with
@@ -661,7 +661,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6, 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
+**Status:** steps 1–6 (with 2b, Add several courses), 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -1230,6 +1230,68 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
   5. `__mock.release("GET /api/record")` (A's held response). Expect the table and the summary
      unchanged, and no A entry anywhere in `__mock.cache()`.
 
+**Step 2b: Add several courses** (`/record`, screen 2; [Paste courses](#paste-courses); Screens →
+My record). One MR with Step 6's view switch. Owner: Bilal.
+
+- **Where:** *Add several courses* is a button in the page header, beside *Run my audit →*. It opens a
+  full-width card between the summary line and the table; the *Add a course* form beside the table is
+  unchanged. The button is hidden while the card is open.
+- **Text box and help:** as in Screens → My record. *Find courses* is disabled while the trimmed text
+  is empty or a request runs. It sends `POST /api/record/parse` as a mutation: nothing is cached, and
+  the text lives only in the box's state. A 422 shows `fields.text` under the box; any other error
+  shows its message there and keeps the text.
+- **Preview rows,** in response order, each with its own key (not the array index): the tick box, code
+  and title, then term, status, grade and credits. Term, grade and credits follow the
+  [record form](#frontend-structure)'s rules (the same term list with *Older term…*, grade only when
+  *Completed*, credits as text or a field by range); the rule code is shared with the record form, not
+  copied. **Status** is two radio buttons, neither chosen when the row had no `grade`. Unticked rows
+  are not checked and not sent. Rows have no *Taken at UW–Madison* box: they send `at_uw: true`,
+  except a *T* grade, which sends `false` (T credit is never taken at UW–Madison). Other courses
+  taken elsewhere go through *Add a course*.
+- ***Set all to:*** a term control (as above) and a status control. Choosing a value fills that field
+  on every ticked row at once; each row can still be changed after.
+- ***Add N courses*** (*"Add 1 course"* when N is 1; disabled when nothing is ticked) checks each ticked
+  row with the record form's rules, plus *"Choose a status."* when none is chosen. Any problem: nothing
+  is sent, and each message shows under its row's field. Otherwise it sends the ticked rows, in preview
+  order, as `POST /api/record/batch`, and keeps the list of rows it sent:
+  - a 422 key `"<i>.<field>"` marks `<field>` of the *i*-th **sent** row (not the *i*-th preview row);
+    `"entries"`, or a key naming no sent row, shows above the rows;
+  - a 409 shows its message above the rows; nothing is saved and the preview stays;
+  - errors clear on the next *Add*;
+  - 201: the card closes, its text and preview are dropped, and the record-write invalidation (Step 2)
+    refetches the table, summary, audit and discovery.
+- **Unsaved preview:** a preview with at least one ticked row. *Cancel* closes the card, first asking
+  in the confirmation dialog when the preview is unsaved (Restyle, below); *Find courses* asks the same
+  before it replaces an unsaved preview. Leaving the page through the app asks *"You have courses that
+  aren't saved yet. Leave anyway?"* (`useBlocker`); reloading or closing the tab gets `beforeunload`.
+  Sign-out doesn't ask.
+- **Mocks.** `POST /api/record/parse`: 422 on `text` for empty or over 20,000 characters; text
+  containing `none` gives no courses; any other text gives `MOCK 100` with grade `A`, `MOCK 210`
+  (1–3 credits) with no grade, `MOCK 305` (inactive) with grade `B` and `MOCK 400` (`mock-400-new`)
+  with no grade, `unknown` `["MOCK 999", "ROOM 101"]`, and `in_record` from the signed-in user's mock
+  record; text containing `many` also sets `truncated`. `POST /api/record/batch` applies the mock
+  `POST /api/record` rules to each entry, all or nothing, with `"<i>.<field>"` keys; a duplicate (on
+  the record or earlier in the batch) is a 422 on `"<i>.term"`.
+- **Check: add several** (`npm run dev:mock`, as A):
+  1. *Add several courses*: the card, placeholder and help line; *Cancel* with nothing found closes
+     without a dialog.
+  2. *Find courses*: four rows; `MOCK 100` and `MOCK 210` unticked with *"Already on your record"*;
+     `MOCK 305` *"no longer in the catalog"*; no term filled in; *Completed* where a grade was found,
+     no status where none was; *"Not found: MOCK 999, ROOM 101"*. With `many`, the 60-course line;
+     with `none`, the no-codes line.
+  3. *Set all to* fills only ticked rows.
+  4. *Add* with `MOCK 400`'s status empty: *"Choose a status."* on that row, no request.
+  5. Index mapping: tick `MOCK 210` and give it the term it has on A's record (shown in the table);
+     fill `MOCK 305` and `MOCK 400` validly. The 422 on `"0.term"` marks `MOCK 210` (preview row 2),
+     not `MOCK 100`.
+  6. Untick `MOCK 210` and *Add*: the card closes; the table and summary show the new rows.
+  7. With ticked rows: *Explore* → the leave dialog, *Cancel* stays; the card's *Cancel* → the discard
+     dialog; *Find courses* again → the discard dialog.
+  8. The single *Add a course* form still adds, edits and shows its errors.
+- **Check: real API** (`docker compose up`): as a demo student, paste the synthetic *View grades*
+  sample from `backend/tests/api/test_paste_courses.py`, set the term, save; the rows appear in the
+  table and `GET /api/record` shows the same entries.
+
 **Step 3a: API integration.** One small MR, no new screen: it moves the built screens from mocks
 to the real API, now that the backend routes are on `main`. It adds generated types (Types),
 the expected-user header and account check (Signed-in state → Expected user), and the
@@ -1453,8 +1515,12 @@ engine's ([Discovery](#discovery)).
 - **Data:** `["discovery"]` (`GET /api/discovery`; already invalidated by record writes and
   declared-program saves, Step 2) and `["programs"]` (Step 3b) for each card's type. If
   `["programs"]` fails, the cards still show, without the type.
-- **View switch** (two buttons above the cards, *Close to finishing* selected first; the choice is
-  kept in the URL as `?view=related`, so *Back* and reload keep it): data key `["discovery", view]`.
+- **View switch:** two buttons above the cards, *Close to finishing* and *Related to your major*, the
+  selected one with `aria-pressed`. The view comes from the URL: `?view=related` is the related view;
+  anything else (missing or unknown) is the close view. The close view sends `GET /api/discovery`
+  with no `view`; the related view sends `?view=related`. Data key `["discovery", view]`, so the
+  record-write invalidation of `["discovery"]` covers both. Switching updates the URL with *replace*:
+  reload keeps the view, and *Back* leaves the page instead of stepping through views.
 - **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
   declared programs are on the Degree audit page."*
 - **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
@@ -1484,11 +1550,12 @@ engine's ([Discovery](#discovery)).
   names as sent, joined by *", "*.
 - Not built: the mock-up's free threshold and type filters and its match labels; the related view
   stands in for its below-60% list.
-- **Status of the view switch:** agreed Dec 5, not built yet. Backend by Bilal; the page after the
-  restyle merges.
+- **Status of the view switch:** agreed Dec 5, frontend details Dec 6 (with Step 2b); built
+  Dec 6. Owner: Bilal.
 - **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
   *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
   remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
+  `?view=related`: the same two cards for B; for A, no cards and the same hidden line.
 - **Check: explore** (`npm run dev:mock`, fresh tab per part):
   1. As B: both cards in response order, each with its type, catalog year, summary (both
      wordings), still-missing rows with badges, to-declare and flags (Restyle check 14); no
@@ -1499,9 +1566,13 @@ engine's ([Discovery](#discovery)).
   3. As A: the empty line and *"1 program hidden …"*, expanding to the name and *Statistics major*.
   4. `__mock.failNext("GET /api/programs", "network")` four times: the cards without types.
      `failNext("GET /api/discovery", "network")` four times: the error and *Retry*.
+  5. As A, *Related to your major*: `?view=related` in the URL, the related intro, *"No other programs
+     you can declare."* and the hidden line; reload keeps the view. `?view=other`: the close view.
+     As B, switching back and forth shows both intros.
 - **Check: real API** (`docker compose up`): for each demo student, the page equals `GET
   /api/discovery` from the same session: cards in order, X/Y, courses remaining, courses that
-  count, still-missing labels and statuses, and the hidden lines.
+  count, still-missing labels and statuses, and the hidden lines. As `demo_cs_senior`, the related
+  view lists all three certificates, the Statistics certificate at 1 of 5.
 
 **Step 4: Advisor** (`/advisor`, screen 5). One MR, spec and code together. Everything the
 answer shows comes from the [advisor response](#checking-the-answer); the screen writes no
@@ -1998,7 +2069,8 @@ this block wins.
   | Planner, *Discard changes* (was *Discard*) | *Discard your changes?* | *Are you sure you want to discard the unsaved changes to <plan name>?* | *Discard changes* |
   | Planner, *Delete plan* (was *Delete*) | *Delete this plan?* | *Are you sure you want to delete <plan name>? This can't be undone.* | *Delete plan* |
   | Rule Review, *Discard* | *Discard this draft?* | *Are you sure you want to discard draft v<N> of <title>? This can't be undone.* | *Discard draft* |
-  | Leaving the Planner or Rule Review with unsaved edits (`useBlocker`) | *Leave without saving?* | The page's leave prompt (*"You have unsaved changes in this plan. Leave anyway?"*, or the Rule Review's `LEAVE_PROMPT`) | *Leave* |
+  | My Record, *Cancel* or *Find courses* with an unsaved preview (Step 2b) | *Discard these courses?* | *Nothing has been saved. Are you sure you want to discard the courses found?* | *Discard* |
+  | Leaving the Planner, Rule Review or My Record (unsaved preview) with unsaved edits (`useBlocker`) | *Leave without saving?* | The page's leave prompt (*"You have unsaved changes in this plan. Leave anyway?"*, the Rule Review's `LEAVE_PROMPT`, or *"You have courses that aren't saved yet. Leave anyway?"*) | *Leave* |
 
   - A confirm that sends a request keeps the dialog open while it runs: both buttons disabled, the
     confirm button reading *Deleting…* or *Discarding…*. On success the dialog closes and the
@@ -3352,8 +3424,8 @@ requests and thousands of unneeded courses, so instead:
 
 | The code's subject | Message |
 |---|---|
-| In `subjects.json` | *"course not in catalog — re-run fetch"* |
-| Not in `subjects.json` | *"course not in catalog — add it to extra_courses.json and re-run fetch"* |
+| In `subjects.json` | *"course not in catalog; re-run fetch"* |
+| Not in `subjects.json` | *"course not in catalog; add it to extra_courses.json and re-run fetch"* |
 
 The importer **never** adds subjects or extra codes by itself, so the number of requests stays
 predictable.
@@ -3903,7 +3975,7 @@ Both tools are read-only. Course data is public, so the result does not depend o
   - The input goes through `normalize_code`, and the course comes from `lookup_codes(code)[0]`. An
     inactive course is still found, so "what is this course on my record?" works.
   - It returns `{code, all_codes, title, credits, description, requisites_text, typically_offered,
-    breadths, level, last_taught, active}`. `requisites_text` is labeled *"catalog text — not checked
+    breadths, level, last_taught, active}`. `requisites_text` is labeled *"catalog text: not checked
     by the engine,"* and `last_taught` is formatted, for example `"Fall 2026"`. When `active` is
     false, the result also says *"not in the current catalog."*
   - An unknown or invalid code returns `{"error": "not_found"}`.
@@ -4777,7 +4849,7 @@ MySQL in `backend/tests/rules_store/`.
    edited.
 3. **Discarding** sets `discarded`.
    - **Approving an older draft is refused** if its `version` is lower than the published version's:
-     *"a newer version is published — start a new draft from it."*
+     *"a newer version is published: start a new draft from it."*
 4. **Approving publishes,** in one transaction:
    1. Validation runs again.
    2. Every code is resolved with `lookup_codes` to **all** `course_id`s that carry it (active
@@ -5455,3 +5527,11 @@ changed from your plan and why.
   are blanked. The Dec 6 eval run marked a true MATH 340 sentence unverified in 8 of 15 answers,
   because the cs-bs labels *"MATH 341"* and *"MATH 222"* were blanked first and *"345, or 375"* lost
   its subject (docs/evaluation.md, failure 10).
+- **Screens → Frontend structure, Step 2b (new) and Step 6:** the frontend for *Add several courses*
+  and the *Related to your major* switch. Placement (a full-width card from a header button), a
+  *"Choose a status."* check, 422 keys mapped to the rows actually sent, a discard and leave prompt for
+  an unsaved preview, `?view=` read from the URL (unknown → close view, switching with *replace*),
+  and mocks and checks for both. Written down so the two features can be built without guessing.
+- **AI pipeline, API, Course data import, Program rules, Screens (wording):** text from the backend
+  matches the Restyle: advisor status words read like the badges (*In Progress*, *Needs Review*,
+  *Not Yet*), and API and validation messages the UI shows have no em dash. No behavior change.

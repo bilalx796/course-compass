@@ -48,7 +48,7 @@ def test_course_detail(people: People) -> None:
     assert body["course_id"] == "900540"
     assert body["code"] == "COMP SCI 540"
     assert (body["credits"], body["credits_min"], body["credits_max"]) == ("1–3", 1.0, 3.0)
-    assert body["requisites_note"] == "catalog text — not checked by the engine"
+    assert body["requisites_note"] == "catalog text: not checked by the engine"
 
 
 def test_course_detail_of_an_inactive_course_says_so(people: People) -> None:

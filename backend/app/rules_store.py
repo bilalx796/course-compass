@@ -264,7 +264,7 @@ def approve(db: Session, version_id: int, *, approved_by: int | None,
     current = _published(db, row)
     if current is not None and row.version < current.version:
         raise StoreError(409, "conflict",
-                         "A newer version is published — start a new draft from it.")
+                         "A newer version is published: start a new draft from it.")
     result = review(db, row.document, row.source_text)
     blocking = [e for e in result.errors if not (seed and e.check == "inactive_course")]
     if blocking:
