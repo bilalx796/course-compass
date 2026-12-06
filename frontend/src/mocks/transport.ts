@@ -35,6 +35,7 @@ import {
   MOCK_RECORDS,
   MOCK_USERS,
   mockAdvisorAnswer,
+  mockParse,
   mockStartingVersions,
   type MockVersion,
   toMe,
@@ -734,6 +735,35 @@ function answerPrivate(user: MockUser, method: string, path: string, init: Reque
   const clash = (entry: RecordEntryIn, exceptId: number | null) =>
     mine.some((e) => e.course_id === entry.course_id && e.term === entry.term && e.id !== exceptId);
 
+  // Step 2b → Mocks: a fixed parse result; the batch applies the POST rules all or nothing.
+  if (path === "/api/record/parse" && method === "POST") {
+    const text = String(readBody(init).text ?? "");
+    if (text.length < 1 || text.length > 20000) {
+      return error(422, "validation_error", "Some fields are not valid.", {
+        text: "Paste between 1 and 20,000 characters.",
+      });
+    }
+    return json(200, mockParse(text, (id) => mine.some((e) => e.course_id === id)));
+  }
+  if (path === "/api/record/batch" && method === "POST") {
+    const raw = readBody(init).entries;
+    if (!Array.isArray(raw) || raw.length < 1 || raw.length > 60) {
+      return error(422, "validation_error", "Some fields are not valid.", {
+        entries: "Send 1 to 60 courses.",
+      });
+    }
+    const entries = raw.map((body) => entryIn(body as Record<string, unknown>));
+    const fields: Record<string, string> = {};
+    entries.forEach((entry, i) => {
+      const earlier = entries.slice(0, i).some((e) => e.course_id === entry.course_id && e.term === entry.term);
+      if (clash(entry, null) || earlier) fields[`${i}.term`] = "Already on your record for this term.";
+    });
+    if (Object.keys(fields).length > 0) return error(422, "validation_error", "Some fields are not valid.", fields);
+    const stored = entries.map((entry) => ({ ...entry, id: store.nextId++ }));
+    mine.push(...stored);
+    saveRecords(store);
+    return json(201, { entries: stored.map(toEntry) });
+  }
   if (path === "/api/record" && method === "GET") return json(200, recordList(mine));
   if (path === "/api/record" && method === "POST") {
     const entry = entryIn(readBody(init));

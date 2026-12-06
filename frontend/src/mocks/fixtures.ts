@@ -12,6 +12,8 @@ import type {
   ProgramName,
   ProgramSummary,
   RecordEntryIn,
+  Grade,
+  ParseResult,
 } from "../api/types";
 
 /** In every mocks/ file, so a scan of a build finds any bundled mock code. */
@@ -465,4 +467,34 @@ export function mockAdvisorAnswer(variant: AdvisorVariant, runId: number): Advis
     };
   }
   return answered;
+}
+
+// ---- step 2b: paste courses (docs/spec.md → Frontend structure → Step 2b → Mocks) --------------
+
+/** Fixed rows for any text but `none`; `many` also sets `truncated`. Mock codes, not UW courses. */
+export function mockParse(text: string, onRecord: (courseId: string) => boolean): ParseResult {
+  if (text.includes("none")) return { courses: [], unknown: [], truncated: false };
+  const rows: [string, Grade | null][] = [
+    ["mock-100", "A"],
+    ["mock-210", null],
+    ["mock-305", "B"],
+    ["mock-400-new", null],
+  ];
+  return {
+    courses: rows.map(([id, grade]) => {
+      const course = MOCK_COURSES.find((c) => c.course_id === id)!;
+      return {
+        code: course.code,
+        course_id: course.course_id,
+        title: course.title,
+        credits_min: course.credits_min,
+        credits_max: course.credits_max,
+        active: course.active,
+        grade,
+        in_record: onRecord(id),
+      };
+    }),
+    unknown: ["MOCK 999", "ROOM 101"],
+    truncated: text.includes("many"),
+  };
 }

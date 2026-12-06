@@ -55,6 +55,18 @@ export type RecordEntry = Omit<Schemas["RecordOut"], "status" | "grade"> & {
 /** GET /api/record */
 export type RecordList = Omit<Schemas["RecordList"], "entries"> & { entries: RecordEntry[] };
 
+/**
+ * One row of POST /api/record/parse (API → Paste courses). `grade` is one of the parse's grade
+ * words, all of them record grades, so it is narrowed by hand like RecordEntry's.
+ */
+export type ParsedCourse = Omit<Schemas["ParsedCourse"], "grade"> & { grade: Grade | null };
+
+/** POST /api/record/parse: what was found; nothing is saved. */
+export type ParseResult = Omit<Schemas["ParseOut"], "courses"> & { courses: ParsedCourse[] };
+
+/** GET /api/discovery's `view`: `close` (≥ 60%, the default) or `related`. */
+export type DiscoveryView = "close" | "related";
+
 // ---- programs and audit (API → Programs and audit; Program rules → Engine interface) -----------
 
 /** One item of GET /api/programs: a published program. */

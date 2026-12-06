@@ -560,7 +560,7 @@ Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, except *Add several courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including *Add several courses* on My record (Step 2b) and the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -593,8 +593,8 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
-  - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
-    Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
+  - **Add several courses** ([Paste courses](#paste-courses); frontend in Frontend structure → Step
+    2b; owner Bilal). An *Add several courses* button in the page header opens a
     text box (a `textarea`, about 8 lines).
     - **Placeholder** (grey; gone once the student types): *"Paste lines from your DARS report or
       transcript, or type one course per line, written as your transcript writes it, with its
@@ -661,7 +661,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6, 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
+**Status:** steps 1–6 (with 2b, Add several courses), 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -1550,8 +1550,8 @@ engine's ([Discovery](#discovery)).
   names as sent, joined by *", "*.
 - Not built: the mock-up's free threshold and type filters and its match labels; the related view
   stands in for its below-60% list.
-- **Status of the view switch:** agreed Dec 5, frontend details Dec 6 (with Step 2b); backend built,
-  page not built yet. Owner: Bilal.
+- **Status of the view switch:** agreed Dec 5, frontend details Dec 6 (with Step 2b); built
+  Dec 6. Owner: Bilal.
 - **Mocks.** `GET /api/discovery`: for `mock_student_a`, no cards and `mock-cert` hidden because of
   *Statistics major*; for `mock_student_b`, two cards: `mock-major` at 4 of 5 with 1 course
   remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
