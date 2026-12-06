@@ -313,5 +313,8 @@ not prove there is none. The check finds courses that are missing, not extra one
 - **The app marks many correct sentences.** In the Dec 2 final run it marked 55 of 280 sentences as not confirmed (54 of 281 on Dec 5),
   and nearly all of them only quote catalog text. In *"MATH 217 or 221"*, for example, the bare *221* looks
   like a number that didn't come from the engine. We left it: it errs on the careful side.
+- **The prerequisite check trusts the app's own marking.** Since Dec 5 a sentence that says prerequisites
+  are met passes if the app verified it, so a bug in the app's claim check would pass the evaluation too.
+  Reading the answers by hand is the only check on it.
 - **The checks match wording.** They can miss a claim phrased in a new way, which is why we also read
   answers by hand.
