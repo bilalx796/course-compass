@@ -431,7 +431,7 @@ Every audit and discovery card shows the rules' own `catalog_year` instead.
 ### Paste courses
 
 A faster way to fill the record: the student pastes course lines (copied from a DARS report or a
-transcript), checks a preview and saves them together. Adding one course at a time is unchanged.
+transcript) or types codes, checks a preview and saves them together. Adding one course at a time is unchanged.
 No model is involved: code finds the codes, and the student confirms every row.
 
 **`POST /api/record/parse`** takes `{text}`, 1–20,000 characters (else 422 on `text`).
@@ -439,20 +439,24 @@ No model is involved: code finds the codes, and the student confirms every row.
 - **Privacy:** the text is never stored, logged or sent to the model. Only the rows the student
   then saves reach the database, as ordinary [record entries](#record-entries).
 - **Finding codes** (`find_codes(db, text)` in `app/courses.py`), line by line:
-  1. Upper-case the line. Every match of a run of words (letters, `&` and `-`) followed by a space
-     or nothing and a **3-digit** number (`\b\d{3}\b`) is a candidate. A `/` ends a run, so
-     *"E C E/COMP SCI 252"* gives *"COMP SCI 252"*.
+  1. Split the text with `str.splitlines()` and upper-case each line. Every match of
+     `([A-Z&-]+(?: [A-Z&-]+)*) ?(?<!\d)(\d{3})(?!\d)` is a candidate: a run of words, then a space
+     or nothing, then exactly 3 digits. So *"CS300"* and *"MATH221A"* match, *"3.00"* and *"2025"*
+     don't, and a `/` ends a run (*"E C E/COMP SCI 252"* gives *"COMP SCI 252"*).
   2. Try the candidate's last 4, 3, 2 and then 1 words with the number, longest first, through
      `normalize_code` and `lookup_codes` ([Code lookup](#code-lookup)). The first that finds a course
      wins; its course is the first `lookup_codes` returns (the active one, if any). So *"PROGRAMMING
      IN COMP SCI 300"* gives COMP SCI 300 and *"CS300"* gives COMP SCI 300.
   3. If none finds a course but the last word with the number passes `normalize_code`, that code goes
      to `unknown` (*"ROOM 101"* will; the preview only lists it). Otherwise the candidate is dropped.
+  4. Lookups are cached for the request, and scanning stops once 61 courses and 21 distinct unknown
+     codes are found.
 - **Grade:** if a line holds exactly one found course and its **last** token is one of `A`, `AB`,
   `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`, that is the row's `grade`; else `null`. Other grades
   (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one.
 - **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
-  in_record}], unknown: [code], truncated}`, in the order found. A course found twice gives two
+  in_record}], unknown: [code], truncated}`, in the order found. `code` is the course's primary code,
+  as `GET /api/record` shows it, not the text matched. A course found twice gives two
   rows (a repeat in another term is allowed). `in_record` is true if the student has any entry for
   that `course_id`. At most 60 `courses` and 20 `unknown` (distinct); `truncated` is true if more
   were found.
@@ -462,10 +466,13 @@ No model is involved: code finds the codes, and the student confirms every row.
 - Each entry passes the same [write rules](#record-entries) as `POST /api/record`, checked in one
   transaction. **All or nothing:** if any entry fails, nothing is saved and the API answers 422
   `validation_error` with `fields` keyed `"<index>.<field>"` (0-based, for example `"3.grade"`).
+  The route re-keys schema errors the same way (Pydantic's `entries.3.grade` → `"3.grade"`); an
+  empty or over-long list, or a body that isn't a list, is keyed `"entries"`.
 - A duplicate is a 422 on `"<index>.term"`, *"Already on your record for this term."*, whether
   it matches an existing entry or an earlier entry in the same batch (not a 409, so the row can be
-  marked).
-- Returns 201 `{entries}`, each in the `GET /api/record` entry shape.
+  marked). If two requests race and the unique key still fails on insert, the answer is 409
+  `conflict` and nothing is saved, as for `POST /api/record`.
+- Returns 201 `{entries}` in request order, each in the `GET /api/record` entry shape.
 
 **Known limits:** codes with a 1- or 2-digit number are not found; terms and statuses are never
 read; a code written in a way `normalize_code` doesn't know lands in `unknown` or is missed. The
@@ -535,13 +542,13 @@ In `backend/tests/api/`, against MySQL, model mocked:
 | Would-count | A course that fills an open requirement lists it; one already counted elsewhere lists nothing. A non-repeatable course passed or in progress on the record gets `problem` *"Already on your record."* while the other candidates get results; a repeatable one, and one whose only attempt is an F or an I, get a result; an F followed by an in-progress retake gets the `problem`; one already in that term and an inactive one get their `problem`s. With 9 terms planned, two candidates in two new terms each get a result; with 10, one in an 11th term gets a `problem` (the per-term course cap goes through the same check). An invalid plan entry → 422 |
 | Plan from advisor | `from_advisor_run_id` of another student's run → 422 |
 | Paste courses: parse | A sample with *"COMP SCI 200 Programming I 3.00 A"*, *"CS300"*, *"E C E/COMP SCI 252"*, *"ROOM 101"* and a repeated line: the three courses in order (the repeat twice), grade `A` on the first only, `ROOM 101` in `unknown`; *"COMP SCI 200 Programming I"* gives grade `null`; 61 codes → 60 rows and `truncated`; 20,001 characters → 422; nothing is written |
-| Paste courses: batch | Three valid entries → 201 and three rows; the same three with entry 2 completed without a grade → 422 `"2.grade"` and no rows; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
+| Paste courses: batch | Three valid entries → 201 and three rows; the same three with the third (index 2) completed without a grade → 422 `"2.grade"` and no rows; a bad `status` on index 1 → 422 `"1.status"`; an entry duplicating an existing one, or an earlier one in the batch → 422 on its `term`; 61 entries → 422 |
 
 Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, except *Paste courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, except *Add several courses* on My record (agreed Dec 5, not built yet), and including the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -574,9 +581,10 @@ shown as-is.
   - Entries table, filterable by term; *Edit* and *Delete* per row.
   - "Credits entered: N completed · M in progress" from `credits_entered`.
   - Declared programs: up to 3 names from `GET /api/program-names`.
-  - **Paste courses** (agreed Dec 5, not built yet; owner Bilal, after the restyle merges). A
-    *Paste courses* button beside *Add a course* opens a text box: *"Paste lines from your DARS
-    report or transcript. Only the courses you confirm are saved."* *Find courses* sends
+  - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
+    Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
+    text box: *"Paste lines from your DARS report or transcript, or type course codes such as CS 300,
+    MATH 221. Only the courses you confirm are saved."* *Find courses* sends
     `POST /api/record/parse` and shows the preview:
     - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
       record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
@@ -5153,6 +5161,6 @@ changed from your plan and why.
 - **Program rules → Scope; Discovery → Change from the proposal:** Mathematics BS and Statistics BS are
   not shipped; we stopped after the first four programs. Discovery can therefore suggest certificates
   only.
-- **API → Paste courses; Screens → My record:** new *Paste courses* option. The student pastes course
-  lines, code (not the model) finds the codes, and the student confirms a preview saved all or nothing
+- **API → Paste courses; Screens → My record:** new *Add several courses* option. The student pastes or
+  types course lines, code (not the model) finds the codes, and the student confirms a preview saved all or nothing
   through `POST /api/record/batch`. Faster than adding courses one by one; nothing pasted is stored.
