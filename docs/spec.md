@@ -1245,7 +1245,9 @@ My record). One MR with Step 6's view switch. Owner: Bilal.
   [record form](#frontend-structure)'s rules (the same term list with *Older term…*, grade only when
   *Completed*, credits as text or a field by range); the rule code is shared with the record form, not
   copied. **Status** is two radio buttons, neither chosen when the row had no `grade`. Unticked rows
-  are not checked and not sent.
+  are not checked and not sent. Rows have no *Taken at UW–Madison* box: they send `at_uw: true`,
+  except a *T* grade, which sends `false` (T credit is never taken at UW–Madison). Other courses
+  taken elsewhere go through *Add a course*.
 - ***Set all to:*** a term control (as above) and a status control. Choosing a value fills that field
   on every ticked row at once; each row can still be changed after.
 - ***Add N courses*** (*"Add 1 course"* when N is 1; disabled when nothing is ticked) checks each ticked
