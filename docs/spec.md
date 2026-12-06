@@ -593,10 +593,15 @@ shown as-is.
   - Declared programs: up to 3 names from `GET /api/program-names`.
   - **Add several courses** ([Paste courses](#paste-courses); agreed Dec 5, not built yet; owner
     Bilal, after the restyle merges). An *Add several courses* button beside *Add a course* opens a
-    text box: *"Paste lines from your DARS report or transcript, or type course codes such as CS 300,
-    MATH 221. Only the courses you confirm are saved. Courses outside the subjects we cover show as
-    not found."* *Find courses* sends
-    `POST /api/record/parse` and shows the preview:
+    text box (a `textarea`, about 8 lines).
+    - **Placeholder** (grey; gone once the student types): *"Paste lines from your DARS report or
+      transcript, or type one course per line, written as your transcript writes it, with its
+      grade:"*, then the example lines *COMP SCI 300 A*, *MATH 221 AB* and *STAT 240*, one per line.
+      Typed this way, each grade is read by rule 1 of the parse's grade rules.
+    - **Help line under the box** (always shown, since the placeholder disappears and some screen
+      readers skip it): *"You'll choose the term on the next step. Only the courses you confirm are
+      saved. Courses outside the subjects we cover show as not found."*
+    - *Find courses* sends `POST /api/record/parse` and shows the preview below.
     - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
       record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
       grade and credits fields as in the add form. Grade starts from `grade`, status as completed
