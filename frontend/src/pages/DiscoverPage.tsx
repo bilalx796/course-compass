@@ -12,7 +12,6 @@ import { usePrograms } from "../components/audit/queries";
 import { StatusBadge } from "../components/audit/StatusBadge";
 import { ErrorState, Loading } from "../components/PageState";
 import type { AdvisorHandoff, PlannerHandoff } from "../lib/handoff";
-import { formatTerm } from "../lib/terms";
 
 export const DISCOVERY_KEY = ["discovery"] as const;
 
@@ -20,28 +19,18 @@ function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Every assigned course across the requirements, once per course and term, in the order met. */
-function coursesThatCount(audit: ProgramAudit) {
-  const seen = new Set<string>();
-  const out: { key: string; code: string; term: string; state: string }[] = [];
-  for (const node of audit.requirements) {
-    for (const course of node.assigned) {
-      const key = `${course.course_id}|${course.term}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ key, code: course.code, term: course.term, state: course.state });
-    }
-  }
-  return out;
-}
+/** At most this many still-missing rows on a card (Restyle check 14); the rest is "and N more". */
+const MISSING_SHOWN = 3;
 
 function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
   const { x, y } = audit.x_of_y;
   const remaining = audit.courses_remaining;
-  const counts = coursesThatCount(audit);
   const missing = audit.requirements.filter(
     (node) => node.parent === null && node.status !== "satisfied" && node.status !== "in_progress",
   );
+  const more = missing.length - MISSING_SHOWN;
+  // The DARS line is on every program; the audit page shows it (Step 6).
+  const flags = audit.flags.filter((flag) => flag !== "degree_requirements_not_checked");
   return (
     <article className="card discover-card" data-slug={audit.slug}>
       <p className="muted small card-meta">
@@ -49,65 +38,50 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
         <span data-testid="card-year">Catalog year {audit.catalog_year}</span>
       </p>
       <h2 data-testid="card-name">{audit.name}</h2>
-      <p data-testid="card-summary">
+      <p className="card-summary" data-testid="card-summary">
         <b>
           {x} of {y} requirements satisfied or in progress
-        </b>{" "}
-        — About {remaining} {remaining === 1 ? "course" : "courses"} remaining
+        </b>
       </p>
-
-      {counts.length > 0 && (
-        <div className="card-block">
-          <h3>Already counts</h3>
-          <ul className="req-courses" data-testid="card-counts">
-            {counts.map((course) => (
-              <li key={course.key} data-state={course.state}>
-                {course.state === "completed" ? "✓" : "◔"} {course.code} · {formatTerm(course.term)}
-              </li>
-            ))}
-          </ul>
+      {y > 0 && (
+        <div className="progress" aria-hidden="true" data-testid="card-progress">
+          <span style={{ width: `${Math.min(100, (x / y) * 100)}%` }} />
         </div>
       )}
+      <p className="muted" data-testid="card-remaining">
+        About {remaining} {remaining === 1 ? "course" : "courses"} remaining
+      </p>
 
       {missing.length > 0 && (
         <div className="card-block">
           <h3>Still missing</h3>
-          <ul className="req-tree" data-testid="card-missing">
-            {missing.map((node) => (
-              <li key={node.id} className="req-head" data-node-id={node.id}>
-                <span className="req-label">{node.label}</span> <StatusBadge status={node.status} />
+          <ul className="card-missing" data-testid="card-missing">
+            {missing.slice(0, MISSING_SHOWN).map((node) => (
+              <li key={node.id} data-node-id={node.id}>
+                <span className="req-label">{node.label}</span>
+                <StatusBadge status={node.status} />
               </li>
             ))}
           </ul>
+          {more > 0 && (
+            <p className="muted small" data-testid="card-more">
+              and {more} more
+            </p>
+          )}
         </div>
       )}
 
       {audit.to_declare_status && (
-        <p data-testid="card-to-declare">
+        <p className="card-to-declare" data-testid="card-to-declare">
           To declare: <StatusBadge status={audit.to_declare_status} />
         </p>
       )}
 
-      {audit.flags.length > 0 && (
+      {flags.length > 0 && (
         <ul className="flag-lines" data-testid="card-flags">
-          {audit.flags.map((flag) => (
+          {flags.map((flag) => (
             <li key={flag} data-flag={flag}>
               {FLAG_LINES[flag]}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {(audit.constraints.length > 0 || audit.notes.length > 0) && (
-        <ul className="compact-list" data-testid="card-rules">
-          {audit.constraints.map((constraint) => (
-            <li key={`c-${constraint.id}`} data-constraint-id={constraint.id}>
-              {constraint.label} <StatusBadge status={constraint.status} />
-            </li>
-          ))}
-          {audit.notes.map((note) => (
-            <li key={`n-${note.id}`} data-note-id={note.id}>
-              {note.text} <StatusBadge status={note.status} />
             </li>
           ))}
         </ul>
@@ -179,7 +153,7 @@ export function DiscoverPage() {
           <ul>
             {hidden.map((entry) => (
               <li key={entry.name} data-testid="hidden-line">
-                {entry.name} — {entry.because.join(", ")}
+                {entry.name} ({entry.because.join(", ")})
               </li>
             ))}
           </ul>

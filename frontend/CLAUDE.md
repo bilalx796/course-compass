@@ -35,7 +35,12 @@ The design is `docs/spec.md` → Screens → **Frontend structure**; change the 
 ## Rules that are easy to break
 
 - Colors only through the variables in `global.css`, so night mode keeps working; a new text color
-  pair must stay at 4.5:1 in both themes. Green is only for *Satisfied*, never a button or link.
+  pair must stay at 4.5:1 in both themes. Green is the accent (buttons, links, hover); *Satisfied*
+  has its own variable (`--satisfied`), *Not Yet* uses `--red*`, and the *danger* button (every
+  delete and discard) `--danger*`, light pink in both themes. Error text uses `--error`, never
+  `--red` (`--red` is a text color for the *Not Yet* fill, not for the page background).
+- No em dash in text the frontend writes itself (Restyle check 13); use commas, colons, full stops
+  or brackets.
 - Deleting, discarding and leaving with unsaved edits always ask through `ConfirmDialog` (focus on
   *Cancel*); never an inline Yes / No.
 
