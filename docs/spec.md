@@ -2978,15 +2978,15 @@ has these functions:
 
 ### Programs and subjects in scope
 
-Programs are built in this order. If time runs out we stop where we are; the first four already meet
-the proposal's "CS plus 3–5 others."
+Programs are built in this order. We stopped after the first four, which meet the proposal's "CS plus
+3–5 others"; 5 and 6 are not shipped (see [Program rules → Scope](#scope)).
 
 1. Computer Sciences BS
 2. Statistics certificate
 3. Data Science certificate
 4. Mathematics certificate
-5. Mathematics BS
-6. Statistics BS
+5. Mathematics BS (not shipped)
+6. Statistics BS (not shipped)
 
 `backend/data/courses/subjects.json` lists the subjects to import:
 
@@ -3749,8 +3749,9 @@ the app is back to the proposal's position. Runyu, as owner of the planner scree
 
 ## Program rules
 
-**Status:** format, engine and rules store built; programs 1–4 in [Scope](#scope) are published. Not
-published yet: `math-bs`, `stat-bs` and the prerequisite documents. Owner: Bilal. Reviewer: Runyu.
+**Status:** format, engine and rules store built; programs 1–4 in [Scope](#scope) and the 63 CS BS
+prerequisite documents are published. `math-bs` and `stat-bs` are **not shipped** (see
+[Scope](#scope)). Owner: Bilal. Reviewer: Runyu.
 
 ### What it is
 
@@ -3770,8 +3771,12 @@ is used until an admin approves it.
 | Statistics certificate | `stat-cert` | certificate | `…/letters-science/statistics/statistics-certificate/` | 2 |
 | Data Science certificate | `ds-cert` | certificate | `…/letters-science/statistics/data-science-certificate/` | 3 |
 | Mathematics certificate | `math-cert` | certificate | `…/letters-science/mathematics/mathematics-certificate/` | 4 |
-| Mathematics, BS | `math-bs` | major | `…/letters-science/mathematics/mathematics-bs/` | 5 |
-| Statistics, BS | `stat-bs` | major | `…/letters-science/statistics/statistics-bs/` | 6 |
+| Mathematics, BS | `math-bs` | major | `…/letters-science/mathematics/mathematics-bs/` | 5, not shipped |
+| Statistics, BS | `stat-bs` | major | `…/letters-science/statistics/statistics-bs/` | 6, not shipped |
+
+**Programs 5 and 6 are not shipped.** We stopped after the first four, which meet the proposal's "CS plus
+3–5 others". Drafting and approving two large majors did not fit before Dec 8. Their names stay in
+[`program_names.json`](#eligibility) so a student can still declare them.
 
 Each document covers the program's **"Requirements"** or **"Requirements for the Major"** part of the
 Guide, including its residence and quality-of-work rules. The following are **not** modeled:
@@ -4157,8 +4162,8 @@ Eligibility does not distinguish BA from BS, because the Guide's exclusions don'
 | Statistics certificate | Statistics certificate | Statistics major, Data Science major |
 | Data Science certificate | Data Science certificate | Data Science major, Engineering Data Analytics certificate |
 | Mathematics certificate | Mathematics certificate | Mathematics major, Applied Mathematics, Engineering, and Physics (AMEP) |
-| Mathematics BS | Mathematics major | — |
-| Statistics BS | Statistics major | — |
+| Mathematics BS (not shipped) | Mathematics major | — |
+| Statistics BS (not shipped) | Statistics major | — |
 
 The Computer Sciences certificate (not one of our six) would exclude "Computer Sciences major" and
 "Computer Engineering major"; recorded here for later.
@@ -4767,14 +4772,16 @@ Nov 22.
 | Lifecycle | A second publish supersedes the first; two published rows for one program violate the unique index; discarding works; editing a published row is refused |
 | Seeding | A fresh database gets every file in `backend/data/rules/` published; a file with the same hash changes nothing; a file with a different hash supersedes the published version and keeps the old row; an invalid file stops start-up |
 | CS BS file | `cs-bs.json` validates, and the three fixture students give exactly the expected output |
-| Performance | 60-course record on the CI runner: one CS BS audit ≤ 400 ms, discovery over 6 programs ≤ 3 s (the VM target is half of each) |
+| Performance | 60-course record on the CI runner: one CS BS audit ≤ 400 ms, discovery over 4 programs ≤ 3 s (the VM target is half of each) |
 | Engine shows no model output | `audit_engine` imports nothing from the AI pipeline package or any model SDK (checked in `sys.modules`); the API's audit, discovery and prereq endpoints return exactly the engine's JSON (compared byte for byte in API tests) |
 
 ### Change from the proposal
 
 - **Minors are not covered.** The proposal's discovery must-have says "majors, minors and
-  certificates." The six programs we chose are three majors and three certificates. `program.type`
+  certificates." The four programs we ship are one major and three certificates. `program.type`
   only allows `major` and `certificate`, and adding `minor` later is a one-word change.
+- **No other majors are suggested.** Mathematics BS and Statistics BS are not shipped
+  ([Scope](#scope)), so the only major is CS BS and discovery can suggest certificates only.
 - **Discovery is stricter about eligibility** than the proposal described: ineligible programs are
   hidden, with a line explaining why.
 
@@ -4807,7 +4814,7 @@ For each must-have feature, a testable statement of "done".
 | Program rules and audit engine | Every test in [Engine tests](#engine-tests) passes in CI, including "Engine shows no model output." `backend/data/rules/programs/` holds documents for the first four programs in the build order, and the "Seeding" test publishes them into a fresh database without errors. The CS BS file gives exactly the expected output for the three fixture students. |
 | Prerequisite checks | The test `test_cs_bs_prereq_coverage` in `backend/tests/rules_store/` passes. It loads the committed `snapshot.json`, seeds `backend/data/rules/`, and asserts that for every course **named** in the CS BS document, `check_prereqs` returns something other than `not_checked`: either a published document or `none_listed`. |
 | Course data import | Every test in [Import tests](#import-tests) passes in CI. The full mocked run (3 subjects, no extras) uses 18 attempts. The first real full `fetch` uses no more than 1 + 6 × subjects + 1 × extra codes attempts, and its summary is in the MR. `load` fills `courses` and `course_codes` before the API server starts. The deployed VM makes no connections to `wisc.edu`. |
-| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the six programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
+| AI rule import | Every importer, guard and client test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`. At least one of the four published programs (`stat-cert` first) is published from a draft whose `created_from_import_id` is not null, approved through the review screen. Not evaluated with the real model: the rule-import eval cases are cut ([AI changes from the proposal](#ai-changes-from-the-proposal)). |
 | AI advisor | Every advisor test in [AI tests](#ai-tests) passes in CI with `MODEL_PROVIDER=mock`, including "Tools never write" and "User comes from the session". On the deployed VM, the proposal's walk-through question for a seeded student returns `status: "answered"`, and every number on the plan card equals the engine's re-run. With the model unreachable, the advisor shows the unavailable message with the student's audit summary, and the audit page still loads. The eval's advisor and attack cases run against the real model and their results file is committed. |
 | Sign-in with two roles | Every test in [Access tests](#access-tests) passes in CI, including route coverage and cross-user 404. On the deployed app, a new sign-up gets a student account, a demo student can sign in with the public password, and the admin created by `create-admin` reaches `/admin` but gets 403 from every student endpoint. |
 | Academic record | API tests show add, edit and delete working, and each [record entry rule](#record-entries) refusing a bad write with 422 (completed without a grade, future term, credits out of range) or 409 (duplicate). On the deployed app, a student adds a course through the picker and the audit page reflects it. |
@@ -5078,3 +5085,6 @@ changed from your plan and why.
   from the catalog text and approved by Bilal before the merge, not imported one by one and approved by
   both of us on the review page: 63 imports and approvals didn't fit before the feature freeze. *"Not
   open to students with credit for …"* gives *Needs review*.
+- **Program rules → Scope; Discovery → Change from the proposal:** Mathematics BS and Statistics BS are
+  not shipped; we stopped after the first four programs. Discovery can therefore suggest certificates
+  only.
