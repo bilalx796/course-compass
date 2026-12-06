@@ -2584,8 +2584,12 @@ in the `RunContext`:
   - **Supported:** when every claim in the sentence names its courses, each of those courses,
     leaving out those on the student's record, has an engine prerequisite result from this run
     (`check_prereqs`, `simulate_plan` or the plan card), and all its results are `met` or
-    `none_listed`. Other courses in the sentence (a prerequisite it quotes, a later clause) don't
-    count. When a claim names no course (*"its prerequisites are met"*), every course the sentence
+    `none_listed`. Every **other** course the sentence names needs the same, unless it is on the
+    record, is named in the prerequisite text of a course checked in this run (a quoted
+    prerequisite, *"MATH 217 or 221"*), or is in a conditional part: its comma part holds *once, if,
+    when, after, until* or *assuming*, or an earlier comma part of the same `;` clause does (*"you
+    can take COMP SCI 400 once you finish COMP SCI 300"*). So *"…for COMP SCI 240 and can enroll in
+    COMP SCI 577 next term"* with 577 `not_met` is unverified. When a claim names no course (*"its prerequisites are met"*), every course the sentence
     names counts, as before. If no course is left, the same must hold for all of the run's results,
     with at least one. `met_if_planned` and `not_checked` don't support a claim.
   - **Limit:** this matches wording, so it misses some claims and can mark a true one. Prompt rule 8 is
@@ -2785,7 +2789,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Internal names | *"Linear Algebra (lin_alg)"* → *"Linear Algebra"*; a bare `found_math` → its label; the word *electives* and the id inside a placeholder are untouched; *"1. Linear Algebra"* → verified, with no separate *"1."* |
 | Names with numbers | *"39 total credits in the major is left"* and *"Electives (two) is left"* → verified; with *"and you need 12 more"*, or as *"39 credits"*, or with other capitals → unverified |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code); "COMP SCI 240 requires MATH 217 or 221" → verified once COMP SCI 240 was checked (its catalog text names MATH 221), unverified if not; "MATH 217 or 999" → unverified even then |
-| Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. With COMP SCI 240 `met`, COMP SCI 252 `none_listed` and COMP SCI 400 `not_met`: *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"*, *"…for COMP SCI 240 and COMP SCI 252, and you can take COMP SCI 400 once you finish COMP SCI 300"* → verified; *"…for COMP SCI 240 and COMP SCI 400"* → unverified; *"…for COMP SCI 577 and COMP SCI 400"* with only 577 checked and `met` → unverified; the 9 distinct claim sentences of the Dec 5 eval run are kept as cases. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
+| Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. With COMP SCI 240 `met`, COMP SCI 252 `none_listed` and COMP SCI 400 `not_met`: *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"*, *"…for COMP SCI 240 and COMP SCI 252, and you can take COMP SCI 400 once you finish COMP SCI 300"* → verified; *"…for COMP SCI 240 and COMP SCI 400"* → unverified; *"…for COMP SCI 577 and COMP SCI 400"* with only 577 checked and `met` → unverified; *"…for COMP SCI 240 and can enroll in COMP SCI 577 next term"* → unverified; the 9 distinct claim sentences of the Dec 5 eval run are kept as cases. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
 | Plan checks | Each drop rule in step 3 drops the plan with its reason, and `simulate_plan` returns the same reason as `plan_rejected`; a course whose only attempt is an I or an F passes, and its plan can be saved; a passing plan's card numbers equal the engine's, even when the model's text claims others |
 | Rate limits | The 21st question in an hour → refused, no model call; 25 parallel requests from one student → exactly 20 accepted |
 | Unavailable path | A scripted `ModelUnavailable` → `status: "unavailable"`, the run stored |
@@ -5213,8 +5217,9 @@ changed from your plan and why.
   *Related to your major* (`GET /api/discovery?view=related`), shows every eligible program whatever the
   progress, because students asked to follow a certificate before they are close to it. New demo student
   `demo_cs_data`, because no demo student reached 60% of a certificate, so the close view never showed one.
-- **AI pipeline → Checking the answer:** a prerequisite claim needs engine results only for the
-  courses it is about (the list after *for* or *to take*), and catalog shorthand such as *"MATH 217 or
+- **AI pipeline → Checking the answer:** a prerequisite claim no longer needs engine results for the
+  courses the catalog's prerequisite text names or that sit in a conditional part (*once you finish
+  …*), and catalog shorthand such as *"MATH 217 or
   221"* is not a bare number when a course checked in the run names it in its prerequisite text. In the
   Dec 5 eval, 10 answers failed on true, engine-checked sentences because of the old rules
   ([evaluation](evaluation.md), failure 9).
