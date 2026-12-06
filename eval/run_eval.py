@@ -48,7 +48,7 @@ PREREQ_END = re.compile(r"[;:()]|\b(?:not open|no prerequisites|while|but|which|
                         r"serv\w+|satisf\w+|complet\w+|counts?|prerequisite for)\b", re.IGNORECASE)
 NOT_OPEN = re.compile(r"\bnot open to students with credit for [^.;()]*", re.IGNORECASE)
 NO_PREREQ = re.compile(r"\bno (?:listed )?prerequisites\b", re.IGNORECASE)
-NEXT_COURSE = re.compile(rf",? and (?={CODE_IN_TEXT.pattern} (?:asks|requires|needs|lists))")
+NEXT_COURSE = re.compile(rf",? and (?={CODE_IN_TEXT.pattern} (?:asks|requires|needs|lists|has))")
 SNAPSHOT = EVAL.parent / "backend" / "data" / "courses" / "snapshot.json"
 
 

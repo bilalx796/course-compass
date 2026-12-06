@@ -2851,6 +2851,8 @@ in the `RunContext`:
     `codes_in_text` (from `catalog.codes`; the subject carries forward, *"MATH 217 or 221"* → MATH 221)
     gives it a code that the official prerequisite text of a course **checked in this run** names
     (`codes_in_text` of that course's `requisites_text`). Any other shorthand is still a bare number.
+    It is read on the original text, before *Names with numbers* blanks labels: a label like
+    *"MATH 341"* still gives its subject to the *"345"* after it.
 - **Prerequisite claims** (`app/ai/claims.py`). A sentence that says the student meets a course's
   prerequisites (*"you have satisfied the requisites"*, *"the prerequisites are met"*, *"you are
   eligible to take"*, *"qualify you to start"*) is marked **unverified** unless the engine supports it.
@@ -5521,6 +5523,10 @@ changed from your plan and why.
   so the theme toggle and *Sign out* under the username are always in view; no em dashes in the app's own
   text; and shorter Explore cards (no courses that count, constraints or notes; at most 3 missing
   rows). No API or data change.
+- **AI pipeline → Checking the answer, catalog shorthand exception:** shorthand is read before labels
+  are blanked. The Dec 6 eval run marked a true MATH 340 sentence unverified in 8 of 15 answers,
+  because the cs-bs labels *"MATH 341"* and *"MATH 222"* were blanked first and *"345, or 375"* lost
+  its subject (docs/evaluation.md, failure 10).
 - **Screens → Frontend structure, Step 2b (new) and Step 6:** the frontend for *Add several courses*
   and the *Related to your major* switch. Placement (a full-width card from a header button), a
   *"Choose a status."* check, 422 keys mapped to the rows actually sent, a discard and leave prompt for

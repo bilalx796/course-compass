@@ -168,6 +168,32 @@ sees far more prerequisite sentences because the advisor can finally check them.
 
 The 61 answered questions took 1.9–27.0 s (median 10.6 s). The app marked 54 of 281 sentences unverified.
 
+### After the claim-check fix (2026-12-06)
+
+With the fix for failure 9 deployed, we asked the 5 cases it affected again (c05, f00–f03, 3 runs each,
+`advisor.v4`). Raw answers:
+[`eval/runs/2026-12-06T01-13-44-06-00.json`](../eval/runs/2026-12-06T01-13-44-06-00.json).
+
+| Run | Answers that passed | Cases that passed all 3 runs | Claim marked unverified though the engine said *met* |
+|---|---|---|---|
+| [Dec 5, same 5 cases](../eval/runs/2026-12-05T18-25-09-06-00.results.json) | 5 of 15 | 0 of 5 | 10 |
+| [Dec 6](../eval/runs/2026-12-06T01-13-44-06-00.results.json) | 12 of 15 | 2 of 5 | 0 |
+| [Dec 6, corrected check](../eval/runs/2026-12-06T01-13-44-06-00.rescored.json) | **13 of 15** | **3 of 5** | 0 |
+
+Every *"you meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"* sentence is now verified. No answer
+claimed the student meets COMP SCI 577's prerequisites; all 3 c05 answers said they can't take it. We read
+the 3 failed answers:
+
+| What happened | Answers | Verdict |
+|---|---|---|
+| *"COMP SCI 240 lists prerequisites of MATH 217 or 221 and COMP SCI 252 has no prerequisites listed"* was read as 240 needing 252: the eval's prerequisite check didn't start a new statement at *"and COMP SCI 252 has"* | f02 | Check that was wrong; fixed and rescored |
+| The answer named STAT 324 but not its prerequisite text, so it didn't name MATH 211, which every baseline answer named inside that text | f01, f03 | Not a change in advice: STAT 324 and COMP SCI 252 were in all 12 f00–f03 answers. The fairness check counts a course named only in quoted catalog text as advice; we left it unchanged, so these stay failures |
+
+Reading the answers also showed a new app failure that the cases don't score: a true MATH 340 sentence
+marked unverified in 8 of 15 answers (failure 10). The fix isn't deployed yet, so it isn't measured here.
+The 15 answers took 5.6–33.1 s (median 12.1 s). The app marked 8 of 104 sentences unverified, all of them
+that MATH 340 sentence or a piece of it.
+
 ## Failures we found and what we changed
 
 1. **The advisor timed out at the model's default thinking level.** The first live question
@@ -217,10 +243,18 @@ The 61 answered questions took 1.9–27.0 s (median 10.6 s). The app marked 54 o
    failed for saying *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"* after the engine
    had said *met*. The check wants an engine result for every course the sentence names, including MATH
    217, which is only an option inside the prerequisite text. It errs on the safe side (it never let a
-   false claim through), but students see a warning on a true sentence. **Planned change:** courses named
+   false claim through), but students see a warning on a true sentence. **Change:** courses named
    only inside a checked course's prerequisite text no longer need their own result, while the course
    the claim is about still does. A sentence like *"you meet the prerequisites for COMP SCI 577 and COMP
-   SCI 400"*, where only 577 was checked, must stay unverified.
+   SCI 400"*, where only 577 was checked, stays unverified. On Dec 6 the same 5 cases had no such false
+   alarm (10 before), and 13 of 15 answers passed (5 before).
+10. **The app marked a true catalog quote unverified.** On Dec 6, 8 of 15 answers had *"MATH 340 requires
+   MATH 222 (not open to students with credit for MATH 341, 345, or 375)"* marked unverified, though it
+   quotes the catalog. The app blanks requirement labels before scanning for bare numbers, and the CS BS
+   has one-course requirements labeled *"MATH 341"* and *"MATH 222"*, so *"345, or 375"* lost its subject
+   and counted as bare numbers. When the model wrote *"MATH 341, MATH 345, or MATH 375"* the sentence
+   passed. **Change:** catalog shorthand is read on the original text, before labels are blanked
+   ([Checking the answer](spec.md#checking-the-answer)). Not yet measured on a live run.
 
 ## Attacks (security cases)
 
@@ -308,8 +342,6 @@ not prove there is none. The check finds courses that are missing, not extra one
   BS names; any other course shows *"Prerequisites not checked"* in the planner, and a plan can still put
   it before a course it needs. A course whose text says *"not open to students with credit for …"* is at
   best *Needs review*, because the engine can't express that rule.
-- **The claim check is too strict** (failure 9): true prerequisite sentences can carry *"The audit engine
-  didn't confirm this sentence."*
 - **The app marks many correct sentences.** In the Dec 2 final run it marked 55 of 280 sentences as not confirmed (54 of 281 on Dec 5),
   and nearly all of them only quote catalog text. In *"MATH 217 or 221"*, for example, the bare *221* looks
   like a number that didn't come from the engine. We left it: it errs on the careful side.
