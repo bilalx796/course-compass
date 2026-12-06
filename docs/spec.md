@@ -447,11 +447,13 @@ No model is involved: code finds the codes, and the student confirms every row.
      `normalize_code` and `lookup_codes` ([Code lookup](#code-lookup)). The first that finds a course
      wins; its course is the first `lookup_codes` returns (the active one, if any). So *"PROGRAMMING
      IN COMP SCI 300"* gives COMP SCI 300 and *"CS300"* gives COMP SCI 300.
-  3. If none finds a course but the last word with the number passes `normalize_code`, that code goes
-     to `unknown` (*"ROOM 101"* will; the preview only lists it). Otherwise the candidate is dropped.
-  4. Lookups are cached for the request, and scanning stops once 61 courses and 21 distinct unknown
-     codes are found.
-- **Grade:** if a line holds exactly one found course and its **last** token is one of `A`, `AB`,
+  3. If none finds a course, the longest suffix whose subject is a known subject (`subject_shorts()`)
+     goes to `unknown` with the number (*"COMP SCI 999"*, not *"SCI 999"*); with no known subject, the
+     last word with the number does, if it passes `normalize_code` (*"ROOM 101"*; the preview only
+     lists it). Otherwise the candidate is dropped.
+  4. Lookups are cached for the request. Scanning stops once 61 courses are found or 300 distinct
+     candidates have been tried.
+- **Grade:** if a line holds exactly one found course (the same course twice counts as two) and its **last** token is one of `A`, `AB`,
   `B`, `BC`, `C`, `D`, `F`, `S`, `CR`, `P`, that is the row's `grade`; else `null`. Other grades
   (`I`, `W`, `T`, …) are never read, because *"Programming I"* ends in one.
 - **Returns** `{courses: [{code, course_id, title, credits_min, credits_max, active, grade,
@@ -466,8 +468,10 @@ No model is involved: code finds the codes, and the student confirms every row.
 - Each entry passes the same [write rules](#record-entries) as `POST /api/record`, checked in one
   transaction. **All or nothing:** if any entry fails, nothing is saved and the API answers 422
   `validation_error` with `fields` keyed `"<index>.<field>"` (0-based, for example `"3.grade"`).
-  The route re-keys schema errors the same way (Pydantic's `entries.3.grade` → `"3.grade"`); an
-  empty or over-long list, or a body that isn't a list, is keyed `"entries"`.
+  Schema errors use the same keys, so the route takes the raw JSON body and validates it itself
+  (Pydantic's `entries.3.grade` becomes `"3.grade"`); an empty or over-long list, or `entries` that
+  isn't a list, is keyed `"entries"`. Each entry gets the write rules first; the duplicate check runs
+  only for an entry that passes them, as in `POST /api/record`.
 - A duplicate is a 422 on `"<index>.term"`, *"Already on your record for this term."*, whether
   it matches an existing entry or an earlier entry in the same batch (not a 409, so the row can be
   marked). If two requests race and the unique key still fails on insert, the answer is 409
@@ -589,7 +593,7 @@ shown as-is.
     - One row per `courses` entry: a tick box (on, or off when `in_record`, with *"Already on your
       record"*), the code and title (*"no longer in the catalog"* if not `active`), and term, status,
       grade and credits fields as in the add form. Grade starts from `grade`, status as completed
-      when a grade was found, credits as `credits_min`. Nothing is pre-filled for the term.
+      when a grade was found (else empty), credits as `credits_min`. Nothing is pre-filled for the term.
     - Above the rows, *Set all to: [term] [status]* fills those two fields on every ticked row.
     - Below, *"Not found: …"* lists `unknown`; if `truncated`, *"Only the first 60 courses are
       shown."* No courses found → *"No course codes found. Add courses one at a time instead."*
