@@ -53,6 +53,13 @@ export const ProgramsIcon = () => (
   </Icon>
 );
 
+export const PenIcon = () => (
+  <Icon>
+    <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    <path d="M13.5 6.5l4 4" />
+  </Icon>
+);
+
 export const MoonIcon = () => (
   <Icon>
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />

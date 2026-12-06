@@ -102,15 +102,15 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
       <td>{entry.title}</td>
       <td>{formatCredits(entry.credits)}</td>
       <td>{entry.term_name}</td>
-      <td>{entry.grade ?? "—"}</td>
-      <td>{entry.status === "completed" ? "✓ Completed" : "◔ In progress"}</td>
+      <td>{entry.grade ?? ""}</td>
+      <td>{entry.status === "completed" ? "✓ Completed" : "◔ In Progress"}</td>
       <td className="row-actions">
         <button type="button" className="btn" onClick={onEdit}>
           Edit
         </button>{" "}
         <button
           type="button"
-          className="btn"
+          className="btn danger"
           data-testid="delete-entry"
           onClick={() => {
             setError(null);

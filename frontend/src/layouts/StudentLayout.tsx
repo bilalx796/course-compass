@@ -14,10 +14,13 @@ export function StudentLayout() {
         <Brand />
         <Nav />
         <div className="user">
-          <ThemeToggle />
           <b data-testid="username">{me?.username}</b>
           <span>Student</span>
-          <SignOutButton className="btn btn-sidebar" />
+          {/* Restyle → Sidebar: under the username, always in view (the sidebar stays put). */}
+          <div className="user-tools">
+            <ThemeToggle className="theme-toggle compact" />
+            <SignOutButton className="btn btn-sidebar" />
+          </div>
         </div>
       </aside>
       <div className="main-column">

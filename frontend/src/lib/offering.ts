@@ -22,7 +22,7 @@ export function offeringHint(typicallyOffered: string | null, term: string, code
   if (seasons.length === 0) {
     return { text: typicallyOffered.trim() === "" ? "No offering data" : typicallyOffered, warning: null };
   }
-  const text = `Typically offered: ${seasons.join(", ")} (per Course Search & Enroll — not a guarantee).`;
+  const text = `Typically offered: ${seasons.join(", ")} (per Course Search & Enroll, not a guarantee).`;
   const planned = parseTerm(term)?.season;
   const warning = planned && !seasons.includes(planned) ? `${code} is not typically offered in ${planned}.` : null;
   return { text, warning };

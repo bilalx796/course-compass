@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { PenIcon } from "../Icons";
 import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { createPlan, deletePlan, updatePlan } from "../../api/plans";
 import { queryClient } from "../../auth/session";
@@ -30,7 +31,7 @@ import { prereqText } from "./labels";
 import { PLANS_KEY, planKey, useCourseFacts, usePlans, useProjection } from "./queries";
 
 export const LEAVE_PROMPT = "You have unsaved changes in this plan. Leave anyway?";
-export const STARTED_NOTICE = "This term has started — move these courses to your record.";
+export const STARTED_NOTICE = "This term has started. Move these courses to your record.";
 export const ADVISOR_LINE = "Draft from the advisor · your real record is unchanged.";
 
 export interface DeclaredProgram {
@@ -233,14 +234,18 @@ export function PlanEditor({
 
       <header className="page-head">
         <div>
-          <input
-            className="plan-name"
-            aria-label="Plan name"
-            data-testid="plan-name"
-            maxLength={60}
-            value={draft.name}
-            onChange={(event) => update((d) => ({ ...d, name: event.target.value }))}
-          />
+          {/* Restyle → Planner name: a framed field with a pen, so it reads as editable. */}
+          <label className="plan-name-field">
+            <input
+              className="plan-name"
+              aria-label="Plan name"
+              data-testid="plan-name"
+              maxLength={60}
+              value={draft.name}
+              onChange={(event) => update((d) => ({ ...d, name: event.target.value }))}
+            />
+            <PenIcon />
+          </label>
           {draft.fromAdvisorRunId !== null && (
             <p className="muted" data-testid="advisor-line">
               {ADVISOR_LINE}
@@ -258,13 +263,13 @@ export function PlanEditor({
           >
             Save
           </button>
-          <button type="button" className="btn" data-testid="discard-plan" onClick={() => setConfirmDiscard(true)}>
+          <button type="button" className="btn danger" data-testid="discard-plan" onClick={() => setConfirmDiscard(true)}>
             Discard changes
           </button>
           {savedId !== null && (
             <button
               type="button"
-              className="btn"
+              className="btn danger"
               data-testid="delete-plan"
               onClick={() => {
                 setDeleteError(null);

@@ -1,4 +1,5 @@
-// Day and night (docs/spec.md → Frontend structure → Restyle → Day and night). public/theme.js sets
+// Day and night (docs/spec.md → Frontend structure → Restyle → Day and night): an icon button, the
+// label in aria-label. public/theme.js sets
 // `data-theme` on <html> before the page draws; this toggle switches it and saves the choice in the
 // browser only (not account data, so it survives sign-out).
 
@@ -12,7 +13,7 @@ function current(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
-export function ThemeToggle({ className = "theme-toggle" }: { className?: string }) {
+export function ThemeToggle({ className = "btn theme-toggle" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme>(current);
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
@@ -20,6 +21,7 @@ export function ThemeToggle({ className = "theme-toggle" }: { className?: string
       type="button"
       className={className}
       data-testid="theme-toggle"
+      aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
       onClick={() => {
         document.documentElement.dataset.theme = next;
         try {
@@ -31,7 +33,6 @@ export function ThemeToggle({ className = "theme-toggle" }: { className?: string
       }}
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-      <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
     </button>
   );
 }

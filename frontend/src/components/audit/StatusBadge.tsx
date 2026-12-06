@@ -5,9 +5,9 @@ import type { AuditStatus } from "../../api/types";
 
 const LABELS: Record<AuditStatus, string> = {
   satisfied: "✓ Satisfied",
-  in_progress: "◔ In progress",
-  needs_review: "? Needs review",
-  not_yet: "○ Not yet",
+  in_progress: "◔ In Progress",
+  needs_review: "? Needs Review",
+  not_yet: "○ Not Yet",
 };
 
 const ORDER: AuditStatus[] = ["satisfied", "in_progress", "not_yet", "needs_review"];

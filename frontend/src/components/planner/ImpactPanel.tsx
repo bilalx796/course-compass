@@ -10,7 +10,7 @@ import { useCurrentAudits } from "./queries";
 import { remainingText, xOfYText } from "./labels";
 
 function Summary({ audit, testId }: { audit: ProgramAudit | undefined; testId: string }) {
-  if (!audit) return <p className="muted" data-testid={testId}>—</p>;
+  if (!audit) return <p className="muted" data-testid={testId} />;
   return (
     <div data-testid={testId}>
       <p>{xOfYText(audit.x_of_y.x, audit.x_of_y.y)}</p>

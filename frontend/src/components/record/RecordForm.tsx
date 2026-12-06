@@ -204,7 +204,7 @@ export function RecordForm(props: Props) {
             checked={status === "in_progress"}
             onChange={() => setStatus("in_progress")}
           />
-          In progress
+          In Progress
         </label>
       </fieldset>
 
