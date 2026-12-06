@@ -464,6 +464,14 @@
           "at_uw": true
         },
         {
+          "code": "COMP SCI 252",
+          "term": "1262",
+          "status": "completed",
+          "grade": "A",
+          "credits": 3,
+          "at_uw": true
+        },
+        {
           "code": "COMP SCI 400",
           "term": "1264",
           "status": "completed",
