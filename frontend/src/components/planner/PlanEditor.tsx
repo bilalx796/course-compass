@@ -4,6 +4,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { createPlan, deletePlan, updatePlan } from "../../api/plans";
 import { queryClient } from "../../auth/session";
@@ -95,6 +96,8 @@ export function PlanEditor({
   const [baseline, setBaseline] = useState<PlanDraft>(savedId === null ? emptyDraft(initial.name) : initial);
   const [errors, setErrors] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [notice, setNotice] = useState(kept);
   const leavingOnPurpose = useRef(false);
 
@@ -150,8 +153,11 @@ export function PlanEditor({
       leave("/planner");
     },
     onError: (error) => {
-      setConfirmDelete(false);
-      setErrors(saveErrors(error));
+      if (isHandledElsewhere(error)) {
+        setConfirmDelete(false);
+        return;
+      }
+      setDeleteError(saveErrors(error).join(" "));
     },
   });
 
@@ -186,17 +192,44 @@ export function PlanEditor({
 
   return (
     <main className="page planner-page" data-saved-id={savedId ?? "new"}>
-      {blocker.state === "blocked" && (
-        <div className="notice warn leave-prompt" role="alertdialog" data-testid="leave-prompt">
-          <span>{LEAVE_PROMPT}</span>{" "}
-          <button type="button" className="btn" onClick={() => blocker.proceed()}>
-            Leave
-          </button>{" "}
-          <button type="button" className="btn" onClick={() => blocker.reset()}>
-            Cancel
-          </button>
-        </div>
-      )}
+      <ConfirmDialog
+        open={blocker.state === "blocked"}
+        title="Leave without saving?"
+        text={LEAVE_PROMPT}
+        confirmLabel="Leave"
+        onConfirm={() => blocker.proceed?.()}
+        onCancel={() => blocker.reset?.()}
+        testId="leave-prompt"
+      />
+      <ConfirmDialog
+        open={confirmDiscard}
+        title="Discard your changes?"
+        text={`Are you sure you want to discard the unsaved changes to ${draft.name}?`}
+        confirmLabel="Discard changes"
+        onConfirm={() => {
+          setConfirmDiscard(false);
+          discard();
+        }}
+        onCancel={() => setConfirmDiscard(false)}
+        testId="discard-dialog"
+      />
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this plan?"
+        text={`Are you sure you want to delete ${draft.name}? This can't be undone.`}
+        confirmLabel="Delete plan"
+        pendingLabel="Deleting…"
+        pending={remove.isPending}
+        error={deleteError}
+        onConfirm={() => {
+          setDeleteError(null);
+          remove.mutate();
+        }}
+        onCancel={() => setConfirmDelete(false)}
+        testId="delete-confirm"
+      />
+
+      <h1>Planner</h1>
 
       <header className="page-head">
         <div>
@@ -225,25 +258,22 @@ export function PlanEditor({
           >
             Save
           </button>
-          <button type="button" className="btn" data-testid="discard-plan" onClick={discard}>
-            Discard
+          <button type="button" className="btn" data-testid="discard-plan" onClick={() => setConfirmDiscard(true)}>
+            Discard changes
           </button>
-          {savedId !== null &&
-            (confirmDelete ? (
-              <span className="confirm" data-testid="delete-confirm">
-                Delete {draft.name}?{" "}
-                <button type="button" className="btn" disabled={remove.isPending} onClick={() => remove.mutate()}>
-                  Yes
-                </button>{" "}
-                <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
-                  No
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="btn" data-testid="delete-plan" onClick={() => setConfirmDelete(true)}>
-                Delete
-              </button>
-            ))}
+          {savedId !== null && (
+            <button
+              type="button"
+              className="btn"
+              data-testid="delete-plan"
+              onClick={() => {
+                setDeleteError(null);
+                setConfirmDelete(true);
+              }}
+            >
+              Delete plan
+            </button>
+          )}
         </div>
       </header>
 

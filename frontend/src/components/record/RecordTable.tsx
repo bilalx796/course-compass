@@ -5,6 +5,7 @@ import { useState } from "react";
 import { isApiError, isHandledElsewhere } from "../../api/errors";
 import { deleteEntry } from "../../api/record";
 import type { RecordEntry } from "../../api/types";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { formatCredits, invalidateAfterRecordWrite, messageOf } from "./queries";
 
 const ALL = "all";
@@ -76,15 +77,21 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const remove = useMutation({
     mutationFn: () => deleteEntry(entry.id),
-    onSuccess: () => invalidateAfterRecordWrite(),
+    onSuccess: () => {
+      setConfirming(false);
+      invalidateAfterRecordWrite();
+    },
     onError: (caught) => {
-      if (isHandledElsewhere(caught)) return; // stale, or user_mismatch (the account notice)
+      if (isHandledElsewhere(caught)) {
+        setConfirming(false); // stale, or user_mismatch (the account notice)
+        return;
+      }
       // Already gone (deleted elsewhere): counts as deleted; the record is refetched either way.
       if (isApiError(caught) && caught.status === 404) {
+        setConfirming(false);
         invalidateAfterRecordWrite();
         return;
       }
-      setConfirming(false);
       setError(messageOf(caught));
     },
   });
@@ -98,40 +105,35 @@ function Row({ entry, onEdit }: { entry: RecordEntry; onEdit: () => void }) {
       <td>{entry.grade ?? "—"}</td>
       <td>{entry.status === "completed" ? "✓ Completed" : "◔ In progress"}</td>
       <td className="row-actions">
-        {confirming ? (
-          // The question may wrap; the two buttons stay together (styles/global.css).
-          <span className="confirm">
-            <span>
-              Delete {entry.code}, {entry.term_name}?
-            </span>{" "}
-            <span className="confirm-buttons">
-              <button
-                type="button"
-                className="btn"
-                disabled={remove.isPending}
-                onClick={() => {
-                  setError(null);
-                  remove.mutate();
-                }}
-              >
-                Yes
-              </button>{" "}
-              <button type="button" className="btn" onClick={() => setConfirming(false)}>
-                No
-              </button>
-            </span>
-          </span>
-        ) : (
-          <>
-            <button type="button" className="btn" onClick={onEdit}>
-              Edit
-            </button>{" "}
-            <button type="button" className="btn" onClick={() => setConfirming(true)}>
-              Delete
-            </button>
-          </>
-        )}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <button type="button" className="btn" onClick={onEdit}>
+          Edit
+        </button>{" "}
+        <button
+          type="button"
+          className="btn"
+          data-testid="delete-entry"
+          onClick={() => {
+            setError(null);
+            setConfirming(true);
+          }}
+        >
+          Delete
+        </button>
+        <ConfirmDialog
+          open={confirming}
+          title="Delete this course?"
+          text={`Are you sure you want to delete ${entry.code}, ${entry.term_name} from your record?`}
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          pending={remove.isPending}
+          error={error}
+          onConfirm={() => {
+            setError(null);
+            remove.mutate();
+          }}
+          onCancel={() => setConfirming(false)}
+          testId="delete-dialog"
+        />
       </td>
     </tr>
   );

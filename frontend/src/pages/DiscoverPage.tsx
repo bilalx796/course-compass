@@ -150,7 +150,7 @@ export function DiscoverPage() {
     <main className="page discover-page">
       <header className="page-head">
         <div>
-          <h1>Explore programs</h1>
+          <h1>Explore Programs</h1>
           <p className="muted" data-testid="discover-intro">
             Programs where at least 60% of requirements are satisfied or in progress. Your declared
             programs are on the Degree audit page.

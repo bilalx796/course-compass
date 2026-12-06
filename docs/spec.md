@@ -1074,7 +1074,9 @@ fails, it shows the `ApiError` message and a *Retry* button. The advisor's longe
 in [What each screen shows](#what-each-screen-shows).
 
 **Style.** Plain CSS. `styles/global.css` re-types the mock-ups' variables by hand; nothing is
-imported from `docs/mockups/`. Changes from the mock-ups' look are in the table below.
+imported from `docs/mockups/`. The colors, the day and night themes, buttons, the confirmation
+dialog, navigation and the logo are set in [Restyle](#frontend-structure) (below), which replaces
+the mock-ups' look where they differ. Changes from the mock-ups' look are in the table below.
 
 **Step 2: sign-in screen and My record.** One MR, built in this order: the sign-in screen first,
 then My record. It uses the API contracts in [Endpoints](#endpoints) unchanged. It was
@@ -1118,7 +1120,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
   - **No optimistic updates.** After a record add, edit or delete succeeds, the app invalidates
     `["record"]`, `["audit"]` and `["discovery"]` (prefixes; the last two are used from step 3),
     so every number on screen is the server's. Until the refetch answers, the old summary stays.
-  - **Header:** *My academic record*, the line *"Add the courses you've completed or are taking
+  - **Header:** *My Record* (Restyle; was *My academic record*), the line *"Add the courses you've completed or are taking
     now. Only you can see this."*, and *Run my audit →* (a link to `/audit`).
   - **Summary:** *"Credits entered: N completed · M in progress"* from `credits_entered`, exactly
     as sent, and *"Courses on record: K"* where K is the number of `entries`.
@@ -1126,7 +1128,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
     credits, term name, grade (*—* when null), status (*✓ Completed* or *◔ In progress*), and
     *Edit* and *Delete*. A term filter above it offers *All terms* and each term that has an entry.
     With no entries: *"No courses yet. Add your first one below."*
-  - **Delete** asks inline (*Delete COMP SCI 400, Spring 2026? Yes / No*), then sends
+  - **Delete** asks in the confirmation dialog ([Restyle](#frontend-structure), below), then sends
     `DELETE /api/record/{id}`. A 404 counts as already deleted (the record is refetched either
     way); any other error shows its message in the row.
 - **Record form** (a panel beside the table, as in `01-record`). *Add a course* and *Edit* use the
@@ -1711,10 +1713,11 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   **without** the leave warning. 409 (name taken, 5 plans) shows its message; 422 its `fields`
   messages. Only *Save* sends a create or update.
 - **Discard:** a saved plan goes back to its saved version; a new plan becomes an empty *New plan*.
-  **Delete** asks inline (*"Delete <name>? Yes / No"*), sends `DELETE`, then goes to `/planner`.
+  Both ask in the confirmation dialog (Restyle, below; there they read *Discard changes* and *Delete
+  plan*). **Delete** sends `DELETE`, then goes to `/planner`.
 - **Unsaved changes:** the plan differs from its saved version (a new plan: from an empty plan with
   its default name). Then leaving through the app (a link, the switcher, *Back*) asks *"You have
-  unsaved changes in this plan. Leave anyway?"* (`useBlocker`), and reloading or closing the tab
+  unsaved changes in this plan. Leave anyway?"* (`useBlocker`; in the confirmation dialog, Restyle), and reloading or closing the tab
   gets the browser's own prompt (`beforeunload`). Sign-out doesn't ask: it ends the session.
 - **Mocks.** Plans in the mock's stored state, per user: create, read, update, delete, a 409 for a
   taken name or a sixth plan. `project`: the mock audits of the declared published programs
@@ -1886,10 +1889,10 @@ step 7b, its own MR; until then that route keeps its placeholder.
     while `validation.errors` is not empty, or until every warning is ticked. It sends `POST
     …/approve` `{acknowledged_warnings: <ticked keys>}`. A 409 (*"a newer version is
     published…"*) or 422 shows the API's message.
-  - ***Discard*** asks first (*"Discard draft v<N>?"*), then `POST …/discard` and goes to `/admin`.
+  - ***Discard*** asks in the confirmation dialog (Restyle, below), then `POST …/discard` and goes to `/admin`.
   - Ticks are kept by warning `key`; after each refetch only current keys stay ticked, so a new
     warning starts unticked.
-  - Leaving with unsaved edits asks first (`useBlocker`, as in the Planner).
+  - Leaving with unsaved edits asks first (`useBlocker`, in the confirmation dialog, as in the Planner).
 - **Buttons (published):** ***Export*** fetches `GET …/export` with the usual headers (a plain
   link can't send `X-Compass-Client`) and downloads it under the Content-Disposition file name.
   Superseded and discarded versions have no buttons.
@@ -1922,6 +1925,166 @@ step 7b, its own MR; until then that route keeps its placeholder.
   instruction-like sentence and a node quoting it: the red line, the warning, *Approve* needs the
   tick. *Approve*, then *Export*: the file equals `GET …/export`. An imported draft's review is
   checked on the VM with real Gemini, with Bilal.
+
+**Restyle** (every screen). One MR, spec and code together. It changes how screens look and how
+deleting and discarding are confirmed; it changes no API call, no query and no number or status
+shown. No new dependency and no third-party request. Where this block and an earlier step differ,
+this block wins.
+
+- **Colors.** Every color is a variable in `styles/global.css`, set twice: on `:root` (day) and on
+  `html[data-theme="dark"]` (night). Components use only the variables.
+
+  | Variable | Day | Night | Used for |
+  |---|---|---|---|
+  | `--bg` / `--surface` / `--border` | `#f8fafc` / `#ffffff` / `#e2e8f0` | `#0b1220` / `#111a2b` / `#26354d` | Page, cards, lines |
+  | `--text` / `--muted` | `#0f172a` / `#64748b` | `#e2e8f0` / `#94a3b8` | Text |
+  | `--navy` / `--side-active` | `#0f172a` / `#1e293b` | `#070c17` / `#18243a` | Sidebar and admin top bar, the active item |
+  | `--brand-red` | `#e11d48` | `#e11d48` | The active sidebar item's left marker |
+  | `--action` / `--action-hover` | `#334e68` / `#243b53` | `#3f6489` / `#4d77a1` | Primary button fill, the advisor's question bubble, the progress bar |
+  | `--link` / `--focus` | `#334e68` / `#93b4d4` | `#8fb3d9` / `#5b84ad` | Links (always underlined), the icon button's icon; the 3 px focus ring |
+  | `--band` | `#e6ecf2` | `#1b2a40` | The audit's top-level rows |
+  | `--green` / `--green-soft` | `#166534` / `#dcfce7` | `#86efac` / `#0f2f1d` | *Satisfied* only |
+  | `--amber` / `--amber-soft` | `#854d0e` / `#fef3c7` | `#fcd34d` / `#3a2b07` | *In progress*, warnings |
+  | `--gray` / `--gray-soft` | `#475569` / `#f1f5f9` | `#cbd5e1` / `#1e293b` | *Needs review*, *Not yet* |
+  | `--not-yet-border` | `#94a3b8` | `#64748b` | *Not yet*'s dashed border |
+  | `--danger` / `--danger-soft` / `--danger-border` | `#be123c` / `#fff1f2` / `#fecdd3` | `#fda4af` / `#3a0d17` / `#7f1d2d` | The dialog's confirm button, error text |
+  | `--disabled-bg` / `--disabled-text` | `#e2e8f0` / `#94a3b8` | `#1e293b` / `#64748b` | Any disabled button |
+
+  Green means *Satisfied* and nothing else: no button or link is green.
+- **Corners.** Small and square-ish, from two variables: `--radius` 6 px (cards, the dialog, the
+  planner's term columns) and `--radius-sm` 4 px (buttons, inputs, menus, bands, badges, tags,
+  tooltips); the progress bar 2 px. No pill shapes.
+- **Day and night.** `public/theme.js`, loaded by a plain `<script src="/theme.js">` in
+  `index.html`'s `<head>` (so it runs before the page draws, and needs no inline script), sets
+  `data-theme` on `<html>`: the saved choice in `localStorage["cc-theme"]` (`"light"` or `"dark"`)
+  if there is one, otherwise the system's `prefers-color-scheme`. A toggle, at the bottom of the
+  sidebar above the username and in the admin top bar, reads *Dark mode* (moon icon) or *Light mode*
+  (sun icon), switches `data-theme` and saves the choice. It is not account data: it stays in the
+  browser and survives sign-out. Every text color pair in the table meets 4.5:1 in both themes,
+  except the disabled pair: disabled controls are exempt (WCAG 1.4.3) and are meant to look faint.
+- **Buttons.** Three kinds; text stays sentence case.
+  - *primary* (`btn primary`): `--action` fill, white text; on the buttons that are primary today.
+  - *secondary* (`btn`): `--surface` fill, `--border` border; every other button. There is no
+    borderless button.
+  - *danger* (`btn danger`): `--danger-soft` fill, `--danger-border` border, `--danger` text; only
+    as the confirm button of the confirmation dialog.
+  - Disabled, whatever the kind: `--disabled-bg` fill and border, `--disabled-text` text.
+- **Confirmation dialog** (one shared `ConfirmDialog`, a `<dialog>` opened with `showModal()`, the
+  page behind dimmed). A title, one sentence naming the item, and two buttons on the right: the
+  confirm button (*danger*, labeled with the action) and, rightmost, *Cancel* (*primary*), which has
+  focus when the dialog opens. Esc is *Cancel*. Focus returns to the button that opened it.
+
+  | Opened by | Title | Sentence | Confirm |
+  |---|---|---|---|
+  | My Record, a row's *Delete* | *Delete this course?* | *Are you sure you want to delete <code>, <term name> from your record?* | *Delete* |
+  | Planner, *Discard changes* (was *Discard*) | *Discard your changes?* | *Are you sure you want to discard the unsaved changes to <plan name>?* | *Discard changes* |
+  | Planner, *Delete plan* (was *Delete*) | *Delete this plan?* | *Are you sure you want to delete <plan name>? This can't be undone.* | *Delete plan* |
+  | Rule Review, *Discard* | *Discard this draft?* | *Are you sure you want to discard draft v<N> of <title>? This can't be undone.* | *Discard draft* |
+  | Leaving the Planner or Rule Review with unsaved edits (`useBlocker`) | *Leave without saving?* | The page's leave prompt (*"You have unsaved changes in this plan. Leave anyway?"*, or the Rule Review's `LEAVE_PROMPT`) | *Leave* |
+
+  - A confirm that sends a request keeps the dialog open while it runs: both buttons disabled, the
+    confirm button reading *Deleting…* or *Discarding…*. On success the dialog closes and the
+    step's existing rule follows (the record is refetched, and a 404 counts as already deleted;
+    *Delete plan* goes to `/planner`; *Discard draft* goes to `/admin` without the leave dialog). On
+    failure the `ApiError` message shows inside the dialog, above the buttons, and both buttons are
+    enabled again (handled-elsewhere errors are not shown, as everywhere).
+  - *Discard changes* and *Leave* send nothing: the dialog closes and the step's existing rule
+    follows (the plan goes back to its saved version, or the navigation proceeds).
+  - Removing a course or a term from an unsaved plan has no dialog: *Discard changes* undoes it.
+  - Reloading or closing the tab with unsaved edits keeps the browser's own `beforeunload` prompt.
+- **Logo.** From the team's logo set (Runyu's design, kept outside the repo; only the files below
+  are copied in, unchanged). `public/brand/app-icon.svg`: a rounded navy tile (`#0f172a`) with a
+  white dial and a green and coral compass needle; fixed colors, so it is the same in both themes
+  (the logo is an image, not a button or link, so its green doesn't break the *Satisfied*-only
+  rule). Shown at 42 px left of *Course Compass* at the top of the sidebar, at 36 px in the admin
+  top bar, and at 72 px above the sign-in form, each as `<img alt="">` beside the visible name (the
+  name stays HTML text, not part of the image). The tab icon is `public/favicon.svg`
+  (`<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">`) with
+  `public/favicon.ico` (16, 32 and 48 px) as the fallback (`<link rel="icon" href="/favicon.ico"
+  sizes="16x16 32x32 48x48">`). The set's other files are not used: the horizontal lockup draws the
+  name on a fixed navy background that doesn't match the night sidebar, and the untiled versions
+  have a navy dial that disappears on the night background.
+- **Narrow windows.** Below a 1200 px wide window, My Record's two columns stack: *Courses* first,
+  then *Add a course* (or *Edit*) and *Declared programs*, each full width (a CSS media query on
+  `.record-grid`; at 1200 px the courses table still fits beside the 340 px side column). Phone
+  widths are not supported: the 232 px sidebar stays.
+- **Navigation and titles.** Labels are title case. Each sidebar link has an 18 px icon left of its
+  label (inline SVG from `components/Icons.tsx`, `aria-hidden`, no icon library): *My Record*
+  (document), *Degree Audit* (clipboard with a check), *Explore Programs* (compass), *Advisor*
+  (speech bubble), *Planner* (calendar). The admin top bar's *Programs* gets a folder icon. Each
+  page's `<h1>` is its nav label, with no icon:
+
+  | Route | `<h1>` | Below it |
+  |---|---|---|
+  | `/record` | *My Record* (was *My academic record*) | The existing line and *Run my audit →* |
+  | `/audit`, `/audit/:slug` | *Degree Audit* | The program name as an `<h2>` (keeps `data-testid="audit-name"`), then the catalog year and *Source ↗* |
+  | `/discover` | *Explore Programs* | As now |
+  | `/advisor` | *Advisor* | As now |
+  | `/planner`, `/planner/:id` | *Planner* (new) | The plan switcher and editor |
+  | `/admin` | *Programs* | As now |
+  | `/admin/imports/:id` | *Import* | As now |
+  | `/admin/versions/:id` | *Rule Review* | The title (program name or course, keeps `data-testid="review-title"`) as an `<h2>`, then version, status and origin |
+
+- **Status badges.** Words and icons unchanged. *Needs review*: `--gray-soft` fill, `--gray` text.
+  *Not yet*: no fill, a 1.5 px dashed `--not-yet-border` border, `--gray` text. In requirement rows
+  every badge is 118 px wide with centered text, so badges line up; on a band, *Needs review* and
+  *Not yet* get a `--surface` fill.
+- **Degree Audit summary** (`SummaryLines`, so the advisor's summary card shows it too): *"<x> of
+  <y>"* in large type, then *"requirements satisfied or in progress"* (the same words as before,
+  split across two lines) and *"About <courses_remaining> courses remaining"*. Below, a progress
+  bar: one `--action` segment of width x ÷ y over a `--gray-soft` track, `aria-hidden` (the text
+  says the same); no bar when y is 0. The flag lines follow, unchanged.
+- **Degree Audit tree.** *Requirements* is 22 px, and so are *Constraints*, *Notes* and *To declare
+  this program*. Every top-level row (`parent` null) of *Requirements* and *To declare*, and every
+  *Constraints* and *Notes* row, is a band: full width, `--band` fill, `--radius-sm` corners, label bold at
+  16 px. Rows inside stay unbanded and indented as before (20 px per level, up to 3 levels), and
+  each nested row has a 2 px `--border` line along its left edge, so the levels read as steps.
+- **Collapsing the audit tree** (`RequirementTree` with `collapsible`, on *Requirements* and *To
+  declare this program*; not on *Constraints*, *Notes* or the Explore cards). Every row that has
+  children (some node's `parent` is its `id`) gets a 24 px square *secondary* button left of its
+  label, showing a chevron (down when open, right when closed), with `aria-expanded` and
+  `aria-label="Collapse <label>"` or `"Expand <label>"`. Closing a row hides all its descendants
+  (the `hidden` attribute, so they stay in the page); the row itself, its badge, its courses and
+  missing lines, and its *Ask the advisor* button stay. Every row starts open, on each visit and
+  on switching program; the state is not saved. Above the list, right-aligned, *Expand all* and
+  *Collapse all* (*secondary*) open or close every row with children; they show only when the tree
+  has such a row. Nothing is fetched and no status changes: a closed row still shows the engine's
+  status for itself.
+- ***Ask the advisor* in requirement rows.** Which rows get it is unchanged (Step 3b). It is a
+  32 px square *secondary* button showing the *Advisor* icon, placed just left of the row's badge,
+  with `aria-label="Ask the advisor about <label>"` and a tooltip *"Ask the advisor"* that shows at
+  once on hover and on keyboard focus (CSS on a `data-tip` attribute; no `title`, so there is one
+  tooltip). Other *Ask the advisor* buttons (the Explore cards) keep their text.
+- **Check: restyle** (`npm run dev:mock`, fresh tab per part):
+  1. Every earlier mock check passes, with only the texts this block changes updated in the
+     scripts (titles, *Discard changes*, *Delete plan*, and confirming through the dialog).
+  2. Each of the five dialogs: opens with focus on *Cancel*; *Cancel* and Esc close it, change
+     nothing and send nothing; confirm sends once (none for *Discard changes* and *Leave*), with
+     both buttons disabled while held (`__mock.hold`); a `failNext` on the request shows its message
+     inside the dialog, which stays open.
+  3. Each page's `<h1>` equals its nav label; the sidebar has the five icons.
+  4. The icon button has its `aria-label`; its tooltip shows on keyboard focus.
+  5. The bar's width matches x ÷ y on `mock-major` (2 of 5) and `mock-cert` (0 of 1). No mock audit
+     has y = 0, so "no bar when y is 0" is checked by reading `SummaryLines`, not by a script.
+  6. Theme: with no saved choice, a browser set to dark opens dark; the toggle switches and the
+     choice survives a reload and a sign-out; `data-theme` is set before `main.tsx` runs.
+  7. Contrast: every text color pair in the Colors table, in both themes, is at least 4.5:1
+     (computed from the variables by the check script).
+  8. Nothing in `dist/` loads from another host: no `src`, `href`, `url(…)` or fetch target outside
+     the app. (The bundle does contain URL-shaped text that is never requested: XML namespace
+     names such as `http://www.w3.org/2000/svg` and React's error-message link. The *Source ↗*
+     links come from the API at run time.)
+  9. Narrow window: at 1199 px, My Record's side column is below the courses card, and nothing
+     overlaps; at 1200 px they are side by side.
+  10. Audit tree on `mock-major`: every row starts open; closing *Mock electives* hides its four
+      descendants and sets `aria-expanded="false"`, its badge stays; opening shows them again;
+      *Collapse all* then *Expand all* close and reopen every row with children; switching
+      program starts open again; the toggles work with the keyboard.
+  11. The tab icon is `favicon.svg`, and `favicon.ico` is served; the sidebar, admin bar and
+      sign-in show `brand/app-icon.svg`.
+- **Check: real API** (`docker compose up`): as a demo student, every screen in both themes; delete
+  a course through the dialog; as an admin, the programs list and a Rule Review page. Afterwards
+  `docker compose restart api` resets the seeds.
 
 **Build order.** Each part is one small MR, holding its own spec additions and its code (spec
 commit first); a Goldfish test only where the spec for it is thin:
@@ -1978,6 +2141,9 @@ commit first); a Goldfish test only where the spec for it is thin:
 5. **Admin: programs and rule review** (screens 7–8): built by Runyu (swapped with Bilal for the
    evaluation, 2026-12-01).
    Two MRs: 7a programs and imports (Step 7a above), then 7b the rule review page (Step 7b above).
+6. **Restyle** (all screens, Restyle above): one MR, after the review page's fixes. Done when the
+   Check: restyle and its Check: real API pass, every earlier mock check still passes, and `npx tsc
+   --noEmit`, `npm run build` and the marker scan pass.
 
 ### Changes from the mock-ups
 
@@ -1990,6 +2156,7 @@ commit first); a Goldfish test only where the spec for it is thin:
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
 | All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
+| All | Green buttons and links; light theme only; confirmations inline | Slate-blue (`#334e68`) actions, a night theme, a confirmation dialog for deleting and discarding, title-case navigation with icons, and the logo (Restyle) | Green is kept for *Satisfied*, so an action never looks like a met requirement; the team's restyle |
 | `06-admin-import` | Its own JSON format; test audit on 4 samples | [Program document format](#program-document-format); the spec's test audit plus the demo students' X/Y | The mock-up's JSON was illustrative |
 | `06-admin-import` | *Re-run extraction*, *Reject* | *Retry* (a new import) and *Discard* | Same actions, lifecycle names |
 
@@ -5223,3 +5390,12 @@ changed from your plan and why.
   221"* is not a bare number when a course checked in the run names it in its prerequisite text. In the
   Dec 5 eval, 10 answers failed on true, engine-checked sentences because of the old rules
   ([evaluation](evaluation.md), failure 9).
+- **Screens → Frontend structure, Restyle (new), Style, Steps 2, 5 and 7b, Changes from the
+  mock-ups, Build order:** the app's look: slate-blue actions (green only for *Satisfied*), day and
+  night themes, three button kinds, one confirmation dialog for deleting, discarding and leaving
+  with unsaved edits (replacing the inline confirmations), title-case navigation with icons and
+  matching page titles, the logo and tab icon, gray *Needs review* and dashed *Not yet* badges, the
+  audit's banded rows, progress bar and icon-only *Ask the advisor*; then, from Runyu's review of
+  the build, the logo set's app icon and favicons in place of the first logo, My Record stacking
+  below 1200 px (its columns overlapped), a collapsible audit tree with left guide lines (all
+  rows start open), and smaller corners (6 px and 4 px, no pills). No API or data change.
