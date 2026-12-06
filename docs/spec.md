@@ -1064,7 +1064,7 @@ the wrong role → *"Not available for your account."* (as in [What each screen 
 | Layout | Routes | Shows |
 |---|---|---|
 | None | `/signin` | The sign-in / sign-up screen |
-| `StudentLayout` | The student routes in the [Screens](#screens) table, including the bare `/audit` | Sidebar nav (screens 2–6), username and *Sign out*, the footer *"Unofficial. Confirm with DARS and your academic advisor."* |
+| `StudentLayout` | The student routes in the [Screens](#screens) table, including the bare `/audit` | Sidebar nav (screens 2–6), username, the theme toggle and *Sign out* (Restyle → Sidebar), the footer *"Unofficial. Confirm with DARS and your academic advisor."* |
 | `AdminLayout` | `/admin`, `/admin/versions/:id`, `/admin/imports/:id` | Top bar with *Programs* (`/admin`), username and *Sign out* |
 | — | `/` | Redirects to the role's home page, or to `/signin` |
 | — | Anything else | `NotFound`: *"Page not found."* with a link home |
@@ -1125,7 +1125,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
   - **Summary:** *"Credits entered: N completed · M in progress"* from `credits_entered`, exactly
     as sent, and *"Courses on record: K"* where K is the number of `entries`.
   - **Table:** one row per entry, newest term first (the API's order reversed): code, title,
-    credits, term name, grade (*—* when null), status (*✓ Completed* or *◔ In progress*), and
+    credits, term name, grade (empty when null), status (*✓ Completed* or *◔ In Progress*), and
     *Edit* and *Delete*. A term filter above it offers *All terms* and each term that has an entry.
     With no entries: *"No courses yet. Add your first one below."*
   - **Delete** asks in the confirmation dialog ([Restyle](#frontend-structure), below), then sends
@@ -1138,7 +1138,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
     `credits`; inactive ones add *"no longer in the catalog."* Several courses sharing a code are
     all listed as the API returns them. In *Edit* the course is fixed: to change it, delete the
     entry and add it again.
-  - **Status:** *Completed* or *In progress*.
+  - **Status:** *Completed* or *In Progress*.
   - **Term:** a list of recent terms, newest first: the current term (the rule in
     [Advisor flow](#advisor-flow), from the browser's date) and the 12 terms before it. Its last
     option, *Older term…*, shows a season (Fall, Spring, Summer) and a year field, and the code is
@@ -1148,7 +1148,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
     browser's current term can differ from the server's near a season boundary; the server's 422
     `fields.term` message is then shown under *Term*.
   - **Grade:** shown only when *Completed*, required then, with exactly the 16 grades of
-    [Grades](#grades) in that order. Choosing *In progress* hides it and sends `grade: null`.
+    [Grades](#grades) in that order. Choosing *In Progress* hides it and sends `grade: null`.
   - **Credits:** for a fixed-credit course (`credits_min` = `credits_max`) shown as text, not
     editable. For a variable-credit course a number field. A value that is empty, not a number,
     outside `credits_min`–`credits_max`, or has more than one decimal place
@@ -1361,8 +1361,8 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
   | `sharing_disclaimer` | *"Assumes courses can also count toward your major; this certificate's Guide page sets no limit. Confirm with an advisor."* ([Double counting and sharing](#double-counting-and-sharing)) |
 
 - **Status badges** (one `StatusBadge`, reused by later screens), with a legend above the tree:
-  `satisfied` *✓ Satisfied*, `in_progress` *◔ In progress*, `needs_review` *? Needs review*,
-  `not_yet` *○ Not yet*. A status is shown exactly as sent, never changed by the UI.
+  `satisfied` *✓ Satisfied*, `in_progress` *◔ In Progress*, `needs_review` *? Needs Review*,
+  `not_yet` *○ Not Yet* (title case since the Restyle). A status is shown exactly as sent, never changed by the UI.
 - **Requirements:** `requirements` in the order sent (the engine's depth-first tree order),
   each row indented by its depth (count of `parent` steps; the indent stops growing after 3). A
   row: `label`, its badge, a *"rule unclear"* tag when `unsure` is true, each `assigned` course
@@ -1460,26 +1460,28 @@ engine's ([Discovery](#discovery)).
 - **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
   the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared
   programs are on the Degree audit page."*
-- **One card per `cards` entry, in response order:**
-  - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized), `name`,
-    *"Catalog year <catalog_year>"*;
-  - *"X of Y requirements satisfied or in progress — About N courses remaining"* ("course" when 1);
-  - **Already counts:** every `assigned` course across `requirements`, once per course and term,
-    in the order met: *✓* (completed) or *◔* (in progress), `code` and the term name;
-  - **Still missing:** each top-level requirement (`parent` null) whose status isn't `satisfied`
-    or `in_progress`: its `label` and `StatusBadge`. Course-level detail is on the audit page
-    (*See full audit*);
+- **One card per `cards` entry, in response order** (short enough to read at a glance; the full
+  detail is on the audit page):
+  - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized) and
+    *"Catalog year <catalog_year>"*, then `name`;
+  - *"X of Y requirements satisfied or in progress"*, the progress bar (as on the audit page), and
+    *"About N courses remaining"* ("course" when 1);
+  - **Still missing:** the first 3 top-level requirements (`parent` null) whose status isn't
+    `satisfied` or `in_progress`, in response order: its `label` and `StatusBadge`, with 8 px
+    between the label and the badge and between rows (the badge 84 px wide, Status badges); when there are more, *"and N more"*;
   - *"To declare:"* and the `to_declare_status` badge, when not null;
-  - the flag lines, as on the audit page (Step 3b);
-  - constraints (`label`, badge) and notes (`text`, badge), compact;
+  - the flag lines, as on the audit page (Step 3b), except `degree_requirements_not_checked`
+    (it is on every program; the audit page shows it);
   - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
     <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
     [slug]}`: an unsaved plan with the program selected; nothing is saved).
+  - Not on the card (the audit page has them): the courses that already count, constraints and
+    notes.
 - **No cards:** close view *"No programs reach 60% of their requirements yet."*; related view
   *"No other programs you can declare."*
 - **Hidden:** when `hidden` isn't empty, *"N program(s) hidden because you are not eligible to
-  declare them"*, which expands to one line per entry: `name` *—* the `because` names as sent,
-  joined by *", "*.
+  declare them"*, which expands to one line per entry: `name` and, in brackets, the `because`
+  names as sent, joined by *", "*.
 - Not built: the mock-up's free threshold and type filters and its match labels; the related view
   stands in for its below-60% list.
 - **Status of the view switch:** agreed Dec 5, not built yet. Backend by Bilal; the page after the
@@ -1489,8 +1491,8 @@ engine's ([Discovery](#discovery)).
   remaining, then `mock-cert` at 1 of 1 with 0 remaining (`sharing_disclaimer`, to declare).
 - **Check: explore** (`npm run dev:mock`, fresh tab per part):
   1. As B: both cards in response order, each with its type, catalog year, summary (both
-     wordings), courses that count, still-missing rows with badges, to-declare, flags,
-     constraints and notes; no hidden line.
+     wordings), still-missing rows with badges, to-declare and flags (Restyle check 14); no
+     hidden line.
   2. *Ask the advisor*: `/advisor` with *"Why is Mock Major (illustrative) a match?"* in the box,
      no ask sent. *Add to what-if*: `/planner`, a new unsaved plan with `mock-major` checked, no
      `POST /api/plans`. *See full audit*: `/audit/mock-major`.
@@ -1676,7 +1678,7 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   term (Spring, Summer, Fall) not already shown, up to 10 columns; an empty column can be removed.
   A column: its term name, *"N credits"* from the projection's `credits_by_term`, and the course
   cards. A term the projection lists in `started_terms` (or a saved entry with `started`) shows
-  *"This term has started — move these courses to your record."*
+  *"This term has started. Move these courses to your record."*
 - **Course card:** code, title (when known), credits, the prerequisite result of the matching
   projection `prereqs` entry with its `note`, and *Remove*. Labels: `met` *Prerequisites met*,
   `met_if_planned` *Met if your planned courses are completed*, `needs_review` *Prerequisites need
@@ -1932,42 +1934,58 @@ shown. No new dependency and no third-party request. Where this block and an ear
 this block wins.
 
 - **Colors.** Every color is a variable in `styles/global.css`, set twice: on `:root` (day) and on
-  `html[data-theme="dark"]` (night). Components use only the variables.
+  `html[data-theme="dark"]` (night). Components use only the variables, so a page can't bring back
+  a color of its own. Green is the app's accent (buttons, links, highlights, hover); the sidebar and
+  admin top bar stay navy.
 
   | Variable | Day | Night | Used for |
   |---|---|---|---|
-  | `--bg` / `--surface` / `--border` | `#f8fafc` / `#ffffff` / `#e2e8f0` | `#0b1220` / `#111a2b` / `#26354d` | Page, cards, lines |
-  | `--text` / `--muted` | `#0f172a` / `#64748b` | `#e2e8f0` / `#94a3b8` | Text |
-  | `--navy` / `--side-active` | `#0f172a` / `#1e293b` | `#070c17` / `#18243a` | Sidebar and admin top bar, the active item |
+  | `--bg` / `--surface` / `--border` | `#f3f8f4` / `#ffffff` / `#d5e5da` | `#0f1729` / `#172238` / `#2a3a55` | Page (day: a soft green tint; night: a blue a step lighter than the sidebar), cards, lines |
+  | `--tint` | `#e6f2ea` | `#22314d` | Light sections: the audit's top-level rows, hover fills, the advisor's plan card, the planner's term columns |
+  | `--card-tint` | `#e6f2ea` | `#172238` | The Explore cards (night: the same as every other card) |
+  | `--text` / `--muted` | `#0f172a` / `#5b6b63` | `#e2e8f0` / `#9fb0c4` | Text |
+  | `--navy` / `--side-active` | `#0f172a` / `#1e293b` | `#070c17` / `#18243a` | Sidebar and admin top bar, the active item (unchanged) |
   | `--brand-red` | `#e11d48` | `#e11d48` | The active sidebar item's left marker |
-  | `--action` / `--action-hover` | `#334e68` / `#243b53` | `#3f6489` / `#4d77a1` | Primary button fill, the advisor's question bubble, the progress bar |
-  | `--link` / `--focus` | `#334e68` / `#93b4d4` | `#8fb3d9` / `#5b84ad` | Links (always underlined), the icon button's icon; the 3 px focus ring |
-  | `--band` | `#e6ecf2` | `#1b2a40` | The audit's top-level rows |
-  | `--green` / `--green-soft` | `#166534` / `#dcfce7` | `#86efac` / `#0f2f1d` | *Satisfied* only |
-  | `--amber` / `--amber-soft` | `#854d0e` / `#fef3c7` | `#fcd34d` / `#3a2b07` | *In progress*, warnings |
-  | `--gray` / `--gray-soft` | `#475569` / `#f1f5f9` | `#cbd5e1` / `#1e293b` | *Needs review*, *Not yet* |
-  | `--not-yet-border` | `#94a3b8` | `#64748b` | *Not yet*'s dashed border |
-  | `--danger` / `--danger-soft` / `--danger-border` | `#be123c` / `#fff1f2` / `#fecdd3` | `#fda4af` / `#3a0d17` / `#7f1d2d` | The dialog's confirm button, error text |
+  | `--action` / `--action-hover` | `#1b6b3f` / `#145232` | `#2a7a4c` / `#236b43` | Primary button fill (white text), the advisor's question bubble, the sign-in tab underline, checked radios and checkboxes |
+  | `--link` / `--focus` | `#1f7a47` / `#7cc49a` | `#7dd3a0` / `#4fbf7e` | Links and *secondary* button text and border, the icon button's icon; the 3 px focus ring |
+  | `--satisfied` / `--on-satisfied` | `#d3ecdc` / `#14532d` | `#1f4a36` / `#a7f3c4` | *Satisfied* badge (fill / text): a pale green, unlike the primary button's solid green |
+  | `--bar` | `#2c7a4b` | `#4fbf7e` | The progress bar |
+  | `--track` | `#d5e5da` | `#33466a` | The progress bar's track |
+  | `--amber` / `--amber-soft` | `#854d0e` / `#fef3c7` | `#fcd34d` / `#3a2b07` | *In Progress*, warnings |
+  | `--gray` / `--gray-soft` | `#475569` / `#eef1f4` | `#cbd5e1` / `#334563` | *Needs Review* (text / fill), neutral notices |
+  | `--red` / `--red-soft` | `#9b1c1c` / `#fde8e8` | `#fee2e2` / `#6f4653` | *Not Yet* (text / fill), flagged source lines; night is the red mixed 60% with the card color, so it is muted like the other night badges |
+  | `--danger` / `--danger-soft` / `--danger-border` | `#9b1c1c` / `#fde8e8` / `#e8a0a0` | `#7f1d1d` / `#cfc0c5` / `#be878b` | The *danger* button (text / fill / border): light pink in both themes, in night mixed 20% with the card color so it sits quietly on the dark page; in day it matches *Not Yet* |
+  | `--error` | `#be123c` | `#fda4af` | Error text (form and field errors, a failed request, flagged source lines) |
   | `--disabled-bg` / `--disabled-text` | `#e2e8f0` / `#94a3b8` | `#1e293b` / `#64748b` | Any disabled button |
 
-  Green means *Satisfied* and nothing else: no button or link is green.
+  *Satisfied* and the primary button are both green but don't look alike: the badge is a pale
+  green fill with dark green text, small and fixed-width with *✓*; the button a solid dark green
+  full-size control.
+- **Links.** `--link` text with no underline; the underline appears on hover. One exception, in
+  night only: a link inside a sentence (an `a` that isn't a `.btn`, inside a `p` or `li`) stays
+  underlined, because no green both reads at 4.5:1 on the dark background and differs by 3:1 from
+  the light body text (WCAG 1.4.1). In day the link green is 3.3:1 against the body text.
 - **Corners.** Small and square-ish, from two variables: `--radius` 6 px (cards, the dialog, the
   planner's term columns) and `--radius-sm` 4 px (buttons, inputs, menus, bands, badges, tags,
   tooltips); the progress bar 2 px. No pill shapes.
 - **Day and night.** `public/theme.js`, loaded by a plain `<script src="/theme.js">` in
   `index.html`'s `<head>` (so it runs before the page draws, and needs no inline script), sets
   `data-theme` on `<html>`: the saved choice in `localStorage["cc-theme"]` (`"light"` or `"dark"`)
-  if there is one, otherwise the system's `prefers-color-scheme`. A toggle, at the bottom of the
-  sidebar above the username and in the admin top bar, reads *Dark mode* (moon icon) or *Light mode*
-  (sun icon), switches `data-theme` and saves the choice. It is not account data: it stays in the
-  browser and survives sign-out. Every text color pair in the table meets 4.5:1 in both themes,
-  except the disabled pair: disabled controls are exempt (WCAG 1.4.3) and are meant to look faint.
+  if there is one, otherwise `"light"`: the app always starts in day and never follows the system
+  setting. A toggle, at the bottom of the sidebar beside *Sign out* (under the username) and in
+  the admin top bar, shows a moon (switch to night) or a sun (switch to day) with `aria-label` *"Dark
+  mode"* or *"Light mode"*, switches `data-theme` and saves the choice. It is not account data: it stays in the
+  browser and survives sign-out. Every text color pair in the table (each text color on each fill
+  it is shown on) meets 4.5:1 in both themes, except the disabled pair: disabled controls are exempt (WCAG 1.4.3) and are meant to look faint.
 - **Buttons.** Three kinds; text stays sentence case.
-  - *primary* (`btn primary`): `--action` fill, white text; on the buttons that are primary today.
-  - *secondary* (`btn`): `--surface` fill, `--border` border; every other button. There is no
-    borderless button.
-  - *danger* (`btn danger`): `--danger-soft` fill, `--danger-border` border, `--danger` text; only
-    as the confirm button of the confirmation dialog.
+  - *primary* (`btn primary`): `--action` fill, white text, `--action-hover` on hover; on the
+    buttons that are primary today.
+  - *secondary* (`btn`): `--surface` fill, `--link` border and text, `--tint` fill on hover; every
+    other button. There is no borderless button.
+  - *danger* (`btn danger`): `--danger-soft` fill, `--danger-border` border, `--danger` text (light
+    pink in both themes, muted in night); on every delete or discard button (My Record's row *Delete*, the
+    planner's *Delete plan* and *Discard changes*) and as the confirm button of the confirmation
+    dialog.
   - Disabled, whatever the kind: `--disabled-bg` fill and border, `--disabled-text` text.
 - **Confirmation dialog** (one shared `ConfirmDialog`, a `<dialog>` opened with `showModal()`, the
   page behind dimmed). A title, one sentence naming the item, and two buttons on the right: the
@@ -1994,9 +2012,8 @@ this block wins.
   - Reloading or closing the tab with unsaved edits keeps the browser's own `beforeunload` prompt.
 - **Logo.** From the team's logo set (Runyu's design, kept outside the repo; only the files below
   are copied in, unchanged). `public/brand/app-icon.svg`: a rounded navy tile (`#0f172a`) with a
-  white dial and a green and coral compass needle; fixed colors, so it is the same in both themes
-  (the logo is an image, not a button or link, so its green doesn't break the *Satisfied*-only
-  rule). Shown at 42 px left of *Course Compass* at the top of the sidebar, at 36 px in the admin
+  white dial and a green and coral compass needle; fixed colors, so it is the same in both
+  themes. Shown at 42 px left of *Course Compass* at the top of the sidebar, at 36 px in the admin
   top bar, and at 72 px above the sign-in form, each as `<img alt="">` beside the visible name (the
   name stays HTML text, not part of the image). The tab icon is `public/favicon.svg`
   (`<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">`) with
@@ -2008,6 +2025,15 @@ this block wins.
   then *Add a course* (or *Edit*) and *Declared programs*, each full width (a CSS media query on
   `.record-grid`; at 1200 px the courses table still fits beside the 340 px side column). Phone
   widths are not supported: the 232 px sidebar stays.
+- **Planner name.** The plan name field under *Planner* always shows its frame (2 px `--border`,
+  `--link` on hover and focus) and a pen icon inside at the right (`PenIcon`, `--muted`,
+  decorative), so it reads as editable; clicking the pen focuses the field.
+- **Sidebar.** The student sidebar is as tall as the window and stays in place while the page
+  scrolls (`position: sticky; top: 0; height: 100vh`, its own scroll if the window is very short),
+  so its bottom is always in view. It holds the logo and name, the nav, and at the bottom the
+  username, *Student*, and under them one row with the theme toggle (a 34 px icon button) and *Sign
+  out*, both outlined in white on the navy. The admin top bar keeps its toggle, username and *Sign
+  out* on its right.
 - **Navigation and titles.** Labels are title case. Each sidebar link has an 18 px icon left of its
   label (inline SVG from `components/Icons.tsx`, `aria-hidden`, no icon library): *My Record*
   (document), *Degree Audit* (clipboard with a check), *Explore Programs* (compass), *Advisor*
@@ -2025,18 +2051,24 @@ this block wins.
   | `/admin/imports/:id` | *Import* | As now |
   | `/admin/versions/:id` | *Rule Review* | The title (program name or course, keeps `data-testid="review-title"`) as an `<h2>`, then version, status and origin |
 
-- **Status badges.** Words and icons unchanged. *Needs review*: `--gray-soft` fill, `--gray` text.
-  *Not yet*: no fill, a 1.5 px dashed `--not-yet-border` border, `--gray` text. In requirement rows
-  every badge is 118 px wide with centered text, so badges line up; on a band, *Needs review* and
-  *Not yet* get a `--surface` fill.
+- **Status badges.** One shared style (`StatusBadge`) on every page that shows a status (Degree
+  Audit, Explore, the advisor's summary card, the planner). Words are title case, icons unchanged:
+  *✓ Satisfied*, *◔ In Progress*, *○ Not Yet*, *? Needs Review* (the API's status values don't
+  change). *Satisfied*: `--satisfied` fill, `--on-satisfied` text. *In Progress*: `--amber-soft` /
+  `--amber`. *Not Yet*: `--red-soft` fill, `--red` text, no border. *Needs Review*: `--gray-soft` /
+  `--gray`. Badges are small labels, not button-sized: 11 px text, 16 px line height, 6 px side
+  padding; in requirement rows and on the Explore cards every badge is 84 px wide with centered
+  text, so badges line up.
+  My Record's *Completed* / *In Progress* (the status choice and the table) uses the same title
+  case.
 - **Degree Audit summary** (`SummaryLines`, so the advisor's summary card shows it too): *"<x> of
   <y>"* in large type, then *"requirements satisfied or in progress"* (the same words as before,
   split across two lines) and *"About <courses_remaining> courses remaining"*. Below, a progress
-  bar: one `--action` segment of width x ÷ y over a `--gray-soft` track, `aria-hidden` (the text
+  bar: one `--bar` segment of width x ÷ y over a `--track` track, `aria-hidden` (the text
   says the same); no bar when y is 0. The flag lines follow, unchanged.
 - **Degree Audit tree.** *Requirements* is 22 px, and so are *Constraints*, *Notes* and *To declare
   this program*. Every top-level row (`parent` null) of *Requirements* and *To declare*, and every
-  *Constraints* and *Notes* row, is a band: full width, `--band` fill, `--radius-sm` corners, label bold at
+  *Constraints* and *Notes* row, is a band: full width, `--tint` fill, `--radius-sm` corners, label bold at
   16 px. Rows inside stay unbanded and indented as before (20 px per level, up to 3 levels), and
   each nested row has a 2 px `--border` line along its left edge, so the levels read as steps.
 - **Collapsing the audit tree** (`RequirementTree` with `collapsible`, on *Requirements* and *To
@@ -2066,10 +2098,11 @@ this block wins.
   4. The icon button has its `aria-label`; its tooltip shows on keyboard focus.
   5. The bar's width matches x ÷ y on `mock-major` (2 of 5) and `mock-cert` (0 of 1). No mock audit
      has y = 0, so "no bar when y is 0" is checked by reading `SummaryLines`, not by a script.
-  6. Theme: with no saved choice, a browser set to dark opens dark; the toggle switches and the
-     choice survives a reload and a sign-out; `data-theme` is set before `main.tsx` runs.
-  7. Contrast: every text color pair in the Colors table, in both themes, is at least 4.5:1
-     (computed from the variables by the check script).
+  6. Theme: with no saved choice, a browser set to dark still opens light; the toggle switches
+     and the choice survives a reload and a sign-out; `data-theme` is set before `main.tsx` runs.
+  7. Contrast: every text color pair in the Colors table, in both themes, is at least 4.5:1, and
+     the day link is at least 3:1 against `--text` (computed from the variables by the check
+     script).
   8. Nothing in `dist/` loads from another host: no `src`, `href`, `url(…)` or fetch target outside
      the app. (The bundle does contain URL-shaped text that is never requested: XML namespace
      names such as `http://www.w3.org/2000/svg` and React's error-message link. The *Source ↗*
@@ -2082,6 +2115,14 @@ this block wins.
       program starts open again; the toggles work with the keyboard.
   11. The tab icon is `favicon.svg`, and `favicon.ico` is served; the sidebar, admin bar and
       sign-in show `brand/app-icon.svg`.
+  12. Sidebar: on a long page (the real CS BS audit, or a 700 px tall window on `mock-major`),
+      after scrolling to the bottom the sidebar is still fully in view, with the theme toggle and
+      *Sign out* under the username.
+  13. No em dash (U+2014) in any text the frontend writes itself (a scan of `src/` outside
+      `mocks/` and comments); API text is shown as sent.
+  14. Explore card on `mock_student_b`: type, name, catalog year, X of Y with the bar, courses
+      remaining, at most 3 still-missing rows, to-declare, the flag lines except the DARS line, and
+      the three buttons; no *Already counts*, constraints or notes.
 - **Check: real API** (`docker compose up`): as a demo student, every screen in both themes; delete
   a course through the dialog; as an admin, the programs list and a Rule Review page. Afterwards
   `docker compose restart api` resets the seeds.
@@ -2120,7 +2161,7 @@ commit first); a Goldfish test only where the spec for it is thin:
    - *Edit* starts from the entry's credits; with `__mock.failNext("GET /api/courses/<the entry's
      course_id>", "network")` the credits stay read-only at that value while a changed grade still saves, and
      after *Retry* a variable-credit course's credits become editable; a credits value outside
-     the range shows the field error and sends nothing; switching to *In progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
+     the range shows the field error and sends nothing; switching to *In Progress* saves `grade: null`; *Delete* asks first, and a 404 counts as
      deleted;
    - a fourth declared program can't be checked, and *Save programs* updates `["me"]`;
    - the earlier checks still pass, and so does Check: record data after an expiry;
@@ -2156,7 +2197,7 @@ commit first); a Goldfish test only where the spec for it is thin:
 | `05-planner` | "Humanities course", "Free elective" placeholder rows | Real catalog courses only | Breadth isn't modeled, so the engine can't count them |
 | `05-planner` | *Compare with: Plan B* | Current path vs. this plan only | Plan-vs-plan comparison stays a should-have |
 | All | IBM Plex Sans loaded from Google Fonts | The system font stack | The app makes no third-party requests |
-| All | Green buttons and links; light theme only; confirmations inline | Slate-blue (`#334e68`) actions, a night theme, a confirmation dialog for deleting and discarding, title-case navigation with icons, and the logo (Restyle) | Green is kept for *Satisfied*, so an action never looks like a met requirement; the team's restyle |
+| All | Green buttons and links; light theme only; confirmations inline | Green actions kept, with a darker shade than *Satisfied*; a night theme with its own greens; a confirmation dialog for deleting and discarding; title-case navigation with icons; and the logo (Restyle) | The team's restyle |
 | `06-admin-import` | Its own JSON format; test audit on 4 samples | [Program document format](#program-document-format); the spec's test audit plus the demo students' X/Y | The mock-up's JSON was illustrative |
 | `06-admin-import` | *Re-run extraction*, *Reject* | *Retry* (a new import) and *Discard* | Same actions, lifecycle names |
 
@@ -5399,3 +5440,12 @@ changed from your plan and why.
   the build, the logo set's app icon and favicons in place of the first logo, My Record stacking
   below 1200 px (its columns overlapped), a collapsible audit tree with left guide lines (all
   rows start open), and smaller corners (6 px and 4 px, no pills). No API or data change.
+- **Screens → Frontend structure, Restyle, Steps 2, 5 and 6, Layouts:** from the team's review of
+  the restyle: green is back as the accent (buttons, links, hover, a green-tinted day page) with
+  separate night greens on a navy-blue page; one badge style everywhere with title-case words
+  (*In Progress*, *Not Yet*, *Needs Review*), a strong green *Satisfied* and a red *Not Yet* (the
+  *danger* button uses the same red plus a border); always day at first, not the system setting;
+  links without underline except in night sentences; the sidebar fits the window and stays put,
+  so the theme toggle and *Sign out* under the username are always in view; no em dashes in the app's own
+  text; and shorter Explore cards (no courses that count, constraints or notes; at most 3 missing
+  rows). No API or data change.
