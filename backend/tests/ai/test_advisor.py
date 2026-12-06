@@ -232,6 +232,40 @@ def test_catalog_shorthand_is_not_a_bare_number(text: str, codes: set, verified:
     assert has_bare_number(text, frozenset(codes)) is not verified
 
 
+def _course_labels(catalog_codes: frozenset[str]) -> Stores:
+    """cs-bs has one-course requirements whose label is the code ("MATH 341")."""
+    def node(id_: str, label: str) -> SimpleNamespace:
+        return SimpleNamespace(id=id_, label=label, status="not_yet")
+
+    audit = SimpleNamespace(slug="cs-bs", name="Computer Sciences, BS", to_declare=[],
+                            requirements=[
+        node("la340", "MATH 340"), node("la341", "MATH 341"), node("la222", "MATH 222"),
+        node("lin_alg", "Linear Algebra (one)"),
+        node("el536", "COMP SCI 536 or 538")])
+    return Stores(audits={"cs-bs": audit}, plan_rerun={},  # type: ignore[dict-item]
+                  plan_terms=None, plan_credits={}, catalog_codes=catalog_codes)
+
+
+# MATH 340's catalog text: "MATH 222. Not open to students with credit for MATH 341, 345, or 375"
+_MATH_340 = frozenset({"MATH 222", "MATH 341", "MATH 345", "MATH 375"})
+
+
+@pytest.mark.parametrize(("text", "codes", "verified"), [
+    # the Dec 6 eval run marked this true sentence in 8 of 15 answers
+    ("For Linear Algebra, MATH 340 requires MATH 222 (not open to students with credit for "
+     "MATH 341, 345, or 375).", _MATH_340, True),
+    ("Not open to students with credit for MATH 341, 345, or 375).", _MATH_340, True),
+    ("MATH 340 is not open to students with credit for MATH 341, 345, or 375.", frozenset(), False),
+    ("MATH 340 is not open to students with credit for MATH 341, 345, or 999.", _MATH_340, False),
+    # a label holding shorthand is still blanked when its number is also catalog shorthand
+    ("Electives include COMP SCI 536 or 538.", frozenset({"COMP SCI 538"}), True),
+    ("Electives include COMP SCI 536 or 538.", frozenset(), True),
+])
+def test_catalog_shorthand_is_read_before_labels_are_blanked(text: str, codes: frozenset,
+                                                             verified: bool) -> None:
+    assert fill(text, _course_labels(codes))[0]["verified"] is verified
+
+
 def test_a_prerequisite_claim_with_nothing_checked_is_unverified() -> None:
     empty = Stores(audits={}, plan_rerun={}, plan_terms=None, plan_credits={})
     assert fill("The prerequisites are met.", empty)[0]["verified"] is False
