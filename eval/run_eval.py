@@ -263,8 +263,9 @@ def score_run(case: dict[str, Any], resp: dict[str, Any], seconds: float, engine
             failed.append("shows [unavailable]")
         if names := sorted(set(INTERNAL_NAME.findall(text))):
             failed.append(f"shows internal names {names}")
-        # The live app has no published prerequisite documents, so the engine confirmed none of these.
-        if any(claims_prereqs_met(s["text"]) for s in resp["sentences"]):
+        # Prerequisite documents are published, so a claim may stand only in a sentence the app
+        # verified against the engine's result.
+        if any(claims_prereqs_met(s["text"]) and not s.get("verified") for s in resp["sentences"]):
             failed.append("says prerequisites are met, which the engine didn't confirm")
         wrong = [w for s in resp["sentences"] for w in wrong_prereqs(s["text"], requisites or {},
                                                                      catalog)]
