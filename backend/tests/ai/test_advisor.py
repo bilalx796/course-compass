@@ -251,7 +251,7 @@ _MATH_340 = frozenset({"MATH 222", "MATH 341", "MATH 345", "MATH 375"})
 
 
 @pytest.mark.parametrize(("text", "codes", "verified"), [
-    # the Dec 6 eval run marked this true sentence in 9 of 15 answers
+    # the Dec 6 eval run marked this true sentence in 8 of 15 answers
     ("For Linear Algebra, MATH 340 requires MATH 222 (not open to students with credit for "
      "MATH 341, 345, or 375).", _MATH_340, True),
     ("Not open to students with credit for MATH 341, 345, or 375).", _MATH_340, True),

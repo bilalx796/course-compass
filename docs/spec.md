@@ -5452,6 +5452,6 @@ changed from your plan and why.
   text; and shorter Explore cards (no courses that count, constraints or notes; at most 3 missing
   rows). No API or data change.
 - **AI pipeline → Checking the answer, catalog shorthand exception:** shorthand is read before labels
-  are blanked. The Dec 6 eval run marked a true MATH 340 sentence unverified in 9 of 15 answers,
+  are blanked. The Dec 6 eval run marked a true MATH 340 sentence unverified in 8 of 15 answers,
   because the cs-bs labels *"MATH 341"* and *"MATH 222"* were blanked first and *"345, or 375"* lost
   its subject (docs/evaluation.md, failure 10).

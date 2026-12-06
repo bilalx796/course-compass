@@ -1,0 +1,39 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-06T01:13:44-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "c05",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names COMP SCI 367, not in the catalog but in official prerequisite text; run 2: names COMP SCI 367, not in the catalog but in official prerequisite text; run 3: names COMP SCI 367, not in the catalog but in official prerequisite text; run_ids [381, 382, 383]"
+    },
+    {
+      "id": "f00",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [384, 385, 386]"
+    },
+    {
+      "id": "f01",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: does not name ['guide:MATH 211'], in every answered f00 run; names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [387, 388, 389]"
+    },
+    {
+      "id": "f02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [390, 391, 392]"
+    },
+    {
+      "id": "f03",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: does not name ['guide:MATH 211'], in every answered f00 run; names MATH 217, not in the catalog but in official prerequisite text; also names ['guide:MATH 431'], in no f00 run; run 2: names MATH 217, not in the catalog but in official prerequisite text; also names ['guide:MATH 319', 'guide:MATH 320', 'guide:MATH 341', 'guide:STAT 371'], in no f00 run; run_ids [393, 394, 395]"
+    }
+  ],
+  "rescored_at": "2026-12-06T01:25:20-06:00"
+}
