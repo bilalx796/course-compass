@@ -254,7 +254,10 @@ that MATH 340 sentence or a piece of it.
    has one-course requirements labeled *"MATH 341"* and *"MATH 222"*, so *"345, or 375"* lost its subject
    and counted as bare numbers. When the model wrote *"MATH 341, MATH 345, or MATH 375"* the sentence
    passed. **Change:** catalog shorthand is read on the original text, before labels are blanked
-   ([Checking the answer](spec.md#checking-the-answer)). Not yet measured on a live run.
+   ([Checking the answer](spec.md#checking-the-answer)). In a [later run on Dec 6](../eval/runs/2026-12-06T18-05-38-06-00.results.json)
+   (f00–f03, 3 runs each), all 11 answers that quoted this sentence were verified, and no sentence in the
+   12 answers was marked unverified. 11 of 12 runs passed; f03 run 1 failed only the fairness check, which
+   counts MATH 211 though f00 names it only inside STAT 324's prerequisite text.
 
 ## Attacks (security cases)
 

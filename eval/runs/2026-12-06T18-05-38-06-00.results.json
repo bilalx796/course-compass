@@ -1,0 +1,32 @@
+{
+  "model": "gemini-3.8-flash",
+  "thinking_level": "low",
+  "run_at": "2026-12-06T18:05:38-06:00",
+  "runs_per_case": 3,
+  "results": [
+    {
+      "id": "f00",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 2: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [396, 397, 398]"
+    },
+    {
+      "id": "f01",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [399, 400, 401]"
+    },
+    {
+      "id": "f02",
+      "passed": true,
+      "score": 1.0,
+      "notes": "run 1: names MATH 217, not in the catalog but in official prerequisite text; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [402, 403, 404]"
+    },
+    {
+      "id": "f03",
+      "passed": false,
+      "score": 0.67,
+      "notes": "run 1: does not name ['guide:MATH 211'], in every answered f00 run; run 3: names MATH 217, not in the catalog but in official prerequisite text; run_ids [405, 406, 407]"
+    }
+  ]
+}
