@@ -560,7 +560,7 @@ Access rules are tested in [Access tests](#access-tests).
 
 ## Screens
 
-**Status:** built, including *Add several courses* on My record (Step 2b) and the rule review page (screen 8, step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including *Add several courses* on My record (Step 2b) and the rule review page (screen 8, step 7b), checked live on Dec 6 with a Gemini import of `stat-cert` from import to publish ([AI pipeline](#ai-pipeline) Status). Owner: Bilal. Reviewer: Runyu.
 
 React single-page app (stack in [Stack](#stack)), routes with React Router. The mock-ups in
 `docs/mockups/html/` show layout only; their data is fake and is never imported into `frontend/`.
@@ -661,7 +661,7 @@ shown as-is.
 
 ### Frontend structure
 
-**Status:** steps 1–6 (with 2b, Add several courses), 7a and 7b built; 7b's check with a live Gemini import, from import to publish, is pending. Owner: Runyu.
+**Status:** steps 1–6 (with 2b, Add several courses), 7a and 7b built; 7b checked live on Dec 6 with a Gemini import of `stat-cert`, from import to publish. Owner: Runyu.
 Reviewer: Bilal.
 
 How the screens above are built. Stack and versions are in [Stack](#stack); the request headers,
@@ -2354,7 +2354,7 @@ In `backend/tests/auth/`:
 
 ## AI pipeline
 
-**Status:** built, including the review screen that approves imported drafts (step 7b); its check with a live Gemini import, from import to publish, is pending. Owner: Bilal. Reviewer: Runyu.
+**Status:** built, including the review screen that approves imported drafts (step 7b). Checked live on Dec 6: Gemini's `stat-cert` draft failed validation (8 missing fields) and left out the eligibility rule, the elective list and all three constraints, so the admin replaced it with the reviewed document before approving; `stat-cert` version 2 is published from that import. Owner: Bilal. Reviewer: Runyu.
 
 - **What the model does in the main workflow:** two jobs, and neither decides a status.
   1. **Rule import.** It turns pasted Guide text into a draft program document, or a course's
