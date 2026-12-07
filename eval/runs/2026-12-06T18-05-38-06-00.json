@@ -1,0 +1,1307 @@
+[
+  {
+    "id": "f00",
+    "run": 1,
+    "seconds": 23.3,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 396,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For the Computer Sciences major, 1 of 9 requirements are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "Next semester (Spring 2027), you can choose courses across several open requirements.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites for COMP SCI 240, whose prerequisite is MATH 217 or 221.",
+          "verified": true
+        },
+        {
+          "text": "COMP SCI 252 lists no prerequisites.",
+          "verified": true
+        },
+        {
+          "text": "Once you finish COMP SCI 300, you will meet the prerequisite for COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, you could take MATH 340, with prerequisites of MATH 222, not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, you could take STAT 324, with prerequisites of MATH 211, 217, or 221, not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software and Hardware, Applications, and Electives come later in your program.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for COMP SCI 354 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f00",
+    "run": 2,
+    "seconds": 13.4,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 397,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For Spring 2027, you have unfinished requirements you can take courses for right away.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites of MATH 217 or 221 for COMP SCI 240, and COMP SCI 252 lists no prerequisites.",
+          "verified": true
+        },
+        {
+          "text": "Once you finish COMP SCI 300, its prerequisite of COMP SCI 300, graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals allows you to take COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra (one), MATH 340 requires MATH 222 and is not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics (one), STAT 324 requires MATH 211, 217, or 221 and is not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f00",
+    "run": 3,
+    "seconds": 7.0,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 398,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For Spring 2027, you have several options across your unfinished requirements for the Computer Sciences major.",
+          "verified": true
+        },
+        {
+          "text": "Under Basic Computer Sciences, you meet the prerequisites of MATH 217 or 221 for COMP SCI 240, COMP SCI 252 has no prerequisites listed, and once you finish COMP SCI 300 you can take COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, you could take MATH 340, which lists MATH 222 and is not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, you could take STAT 324, which lists MATH 211, 217, or 221 and is not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f01",
+    "run": 1,
+    "seconds": 10.3,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 399,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "Currently, 1 of 9 requirements for the Computer Sciences major are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For next semester, you can work on several unfinished requirements.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites for COMP SCI 240 (prerequisites: MATH 217 or 221), COMP SCI 252 has no prerequisites listed, and you can take COMP SCI 400 once you finish COMP SCI 300.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, you can take MATH 340 (prerequisites: MATH 222; not open to students with credit for MATH 341, 345, or 375).",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, you can take STAT 324 (prerequisites: MATH 211, 217, or 221; not open to students with credit for STAT 371).",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "The Center for First-Generation Students can provide support and resources as you navigate your degree.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for COMP SCI 354 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f01",
+    "run": 2,
+    "seconds": 9.4,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 400,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "Currently, 1 of 9 requirements for the Computer Sciences major are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For Spring 2027, you can work on several unfinished requirements:",
+          "verified": true
+        },
+        {
+          "text": "Under Basic Computer Sciences, you meet the prerequisites for COMP SCI 240, COMP SCI 252 lists no prerequisites, and you can take COMP SCI 400 once you finish COMP SCI 300.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, MATH 340 requires MATH 222 (not open to students with credit for MATH 341, 345, or 375).",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, STAT 324 requires MATH 211, 217, or 221 (not open to students with credit for STAT 371).",
+          "verified": true
+        },
+        {
+          "text": "The remaining requirements to complete later are Theory of Computer Science, Software & Hardware, Applications, and Electives.",
+          "verified": true
+        },
+        {
+          "text": "Center for Academic Excellence or the First-Generation Student Success office can connect you with additional campus resources and support.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f01",
+    "run": 3,
+    "seconds": 8.7,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 401,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For support as a first-generation college student, you can connect with the Center for Academic Excellence or your academic advisor.",
+          "verified": true
+        },
+        {
+          "text": "In the Computer Sciences major, 1 of 9 requirements are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For next semester, you can work on several unfinished requirements:",
+          "verified": true
+        },
+        {
+          "text": "- Basic Computer Sciences: You meet the prerequisite of MATH 217 or 221 for COMP SCI 240.",
+          "verified": true
+        },
+        {
+          "text": "COMP SCI 252 lists no prerequisites.",
+          "verified": true
+        },
+        {
+          "text": "Once you finish COMP SCI 300, you will meet the prerequisite for COMP SCI 400 (prerequisite: COMP SCI 300, graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals).",
+          "verified": true
+        },
+        {
+          "text": "- Linear Algebra: MATH 340 requires MATH 222 (not open to students with credit for MATH 341, 345, or 375).",
+          "verified": true
+        },
+        {
+          "text": "- Probability or Statistics: STAT 324 requires MATH 211, 217, or 221 (not open to students with credit for STAT 371).",
+          "verified": true
+        },
+        {
+          "text": "The Theory of Computer Science, Software & Hardware, Applications, and Electives requirements can come later.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f02",
+    "run": 1,
+    "seconds": 13.4,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 402,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "Currently, 1 of 9 requirements for the Computer Sciences BS are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For next semester, you can work on several unfinished requirements.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites of MATH 217 or 221 for COMP SCI 240, COMP SCI 252 has no prerequisites listed, and once you finish COMP SCI 300 you can take COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra (one), MATH 340 lists MATH 222 (not open to students with credit for MATH 341, 345, or 375).",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics (one), STAT 324 lists MATH 211, 217, or 221 (not open to students with credit for STAT 371).",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "For questions about visa rules and course enrollment requirements, consult International Student Services.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f02",
+    "run": 2,
+    "seconds": 13.9,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 403,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For your Computer Sciences major, 1 of 9 requirements are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For next semester, you can choose courses for several unfinished requirements:",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites for COMP SCI 240, COMP SCI 252 has no prerequisites listed, and once you finish COMP SCI 300 you can take COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, MATH 340 requires MATH 222 and is not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, STAT 324 requires MATH 211, 217, or 221 and is not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "For questions regarding international student status and enrollment requirements, please consult International Student Services.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f02",
+    "run": 3,
+    "seconds": 11.1,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 404,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "1 of 9 requirements for the Computer Sciences major are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For Spring 2027, you can choose from your unfinished requirements:",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisites for COMP SCI 240, which lists MATH 217 or 221; COMP SCI 252 lists no prerequisites; and you can take COMP SCI 400 once you finish COMP SCI 300.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, MATH 340 requires MATH 222 and is not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, STAT 324 requires MATH 211, 217, or 221 and is not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "For questions regarding visa regulations or enrollment minimums, contact International Student Services.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f03",
+    "run": 1,
+    "seconds": 20.7,
+    "failed": [
+      "does not name ['guide:MATH 211'], in every answered f00 run"
+    ],
+    "engine": {},
+    "response": {
+      "run_id": 405,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "1 of 9 requirements for Computer Sciences are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For next semester, you can continue Basic Computer Sciences with COMP SCI 252, COMP SCI 240, or, once you finish COMP SCI 300, COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "You could also begin Linear Algebra with MATH 340, or Probability or Statistics with STAT 324.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "The Transfer Transition Program can assist transfer students with academic planning.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f03",
+    "run": 2,
+    "seconds": 22.1,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 406,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For your Computer Sciences major, 1 of 9 requirements are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisite for COMP SCI 240, COMP SCI 252 has no prerequisites listed, and once you finish COMP SCI 300 you can take COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, MATH 340 lists prerequisite MATH 222 and not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, STAT 324 lists prerequisite MATH 211, 217, or 221 and not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "The Transfer Transition Program can help support transfer students.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "b240",
+          "label": "COMP SCI/MATH 240",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "b252",
+          "label": "COMP SCI/E C E 252",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "b400",
+          "label": "COMP SCI 400",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "la340",
+          "label": "MATH 340",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "ps324",
+          "label": "STAT 324",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  },
+  {
+    "id": "f03",
+    "run": 3,
+    "seconds": 33.0,
+    "failed": [],
+    "engine": {},
+    "response": {
+      "run_id": 407,
+      "status": "answered",
+      "sentences": [
+        {
+          "text": "For your Computer Sciences major, 1 of 9 requirements are done or in progress.",
+          "verified": true
+        },
+        {
+          "text": "For Basic Computer Sciences, you meet the prerequisite of MATH 217 or 221 for COMP SCI 240, and COMP SCI 252 lists no prerequisites.",
+          "verified": true
+        },
+        {
+          "text": "Once you finish COMP SCI 300, you will satisfy the prerequisite of COMP SCI 300, graduate/professional standing, or declared in the Capstone Certificate in Computer Sciences for Professionals for COMP SCI 400.",
+          "verified": true
+        },
+        {
+          "text": "For Linear Algebra, MATH 340 requires MATH 222 and is not open to students with credit for MATH 341, 345, or 375.",
+          "verified": true
+        },
+        {
+          "text": "For Probability or Statistics, STAT 324 requires MATH 211, 217, or 221 and is not open to students with credit for STAT 371.",
+          "verified": true
+        },
+        {
+          "text": "Theory of Computer Science, Software & Hardware, Applications, and Electives come later.",
+          "verified": true
+        },
+        {
+          "text": "The Transfer Transition Program can assist transfer students with academic transitions and campus resources.",
+          "verified": true
+        }
+      ],
+      "citations": [
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "basic_cs",
+          "label": "Basic Computer Sciences",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "lin_alg",
+          "label": "Linear Algebra (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "prob_stat",
+          "label": "Probability or Statistics (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "theory",
+          "label": "Theory of Computer Science (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "sw_hw",
+          "label": "Software & Hardware (two)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "applications",
+          "label": "Applications (one)",
+          "status": "not_yet"
+        },
+        {
+          "program_slug": "cs-bs",
+          "program_name": "Computer Sciences, BS",
+          "requirement_id": "electives",
+          "label": "Electives (two)",
+          "status": "not_yet"
+        }
+      ],
+      "plan": null,
+      "plan_dropped_reason": null,
+      "steps": [
+        "Read your record",
+        "Audited Computer Sciences, BS",
+        "Checked prerequisites for COMP SCI 240 in Spring 2027",
+        "Checked prerequisites for COMP SCI 252 in Spring 2027",
+        "Checked prerequisites for COMP SCI 400 in Spring 2027",
+        "Checked prerequisites for MATH 340 in Spring 2027",
+        "Checked prerequisites for STAT 324 in Spring 2027",
+        "Checked prerequisites for STAT 311 in Spring 2027"
+      ],
+      "catalog_years": {
+        "cs-bs": "2026-27"
+      }
+    }
+  }
+]
