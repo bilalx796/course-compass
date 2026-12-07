@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "content_hash": "0c669805deac2e49d2ee37356976b2c4b56a6f2f36b61f99fb43ef60bec1441f",
+  "content_hash": "99f09b4f2b5eee24e785858b31e532ef9784bd23b75a8b10e53fe42a787536f6",
   "document": {
     "schema_version": 1,
     "kind": "program",
@@ -437,7 +437,7 @@
         "type": "gpa",
         "label": "2.000 GPA on certificate courses",
         "set": "cert",
-        "min_gpa": 2.0,
+        "min_gpa": 2,
         "residence_only": false,
         "min_credits": null,
         "source_quote": "Minimum 2.000 GPA on all certificate courses",
