@@ -103,6 +103,15 @@ The backend tests need a MySQL 8.4 database; give its address in `MYSQL_HOST`, `
 `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (CI's values are in
 [`.gitlab-ci.yml`](.gitlab-ci.yml)). Unit tests never call the real model; only `eval/` does.
 
+### Dependency audit (Dec 7, 2026)
+
+`pip-audit` finds no known vulnerabilities in the backend. `npm audit` flags `react-router-dom`
+6.30 (open redirects, server-rendering hydration, a slow route-matching regex); every 6.x release is
+affected and the fix is the breaking v7. We stayed on 6.30 because none of these can be triggered
+here: every `navigate()` target is a path our code builds, never one taken from the URL or user
+input, the frontend is a single-page app with no server rendering, and slow route matching could
+only slow the user's own tab.
+
 ## Data sources
 
 - **Students:** synthetic only. The demo students are in
