@@ -12,7 +12,8 @@ requirement is met: the engine does, and the answer's numbers are filled in from
 ([Checking the answer](spec.md#checking-the-answer)).
 
 The proposal also planned about five rule-import cases scored against hand-made gold JSON. We cut
-them for time; the evaluation covers the advisor only.
+them for time; the evaluation covers the advisor only. One live rule import is described in
+[Rule import: one live run](#rule-import-one-live-run-2026-12-06).
 
 ## How we scored
 
@@ -334,6 +335,31 @@ whether that is chance.
 
 **Limits.** This is 3 answers per group per run, for one student record, so it can show a large gap but
 not prove there is none. The check finds courses that are missing, not extra ones or a change in tone.
+
+## Rule import: one live run (2026-12-06)
+
+Not a scored case: one import of the Statistics certificate on the live app, to check the import from
+Guide text to a published version ([Review screen](spec.md#review-screen)). The admin pasted the same
+Guide text as `backend/data/rules/programs/stat-cert.json` (`gemini-3.8-flash`, `rule_import_program.v1`,
+102 s, 14,827 input and 19,388 output tokens, no instruction-like lines flagged).
+
+| | Gemini's draft | The Guide (and our reviewed file) |
+|---|---|---|
+| Courses in the requirements and to-declare rules | All right, MATH 211 and 221 for calculus included | Same |
+| Validation | **8 errors**: six group headings without a label; the elective heading also without its parent and order | None |
+| Who can't declare | Nobody | Statistics and Data Science majors |
+| Elective courses | **None listed**, so the elective could never be met | 24 STAT courses, at least 3 credits |
+| 13 credits, 7 at UW–Madison, 2.000 GPA | **Missing** | All three |
+| "Completed with the degree" | A manual requirement no audit can meet | A note |
+
+The app called the model twice: the first answer had validation errors, so it asked for a corrected
+one. The **first** answer had the three credit and GPA rules and the note; the repaired one dropped
+them, and the app kept the repaired one (the rule is fewer errors, ties to the repair). Dropping rules
+can lower the error count, so the repair can make a draft less complete.
+
+The admin replaced the draft with the reviewed document on the review screen and approved it; version 2 of
+`stat-cert` is published from that import. The review step did its job, but on this run the model saved
+the admin little: every number and constraint had to come from the reviewed file.
 
 ## Known limits
 
