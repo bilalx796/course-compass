@@ -2,8 +2,6 @@
 
 December 6, 2026
 
-The Chinese portions of this exchange are translated into English.
-
 ## User
 
 > Look at the outline in `docs/rzhang568.md` in the `~/Documents/2026fall/cs639_ai/project-5-coursecompass` repository and write the report.
