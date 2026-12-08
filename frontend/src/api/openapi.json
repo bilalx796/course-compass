@@ -1290,8 +1290,32 @@
             "title": "Assigned",
             "type": "array"
           },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "all_of",
+              "n_of",
+              "credits",
+              "from_set",
+              "pool",
+              "manual"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "label": {
@@ -1304,6 +1328,17 @@
             },
             "title": "Missing",
             "type": "array"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
           },
           "parent": {
             "anyOf": [
@@ -1326,9 +1361,31 @@
             "title": "Status",
             "type": "string"
           },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
           "unsure": {
             "title": "Unsure",
             "type": "boolean"
+          },
+          "unsure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsure Reason"
           }
         },
         "required": [
@@ -1338,7 +1395,8 @@
           "status",
           "unsure",
           "assigned",
-          "missing"
+          "missing",
+          "kind"
         ],
         "title": "NodeResult",
         "type": "object"

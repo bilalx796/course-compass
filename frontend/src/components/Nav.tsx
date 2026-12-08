@@ -6,7 +6,7 @@ import { NavLink } from "react-router-dom";
 import { AdvisorIcon, AuditIcon, ExploreIcon, PlannerIcon, RecordIcon } from "./Icons";
 
 const ITEMS: { to: string; label: string; icon: ReactNode }[] = [
-  { to: "/record", label: "My Record", icon: <RecordIcon /> },
+  { to: "/record", label: "Academic Record", icon: <RecordIcon /> },
   { to: "/audit", label: "Degree Audit", icon: <AuditIcon /> },
   { to: "/discover", label: "Explore Programs", icon: <ExploreIcon /> },
   { to: "/advisor", label: "Advisor", icon: <AdvisorIcon /> },

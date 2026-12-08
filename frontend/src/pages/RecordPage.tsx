@@ -28,7 +28,7 @@ export function RecordPage() {
     <main className="page record-page">
       <header className="page-head">
         <div>
-          <h1>My Record</h1>
+          <h1>Academic Record</h1>
           <p className="muted">
             Add the courses you've completed or are taking now. Only you can see this.
           </p>

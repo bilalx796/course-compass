@@ -18,6 +18,8 @@
   --focus: #7cc49a;
   --satisfied: #d3ecdc;
   --on-satisfied: #14532d;
+  --satisfied-strong: #b4dec3; /* Satisfied requirements; course rows' Done keeps --satisfied */
+  --on-satisfied-strong: #14532d;
   --bar: #2c7a4b;
   --track: #d5e5da;
   --amber: #854d0e;
@@ -55,6 +57,8 @@ html[data-theme="dark"] {
   --focus: #4fbf7e;
   --satisfied: #1f4a36;
   --on-satisfied: #a7f3c4;
+  --satisfied-strong: #1a5e3f;
+  --on-satisfied-strong: #c4f7d7;
   --bar: #4fbf7e;
   --track: #33466a;
   --amber: #fcd34d;
@@ -301,7 +305,8 @@ fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-dire
 .progress span { display: block; height: 100%; background: var(--bar); }
 .flag-lines { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
 .badge { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 6px; border-radius: var(--radius-sm); white-space: nowrap; border: 1.5px solid transparent; }
-.badge-satisfied { background: var(--satisfied); color: var(--on-satisfied); }
+.badge-satisfied { background: var(--satisfied-strong); color: var(--on-satisfied-strong); font-size: 12px; }
+.badge-satisfied.badge-course { background: var(--satisfied); color: var(--on-satisfied); font-size: 11px; }
 .badge-in_progress { background: var(--amber-soft); color: var(--amber); }
 .badge-needs_review { background: var(--gray-soft); color: var(--gray); }
 .badge-not_yet { background: var(--red-soft); color: var(--red); }
@@ -313,6 +318,7 @@ fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-dire
 .req-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .req-end { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
 .req-row .badge { min-width: 84px; text-align: center; }
+.req-row .badge.badge-course { min-width: 0; padding: 0 8px; } /* Done is short: fit the word */
 /* Top-level rows are bands (Restyle → Degree Audit tree); the rows inside stay plain and indented. */
 .req-top { border-bottom: 0; padding: 0; margin-top: 10px; }
 .req-top > .req-head { background: var(--tint); border-radius: var(--radius-sm); padding: 9px 12px; }
@@ -339,6 +345,17 @@ fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-dire
 .btn.icon-btn[data-tip]:focus-visible::after, .btn.icon-btn[data-tip]:focus-visible::before { opacity: 1; }
 .req-courses, .req-missing { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .req-missing { color: var(--muted); }
+.unsaved-note { margin: 8px 0; font-size: 14px; font-weight: 600; color: var(--amber); }
+/* Required / Option tags and the pick-N and unclear-rule lines (Degree Audit, feedback fixes). */
+.req-title { color: var(--muted); font-size: 14px; }
+.tag.tag-required { color: var(--text); font-weight: 700; border: 1px solid var(--border); background: var(--tint); }
+/* A course row's term: green when taken, amber while in progress, so it doesn't read like the title. */
+.req-terms [data-state="completed"] { color: var(--link); font-weight: 600; }
+.req-terms [data-state="in_progress"], .req-terms [data-state="planned"] { color: var(--amber); font-weight: 600; }
+.req-or { margin: 0 0 4px; font-size: 13px; color: var(--muted); font-style: italic; }
+.req-choose, .req-unclear { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.req-unclear { color: var(--text); }
+.req-top > .req-choose, .req-top > .req-unclear { margin: 6px 12px 4px; }
 .picker-list { margin: 0; padding-left: 18px; }
 
 /* ---- Explore programs (step 6) ------------------------------------------------------------------ */
@@ -473,6 +490,11 @@ select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var
 /* Collapsing the audit tree (Restyle → Collapsing the audit tree). */
 .req-row[hidden] { display: none; }
 .req-nested { border-left: 2px solid var(--border); padding-left: 12px; }
+/* A long group of courses (over 20, such as the CS electives) in two columns; one below 900 px. */
+.req-columns-wrap { list-style: none; border-left: 2px solid var(--border); padding-left: 12px; }
+.req-columns { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+.req-columns > .req-row { border-left: 0; padding-left: 0; }
+@media (max-width: 899px) { .req-columns { grid-template-columns: 1fr; } }
 .tree-tools { display: flex; justify-content: flex-end; gap: 8px; margin: -4px 0 4px; }
 .btn.tree-toggle { width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .btn.tree-toggle .icon { width: 16px; height: 16px; transition: transform 0.12s; }

@@ -80,8 +80,8 @@ function PlanCardView({ plan, runId }: { plan: AdvisorPlan; runId: number }) {
         {plan.programs.map((program) => (
           <li key={program.slug} data-slug={program.slug}>
             <b>{program.name}</b>, with this plan: {program.x} of {program.y} requirements satisfied
-            or in progress · About {program.courses_remaining}{" "}
-            {program.courses_remaining === 1 ? "course" : "courses"} remaining{" "}
+            or in progress · About {program.courses_remaining} more{" "}
+            {program.courses_remaining === 1 ? "course" : "courses"} to take{" "}
             <StatusBadge status={program.status} />
           </li>
         ))}

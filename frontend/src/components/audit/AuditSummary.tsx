@@ -3,7 +3,7 @@
 // and the advisor's summary card (Step 4).
 
 import type { ProgramAudit } from "../../api/types";
-import { FLAG_LINES } from "./flags";
+import { FLAG_LINES, shownFlags } from "./flags";
 
 export function IneligibleNotice({ audit }: { audit: ProgramAudit }) {
   if (audit.eligible) return null;
@@ -26,7 +26,7 @@ export function SummaryLines({ audit }: { audit: ProgramAudit }) {
         <span className="summary-words">requirements satisfied or in progress</span>
       </p>
       <p className="muted" data-testid="courses-remaining">
-        About {remaining} {remaining === 1 ? "course" : "courses"} remaining
+        About {remaining} more {remaining === 1 ? "course" : "courses"} to take
       </p>
       {/* The text says the same, so the bar is hidden from screen readers (Restyle → Degree Audit summary). */}
       {y > 0 && (
@@ -34,9 +34,9 @@ export function SummaryLines({ audit }: { audit: ProgramAudit }) {
           <span style={{ width: `${Math.min(100, (x / y) * 100)}%` }} />
         </div>
       )}
-      {audit.flags.length > 0 && (
+      {shownFlags(audit.flags).length > 0 && (
         <ul className="flag-lines">
-          {audit.flags.map((flag) => (
+          {shownFlags(audit.flags).map((flag) => (
             <li key={flag} data-flag={flag}>
               {FLAG_LINES[flag]}
             </li>

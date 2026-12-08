@@ -1,5 +1,6 @@
 // The four engine statuses (docs/spec.md → Frontend structure → Step 3b → Status badges; Program
-// rules → Statuses). A status is shown exactly as the API sent it, never changed here.
+// rules → Statuses). The status is the one the API sent, never changed here; only its wording
+// differs for a single-course row: *Done* for satisfied, and no badge at all for not yet.
 
 import type { AuditStatus } from "../../api/types";
 
@@ -10,12 +11,17 @@ const LABELS: Record<AuditStatus, string> = {
   not_yet: "○ Not Yet",
 };
 
+/** A single course in the tree: *Done* (no check mark; only *Satisfied* has one) reads better than *Satisfied*. A course not taken yet gets
+ * no badge, so only unfinished requirements say *Not Yet*. */
+const COURSE_LABELS: Record<AuditStatus, string> = { ...LABELS, satisfied: "Done" };
+
 const ORDER: AuditStatus[] = ["satisfied", "in_progress", "not_yet", "needs_review"];
 
-export function StatusBadge({ status }: { status: AuditStatus }) {
+export function StatusBadge({ status, course = false }: { status: AuditStatus; course?: boolean }) {
+  if (course && status === "not_yet") return null;
   return (
-    <span className={`badge badge-${status}`} data-status={status}>
-      {LABELS[status]}
+    <span className={`badge badge-${status}${course ? " badge-course" : ""}`} data-status={status}>
+      {(course ? COURSE_LABELS : LABELS)[status]}
     </span>
   );
 }

@@ -40,6 +40,9 @@ directory a release is unpacked into.
 | `letsencrypt` | `certbot` (read-write), `nginx` (read-only) at `/etc/letsencrypt` | Certificates and renewal state |
 | `acme-webroot` | `certbot` (read-write), `nginx` (read-only) at `/var/www/acme` | ACME challenge files |
 
+- **Caching:** `index.html` (also served for `/` and every client route) is sent with
+  `Cache-Control: no-cache` (`expires -1` in `nginx/app-locations.conf`), so browsers re-check it
+  and a deploy shows on the next load; the hashed files under `/assets/` keep the default caching.
 - **Security headers:** `nginx` sends these on every response it serves or proxies, over HTTP and HTTPS
   (`nginx/app-locations.conf`):
   - `Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';
@@ -626,7 +629,7 @@ shown as-is.
   - Header: program name, `catalog_year`, source link (`source_url` from `GET /api/programs`). Buttons: *Open planner*, *Ask the advisor*
     (pre-fills a question naming the requirement).
 - **4 Explore programs:** `GET /api/discovery` (`?view=related` for *Related to your major*). One card per `cards` entry: type, name,
-  `catalog_year`, *"X of Y requirements satisfied or in progress"*, *"About N courses remaining"* and up to 3
+  `catalog_year`, *"X of Y requirements satisfied or in progress"*, *"About N more courses to take"* and up to 3
   still-missing requirements (Frontend structure → Step 6). Below, `hidden` as *"name (because)"*. Card buttons: *Ask the advisor* (pre-filled
   *"Why is <name> a match?"*) and *Add to what-if* (opens the planner with the slug in `programs`).
 - **5 Advisor:** `POST /api/advisor/ask` with a loading state up to 60 s.
@@ -1120,7 +1123,7 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
   - **No optimistic updates.** After a record add, edit or delete succeeds, the app invalidates
     `["record"]`, `["audit"]` and `["discovery"]` (prefixes; the last two are used from step 3),
     so every number on screen is the server's. Until the refetch answers, the old summary stays.
-  - **Header:** *My Record* (Restyle; was *My academic record*), the line *"Add the courses you've completed or are taking
+  - **Header:** *Academic Record* (feedback fixes; was *My Record*, before that *My academic record*), the line *"Add the courses you've completed or are taking
     now. Only you can see this."*, and *Run my audit →* (a link to `/audit`).
   - **Summary:** *"Credits entered: N completed · M in progress"* from `credits_entered`, exactly
     as sent, and *"Courses on record: K"* where K is the number of `entries`.
@@ -1169,8 +1172,12 @@ built on mocks (Mocks for step 2, below), before the backend had `GET /api/demo-
     errors show the `ApiError` message above the form. On any error the form keeps what was
     entered. On success the add form clears, or the edit form closes.
 - **Declared programs** (on the record screen): a checkbox per name from `["program-names"]`, in
-  the API's order. Once three are checked, the rest are disabled. *Save programs* sends
-  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. If
+  the API's order. A name whose `slug` is not null (it has published rules) is bold, and the
+  muted line under the heading reads *"Up to 3. Programs in bold can be audited in the app; the
+  others are saved but not audited yet."* Once three are checked, the rest are disabled. *Save programs* sends
+  `PUT /api/me/declared-programs` with `{names}`; a 422 shows its `fields.names` message. While
+  the ticks differ from `["me"]`'s `declared_programs`, the panel shows *"Not saved yet. Press Save
+  programs to keep these changes."* (ticks alone save nothing). If
   `["program-names"]` fails, only this panel shows the `ApiError` message and *Retry*; the table,
   the summary and the record form still work. (Only a `["record"]` failure uses the whole-page
   error of Loading and errors on a page.) When *Save programs* is pressed, the app records the
@@ -1413,23 +1420,41 @@ The page renders `ProgramAudit` as sent: it computes no status, count or text of
 - **Ineligible:** when `eligible` is false, a banner above the summary: *"Not available with your
   declared program: <ineligible_because, joined with ", ">."* The audit still shows below it.
 - **Summary:** *"<x> of <y> requirements satisfied or in progress"* (the engine counts both in X,
-  [Engine tests](#engine-tests)) and *"About <courses_remaining> courses remaining"* ("course" when
-  it is 1). Then one line per flag, in the API's order:
+  [Engine tests](#engine-tests)) and *"About <courses_remaining> more courses to take"* ("course" when
+  it is 1; the count is single courses, not requirements). Then one line per flag, in the API's order:
 
   | Flag | Line |
   |---|---|
-  | `needs_review` | *"Some lines need review."* |
+  | `needs_review` | No line (feedback fixes): each row already shows its own *Needs Review* badge |
   | `degree_requirements_not_checked` | *"University and L&S degree requirements are not checked by Course Compass; see DARS."* ([Scope](#scope)) |
   | `sharing_disclaimer` | *"Assumes courses can also count toward your major; this certificate's Guide page sets no limit. Confirm with an advisor."* ([Double counting and sharing](#double-counting-and-sharing)) |
 
 - **Status badges** (one `StatusBadge`, reused by later screens), with a legend above the tree:
   `satisfied` *✓ Satisfied*, `in_progress` *◔ In Progress*, `needs_review` *? Needs Review*,
-  `not_yet` *○ Not Yet* (title case since the Restyle). A status is shown exactly as sent, never changed by the UI.
+  `not_yet` *○ Not Yet* (title case since the Restyle). A status is shown exactly as sent, never changed by the UI;
+  only its wording differs on a course row inside a group (`kind` `course`, `parent` not null):
+  `satisfied` reads *Done* (no check mark) and `not_yet` shows no badge, so only requirements say *Not Yet*.
+  *Satisfied* is a darker green (`--satisfied-strong`) and 12 px; *Done* keeps `--satisfied` at 11 px
+  and is only as wide as its text (no 84 px minimum).
 - **Requirements:** `requirements` in the order sent (the engine's depth-first tree order),
   each row indented by its depth (count of `parent` steps; the indent stops growing after 3). A
   row: `label`, its badge, a *"rule unclear"* tag when `unsure` is true, each `assigned` course
   (*✓* for `completed`, *◔* for `in_progress`, then `code` and the term name from
-  `lib/terms.ts`), and each `missing` string as written.
+  `lib/terms.ts`), and each `missing` string as written. A course row under an `all_of` parent
+  gets a bold *Required* tag; choices under an `n_of` parent get no tag. A course row's `label` is
+  bold, followed by its `title` in muted text (title case when the catalog has it in capitals). A
+  row under an `n_of` parent never shows *Not Yet* (not taking one choice is never a gap). A group
+  with more than 20 children, none with children of their own (the CS electives' 44), lays them out
+  in two columns (one below a 900 px wide window); collapsing the group hides them all. An `n_of` row shows
+  *"Choose <n> of these <children>"* (*"Choose <n>"* when it has no more children than `n`), plus
+  *": only one is needed."* when `n` is 1. An `n_of` that is itself a choice under an `n_of` (such as
+  *"COMP SCI 536 or 538"*) has no open / close toggle and no line below it: its label is followed by
+  muted *"(can only choose one)"* (n 1) or *"(choose <n> of these <children>)"*, and its children
+  stay listed under it with a muted *"or"* between them. An `n_of` label drops a trailing count in
+  brackets such as *"(two)"*. A course row inside a group leaves out its `missing` line (its own code again) and
+  shows an `assigned` course as its term name only, with no symbol (the label already names it,
+  cross-listings included): green (`--link`) when `completed`, amber when `in_progress`. An `unsure` row shows *"Why it is unclear: <unsure_reason> Check with your academic
+  advisor."*
 - **Ask the advisor:** on each top-level requirement (`parent` null) whose status isn't
   `satisfied`. It opens `/advisor` with router state `{question: "What could I take to finish
   '<label>' for <name>?"}`.
@@ -1521,23 +1546,28 @@ engine's ([Discovery](#discovery)).
   with no `view`; the related view sends `?view=related`. Data key `["discovery", view]`, so the
   record-write invalidation of `["discovery"]` covers both. Switching updates the URL with *replace*:
   reload keeps the view, and *Back* leaves the page instead of stepping through views.
-- **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress. Your
-  declared programs are on the Degree audit page."*
+- **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress.
+  Your declared programs aren't listed here; see them on Degree audit."*
 - **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
   the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared
-  programs are on the Degree audit page."*
+  programs aren't listed here; see them on Degree audit."*
+- **Overlap note:** when any card has `sharing_disclaimer`, one muted line under the intro:
+  *"Certificates assume courses can also count toward your major (their Guide pages set no limit).
+  Confirm with an advisor."* Cards don't repeat it.
 - **One card per `cards` entry, in response order** (short enough to read at a glance; the full
   detail is on the audit page):
   - the type (*Major*, *Certificate*: the `["programs"]` entry's `type`, capitalized) and
     *"Catalog year <catalog_year>"*, then `name`;
   - *"X of Y requirements satisfied or in progress"*, the progress bar (as on the audit page), and
-    *"About N courses remaining"* ("course" when 1);
+    *"About N more courses to take"* ("course" when 1);
   - **Still missing:** the first 3 top-level requirements (`parent` null) whose status isn't
     `satisfied` or `in_progress`, in response order: its `label` and `StatusBadge`, with 8 px
     between the label and the badge and between rows (the badge 84 px wide, Status badges); when there are more, *"and N more"*;
-  - *"To declare:"* and the `to_declare_status` badge, when not null;
+  - *"To declare:"* and the `to_declare_status` badge, when not null; when it is `needs_review`,
+    then the `label`s of the top-level `to_declare` rows that need review, joined by *"; "*
+    (for example *"Meet with a math advisor"*);
   - the flag lines, as on the audit page (Step 3b), except `degree_requirements_not_checked`
-    (it is on every program; the audit page shows it);
+    (it is on every program; the audit page shows it) and `sharing_disclaimer` (the overlap note);
   - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
     <name> a match?"}`: filled in, not sent) and *Add to what-if* (`/planner` with `{programs:
     [slug]}`: an unsaved plan with the program selected; nothing is saved).
@@ -1637,7 +1667,7 @@ answer text, number or status of its own.
     `code` and credits, and the term's total from `credits_by_term[term]`); a course with
     `warning: true` shows *"⚠ prerequisites: <prereq_note, or the prereq status label>"*. Then
     one line per `programs` entry: name, *"X of Y requirements satisfied or in progress"*,
-    *"About N courses remaining"* and its badge (labelled *"with this plan"*). *Open in planner*
+    *"About N more courses to take"* and its badge (labelled *"with this plan"*). *Open in planner*
     (below).
   - `plan_dropped_reason`, when set, under the answer as sent.
   - ***How I got this***, a collapsed list of `steps`, and *"Rules used: <program name> (catalog
@@ -1758,7 +1788,7 @@ is from the API ([Plans](#plans), [Projection and would-count-toward](#projectio
   fixed once added: to change them, remove and re-add.
 - **Projected impact:** per projected program (the projection's `audits`), side by side: **Current
   path** from `["audit", slug]` and **This plan (projected)** from the audit, each *"X of Y
-  requirements satisfied or in progress"*, *"About N courses remaining"* and a badge.
+  requirements satisfied or in progress"*, *"About N more courses to take"* and a badge.
 - **The projection** is sent 300 ms after the last edit, with `{programs, entries}` (entries as
   `{course_id, term, credits}`), as a query keyed by that body: a late answer for an older body
   goes to its own key and **never replaces the current plan's results**. While a new one loads,
@@ -2107,14 +2137,14 @@ this block wins.
   out*, both outlined in white on the navy. The admin top bar keeps its toggle, username and *Sign
   out* on its right.
 - **Navigation and titles.** Labels are title case. Each sidebar link has an 18 px icon left of its
-  label (inline SVG from `components/Icons.tsx`, `aria-hidden`, no icon library): *My Record*
+  label (inline SVG from `components/Icons.tsx`, `aria-hidden`, no icon library): *Academic Record*
   (document), *Degree Audit* (clipboard with a check), *Explore Programs* (compass), *Advisor*
   (speech bubble), *Planner* (calendar). The admin top bar's *Programs* gets a folder icon. Each
   page's `<h1>` is its nav label, with no icon:
 
   | Route | `<h1>` | Below it |
   |---|---|---|
-  | `/record` | *My Record* (was *My academic record*) | The existing line and *Run my audit →* |
+  | `/record` | *Academic Record* (was *My Record*, before that *My academic record*) | The existing line and *Run my audit →* |
   | `/audit`, `/audit/:slug` | *Degree Audit* | The program name as an `<h2>` (keeps `data-testid="audit-name"`), then the catalog year and *Source ↗* |
   | `/discover` | *Explore Programs* | As now |
   | `/advisor` | *Advisor* | As now |
@@ -2145,7 +2175,7 @@ this block wins.
   each nested row has a 2 px `--border` line along its left edge, so the levels read as steps.
 - **Collapsing the audit tree** (`RequirementTree` with `collapsible`, on *Requirements* and *To
   declare this program*; not on *Constraints*, *Notes* or the Explore cards). Every row that has
-  children (some node's `parent` is its `id`) gets a 24 px square *secondary* button left of its
+  children (some node's `parent` is its `id`), except a pick-N choice inside a pick-N group, gets a 24 px square *secondary* button left of its
   label, showing a chevron (down when open, right when closed), with `aria-expanded` and
   `aria-label="Collapse <label>"` or `"Expand <label>"`. Closing a row hides all its descendants
   (the `hidden` attribute, so they stay in the page); the row itself, its badge, its courses and
@@ -4585,7 +4615,7 @@ student has declared, which appear on the audit page instead.
   publish; it is our grouping, not the Guide's, and the page says so. The advisor's
   `run_discovery` always uses the close view.
   - Constraints and notes are listed on the card but are not part of X or Y.
-- **"About N courses remaining"**: the sum, over top-level requirements that are **Not yet** or
+- **"About N more courses to take"**: the sum, over top-level requirements that are **Not yet** or
   **Needs review**, of each one's minimum additional courses:
 
   | Node type | Minimum additional courses |
@@ -4973,6 +5003,11 @@ def check_prereqs(rules: PublishedRules | None, course_id: str, term: str,
     **directly** to this node: `all_of`, `n_of` and `manual` nodes have `[]`, and their children carry
     the courses
   - `missing`: a list of strings (see [Output text](#output-text))
+  - `kind`: the rule node's `type` (`course`, `all_of`, `n_of`, `credits`, `from_set`, `pool`,
+    `manual`); `n`: the `n_of` count, else `null`; `unsure_reason`: the rule's reason when `unsure`,
+    else `null`; `code`: a `course` node's code, else `null`; `title`: always `null` from the
+    engine, filled by `GET /api/audit` from the active catalog course with that `code` (one query;
+    `null` when none). Display only: the screens use them for the Degree Audit's tags and lines
 - `constraints`: a list of `{id, label, status, detail}`. `detail` is text like *"GPA 3.12 on 18
   credits"* or *"no graded courses yet"*
 - `notes`: a list of `{id, text, status}`
@@ -5535,3 +5570,27 @@ changed from your plan and why.
 - **AI pipeline, API, Course data import, Program rules, Screens (wording):** text from the backend
   matches the Restyle: advisor status words read like the badges (*In Progress*, *Needs Review*,
   *Not Yet*), and API and validation messages the UI shows have no em dash. No behavior change.
+- **Screens → Degree Audit, My record (now Academic Record); Program rules → Engine interface:**
+  fixes from a user walkthrough on Dec 7. *My Record* is renamed *Academic Record*. The summary says
+  *"About N more courses to take"*, since *"courses remaining"* was read as requirements. A course
+  row inside a group reads *Done* (no check mark) or shows no badge, its term in green, and only requirements say *Satisfied* or *Not Yet*.
+  Required course rows get a *Required* tag, pick-N groups say *"Choose N of these M"*, and an
+  unclear rule shows its reason. `NodeResult` gains `kind`, `n` and `unsure_reason` for these.
+  Declared programs shows *"Not saved yet"* after a change, since unsaved ticks were lost on leaving.
+  Course rows no longer repeat their code, *Satisfied* is darker and larger than *Done*, and the
+  *"Some lines need review."* flag line is gone (the rows' badges already say it). Course rows show
+  the bold code and the catalog title (`NodeResult` gains `code`, and `title` filled by
+  `GET /api/audit`), and a choice inside a pick-N group never shows *Not Yet*, so a pair like
+  *"COMP SCI 536 or 538"* doesn't read as required. Groups of more than 20 courses show in two columns.
+- **Stack → Caching:** `index.html` is now sent with `Cache-Control: no-cache`. Without it, a
+  browser kept the old page (and the old bundle it names) after a deploy until a hard refresh.
+- **Screens → Degree audit, Restyle → Collapsing the audit tree:** a pick-N choice inside a pick-N
+  group (*"COMP SCI 536 or 538"*) no longer has a toggle or a *"Counts as one choice"* line; it reads
+  *"COMP SCI 536 or 538 (can only choose one)"* with its two courses below, joined by *"or"*. A
+  toggle on a two-course pair read as a drop-down.
+- **Frontend structure → Step 2 (Declared programs):** names with published rules (`slug` not null)
+  are bold, with a line saying only those can be audited, so a student can tell which choices the
+  app supports yet.
+- **Frontend structure → Step 6 (Explore):** the intros say declared programs aren't listed (the old
+  wording read as if Degree audit listed them all); the certificate overlap line shows once above the
+  cards instead of on each; *"To declare: Needs Review"* names the step that needs review.
