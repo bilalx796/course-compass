@@ -1563,9 +1563,8 @@ engine's ([Discovery](#discovery)).
   - **Still missing:** the first 3 top-level requirements (`parent` null) whose status isn't
     `satisfied` or `in_progress`, in response order: its `label` and `StatusBadge`, with 8 px
     between the label and the badge and between rows (the badge 84 px wide, Status badges); when there are more, *"and N more"*;
-  - *"To declare:"* and the `to_declare_status` badge, when not null; when it is `needs_review`,
-    then the `label`s of the top-level `to_declare` rows that need review, joined by *"; "*
-    (for example *"Meet with a math advisor"*);
+  - *"To declare:"* and the `to_declare_status` badge on one line, when not null (what needs
+    review is on the audit page);
   - the flag lines, as on the audit page (Step 3b), except `degree_requirements_not_checked`
     (it is on every program; the audit page shows it) and `sharing_disclaimer` (the overlap note);
   - *See full audit* (`/audit/<slug>`), *Ask the advisor* (`/advisor` with `{question: "Why is
@@ -5593,4 +5592,4 @@ changed from your plan and why.
   app supports yet.
 - **Frontend structure → Step 6 (Explore):** the intros say declared programs aren't listed (the old
   wording read as if Degree audit listed them all); the certificate overlap line shows once above the
-  cards instead of on each; *"To declare: Needs Review"* names the step that needs review.
+  cards instead of on each.

@@ -370,7 +370,7 @@ fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-dire
 .card-missing li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
 .card-missing .badge, .card-to-declare .badge { min-width: 84px; text-align: center; }
 .card-missing + p { margin: 6px 0 0; }
-.card-to-declare { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; }
+.card-to-declare { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .hidden-programs summary { cursor: pointer; }
 .hidden-programs ul { margin: 8px 0 0; padding-left: 18px; }

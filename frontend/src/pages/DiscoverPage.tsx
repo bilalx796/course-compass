@@ -61,14 +61,6 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
   const flags = shownFlags(audit.flags).filter(
     (flag) => flag !== "degree_requirements_not_checked" && flag !== "sharing_disclaimer",
   );
-  // What makes *To declare* need review, such as "Meet with a math advisor".
-  const declareReview =
-    audit.to_declare_status === "needs_review"
-      ? audit.to_declare
-          .filter((node) => node.parent === null && node.status === "needs_review")
-          .map((node) => node.label)
-          .join("; ")
-      : "";
   return (
     <article className="card discover-card" data-slug={audit.slug}>
       <p className="muted small card-meta">
@@ -112,7 +104,6 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
       {audit.to_declare_status && (
         <p className="card-to-declare" data-testid="card-to-declare">
           To declare: <StatusBadge status={audit.to_declare_status} />
-          {declareReview && <span className="muted"> {declareReview}</span>}
         </p>
       )}
 
