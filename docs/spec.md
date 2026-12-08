@@ -1548,9 +1548,7 @@ engine's ([Discovery](#discovery)).
   reload keeps the view, and *Back* leaves the page instead of stepping through views.
 - **Intro, close view:** *"Programs where at least 60% of requirements are satisfied or in progress.
   Your declared programs aren't listed here; see them on Degree audit."*
-- **Intro, related view:** *"Programs in Computer Sciences, Mathematics, Statistics and Data Science,
-  the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared
-  programs aren't listed here; see them on Degree audit."*
+- **Intro, related view:** *"See your progress toward undeclared programs related to your degree."*
 - **Overlap note:** when any card has `sharing_disclaimer`, one muted line under the intro:
   *"Certificates assume courses can also count toward your major (their Guide pages set no limit).
   Confirm with an advisor."* Cards don't repeat it.

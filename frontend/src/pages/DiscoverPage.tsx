@@ -34,7 +34,7 @@ const VIEWS: { view: DiscoveryView; label: string; intro: string; empty: string 
     view: "related",
     label: "Related to your major",
     intro:
-      "Programs in Computer Sciences, Mathematics, Statistics and Data Science, the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared programs aren't listed here; see them on Degree audit.",
+      "See your progress toward undeclared programs related to your degree.",
     empty: "No other programs you can declare.",
   },
 ];
