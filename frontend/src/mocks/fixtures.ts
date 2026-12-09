@@ -229,28 +229,28 @@ export const MOCK_MAJOR_AUDIT = {
   eligible: true,
   ineligible_because: [],
   requirements: [
-    { id: "core", parent: null, label: "Mock core (all of)", status: "in_progress", unsure: false, assigned: [], missing: [] },
+    { id: "core", kind: "all_of", parent: null, label: "Mock core (all of)", status: "in_progress", unsure: false, assigned: [], missing: [] },
     {
-      id: "core_100", parent: "core", label: "MOCK 100", status: "satisfied", unsure: false,
+      id: "core_100", kind: "course", parent: "core", label: "MOCK 100", status: "satisfied", unsure: false,
       assigned: [{ course_id: "mock-100", code: "MOCK 100", term: "1262", state: "completed" }], missing: [],
     },
     {
-      id: "core_210", parent: "core", label: "MOCK 210", status: "in_progress", unsure: false,
+      id: "core_210", kind: "course", parent: "core", label: "MOCK 210", status: "in_progress", unsure: false,
       assigned: [{ course_id: "mock-210", code: "MOCK 210", term: "1272", state: "in_progress" }], missing: [],
     },
-    { id: "electives", parent: null, label: "Mock electives", status: "not_yet", unsure: false, assigned: [], missing: [] },
-    { id: "el_group", parent: "electives", label: "Mock elective group", status: "not_yet", unsure: false, assigned: [], missing: [] },
-    { id: "el_sub", parent: "el_group", label: "Mock elective subgroup", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    { id: "electives", kind: "n_of", n: 1, parent: null, label: "Mock electives", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    { id: "el_group", kind: "all_of", parent: "electives", label: "Mock elective group", status: "not_yet", unsure: false, assigned: [], missing: [] },
+    { id: "el_sub", kind: "all_of", parent: "el_group", label: "Mock elective subgroup", status: "not_yet", unsure: false, assigned: [], missing: [] },
     {
-      id: "el_set", parent: "el_sub", label: "Mock elective set (depth 3)", status: "not_yet", unsure: false,
+      id: "el_set", kind: "from_set", parent: "el_sub", label: "Mock elective set (depth 3)", status: "not_yet", unsure: false,
       assigned: [], missing: [],
     },
     {
-      id: "el_deep", parent: "el_set", label: "Mock deepest line (depth 4)", status: "not_yet", unsure: false,
+      id: "el_deep", kind: "credits", parent: "el_set", label: "Mock deepest line (depth 4)", status: "not_yet", unsure: false,
       assigned: [], missing: ["6 more credits from Mock elective set"],
     },
-    { id: "unclear", parent: null, label: "Mock rule unclear", status: "needs_review", unsure: true, assigned: [], missing: [] },
-    { id: "capstone", parent: null, label: "Mock capstone", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 305"] },
+    { id: "unclear", kind: "manual", unsure_reason: "Mock reason: the source does not say which courses count.", parent: null, label: "Mock rule unclear", status: "needs_review", unsure: true, assigned: [], missing: [] },
+    { id: "capstone", kind: "course", parent: null, label: "Mock capstone", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 305"] },
   ],
   constraints: [
     { id: "gpa", label: "Mock 2.000 GPA", status: "satisfied", detail: "GPA 4.000 on 3 credits" },
@@ -258,7 +258,7 @@ export const MOCK_MAJOR_AUDIT = {
   notes: [{ id: "concurrent", text: "Mock note: a timing rule shown for review.", status: "needs_review" }],
   to_declare: [
     {
-      id: "declare_100", parent: null, label: "Mock course to declare: MOCK 100", status: "satisfied", unsure: false,
+      id: "declare_100", kind: "course", parent: null, label: "Mock course to declare: MOCK 100", status: "satisfied", unsure: false,
       assigned: [{ course_id: "mock-100", code: "MOCK 100", term: "1262", state: "completed" }], missing: [],
     },
   ],
@@ -277,7 +277,7 @@ export const MOCK_CERT_AUDIT = {
   eligible: true,
   ineligible_because: [],
   requirements: [
-    { id: "cert_course", parent: null, label: "Mock certificate course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] },
+    { id: "cert_course", kind: "course", parent: null, label: "Mock certificate course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] },
   ],
   constraints: [],
   notes: [],
@@ -377,7 +377,7 @@ export const MOCK_DISCOVERY_B = {
     { ...MOCK_CERT_AUDIT, status: "in_progress", x_of_y: { x: 1, y: 1 }, courses_remaining: 0,
       requirements: [{ ...MOCK_CERT_AUDIT.requirements[0], status: "in_progress", missing: [],
         assigned: [{ course_id: "mock-120", code: "MOCK 120", term: "1264", state: "completed" }] }],
-      to_declare: [{ id: "cert_declare", parent: null, label: "Mock certificate declaration course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] }],
+      to_declare: [{ id: "cert_declare", kind: "course", parent: null, label: "Mock certificate declaration course", status: "not_yet", unsure: false, assigned: [], missing: ["MOCK 400"] }],
       to_declare_status: "not_yet" },
   ],
   hidden: [],

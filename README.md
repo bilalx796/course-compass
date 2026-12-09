@@ -20,7 +20,7 @@ Unofficial: students should confirm everything with DARS and their academic advi
 
 | Screen | For | What it does |
 |---|---|---|
-| My Record | Student | Add courses one at a time or paste several at once; declare up to 3 programs |
+| Academic Record | Student | Add courses one at a time or paste several at once; declare up to 3 programs |
 | Degree Audit | Student | Every requirement of a program with its status: *Satisfied*, *In Progress*, *Needs Review* or *Not Yet* |
 | Explore Programs | Student | Programs the student is close to finishing, and programs related to their major |
 | Planner | Student | Plans of future terms; shows which requirements a plan would complete and checks prerequisites |

@@ -18,7 +18,7 @@ export function prereqText(result: PrereqStatus, note: string): string {
 }
 
 export function remainingText(n: number): string {
-  return `About ${n} ${n === 1 ? "course" : "courses"} remaining`;
+  return `About ${n} more ${n === 1 ? "course" : "courses"} to take`;
 }
 
 export function xOfYText(x: number, y: number): string {

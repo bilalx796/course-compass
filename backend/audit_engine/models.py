@@ -12,6 +12,7 @@ from audit_engine.rules import PrereqDocument, ProgramDocument
 Grade = Literal["A", "AB", "B", "BC", "C", "D", "F", "S", "CR", "P", "T", "U", "N", "W", "I", "NR"]
 EntryStatus = Literal["completed", "in_progress", "planned"]
 Status = Literal["satisfied", "in_progress", "needs_review", "not_yet"]
+NodeKind = Literal["course", "all_of", "n_of", "credits", "from_set", "pool", "manual"]
 Flag = Literal["degree_requirements_not_checked", "needs_review", "sharing_disclaimer"]
 
 
@@ -73,6 +74,11 @@ class NodeResult(_Model):
     unsure: bool
     assigned: list[AssignedCourse]
     missing: list[str]
+    kind: NodeKind  # the rule node's type, so a screen can tell a course from a group
+    n: int | None = None  # how many children an n_of needs; None for every other kind
+    unsure_reason: str | None = None  # why the rule is unclear, as the rules say; None if sure
+    code: str | None = None  # a course node's code; None for every other kind
+    title: str | None = None  # never set by the engine: GET /api/audit adds the catalog title
 
 
 class ConstraintResult(_Model):

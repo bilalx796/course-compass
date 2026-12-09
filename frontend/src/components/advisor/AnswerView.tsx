@@ -11,29 +11,40 @@ import { StatusBadge } from "../audit/StatusBadge";
 import { formatCredits } from "../record/queries";
 
 export const UNVERIFIED_NOTE = "The audit engine didn't confirm this sentence.";
-export const DISCLAIMER = "AI-assisted and unofficial. Confirm big decisions with your academic advisor.";
+export const DISCLAIMER = "AI-generated answer.";
 
 const PREREQ_LABELS: Record<string, string> = {
   not_met: "not met",
   needs_review: "needs review",
 };
 
+/** At most this many sentences per paragraph, so a long answer isn't one block of text. */
+const SENTENCES_PER_PARAGRAPH = 3;
+
 function Sentences({ answer }: { answer: AdvisorAnswer }) {
+  const paragraphs: AdvisorAnswer["sentences"][] = [];
+  for (let i = 0; i < answer.sentences.length; i += SENTENCES_PER_PARAGRAPH) {
+    paragraphs.push(answer.sentences.slice(i, i + SENTENCES_PER_PARAGRAPH));
+  }
   return (
-    <p className="answer-text" data-testid="answer-sentences">
-      {answer.sentences.map((sentence, index) => (
-        <span key={index}>
-          {index > 0 && " "}
-          {sentence.verified ? (
-            <span className="sentence">{sentence.text}</span>
-          ) : (
-            <span className="sentence unverified" title={UNVERIFIED_NOTE} tabIndex={0} data-testid="unverified">
-              {sentence.text}
+    <div className="answer-text" data-testid="answer-sentences">
+      {paragraphs.map((group, p) => (
+        <p key={p}>
+          {group.map((sentence, index) => (
+            <span key={index}>
+              {index > 0 && " "}
+              {sentence.verified ? (
+                <span className="sentence">{sentence.text}</span>
+              ) : (
+                <span className="sentence unverified" title={UNVERIFIED_NOTE} tabIndex={0} data-testid="unverified">
+                  {sentence.text}
+                </span>
+              )}
             </span>
-          )}
-        </span>
+          ))}
+        </p>
       ))}
-    </p>
+    </div>
   );
 }
 
@@ -80,8 +91,8 @@ function PlanCardView({ plan, runId }: { plan: AdvisorPlan; runId: number }) {
         {plan.programs.map((program) => (
           <li key={program.slug} data-slug={program.slug}>
             <b>{program.name}</b>, with this plan: {program.x} of {program.y} requirements satisfied
-            or in progress · About {program.courses_remaining}{" "}
-            {program.courses_remaining === 1 ? "course" : "courses"} remaining{" "}
+            or in progress · About {program.courses_remaining} more{" "}
+            {program.courses_remaining === 1 ? "course" : "courses"} to take{" "}
             <StatusBadge status={program.status} />
           </li>
         ))}

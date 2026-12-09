@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { getDiscovery } from "../api/programs";
 import type { DiscoveryView, ProgramAudit } from "../api/types";
-import { FLAG_LINES } from "../components/audit/flags";
+import { FLAG_LINES, shownFlags } from "../components/audit/flags";
 import { auditPath } from "../components/audit/ProgramChoice";
 import { usePrograms } from "../components/audit/queries";
 import { StatusBadge } from "../components/audit/StatusBadge";
@@ -27,17 +27,20 @@ const VIEWS: { view: DiscoveryView; label: string; intro: string; empty: string 
     view: "close",
     label: "Close to finishing",
     intro:
-      "Programs where at least 60% of requirements are satisfied or in progress. Your declared programs are on the Degree audit page.",
+      "Programs where at least 60% of requirements are satisfied or in progress. Your declared programs aren't listed here; see them on Degree audit.",
     empty: "No programs reach 60% of their requirements yet.",
   },
   {
     view: "related",
     label: "Related to your major",
     intro:
-      "Programs in Computer Sciences, Mathematics, Statistics and Data Science, the areas Course Compass covers. Your progress is shown even if you haven't started. Your declared programs are on the Degree audit page.",
+      "See your progress toward undeclared programs related to your degree.",
     empty: "No other programs you can declare.",
   },
 ];
+
+const SHARING_NOTE =
+  "Certificates assume courses can also count toward your major (their Guide pages set no limit). Confirm with an advisor.";
 
 function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -53,8 +56,11 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
     (node) => node.parent === null && node.status !== "satisfied" && node.status !== "in_progress",
   );
   const more = missing.length - MISSING_SHOWN;
-  // The DARS line is on every program; the audit page shows it (Step 6).
-  const flags = audit.flags.filter((flag) => flag !== "degree_requirements_not_checked");
+  // The DARS line is on every program; the audit page shows it. The sharing line shows once,
+  // above the cards (Step 6).
+  const flags = shownFlags(audit.flags).filter(
+    (flag) => flag !== "degree_requirements_not_checked" && flag !== "sharing_disclaimer",
+  );
   return (
     <article className="card discover-card" data-slug={audit.slug}>
       <p className="muted small card-meta">
@@ -73,7 +79,7 @@ function Card({ audit, type }: { audit: ProgramAudit; type: string | null }) {
         </div>
       )}
       <p className="muted" data-testid="card-remaining">
-        About {remaining} {remaining === 1 ? "course" : "courses"} remaining
+        About {remaining} more {remaining === 1 ? "course" : "courses"} to take
       </p>
 
       {missing.length > 0 && (
@@ -142,6 +148,7 @@ export function DiscoverPage() {
   const current = VIEWS.find((v) => v.view === view)!;
   const discovery = useQuery({ queryKey: discoveryKey(view), queryFn: () => getDiscovery(view) });
   const programs = usePrograms(); // types only; a failure leaves them out
+  const sharing = discovery.data?.cards.some((card) => card.flags.includes("sharing_disclaimer")) ?? false;
 
   // Replace, not push: Back leaves the page instead of stepping through views.
   const choose = (next: DiscoveryView) =>
@@ -168,6 +175,11 @@ export function DiscoverPage() {
         <p className="muted" data-testid="discover-intro">
           {current.intro}
         </p>
+        {sharing && (
+          <p className="muted small" data-testid="discover-sharing">
+            {SHARING_NOTE}
+          </p>
+        )}
       </div>
     </header>
   );

@@ -2,7 +2,7 @@
 // The page writes no answer text, number or status of its own: the response is shown as sent.
 
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { ask, MAX_QUESTION } from "../api/advisor";
 import { isApiError, isHandledElsewhere, type ApiError } from "../api/errors";
@@ -51,18 +51,6 @@ function askErrorMessage(error: unknown): string | null {
   return messageOf(error);
 }
 
-function useElapsedSeconds(running: boolean): number {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    if (!running) return;
-    setSeconds(0);
-    const started = Date.now();
-    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
-    return () => window.clearInterval(timer);
-  }, [running]);
-  return seconds;
-}
-
 export function AdvisorPage() {
   const location = useLocation();
   // The Audit hand-off fills the box; nothing is sent.
@@ -84,7 +72,6 @@ export function AdvisorPage() {
   });
 
   const pending = askMutation.isPending;
-  const elapsed = useElapsedSeconds(pending);
   const trimmed = draft.trim();
   const tooLong = trimmed.length > MAX_QUESTION;
   const errorMessage = askMutation.isError ? askErrorMessage(askMutation.error) : null;
@@ -147,7 +134,7 @@ export function AdvisorPage() {
         </div>
         {pending && (
           <p className="muted" role="status" data-testid="thinking">
-            Thinking… this can take up to a minute ({elapsed} s)
+            Thinking…
           </p>
         )}
         {errorMessage && (

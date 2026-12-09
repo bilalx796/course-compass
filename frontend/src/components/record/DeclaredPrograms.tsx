@@ -31,6 +31,11 @@ export function DeclaredPrograms({ me }: { me: Me }) {
     },
   });
 
+  // Ticking a box changes nothing until *Save programs*; say so, or leaving looks like a reset.
+  const unsaved =
+    selected.length !== me.declared_programs.length ||
+    selected.some((name) => !me.declared_programs.includes(name));
+
   function toggle(name: string, on: boolean) {
     setSaved(false);
     setSelected((current) => (on ? [...current, name] : current.filter((n) => n !== name)));
@@ -50,9 +55,12 @@ export function DeclaredPrograms({ me }: { me: Me }) {
       )}
       {names.data && (
         <>
-          <p className="muted">Up to {MAX_PROGRAMS}.</p>
+          <p className="muted">
+            Up to {MAX_PROGRAMS}. Programs in <b>bold</b> can be audited in the app; the others are
+            saved but not audited yet.
+          </p>
           <ul className="program-list">
-            {names.data.map(({ name }) => {
+            {names.data.map(({ name, slug }) => {
               const checked = selected.includes(name);
               return (
                 <li key={name}>
@@ -65,14 +73,20 @@ export function DeclaredPrograms({ me }: { me: Me }) {
                       disabled={!checked && selected.length >= MAX_PROGRAMS}
                       onChange={(event) => toggle(name, event.target.checked)}
                     />
-                    {name}
+                    {/* A slug means published rules: the engine can audit this program. */}
+                    {slug ? <b data-testid="program-supported">{name}</b> : name}
                   </label>
                 </li>
               );
             })}
           </ul>
           {error && <p className="form-error" role="alert">{error}</p>}
-          {saved && <p className="muted" data-testid="programs-saved">Saved.</p>}
+          {saved && !unsaved && <p className="muted" data-testid="programs-saved">Saved.</p>}
+          {unsaved && !save.isPending && (
+            <p className="unsaved-note" role="status" data-testid="programs-unsaved">
+              Not saved yet. Press Save programs to keep these changes.
+            </p>
+          )}
           <button
             type="button"
             className="btn primary"

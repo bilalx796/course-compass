@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import student
 from app.db import get_engine
 from app.models import User
+from app.routers.engine import with_titles
 from tests.audit_engine.test_validate import good
 
 from .conftest import SLUG, WEB, add, needs_mysql
@@ -108,16 +109,27 @@ def test_programs(people):
 
 
 def test_audit_is_the_engines_json_byte_for_byte(people):
+    # Byte for byte apart from the catalog titles the route adds (test_audit_adds_course_titles).
     add(people.a, "900577", "1264")
     add(people.a, "900400", "1272", status="in_progress", grade=None)
     r = people.a.get(f"/api/audit/{SLUG}")
     assert r.status_code == 200 and r.headers["content-type"] == "application/json"
     s, user = _user("synthetic_a")
     with s:
-        assert r.content == student.audit(s, user, SLUG).model_dump_json().encode()
+        engine = student.audit(s, user, SLUG)
+        assert r.content == with_titles(s, engine).model_dump_json().encode()
+        assert all(n.title is None for n in engine.requirements)  # the engine never sets it
     body = r.json()
     assert {n["id"]: n["status"] for n in body["requirements"]}["theory"] == "satisfied"
     assert people.a.get("/api/audit/no-such-program").status_code == 404
+
+
+def test_audit_adds_course_titles(people):
+    """Every course row gets its active catalog course's title; other rows keep null."""
+    rows = people.a.get(f"/api/audit/{SLUG}").json()["requirements"]
+    courses = [n for n in rows if n["kind"] == "course"]
+    assert courses and all(n["code"] and n["title"] == "Illustrative course" for n in courses)
+    assert all(n["code"] is None and n["title"] is None for n in rows if n["kind"] != "course")
 
 
 def test_discovery_is_the_engines_json(people):

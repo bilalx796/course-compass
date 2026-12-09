@@ -983,12 +983,21 @@ export interface components {
         NodeResult: {
             /** Assigned */
             assigned: components["schemas"]["AssignedCourse"][];
+            /** Code */
+            code?: string | null;
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "all_of" | "n_of" | "credits" | "from_set" | "pool" | "manual";
             /** Label */
             label: string;
             /** Missing */
             missing: string[];
+            /** N */
+            n?: number | null;
             /** Parent */
             parent: string | null;
             /**
@@ -996,8 +1005,12 @@ export interface components {
              * @enum {string}
              */
             status: "satisfied" | "in_progress" | "needs_review" | "not_yet";
+            /** Title */
+            title?: string | null;
             /** Unsure */
             unsure: boolean;
+            /** Unsure Reason */
+            unsure_reason?: string | null;
         };
         /** NoteResult */
         NoteResult: {

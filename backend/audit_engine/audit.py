@@ -116,6 +116,10 @@ class _TreeAudit:
             unsure=n.unsure,
             assigned=sorted(assigned, key=lambda a: (a.term, a.code)),
             missing=[] if status in DONE else self._missing(node_id),
+            kind=n.type,
+            n=n.n if isinstance(n, NOfNode) else None,
+            unsure_reason=n.unsure_reason,
+            code=n.code if isinstance(n, CourseNode) else None,
         )
 
     def _missing(self, node_id: str) -> list[str]:

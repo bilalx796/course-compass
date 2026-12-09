@@ -115,6 +115,9 @@ def check_prereqs(
             if isinstance(n, CourseNode) else [],
             missing=[] if done else [n.code] if isinstance(n, CourseNode)
             else [n.text] if isinstance(n, ManualNode) else [],
+            kind=n.type, n=n.n if isinstance(n, NOfNode) else None,
+            unsure_reason=n.unsure_reason,
+            code=n.code if isinstance(n, CourseNode) else None,
         ))
 
     assume_unmet = any(isinstance(n, ManualNode) and n.assume_unmet for n in tree.nodes.values())
