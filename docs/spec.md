@@ -1614,8 +1614,8 @@ answer text, number or status of its own.
   time: *Ask* and the examples are disabled while one runs.
 - **The request.** `POST /api/advisor/ask` with `{question}`, through `api.ts` as a mutation, so it
   is **never retried automatically** (mutations don't retry). Client timeout **80 s**
-  (`timeoutMs`): a fallback above the advisor's 60 s deadline. While it runs: *"Thinking… this can
-  take up to a minute (N s)"*, counting seconds, with the question shown.
+  (`timeoutMs`): a fallback above the advisor's 60 s deadline. While it runs: *"Thinking…"*, with
+  the question shown.
 - **Outcomes.** The typed question stays in the box in every outcome below except `answered`
   (where it moves into the answer header and the box empties):
 
@@ -1655,7 +1655,8 @@ answer text, number or status of its own.
     second error; the advisor's message stands alone.
 - **The answer** (`answered`):
   - **Sentences** in order, each rendered as **plain text** (React text nodes; never HTML,
-    `dangerouslySetInnerHTML` or Markdown). A sentence with `verified: false` has a dotted
+    `dangerouslySetInnerHTML` or Markdown), in paragraphs of at most 3 sentences with a blank line
+    between them. A sentence with `verified: false` has a dotted
     underline and the title *"The audit engine didn't confirm this sentence."*; when
     any sentence is unverified, that line also shows once under the answer.
   - **Sources** from `citations`: `program_name` (a link to `/audit/<program_slug>`), `label` and a
@@ -5591,3 +5592,6 @@ changed from your plan and why.
 - **Frontend structure → Step 6 (Explore):** the intros say declared programs aren't listed (the old
   wording read as if Degree audit listed them all); the certificate overlap line shows once above the
   cards instead of on each.
+- **Frontend structure → Step 4 (Advisor):** the waiting line is just *"Thinking…"* (the minute
+  warning and seconds counter read as alarming), and the answer is split into paragraphs of at most
+  3 sentences, since one long paragraph was hard to read.

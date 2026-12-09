@@ -18,22 +18,33 @@ const PREREQ_LABELS: Record<string, string> = {
   needs_review: "needs review",
 };
 
+/** At most this many sentences per paragraph, so a long answer isn't one block of text. */
+const SENTENCES_PER_PARAGRAPH = 3;
+
 function Sentences({ answer }: { answer: AdvisorAnswer }) {
+  const paragraphs: AdvisorAnswer["sentences"][] = [];
+  for (let i = 0; i < answer.sentences.length; i += SENTENCES_PER_PARAGRAPH) {
+    paragraphs.push(answer.sentences.slice(i, i + SENTENCES_PER_PARAGRAPH));
+  }
   return (
-    <p className="answer-text" data-testid="answer-sentences">
-      {answer.sentences.map((sentence, index) => (
-        <span key={index}>
-          {index > 0 && " "}
-          {sentence.verified ? (
-            <span className="sentence">{sentence.text}</span>
-          ) : (
-            <span className="sentence unverified" title={UNVERIFIED_NOTE} tabIndex={0} data-testid="unverified">
-              {sentence.text}
+    <div className="answer-text" data-testid="answer-sentences">
+      {paragraphs.map((group, p) => (
+        <p key={p}>
+          {group.map((sentence, index) => (
+            <span key={index}>
+              {index > 0 && " "}
+              {sentence.verified ? (
+                <span className="sentence">{sentence.text}</span>
+              ) : (
+                <span className="sentence unverified" title={UNVERIFIED_NOTE} tabIndex={0} data-testid="unverified">
+                  {sentence.text}
+                </span>
+              )}
             </span>
-          )}
-        </span>
+          ))}
+        </p>
       ))}
-    </p>
+    </div>
   );
 }
 

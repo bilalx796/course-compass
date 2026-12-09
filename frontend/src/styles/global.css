@@ -416,6 +416,8 @@ fieldset.row-status { border: 0; padding: 0; margin: 0; display: flex; flex-dire
 .btn.example { font-size: 13px; }
 .answer-question { font-style: italic; }
 .answer-text { font-size: 16px; line-height: 1.6; }
+.answer-text p { margin: 0 0 14px; }
+.answer-text p:last-child { margin-bottom: 0; }
 .sentence.unverified { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
 .sources ul, .plan-programs, .steps ul { margin: 0; padding-left: 18px; }
 .plan-card { background: var(--tint); box-shadow: none; }
