@@ -11,7 +11,7 @@ import { StatusBadge } from "../audit/StatusBadge";
 import { formatCredits } from "../record/queries";
 
 export const UNVERIFIED_NOTE = "The audit engine didn't confirm this sentence.";
-export const DISCLAIMER = "AI-assisted and unofficial. Confirm big decisions with your academic advisor.";
+export const DISCLAIMER = "AI-generated answer.";
 
 const PREREQ_LABELS: Record<string, string> = {
   not_met: "not met",

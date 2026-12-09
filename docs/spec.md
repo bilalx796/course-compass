@@ -1631,7 +1631,7 @@ answer text, number or status of its own.
 
   `stale` and `user_mismatch` show nothing here (Signed-in state), and a 401 is the expiry.
 - **The summary card** (`components/advisor/SummaryCard.tsx`): what the student sees from
-  the engine when the advisor has no answer. Its own card, outside the answer and its *"AI-assisted"*
+  the engine when the advisor has no answer. Its own card, outside the answer and its *"AI-generated"*
   disclaimer, because nothing in it comes from the model.
   - **When:** the outcomes marked above, and no others. It follows the **latest** ask: at most one
     card, directly below that ask's message, gone as soon as another ask starts. An older `answered`
@@ -1671,8 +1671,8 @@ answer text, number or status of its own.
   - ***How I got this***, a collapsed list of `steps`, and *"Rules used: <program name> (catalog
     year <year>)"* per `catalog_years` entry; the name from `["programs"]` (Step 3b), the slug if
     the list isn't loaded.
-  - The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your academic
-    advisor."*
+  - The disclaimer *"AI-generated answer."* (the footer on every page already says to confirm
+    with DARS and an academic advisor)
 - **Open in planner** navigates to `/planner` with router state
   `{programs: plan.draft_programs, entries, from_advisor_run_id: run_id}`, `entries` being every
   plan course as `{course_id, term, credits}` in term order. It sends nothing: no plan is saved or
@@ -2969,8 +2969,8 @@ A tool call that returned an error gets *"(failed: {error})"*.
 programs: [{slug, name, x, y, courses_remaining, status}], draft_programs, credits_by_term}`:
 `prereq` is the `PrereqResult.result`, `warning` is true for `not_met` and `needs_review`, and
 `programs` is the engine re-run. A projected citation's `label` ends with *"(projected, with the
-draft plan)."* The disclaimer *"AI-assisted and unofficial. Confirm big decisions with your
-academic advisor."* is part of the screen, not the model's text.
+draft plan)."* The disclaimer *"AI-generated answer."* is part of the
+screen, not the model's text.
 
 ### Failure behavior
 
@@ -5595,3 +5595,5 @@ changed from your plan and why.
 - **Frontend structure → Step 4 (Advisor):** the waiting line is just *"Thinking…"* (the minute
   warning and seconds counter read as alarming), and the answer is split into paragraphs of at most
   3 sentences, since one long paragraph was hard to read.
+- **Frontend structure → Step 4, AI pipeline → The answer:** the advisor's disclaimer is now just
+  *"AI-generated answer."*; its advice to confirm with an advisor repeated the footer on every page.
