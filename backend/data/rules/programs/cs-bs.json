@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "content_hash": "7fb903f91780660464cdfdd12060e249d25f983cdc972cb89a24a272b2fc83c2",
+  "content_hash": "11a10ec2e69a6225d45c9629915bdf9e776916659f66e4429ebb6128809aafd9",
   "document": {
     "schema_version": 1,
     "kind": "program",
@@ -50,6 +50,14 @@
           "number_max": 699
         },
         "source_quote": "COMP SCI courses numbered 400 through 699 count as Upper Level."
+      },
+      {
+        "id": "major_courses",
+        "label": "Courses counting toward the major",
+        "union": [
+          "assigned"
+        ],
+        "source_quote": "Students must complete a minimum of 39 total credits as detailed below."
       }
     ],
     "requirements": [
@@ -1172,17 +1180,6 @@
         "source_quote": "COMP SCI 639 Undergraduate Elective Topics in Computing",
         "unsure": false,
         "unsure_reason": null
-      },
-      {
-        "id": "total39",
-        "parent": null,
-        "order": 9,
-        "type": "manual",
-        "label": "39 total credits in the major",
-        "text": "A minimum of 39 total credits as detailed in the major requirements.",
-        "source_quote": "Students must complete a minimum of 39 total credits as detailed below.",
-        "unsure": true,
-        "unsure_reason": "The sentence comes after Foundational Math, so it is unclear whether MATH 221 and 222 count toward the 39."
       }
     ],
     "to_declare": [],
@@ -1219,6 +1216,17 @@
         "min_credits": 15,
         "residence_only": true,
         "source_quote": "15 credits in COMP SCI, taken on campus",
+        "unsure": false,
+        "unsure_reason": null
+      },
+      {
+        "id": "total39",
+        "type": "credits",
+        "label": "39 total credits in the major",
+        "set": "major_courses",
+        "min_credits": 39,
+        "residence_only": false,
+        "source_quote": "Students must complete a minimum of 39 total credits as detailed below.",
         "unsure": false,
         "unsure_reason": null
       }

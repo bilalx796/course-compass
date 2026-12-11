@@ -2844,7 +2844,7 @@ in the `RunContext`:
 | Placeholder | Filled with |
 |---|---|
 | `{{audit:<slug>:x}}`, `…:y}}`, `…:courses_remaining}}`, `…:status}}`, `…:catalog_year}}` | From `audits[slug]` only (`x` and `y` are `x_of_y.x` and `.y`). `status` is shown with the engine's label (*Satisfied*, *In progress*, *Needs review*, *Not yet*) |
-| `{{req:<slug>:<requirement_id>:status}}` | That requirement's status label in `audits[slug]` |
+| `{{req:<slug>:<requirement_id>:status}}` | That requirement's or constraint's status label in `audits[slug]` |
 | `{{plan:<slug>:x}}`, `…:y}}`, `…:courses_remaining}}`, `…:status}}` | From `plan_rerun[slug]` only (step 3) |
 | `{{plan:terms}}` | Number of terms in `draft_plan` |
 | `{{plan:credits:<term>}}` | Planned credits in that term |
@@ -2856,12 +2856,12 @@ in the `RunContext`:
 - Any other placeholder that is malformed, or names something not computed in this run, is shown as
   *"[unavailable]"*, and its sentence is marked **unverified**.
 - **Internal names.** The model sometimes writes our ids (*"Linear Algebra (lin_alg)"*). Outside
-  placeholders, for every requirement id and program slug in `audits` and `plan_rerun`: an id alone in
+  placeholders, for every requirement and constraint id and program slug in `audits` and `plan_rerun`: an id alone in
   parentheses is removed with its parentheses, and any other id that contains `_`, `-` or a digit
   becomes the engine's label (a slug becomes the program's name). Ids that are ordinary words
   (*electives*) stay. If two programs use an id for different labels, the first audit in the run
   wins. Like a filled placeholder, an inserted label is not scanned for bare numbers.
-- **Names with numbers.** A requirement's label or a program's name that the model writes itself, exactly
+- **Names with numbers.** A requirement's or constraint's label or a program's name that the model writes itself, exactly
   and with the same capitals (*"39 total credits in the major"*, *"Software & Hardware (two)"*), is not
   scanned for bare numbers either. Any other number in the sentence still is.
 - **List markers.** A line's leading `1.` or `1)` is removed before sentences are split, so it is
@@ -2908,8 +2908,8 @@ in the `RunContext`:
   text** (normal React text nodes, never `dangerouslySetInnerHTML` or a Markdown renderer), so
   nothing in the answer becomes HTML or a link.
 
-**2. Citations.** Each `{program_slug, requirement_id}` must name a requirement in `audits[slug]` or
-`plan_rerun[slug]`. Invalid citations are dropped and logged. Each valid one is shown with the
+**2. Citations.** Each `{program_slug, requirement_id}` must name a requirement or constraint in
+`audits[slug]` or `plan_rerun[slug]`. Invalid citations are dropped and logged. Each valid one is shown with the
 engine's label and status, not model text. The status comes from `audits[slug]` when it exists.
 Otherwise it comes from `plan_rerun[slug]` and is labeled *"(projected, with the draft plan)."*
 
@@ -3097,7 +3097,7 @@ In `backend/tests/ai/`, all with `MODEL_PROVIDER=mock` and scripted responses.
 | Placeholders | Each placeholder kind fills from its own store; an unknown one → *[unavailable]* and unverified; after `run_audit("stat-cert")` and a `simulate_plan` that would satisfy it, `{{audit:stat-cert:status}}` still shows the **real** status |
 | Plan sentences | With a dropped plan, sentences with `{{plan:…}}` are gone, the rest and the reason stay, and nothing shows *[unavailable]*; an answer of only such sentences → `incomplete` |
 | Internal names | *"Linear Algebra (lin_alg)"* → *"Linear Algebra"*; a bare `found_math` → its label; the word *electives* and the id inside a placeholder are untouched; *"1. Linear Algebra"* → verified, with no separate *"1."* |
-| Names with numbers | *"39 total credits in the major is left"* and *"Electives (two) is left"* → verified; with *"and you need 12 more"*, or as *"39 credits"*, or with other capitals → unverified |
+| Names with numbers | *"39 total credits in the major is left"* (a constraint's label) and *"Electives (two) is left"* → verified; `{{req:cs-bs:total39:status}}` fills from the constraint, and a citation of `total39` is kept with the engine's label and status; with *"and you need 12 more"*, or as *"39 credits"*, or with other capitals → unverified |
 | Bare numbers | "You need 2 more courses" → unverified; "two more" → unverified; "Take COMP SCI 577 in Fall 2027" → verified; "Take one of COMP SCI 540 or COMP SCI 577 (catalog 2026-27)" → verified; "COMP SCI 540 or 577" → unverified (shorthand code); "COMP SCI 240 requires MATH 217 or 221" → verified once COMP SCI 240 was checked (its catalog text names MATH 221), unverified if not; "MATH 217 or 999" → unverified even then |
 | Prerequisite claims | *"You have satisfied the requisites to take COMP SCI 400 (after COMP SCI 300)"* with 400 `not_checked` → unverified; with 400 `met` → verified; *"You do not meet the prerequisites"*, *"Once you finish COMP SCI 300, you meet the prerequisites"*, *"no prerequisites listed"* and *"You have met all prerequisites to declare the certificate"* → verified. With COMP SCI 240 `met`, COMP SCI 252 `none_listed` and COMP SCI 400 `not_met`: *"You meet the prerequisites for COMP SCI 240 (MATH 217 or 221)"*, *"…for COMP SCI 240 and COMP SCI 252, and you can take COMP SCI 400 once you finish COMP SCI 300"* → verified; *"…for COMP SCI 240 and COMP SCI 400"* → unverified; *"…for COMP SCI 577 and COMP SCI 400"* with only 577 checked and `met` → unverified; *"…for COMP SCI 240 and can enroll in COMP SCI 577 next term"* → unverified; the 9 distinct claim sentences of the Dec 5 eval run are kept as cases. Through a whole run: a claim about a course never checked → unverified, and after `check_prereqs` returns `met` → verified |
 | Plan checks | Each drop rule in step 3 drops the plan with its reason, and `simulate_plan` returns the same reason as `plan_rejected`; a course whose only attempt is an I or an F passes, and its plan can be saved; a passing plan's card numbers equal the engine's, even when the model's text claims others |
@@ -4495,10 +4495,11 @@ not count toward the program's status.** A note is a rule about timing or proces
 completed concurrently with the degree"), not about courses, so counting it would make every
 program that has one permanently *Needs review*, even for a student who has done everything.
 
-**Consequence for the CS BS:** its "39 total credits" requirement is `manual` (see the
-[worked example](#worked-example-cs-bs-abridged)). Until an admin rewrites it, **the CS BS can never
-be fully Satisfied**: the best a student sees is *Needs review* on that line, and the discovery count
-stops one short of Y. This is intended, and the demo script should mention it.
+**The CS BS's "39 total credits"** was first a `manual`, `unsure` requirement, so no student could
+be fully Satisfied. It is now a `credits` constraint over the courses assigned to the major's
+requirements, Foundational Math included (see the [worked example](#worked-example-cs-bs-abridged)):
+a DARS report counts MATH 221 and 222 inside the major's credits. As a constraint it is not in X of Y,
+so the CS BS has 8 top-level requirements.
 
 ### How courses match
 
@@ -5096,7 +5097,9 @@ and it doubles as the eval gold file.
      "source_quote": "2.000 GPA in all COMP SCI courses and courses counting toward the major"},
     {"id": "upper_cs", "label": "COMP SCI 400–699",
      "filter": {"subjects": ["COMP SCI"], "number_min": 400, "number_max": 699},
-     "source_quote": "COMP SCI courses numbered 400 through 699 count as Upper Level."}
+     "source_quote": "COMP SCI courses numbered 400 through 699 count as Upper Level."},
+    {"id": "major_courses", "label": "Courses counting toward the major", "union": ["assigned"],
+     "source_quote": "Students must complete a minimum of 39 total credits as detailed below."}
   ],
   "requirements": [
     {"id": "found_math", "parent": null, "order": 1, "type": "all_of", "label": "Foundational Math",
@@ -5123,14 +5126,7 @@ and it doubles as the eval gold file.
      "source_quote": "Software & Hardware", "unsure": false, "unsure_reason": null},
     {"id": "pl_pair", "parent": "sw_hw", "order": 3, "type": "n_of", "n": 1, "label": "COMP SCI 536 or 538",
      "source_quote": "or COMP SCI 538", "unsure": false, "unsure_reason": null},
-    "… one course node per listed course (order 1, 2, 4–13), with 536 and 538 under pl_pair …",
-
-    {"id": "total39", "parent": null, "order": 9, "type": "manual",
-     "text": "A minimum of 39 total credits as detailed in the major requirements.",
-     "label": "39 total credits in the major",
-     "source_quote": "Students must complete a minimum of 39 total credits as detailed below.",
-     "unsure": true,
-     "unsure_reason": "The sentence comes after Foundational Math, so it is unclear whether MATH 221 and 222 count toward the 39."}
+    "… one course node per listed course (order 1, 2, 4–13), with 536 and 538 under pl_pair …"
   ],
   "to_declare": [],
   "constraints": [
@@ -5142,7 +5138,10 @@ and it doubles as the eval gold file.
      "source_quote": "2.000 GPA on 15 upper-level credits, taken in residence", "unsure": false, "unsure_reason": null},
     {"id": "cs_campus", "type": "credits", "label": "15 COMP SCI credits at UW–Madison", "set": "all_cs",
      "min_credits": 15, "residence_only": true,
-     "source_quote": "15 credits in COMP SCI, taken on campus", "unsure": false, "unsure_reason": null}
+     "source_quote": "15 credits in COMP SCI, taken on campus", "unsure": false, "unsure_reason": null},
+    {"id": "total39", "type": "credits", "label": "39 total credits in the major", "set": "major_courses",
+     "min_credits": 39, "residence_only": false,
+     "source_quote": "Students must complete a minimum of 39 total credits as detailed below.", "unsure": false, "unsure_reason": null}
   ],
   "notes": []
 }
@@ -5151,11 +5150,13 @@ and it doubles as the eval gold file.
 The strings beginning with "…" mark where the example is shortened. They are not valid in a real
 document.
 
-**The "39 credits" node shows the design working.**
-- **The model:** the sentence is ambiguous, so the import marks it `unsure` and the admin sees it
-  highlighted.
-- **The admin:** decides between a `credits` node over the major's requirements and a `manual` node.
-- **The engine:** until then, the line is *Needs review*, so it is never guessed.
+**The "39 credits" line shows the design working.**
+- **The model:** the sentence is ambiguous (it comes after Foundational Math), so an import marks it
+  `unsure` and the admin sees it highlighted.
+- **The engine:** while it is `unsure`, the line is *Needs review*, so it is never guessed. It
+  shipped that way at first.
+- **The admin:** resolved it with a DARS report, which counts MATH 221 and 222 inside the major's
+  credits, and made it the `credits` constraint above, over `"assigned"`.
 
 ### Engine tests
 
@@ -5597,3 +5598,9 @@ changed from your plan and why.
   3 sentences, since one long paragraph was hard to read.
 - **Frontend structure → Step 4, AI pipeline → The answer:** the advisor's disclaimer is now just
   *"AI-generated answer."*; its advice to confirm with an advisor repeated the footer on every page.
+- **Program rules → Statuses, worked example; AI pipeline → Checking the answer:** the CS BS's
+  "39 total credits" is now a `credits` constraint over the major's assigned courses instead of a
+  `manual`, `unsure` requirement, after a DARS report showed MATH 221 and 222 count toward it. The CS
+  BS can now be fully Satisfied, and X of Y is out of 8. The advisor's placeholders, internal names
+  and citations accept constraint ids as well as requirement ids, so the advisor can still name,
+  fill and cite that line.

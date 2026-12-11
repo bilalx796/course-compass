@@ -56,7 +56,7 @@ class Stores:
         out: dict[str, str] = {}
         for a in [*self.audits.values(), *self.plan_rerun.values()]:
             out.setdefault(a.slug, a.name)
-            for node in [*a.requirements, *a.to_declare]:
+            for node in [*a.requirements, *a.to_declare, *a.constraints]:
                 out.setdefault(node.id, node.label)
         return out
 
@@ -80,7 +80,7 @@ def _program_field(a: ProgramAudit, what: str, *, catalog_year: bool) -> str | N
 
 
 def _requirement_status(a: ProgramAudit, requirement_id: str) -> str | None:
-    for node in [*a.requirements, *a.to_declare]:
+    for node in [*a.requirements, *a.to_declare, *a.constraints]:
         if node.id == requirement_id:
             return STATUS_LABEL[node.status]
     return None

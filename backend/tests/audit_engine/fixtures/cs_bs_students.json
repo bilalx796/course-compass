@@ -3,24 +3,24 @@
   "students": [
     {
       "name": "early",
-      "notes": "First year: Foundational Math done, COMP SCI 300 in progress. GPA set (COMP SCI and major courses) = MATH 221 A (5) + MATH 222 B (4) = 32/9. Remaining: basic_cs 4 (300 is in progress) + 1 + 1 + 1 + 2 + 1 + 2 = 12.",
+      "notes": "First year: Foundational Math done, COMP SCI 300 in progress. GPA set (COMP SCI and major courses) = MATH 221 A (5) + MATH 222 B (4) = 32/9. Remaining: basic_cs 4 (300 is in progress) + 1 + 1 + 1 + 2 + 1 + 2 = 12. 39 credits: 5 + 4 + 3 (300, in progress) = 12, Not yet.",
       "record": [
         {"code": "MATH 221", "term": "1252", "status": "completed", "grade": "A"},
         {"code": "MATH 222", "term": "1254", "status": "completed", "grade": "B"},
         {"code": "COMP SCI 300", "term": "1272", "status": "in_progress", "grade": null}
       ],
       "expected": {
-        "status": "not_yet", "x": 1, "y": 9, "courses_remaining": 12,
+        "status": "not_yet", "x": 1, "y": 8, "courses_remaining": 12,
         "requirements": {"found_math": "satisfied", "basic_cs": "not_yet", "lin_alg": "not_yet",
                          "prob_stat": "not_yet", "theory": "not_yet", "sw_hw": "not_yet",
-                         "applications": "not_yet", "electives": "not_yet",
-                         "total39": "needs_review"},
-        "constraints": {"major_gpa": "satisfied", "upper_gpa": "not_yet", "cs_campus": "not_yet"}
+                         "applications": "not_yet", "electives": "not_yet"},
+        "constraints": {"major_gpa": "satisfied", "upper_gpa": "not_yet", "cs_campus": "not_yet",
+                        "total39": "not_yet"}
       }
     },
     {
       "name": "mid",
-      "notes": "COMP SCI 354 failed, retake in progress, and 400 in progress: basic_cs In progress. MATH 340 grade I: an unknown, so lin_alg Needs review. STAT 324 with a D counts (no min_grade). Five Advanced courses fill Theory (one), Software & Hardware (two) and Electives (two) however they are assigned. GPA set: 129 points / 41 credits (the F counts, the I does not). Upper: 64/17 on 17 graded upper-level credits. Campus COMP SCI credits counted in C: 26. X = 6: X counts Satisfied or In progress top-level requirements (spec: Discovery), so basic_cs counts. Remaining: applications 1 + lin_alg 1 = 2.",
+      "notes": "COMP SCI 354 failed, retake in progress, and 400 in progress: basic_cs In progress. MATH 340 grade I: an unknown, so lin_alg Needs review. STAT 324 with a D counts (no min_grade). Five Advanced courses fill Theory (one), Software & Hardware (two) and Electives (two) however they are assigned. GPA set: 129 points / 41 credits (the F counts, the I does not). Upper: 64/17 on 17 graded upper-level credits. Campus COMP SCI credits counted in C: 26. X = 6: X counts Satisfied or In progress top-level requirements (spec: Discovery), so basic_cs counts. Remaining: applications 1 + lin_alg 1 = 2. 39 credits over assigned courses: 44 with 354 and 400 in progress, 38 without them (the F and the I count for nothing), so In progress.",
       "record": [
         {"code": "MATH 221", "term": "1242", "status": "completed", "grade": "A"},
         {"code": "MATH 222", "term": "1244", "status": "completed", "grade": "B"},
@@ -39,19 +39,18 @@
         {"code": "COMP SCI 564", "term": "1264", "status": "completed", "grade": "A"}
       ],
       "expected": {
-        "status": "not_yet", "x": 6, "y": 9, "courses_remaining": 2,
+        "status": "not_yet", "x": 6, "y": 8, "courses_remaining": 2,
         "requirements": {"found_math": "satisfied", "basic_cs": "in_progress",
                          "lin_alg": "needs_review", "prob_stat": "satisfied",
                          "theory": "satisfied", "sw_hw": "satisfied",
-                         "applications": "not_yet", "electives": "satisfied",
-                         "total39": "needs_review"},
+                         "applications": "not_yet", "electives": "satisfied"},
         "constraints": {"major_gpa": "satisfied", "upper_gpa": "satisfied",
-                        "cs_campus": "satisfied"}
+                        "cs_campus": "satisfied", "total39": "in_progress"}
       }
     },
     {
       "name": "done",
-      "notes": "Every listed requirement covered. The 39-credit line is manual and unsure, so the program is Needs review, never Satisfied (spec: Statuses, 'Consequence for the CS BS'). GPA set: 188/51 = 3.686. Upper: 89/24 = 3.708. Campus COMP SCI credits: 36.",
+      "notes": "Every listed requirement covered. 39 credits over assigned courses: 5 + 4 + 15 (basic) + 3 + 3 + 4 (577) + 8 (537, 564) + 3 (540) + 6 (520, 559) = 51, so the program is Satisfied. GPA set: 188/51 = 3.686. Upper: 89/24 = 3.708. Campus COMP SCI credits: 36.",
       "record": [
         {"code": "MATH 221", "term": "1232", "status": "completed", "grade": "A"},
         {"code": "MATH 222", "term": "1234", "status": "completed", "grade": "A"},
@@ -70,14 +69,13 @@
         {"code": "COMP SCI 559", "term": "1272", "status": "completed", "grade": "A"}
       ],
       "expected": {
-        "status": "needs_review", "x": 8, "y": 9, "courses_remaining": 0,
+        "status": "satisfied", "x": 8, "y": 8, "courses_remaining": 0,
         "requirements": {"found_math": "satisfied", "basic_cs": "satisfied",
                          "lin_alg": "satisfied", "prob_stat": "satisfied",
                          "theory": "satisfied", "sw_hw": "satisfied",
-                         "applications": "satisfied", "electives": "satisfied",
-                         "total39": "needs_review"},
+                         "applications": "satisfied", "electives": "satisfied"},
         "constraints": {"major_gpa": "satisfied", "upper_gpa": "satisfied",
-                        "cs_campus": "satisfied"}
+                        "cs_campus": "satisfied", "total39": "satisfied"}
       }
     }
   ]

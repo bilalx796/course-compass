@@ -117,7 +117,8 @@ def _named() -> Stores:
     audit = SimpleNamespace(slug="cs-bs", name="Computer Sciences, BS", to_declare=[],
                             requirements=[
         node("lin_alg", "Linear Algebra (one)"), node("found_math", "Foundational Math"),
-        node("electives", "Electives (two)"), node("total39", "39 total credits in the major")])
+        node("electives", "Electives (two)")],
+                            constraints=[node("total39", "39 total credits in the major")])
     return Stores(audits={"cs-bs": audit}, plan_rerun={},  # type: ignore[dict-item]
                   plan_terms=None, plan_credits={})
 
@@ -145,6 +146,18 @@ def test_internal_names_and_list_markers_never_reach_the_student(text: str, show
 ])
 def test_a_number_in_a_requirement_name_is_the_engines(text: str, verified: bool) -> None:
     assert fill(text, _named())[0]["verified"] is verified
+
+
+def test_a_constraint_is_named_filled_and_cited_like_a_requirement() -> None:
+    """cs-bs's 39 credits is a constraint (docs/spec.md, Checking the answer)."""
+    assert fill("39 total credits in the major is {{req:cs-bs:total39:status}}.", _named()) == [
+        {"text": "39 total credits in the major is Not Yet.", "verified": True}]
+    ctx = SimpleNamespace(audits=_named().audits, plan_rerun={})
+    cited = [tools.Citation(program_slug="cs-bs", requirement_id="total39")]
+    assert advisor.citations(ctx, cited) == [  # type: ignore[arg-type]
+        {"program_slug": "cs-bs", "program_name": "Computer Sciences, BS",
+         "requirement_id": "total39", "label": "39 total credits in the major",
+         "status": "not_yet"}]
 
 
 @pytest.mark.parametrize(("text", "result", "verified"), [
@@ -241,7 +254,7 @@ def _course_labels(catalog_codes: frozenset[str]) -> Stores:
                             requirements=[
         node("la340", "MATH 340"), node("la341", "MATH 341"), node("la222", "MATH 222"),
         node("lin_alg", "Linear Algebra (one)"),
-        node("el536", "COMP SCI 536 or 538")])
+        node("el536", "COMP SCI 536 or 538")], constraints=[])
     return Stores(audits={"cs-bs": audit}, plan_rerun={},  # type: ignore[dict-item]
                   plan_terms=None, plan_credits={}, catalog_codes=catalog_codes)
 

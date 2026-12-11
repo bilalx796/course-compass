@@ -21,7 +21,7 @@
         {
           "slug": "cs-bs",
           "x": 6,
-          "y": 9,
+          "y": 8,
           "courses_remaining": 3,
           "catalog_year": "2026-27"
         }
@@ -34,7 +34,7 @@
           ]
         }
       ],
-      "why": "cs-bs: found_math, basic_cs, lin_alg (MATH 340), prob_stat (STAT 324), theory (577), sw_hw (537, 564) = 6 of 9; remaining applications 1 + electives 2, total39 is manual (0). Declared in the Mathematics major, so the Mathematics certificate is hidden."
+      "why": "cs-bs: found_math, basic_cs, lin_alg (MATH 340), prob_stat (STAT 324), theory (577), sw_hw (537, 564) = 6 of 8; remaining applications 1 + electives 2. The 39-credit line is a constraint, not a requirement, so it is not in X of Y. Declared in the Mathematics major, so the Mathematics certificate is hidden."
     },
     "demo_cs_data": {
       "cards": [

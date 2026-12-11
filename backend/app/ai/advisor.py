@@ -282,7 +282,7 @@ def citations(ctx: tools.RunContext, cited: list[tools.Citation]) -> list[dict[s
         node, projected = None, False
         for store, is_plan in ((ctx.audits, False), (ctx.plan_rerun, True)):
             a = store.get(c.program_slug)
-            match = next((n for n in [*a.requirements, *a.to_declare]
+            match = next((n for n in [*a.requirements, *a.to_declare, *a.constraints]
                           if n.id == c.requirement_id), None) if a else None
             if match is not None:
                 node, projected, audit_ = match, is_plan, a

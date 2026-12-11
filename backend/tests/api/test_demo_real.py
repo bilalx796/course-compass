@@ -82,8 +82,8 @@ def test_review_screen_shows_only_demo_students_under_the_draft(seeded: None) ->
     demos = {d["username"]: (d["status"], d["x_of_y"]) for d in body["demo_audits"]}
     assert list(demos) == ["demo_cs_data", "demo_cs_early", "demo_cs_mid", "demo_cs_senior",
                            "demo_explorer"]
-    assert demos["demo_cs_senior"] == ("needs_review", {"x": 8, "y": 9})
-    assert demos["demo_explorer"] == ("not_yet", {"x": 6, "y": 9})
+    assert demos["demo_cs_senior"] == ("satisfied", {"x": 8, "y": 8})
+    assert demos["demo_explorer"] == ("not_yet", {"x": 6, "y": 8})
 
 
 def test_demo_discovery_matches_the_hand_worked_fixture(seeded: None) -> None:
